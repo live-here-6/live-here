@@ -3218,39 +3218,11 @@
                           "variant": {
                             "state": "default"
                           },
-                          "name": "Chip 카페",
+                          "name": "Chip 도서관",
                           "width": 108,
                           "descendants": {
                             "Dj3hl": {
-                              "content": "카페"
-                            },
-                            "u0Y0v5": {
-                              "content": "",
-                              "enabled": false
-                            }
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "KPQGv",
-                      "name": "Chip Row",
-                      "width": "fill_container",
-                      "gap": 8,
-                      "children": [
-                        {
-                          "id": "IP4ei",
-                          "type": "ref",
-                          "ref": "ZRc89",
-                          "variant": {
-                            "state": "default"
-                          },
-                          "name": "Chip 코인세탁소",
-                          "width": 108,
-                          "descendants": {
-                            "Dj3hl": {
-                              "content": "코인세탁소"
+                              "content": "도서관"
                             },
                             "u0Y0v5": {
                               "content": "",
