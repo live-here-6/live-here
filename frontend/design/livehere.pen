@@ -17652,251 +17652,644 @@
                 },
                 {
                   "type": "frame",
-                  "id": "j7DK6",
-                  "name": "Section 내 기준",
+                  "id": "xI0Kl",
+                  "name": "Section 나의 기준",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": 4,
+                  "gap": 10,
                   "children": [
                     {
                       "type": "text",
-                      "id": "a5950h",
+                      "id": "co7O2",
                       "name": "Title",
                       "fill": "$text-primary",
-                      "content": "내 기준",
+                      "content": "나의 기준",
                       "fontFamily": "$font",
                       "fontSize": 16,
                       "fontWeight": "700"
                     },
                     {
                       "type": "frame",
-                      "id": "J2SECv",
-                      "name": "Row 회사 위치",
+                      "id": "yhrQY",
+                      "name": "Criteria Card",
                       "width": "fill_container",
+                      "cornerRadius": 12,
                       "stroke": "$border",
-                      "strokeWidth": {
-                        "bottom": 1
-                      },
-                      "gap": 12,
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 14,
                       "padding": [
-                        11,
-                        0
+                        16,
+                        16,
+                        4,
+                        16
                       ],
-                      "alignItems": "center",
                       "children": [
                         {
                           "type": "frame",
-                          "id": "k2UI32",
-                          "name": "Text",
+                          "id": "mqbpe",
+                          "name": "Line 회사",
                           "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 3,
+                          "gap": 10,
+                          "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "IfIDC",
-                              "name": "Label",
-                              "fill": "$text-tertiary",
-                              "content": "회사 위치",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
+                              "type": "frame",
+                              "id": "aFuik",
+                              "name": "Icon Wrap",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$mint-50",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "b1xo6",
+                                  "name": "Icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "briefcase",
+                                  "library": "lucide",
+                                  "fill": "$primary"
+                                }
+                              ]
                             },
                             {
-                              "type": "text",
-                              "id": "vVxU6",
-                              "name": "Value",
-                              "fill": "$text-primary",
-                              "content": "강남역 2호선",
-                              "fontFamily": "$font",
-                              "fontSize": 15,
-                              "fontWeight": "600"
+                              "type": "frame",
+                              "id": "lmYQO",
+                              "name": "Content",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "XXoZR",
+                                  "name": "Label",
+                                  "fill": "$text-tertiary",
+                                  "content": "회사",
+                                  "fontFamily": "$font",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "UWlDj",
+                                  "name": "Value",
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "KsFLp",
+                                      "name": "Name",
+                                      "fill": "$text-primary",
+                                      "content": "강남역 2호선",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         },
                         {
-                          "type": "icon",
-                          "id": "B0TeQ",
-                          "name": "Chevron",
-                          "width": 16,
-                          "height": 16,
-                          "icon": "chevron-right",
-                          "library": "lucide",
-                          "fill": "$text-tertiary"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "Up3G6",
-                      "name": "Row 찾는 집 종류",
-                      "width": "fill_container",
-                      "stroke": "$border",
-                      "strokeWidth": {
-                        "bottom": 1
-                      },
-                      "gap": 12,
-                      "padding": [
-                        11,
-                        0
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
                           "type": "frame",
-                          "id": "D5uR1h",
-                          "name": "Text",
+                          "id": "a1tH7",
+                          "name": "Line 찾는 집",
                           "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 3,
+                          "gap": 10,
+                          "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "mC2dR",
-                              "name": "Label",
-                              "fill": "$text-tertiary",
-                              "content": "찾는 집 종류",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
+                              "type": "frame",
+                              "id": "FcSRZ",
+                              "name": "Icon Wrap",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$mint-50",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "UWORu",
+                                  "name": "Icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "house",
+                                  "library": "lucide",
+                                  "fill": "$primary"
+                                }
+                              ]
                             },
                             {
-                              "type": "text",
-                              "id": "C7UHB",
-                              "name": "Value",
-                              "fill": "$text-primary",
-                              "content": "빌라, 원룸 건물",
-                              "fontFamily": "$font",
-                              "fontSize": 15,
-                              "fontWeight": "600"
+                              "type": "frame",
+                              "id": "XdRhZ",
+                              "name": "Content",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Ck6R0",
+                                  "name": "Label",
+                                  "fill": "$text-tertiary",
+                                  "content": "찾는 집",
+                                  "fontFamily": "$font",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "OGjlF",
+                                  "name": "Chip",
+                                  "fill": "$surface",
+                                  "cornerRadius": 6,
+                                  "padding": [
+                                    3,
+                                    8
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "cUyIj",
+                                      "name": "Text",
+                                      "fill": "$text-primary",
+                                      "content": "빌라, 원룸 건물",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         },
                         {
-                          "type": "icon",
-                          "id": "Q7L7I",
-                          "name": "Chevron",
-                          "width": 16,
-                          "height": 16,
-                          "icon": "chevron-right",
-                          "library": "lucide",
-                          "fill": "$text-tertiary"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "GaCnH",
-                      "name": "Row 가까우면 좋은 시설",
-                      "width": "fill_container",
-                      "stroke": "$border",
-                      "strokeWidth": {
-                        "bottom": 1
-                      },
-                      "gap": 12,
-                      "padding": [
-                        11,
-                        0
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
                           "type": "frame",
-                          "id": "z0QdY",
-                          "name": "Text",
+                          "id": "p8Q59p",
+                          "name": "Line 가까우면 좋은 시설",
                           "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 3,
+                          "gap": 10,
+                          "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "w8DwR1",
-                              "name": "Label",
-                              "fill": "$text-tertiary",
-                              "content": "가까우면 좋은 시설",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
+                              "type": "frame",
+                              "id": "j3Ng8t",
+                              "name": "Icon Wrap",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$mint-50",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "xhpKF",
+                                  "name": "Icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "map-pin",
+                                  "library": "lucide",
+                                  "fill": "$primary"
+                                }
+                              ]
                             },
                             {
-                              "type": "text",
-                              "id": "aII8y",
-                              "name": "Value",
-                              "fill": "$text-primary",
-                              "content": "1 다이소 · 2 헬스장 · 3 약국",
-                              "fontFamily": "$font",
-                              "fontSize": 15,
-                              "fontWeight": "600"
+                              "type": "frame",
+                              "id": "hdgnZ",
+                              "name": "Content",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "bNU8h",
+                                  "name": "Label",
+                                  "fill": "$text-tertiary",
+                                  "content": "가까우면 좋은 시설",
+                                  "fontFamily": "$font",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "RUFwH",
+                                  "name": "Amenities",
+                                  "gap": 6,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "twGcT",
+                                      "name": "Amenity 다이소",
+                                      "fill": "$surface",
+                                      "cornerRadius": 14,
+                                      "gap": 5,
+                                      "padding": [
+                                        4,
+                                        8,
+                                        4,
+                                        4
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "VFJpU",
+                                          "name": "Rank",
+                                          "width": 18,
+                                          "height": 18,
+                                          "fill": "$primary",
+                                          "cornerRadius": 9,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "rIR0z",
+                                              "name": "No",
+                                              "fill": "#FFFFFF",
+                                              "content": "1",
+                                              "fontFamily": "$font",
+                                              "fontSize": 10,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "icon",
+                                          "id": "R3S375",
+                                          "name": "Icon",
+                                          "width": 13,
+                                          "height": 13,
+                                          "icon": "store",
+                                          "library": "lucide",
+                                          "fill": "$text-secondary"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "Xlpsh",
+                                          "name": "Text",
+                                          "fill": "$text-primary",
+                                          "content": "다이소",
+                                          "fontFamily": "$font",
+                                          "fontSize": 12,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "YiCQl",
+                                      "name": "Amenity 헬스장",
+                                      "fill": "$surface",
+                                      "cornerRadius": 14,
+                                      "gap": 5,
+                                      "padding": [
+                                        4,
+                                        8,
+                                        4,
+                                        4
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "b1ah1",
+                                          "name": "Rank",
+                                          "width": 18,
+                                          "height": 18,
+                                          "fill": "$primary",
+                                          "cornerRadius": 9,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "e0gyb",
+                                              "name": "No",
+                                              "fill": "#FFFFFF",
+                                              "content": "2",
+                                              "fontFamily": "$font",
+                                              "fontSize": 10,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "icon",
+                                          "id": "P8Obu",
+                                          "name": "Icon",
+                                          "width": 13,
+                                          "height": 13,
+                                          "icon": "dumbbell",
+                                          "library": "lucide",
+                                          "fill": "$text-secondary"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "EDwJX",
+                                          "name": "Text",
+                                          "fill": "$text-primary",
+                                          "content": "헬스장",
+                                          "fontFamily": "$font",
+                                          "fontSize": 12,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "MXn4K",
+                                      "name": "Amenity 약국",
+                                      "fill": "$surface",
+                                      "cornerRadius": 14,
+                                      "gap": 5,
+                                      "padding": [
+                                        4,
+                                        8,
+                                        4,
+                                        4
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "nVm4T",
+                                          "name": "Rank",
+                                          "width": 18,
+                                          "height": 18,
+                                          "fill": "$primary",
+                                          "cornerRadius": 9,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "pIFp5",
+                                              "name": "No",
+                                              "fill": "#FFFFFF",
+                                              "content": "3",
+                                              "fontFamily": "$font",
+                                              "fontSize": 10,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "icon",
+                                          "id": "r5pUk2",
+                                          "name": "Icon",
+                                          "width": 13,
+                                          "height": 13,
+                                          "icon": "pill",
+                                          "library": "lucide",
+                                          "fill": "$text-secondary"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "UGqXM",
+                                          "name": "Text",
+                                          "fill": "$text-primary",
+                                          "content": "약국",
+                                          "fontFamily": "$font",
+                                          "fontSize": 12,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         },
                         {
-                          "type": "icon",
-                          "id": "h8WO1t",
-                          "name": "Chevron",
-                          "width": 16,
-                          "height": 16,
-                          "icon": "chevron-right",
-                          "library": "lucide",
-                          "fill": "$text-tertiary"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "ES9bm",
-                      "name": "Row 중요도",
-                      "width": "fill_container",
-                      "stroke": "$border",
-                      "strokeWidth": {
-                        "bottom": 1
-                      },
-                      "gap": 12,
-                      "padding": [
-                        11,
-                        0
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
                           "type": "frame",
-                          "id": "gsm7n",
-                          "name": "Text",
+                          "id": "qm1Bt",
+                          "name": "Line 중요도 · 균형형",
                           "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 3,
+                          "gap": 10,
+                          "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "bI00h",
-                              "name": "Label",
-                              "fill": "$text-tertiary",
-                              "content": "중요도",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
+                              "type": "frame",
+                              "id": "ZPIc8",
+                              "name": "Icon Wrap",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$mint-50",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "NLMEu",
+                                  "name": "Icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "sliders-horizontal",
+                                  "library": "lucide",
+                                  "fill": "$primary"
+                                }
+                              ]
                             },
                             {
-                              "type": "text",
-                              "id": "A14xB4",
-                              "name": "Value",
-                              "fill": "$text-primary",
-                              "content": "균형형 · 가격 40 출퇴근 35 생활 25",
-                              "fontFamily": "$font",
-                              "fontSize": 15,
-                              "fontWeight": "600"
+                              "type": "frame",
+                              "id": "ya5YB",
+                              "name": "Content",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "IGf0a",
+                                  "name": "Label",
+                                  "fill": "$text-tertiary",
+                                  "content": "중요도 · 균형형",
+                                  "fontFamily": "$font",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "KN7MX",
+                                  "name": "Weight Bar",
+                                  "clip": true,
+                                  "width": "fill_container",
+                                  "height": 8,
+                                  "cornerRadius": 4,
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "id": "I4hqVq",
+                                      "name": "Seg 가격",
+                                      "fill": "$primary",
+                                      "width": 109,
+                                      "height": 8
+                                    },
+                                    {
+                                      "type": "rectangle",
+                                      "id": "MZ9iP",
+                                      "name": "Seg 출퇴근",
+                                      "fill": "#00C89DA6",
+                                      "width": 95,
+                                      "height": 8
+                                    },
+                                    {
+                                      "type": "rectangle",
+                                      "id": "c9Zu6",
+                                      "name": "Seg 생활",
+                                      "fill": "#00C89D59",
+                                      "width": "fill_container",
+                                      "height": 8
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "JEm0a",
+                                  "name": "Weight Legend",
+                                  "gap": 12,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "FMqgJ",
+                                      "name": "Legend 가격",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "Awi4P",
+                                          "name": "Dot",
+                                          "fill": "$primary",
+                                          "width": 6,
+                                          "height": 6
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "n7f4Y",
+                                          "name": "Text",
+                                          "fill": "$text-secondary",
+                                          "content": "가격 40%",
+                                          "fontFamily": "$font",
+                                          "fontSize": 11,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "rasBV",
+                                      "name": "Legend 출퇴근",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "bbzMg",
+                                          "name": "Dot",
+                                          "fill": "#00C89DA6",
+                                          "width": 6,
+                                          "height": 6
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "e8ssgW",
+                                          "name": "Text",
+                                          "fill": "$text-secondary",
+                                          "content": "출퇴근 35%",
+                                          "fontFamily": "$font",
+                                          "fontSize": 11,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "iN4Cg",
+                                      "name": "Legend 생활",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "QxHQR",
+                                          "name": "Dot",
+                                          "fill": "#00C89D59",
+                                          "width": 6,
+                                          "height": 6
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "r8ZKK",
+                                          "name": "Text",
+                                          "fill": "$text-secondary",
+                                          "content": "생활 25%",
+                                          "fontFamily": "$font",
+                                          "fontSize": 11,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         },
                         {
-                          "type": "icon",
-                          "id": "i0mvYe",
-                          "name": "Chevron",
-                          "width": 16,
-                          "height": 16,
-                          "icon": "chevron-right",
-                          "library": "lucide",
-                          "fill": "$text-tertiary"
+                          "type": "frame",
+                          "id": "P8mYX",
+                          "name": "Row 나의 기준 수정",
+                          "width": "fill_container",
+                          "stroke": "$border",
+                          "strokeWidth": {
+                            "top": 1
+                          },
+                          "gap": 4,
+                          "padding": [
+                            12,
+                            0
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "GCiX5",
+                              "name": "Label",
+                              "fill": "$primary",
+                              "content": "나의 기준 수정",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "YtJmf",
+                              "name": "Chevron",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "chevron-right",
+                              "library": "lucide",
+                              "fill": "$primary"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -19710,251 +20103,644 @@
                 },
                 {
                   "type": "frame",
-                  "id": "GiHrS",
-                  "name": "Section 내 기준",
+                  "id": "A0Aau",
+                  "name": "Section 나의 기준",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": 4,
+                  "gap": 10,
                   "children": [
                     {
                       "type": "text",
-                      "id": "j5aUO",
+                      "id": "a14Ff",
                       "name": "Title",
                       "fill": "$text-primary",
-                      "content": "내 기준",
+                      "content": "나의 기준",
                       "fontFamily": "$font",
                       "fontSize": 16,
                       "fontWeight": "700"
                     },
                     {
                       "type": "frame",
-                      "id": "jjuO1",
-                      "name": "Row 회사 위치",
+                      "id": "tYG2O",
+                      "name": "Criteria Card",
                       "width": "fill_container",
+                      "cornerRadius": 12,
                       "stroke": "$border",
-                      "strokeWidth": {
-                        "bottom": 1
-                      },
-                      "gap": 12,
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 14,
                       "padding": [
-                        11,
-                        0
+                        16,
+                        16,
+                        4,
+                        16
                       ],
-                      "alignItems": "center",
                       "children": [
                         {
                           "type": "frame",
-                          "id": "bwyBn",
-                          "name": "Text",
+                          "id": "R5rWJ0",
+                          "name": "Line 회사",
                           "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 3,
+                          "gap": 10,
+                          "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "iTyDK",
-                              "name": "Label",
-                              "fill": "$text-tertiary",
-                              "content": "회사 위치",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
+                              "type": "frame",
+                              "id": "Ihj8Q",
+                              "name": "Icon Wrap",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$mint-50",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "q7K5qY",
+                                  "name": "Icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "briefcase",
+                                  "library": "lucide",
+                                  "fill": "$primary"
+                                }
+                              ]
                             },
                             {
-                              "type": "text",
-                              "id": "cX5yo",
-                              "name": "Value",
-                              "fill": "$text-primary",
-                              "content": "강남역 2호선",
-                              "fontFamily": "$font",
-                              "fontSize": 15,
-                              "fontWeight": "600"
+                              "type": "frame",
+                              "id": "QMt60",
+                              "name": "Content",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "cKAcG",
+                                  "name": "Label",
+                                  "fill": "$text-tertiary",
+                                  "content": "회사",
+                                  "fontFamily": "$font",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "W6bb9R",
+                                  "name": "Value",
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "AvZz1",
+                                      "name": "Name",
+                                      "fill": "$text-primary",
+                                      "content": "강남역 2호선",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         },
                         {
-                          "type": "icon",
-                          "id": "EAV63",
-                          "name": "Chevron",
-                          "width": 16,
-                          "height": 16,
-                          "icon": "chevron-right",
-                          "library": "lucide",
-                          "fill": "$text-tertiary"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "I0XUJ7",
-                      "name": "Row 찾는 집 종류",
-                      "width": "fill_container",
-                      "stroke": "$border",
-                      "strokeWidth": {
-                        "bottom": 1
-                      },
-                      "gap": 12,
-                      "padding": [
-                        11,
-                        0
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
                           "type": "frame",
-                          "id": "Fohfo",
-                          "name": "Text",
+                          "id": "Wn8HL",
+                          "name": "Line 찾는 집",
                           "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 3,
+                          "gap": 10,
+                          "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "h8rtAM",
-                              "name": "Label",
-                              "fill": "$text-tertiary",
-                              "content": "찾는 집 종류",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
+                              "type": "frame",
+                              "id": "iCZHm",
+                              "name": "Icon Wrap",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$mint-50",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "hdYcY",
+                                  "name": "Icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "house",
+                                  "library": "lucide",
+                                  "fill": "$primary"
+                                }
+                              ]
                             },
                             {
-                              "type": "text",
-                              "id": "GVVsF",
-                              "name": "Value",
-                              "fill": "$text-primary",
-                              "content": "빌라, 원룸 건물",
-                              "fontFamily": "$font",
-                              "fontSize": 15,
-                              "fontWeight": "600"
+                              "type": "frame",
+                              "id": "SHHLK",
+                              "name": "Content",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "c5Taf",
+                                  "name": "Label",
+                                  "fill": "$text-tertiary",
+                                  "content": "찾는 집",
+                                  "fontFamily": "$font",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "sbIFm",
+                                  "name": "Chip",
+                                  "fill": "$surface",
+                                  "cornerRadius": 6,
+                                  "padding": [
+                                    3,
+                                    8
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "AFpSq",
+                                      "name": "Text",
+                                      "fill": "$text-primary",
+                                      "content": "빌라, 원룸 건물",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         },
                         {
-                          "type": "icon",
-                          "id": "HDAY5",
-                          "name": "Chevron",
-                          "width": 16,
-                          "height": 16,
-                          "icon": "chevron-right",
-                          "library": "lucide",
-                          "fill": "$text-tertiary"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "iAUwt",
-                      "name": "Row 가까우면 좋은 시설",
-                      "width": "fill_container",
-                      "stroke": "$border",
-                      "strokeWidth": {
-                        "bottom": 1
-                      },
-                      "gap": 12,
-                      "padding": [
-                        11,
-                        0
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
                           "type": "frame",
-                          "id": "DLEu6",
-                          "name": "Text",
+                          "id": "AmgVZ",
+                          "name": "Line 가까우면 좋은 시설",
                           "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 3,
+                          "gap": 10,
+                          "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "Tj3AK",
-                              "name": "Label",
-                              "fill": "$text-tertiary",
-                              "content": "가까우면 좋은 시설",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
+                              "type": "frame",
+                              "id": "YFLlD",
+                              "name": "Icon Wrap",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$mint-50",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "jHuIu",
+                                  "name": "Icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "map-pin",
+                                  "library": "lucide",
+                                  "fill": "$primary"
+                                }
+                              ]
                             },
                             {
-                              "type": "text",
-                              "id": "eylAL",
-                              "name": "Value",
-                              "fill": "$text-primary",
-                              "content": "1 다이소 · 2 헬스장 · 3 약국",
-                              "fontFamily": "$font",
-                              "fontSize": 15,
-                              "fontWeight": "600"
+                              "type": "frame",
+                              "id": "gGF35",
+                              "name": "Content",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "U8grXe",
+                                  "name": "Label",
+                                  "fill": "$text-tertiary",
+                                  "content": "가까우면 좋은 시설",
+                                  "fontFamily": "$font",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "XD4gn",
+                                  "name": "Amenities",
+                                  "gap": 6,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "wlb00",
+                                      "name": "Amenity 다이소",
+                                      "fill": "$surface",
+                                      "cornerRadius": 14,
+                                      "gap": 5,
+                                      "padding": [
+                                        4,
+                                        8,
+                                        4,
+                                        4
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "nJlu8",
+                                          "name": "Rank",
+                                          "width": 18,
+                                          "height": 18,
+                                          "fill": "$primary",
+                                          "cornerRadius": 9,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Zh6qy",
+                                              "name": "No",
+                                              "fill": "#FFFFFF",
+                                              "content": "1",
+                                              "fontFamily": "$font",
+                                              "fontSize": 10,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "icon",
+                                          "id": "nDFzC",
+                                          "name": "Icon",
+                                          "width": 13,
+                                          "height": 13,
+                                          "icon": "store",
+                                          "library": "lucide",
+                                          "fill": "$text-secondary"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "VqP7C",
+                                          "name": "Text",
+                                          "fill": "$text-primary",
+                                          "content": "다이소",
+                                          "fontFamily": "$font",
+                                          "fontSize": 12,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "jgL6f",
+                                      "name": "Amenity 헬스장",
+                                      "fill": "$surface",
+                                      "cornerRadius": 14,
+                                      "gap": 5,
+                                      "padding": [
+                                        4,
+                                        8,
+                                        4,
+                                        4
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "qLYcc",
+                                          "name": "Rank",
+                                          "width": 18,
+                                          "height": 18,
+                                          "fill": "$primary",
+                                          "cornerRadius": 9,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "YadcO",
+                                              "name": "No",
+                                              "fill": "#FFFFFF",
+                                              "content": "2",
+                                              "fontFamily": "$font",
+                                              "fontSize": 10,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "icon",
+                                          "id": "EKe3J",
+                                          "name": "Icon",
+                                          "width": 13,
+                                          "height": 13,
+                                          "icon": "dumbbell",
+                                          "library": "lucide",
+                                          "fill": "$text-secondary"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "D8d8gN",
+                                          "name": "Text",
+                                          "fill": "$text-primary",
+                                          "content": "헬스장",
+                                          "fontFamily": "$font",
+                                          "fontSize": 12,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "w3t4Lw",
+                                      "name": "Amenity 약국",
+                                      "fill": "$surface",
+                                      "cornerRadius": 14,
+                                      "gap": 5,
+                                      "padding": [
+                                        4,
+                                        8,
+                                        4,
+                                        4
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "lKTK8",
+                                          "name": "Rank",
+                                          "width": 18,
+                                          "height": 18,
+                                          "fill": "$primary",
+                                          "cornerRadius": 9,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Kwy1U",
+                                              "name": "No",
+                                              "fill": "#FFFFFF",
+                                              "content": "3",
+                                              "fontFamily": "$font",
+                                              "fontSize": 10,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "icon",
+                                          "id": "s7BlE2",
+                                          "name": "Icon",
+                                          "width": 13,
+                                          "height": 13,
+                                          "icon": "pill",
+                                          "library": "lucide",
+                                          "fill": "$text-secondary"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "tWWdN",
+                                          "name": "Text",
+                                          "fill": "$text-primary",
+                                          "content": "약국",
+                                          "fontFamily": "$font",
+                                          "fontSize": 12,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         },
                         {
-                          "type": "icon",
-                          "id": "k4NEK",
-                          "name": "Chevron",
-                          "width": 16,
-                          "height": 16,
-                          "icon": "chevron-right",
-                          "library": "lucide",
-                          "fill": "$text-tertiary"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "Qunhh",
-                      "name": "Row 중요도",
-                      "width": "fill_container",
-                      "stroke": "$border",
-                      "strokeWidth": {
-                        "bottom": 1
-                      },
-                      "gap": 12,
-                      "padding": [
-                        11,
-                        0
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
                           "type": "frame",
-                          "id": "WZKqw",
-                          "name": "Text",
+                          "id": "Kp1Kp",
+                          "name": "Line 중요도 · 균형형",
                           "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 3,
+                          "gap": 10,
+                          "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "KUnZw",
-                              "name": "Label",
-                              "fill": "$text-tertiary",
-                              "content": "중요도",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
+                              "type": "frame",
+                              "id": "xXDZv",
+                              "name": "Icon Wrap",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$mint-50",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "QxZ8X",
+                                  "name": "Icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "sliders-horizontal",
+                                  "library": "lucide",
+                                  "fill": "$primary"
+                                }
+                              ]
                             },
                             {
-                              "type": "text",
-                              "id": "V5sWW3",
-                              "name": "Value",
-                              "fill": "$text-primary",
-                              "content": "균형형 · 가격 40 출퇴근 35 생활 25",
-                              "fontFamily": "$font",
-                              "fontSize": 15,
-                              "fontWeight": "600"
+                              "type": "frame",
+                              "id": "e5Z8wH",
+                              "name": "Content",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Qmkks",
+                                  "name": "Label",
+                                  "fill": "$text-tertiary",
+                                  "content": "중요도 · 균형형",
+                                  "fontFamily": "$font",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "c4WX0",
+                                  "name": "Weight Bar",
+                                  "clip": true,
+                                  "width": "fill_container",
+                                  "height": 8,
+                                  "cornerRadius": 4,
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "id": "tos58",
+                                      "name": "Seg 가격",
+                                      "fill": "$primary",
+                                      "width": 109,
+                                      "height": 8
+                                    },
+                                    {
+                                      "type": "rectangle",
+                                      "id": "WdGoc",
+                                      "name": "Seg 출퇴근",
+                                      "fill": "#00C89DA6",
+                                      "width": 95,
+                                      "height": 8
+                                    },
+                                    {
+                                      "type": "rectangle",
+                                      "id": "o3c5sZ",
+                                      "name": "Seg 생활",
+                                      "fill": "#00C89D59",
+                                      "width": "fill_container",
+                                      "height": 8
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "vnnbF",
+                                  "name": "Weight Legend",
+                                  "gap": 12,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "E7JQL",
+                                      "name": "Legend 가격",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "FC8R7",
+                                          "name": "Dot",
+                                          "fill": "$primary",
+                                          "width": 6,
+                                          "height": 6
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "G1RZza",
+                                          "name": "Text",
+                                          "fill": "$text-secondary",
+                                          "content": "가격 40%",
+                                          "fontFamily": "$font",
+                                          "fontSize": 11,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "flRCo",
+                                      "name": "Legend 출퇴근",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "Pj5lU",
+                                          "name": "Dot",
+                                          "fill": "#00C89DA6",
+                                          "width": 6,
+                                          "height": 6
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "i7LhW",
+                                          "name": "Text",
+                                          "fill": "$text-secondary",
+                                          "content": "출퇴근 35%",
+                                          "fontFamily": "$font",
+                                          "fontSize": 11,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "hv7y2",
+                                      "name": "Legend 생활",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "WbdX8",
+                                          "name": "Dot",
+                                          "fill": "#00C89D59",
+                                          "width": 6,
+                                          "height": 6
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "lYNFP",
+                                          "name": "Text",
+                                          "fill": "$text-secondary",
+                                          "content": "생활 25%",
+                                          "fontFamily": "$font",
+                                          "fontSize": 11,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         },
                         {
-                          "type": "icon",
-                          "id": "J0DkIP",
-                          "name": "Chevron",
-                          "width": 16,
-                          "height": 16,
-                          "icon": "chevron-right",
-                          "library": "lucide",
-                          "fill": "$text-tertiary"
+                          "type": "frame",
+                          "id": "v2XKwX",
+                          "name": "Row 나의 기준 수정",
+                          "width": "fill_container",
+                          "stroke": "$border",
+                          "strokeWidth": {
+                            "top": 1
+                          },
+                          "gap": 4,
+                          "padding": [
+                            12,
+                            0
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "E1NvYw",
+                              "name": "Label",
+                              "fill": "$primary",
+                              "content": "나의 기준 수정",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "V07YRE",
+                              "name": "Chevron",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "chevron-right",
+                              "library": "lucide",
+                              "fill": "$primary"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -20501,251 +21287,644 @@
                 },
                 {
                   "type": "frame",
-                  "id": "eMyW0",
-                  "name": "Section 내 기준",
+                  "id": "A36Hf",
+                  "name": "Section 나의 기준",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": 4,
+                  "gap": 10,
                   "children": [
                     {
                       "type": "text",
-                      "id": "FYmGx",
+                      "id": "SgfOJ",
                       "name": "Title",
                       "fill": "$text-primary",
-                      "content": "내 기준",
+                      "content": "나의 기준",
                       "fontFamily": "$font",
                       "fontSize": 16,
                       "fontWeight": "700"
                     },
                     {
                       "type": "frame",
-                      "id": "VdGvd",
-                      "name": "Row 회사 위치",
+                      "id": "AC5e0",
+                      "name": "Criteria Card",
                       "width": "fill_container",
+                      "cornerRadius": 12,
                       "stroke": "$border",
-                      "strokeWidth": {
-                        "bottom": 1
-                      },
-                      "gap": 12,
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 14,
                       "padding": [
-                        11,
-                        0
+                        16,
+                        16,
+                        4,
+                        16
                       ],
-                      "alignItems": "center",
                       "children": [
                         {
                           "type": "frame",
-                          "id": "aXwks",
-                          "name": "Text",
+                          "id": "iEhsM",
+                          "name": "Line 회사",
                           "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 3,
+                          "gap": 10,
+                          "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "s7Dtp",
-                              "name": "Label",
-                              "fill": "$text-tertiary",
-                              "content": "회사 위치",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
+                              "type": "frame",
+                              "id": "rN5Qy",
+                              "name": "Icon Wrap",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$mint-50",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "V7ySf",
+                                  "name": "Icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "briefcase",
+                                  "library": "lucide",
+                                  "fill": "$primary"
+                                }
+                              ]
                             },
                             {
-                              "type": "text",
-                              "id": "tHiBy",
-                              "name": "Value",
-                              "fill": "$text-primary",
-                              "content": "강남역 2호선",
-                              "fontFamily": "$font",
-                              "fontSize": 15,
-                              "fontWeight": "600"
+                              "type": "frame",
+                              "id": "F5is1",
+                              "name": "Content",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "qE5ze",
+                                  "name": "Label",
+                                  "fill": "$text-tertiary",
+                                  "content": "회사",
+                                  "fontFamily": "$font",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "HJ9v5",
+                                  "name": "Value",
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "AHj6j",
+                                      "name": "Name",
+                                      "fill": "$text-primary",
+                                      "content": "강남역 2호선",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         },
                         {
-                          "type": "icon",
-                          "id": "SCt5r",
-                          "name": "Chevron",
-                          "width": 16,
-                          "height": 16,
-                          "icon": "chevron-right",
-                          "library": "lucide",
-                          "fill": "$text-tertiary"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "HMNhC",
-                      "name": "Row 찾는 집 종류",
-                      "width": "fill_container",
-                      "stroke": "$border",
-                      "strokeWidth": {
-                        "bottom": 1
-                      },
-                      "gap": 12,
-                      "padding": [
-                        11,
-                        0
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
                           "type": "frame",
-                          "id": "a53Fz",
-                          "name": "Text",
+                          "id": "TRAAr",
+                          "name": "Line 찾는 집",
                           "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 3,
+                          "gap": 10,
+                          "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "l6qMj",
-                              "name": "Label",
-                              "fill": "$text-tertiary",
-                              "content": "찾는 집 종류",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
+                              "type": "frame",
+                              "id": "EfRNR",
+                              "name": "Icon Wrap",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$mint-50",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "HJXpL",
+                                  "name": "Icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "house",
+                                  "library": "lucide",
+                                  "fill": "$primary"
+                                }
+                              ]
                             },
                             {
-                              "type": "text",
-                              "id": "xMdIY",
-                              "name": "Value",
-                              "fill": "$text-primary",
-                              "content": "빌라, 원룸 건물",
-                              "fontFamily": "$font",
-                              "fontSize": 15,
-                              "fontWeight": "600"
+                              "type": "frame",
+                              "id": "ESj4a",
+                              "name": "Content",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "N0dEA",
+                                  "name": "Label",
+                                  "fill": "$text-tertiary",
+                                  "content": "찾는 집",
+                                  "fontFamily": "$font",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "S0c8nj",
+                                  "name": "Chip",
+                                  "fill": "$surface",
+                                  "cornerRadius": 6,
+                                  "padding": [
+                                    3,
+                                    8
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "A8JCZt",
+                                      "name": "Text",
+                                      "fill": "$text-primary",
+                                      "content": "빌라, 원룸 건물",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         },
                         {
-                          "type": "icon",
-                          "id": "b0Mvis",
-                          "name": "Chevron",
-                          "width": 16,
-                          "height": 16,
-                          "icon": "chevron-right",
-                          "library": "lucide",
-                          "fill": "$text-tertiary"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "S4F2Wy",
-                      "name": "Row 가까우면 좋은 시설",
-                      "width": "fill_container",
-                      "stroke": "$border",
-                      "strokeWidth": {
-                        "bottom": 1
-                      },
-                      "gap": 12,
-                      "padding": [
-                        11,
-                        0
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
                           "type": "frame",
-                          "id": "o5QL9J",
-                          "name": "Text",
+                          "id": "U1o8O",
+                          "name": "Line 가까우면 좋은 시설",
                           "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 3,
+                          "gap": 10,
+                          "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "q5vEne",
-                              "name": "Label",
-                              "fill": "$text-tertiary",
-                              "content": "가까우면 좋은 시설",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
+                              "type": "frame",
+                              "id": "r2aaaW",
+                              "name": "Icon Wrap",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$mint-50",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "Sy0ix",
+                                  "name": "Icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "map-pin",
+                                  "library": "lucide",
+                                  "fill": "$primary"
+                                }
+                              ]
                             },
                             {
-                              "type": "text",
-                              "id": "ARdzV",
-                              "name": "Value",
-                              "fill": "$text-primary",
-                              "content": "1 다이소 · 2 헬스장 · 3 약국",
-                              "fontFamily": "$font",
-                              "fontSize": 15,
-                              "fontWeight": "600"
+                              "type": "frame",
+                              "id": "GASN1",
+                              "name": "Content",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "i62WTV",
+                                  "name": "Label",
+                                  "fill": "$text-tertiary",
+                                  "content": "가까우면 좋은 시설",
+                                  "fontFamily": "$font",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "aCrZ6",
+                                  "name": "Amenities",
+                                  "gap": 6,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "u2dvi",
+                                      "name": "Amenity 다이소",
+                                      "fill": "$surface",
+                                      "cornerRadius": 14,
+                                      "gap": 5,
+                                      "padding": [
+                                        4,
+                                        8,
+                                        4,
+                                        4
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "QpmF0",
+                                          "name": "Rank",
+                                          "width": 18,
+                                          "height": 18,
+                                          "fill": "$primary",
+                                          "cornerRadius": 9,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Y9dpY7",
+                                              "name": "No",
+                                              "fill": "#FFFFFF",
+                                              "content": "1",
+                                              "fontFamily": "$font",
+                                              "fontSize": 10,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "icon",
+                                          "id": "KRiYH",
+                                          "name": "Icon",
+                                          "width": 13,
+                                          "height": 13,
+                                          "icon": "store",
+                                          "library": "lucide",
+                                          "fill": "$text-secondary"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "uOwOc",
+                                          "name": "Text",
+                                          "fill": "$text-primary",
+                                          "content": "다이소",
+                                          "fontFamily": "$font",
+                                          "fontSize": 12,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Jxbep",
+                                      "name": "Amenity 헬스장",
+                                      "fill": "$surface",
+                                      "cornerRadius": 14,
+                                      "gap": 5,
+                                      "padding": [
+                                        4,
+                                        8,
+                                        4,
+                                        4
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "GFytO",
+                                          "name": "Rank",
+                                          "width": 18,
+                                          "height": 18,
+                                          "fill": "$primary",
+                                          "cornerRadius": 9,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Te42k",
+                                              "name": "No",
+                                              "fill": "#FFFFFF",
+                                              "content": "2",
+                                              "fontFamily": "$font",
+                                              "fontSize": 10,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "icon",
+                                          "id": "y73A3k",
+                                          "name": "Icon",
+                                          "width": 13,
+                                          "height": 13,
+                                          "icon": "dumbbell",
+                                          "library": "lucide",
+                                          "fill": "$text-secondary"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "xC9Nd",
+                                          "name": "Text",
+                                          "fill": "$text-primary",
+                                          "content": "헬스장",
+                                          "fontFamily": "$font",
+                                          "fontSize": 12,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Rhcl5",
+                                      "name": "Amenity 약국",
+                                      "fill": "$surface",
+                                      "cornerRadius": 14,
+                                      "gap": 5,
+                                      "padding": [
+                                        4,
+                                        8,
+                                        4,
+                                        4
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "yiQpE",
+                                          "name": "Rank",
+                                          "width": 18,
+                                          "height": 18,
+                                          "fill": "$primary",
+                                          "cornerRadius": 9,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "FKhCR",
+                                              "name": "No",
+                                              "fill": "#FFFFFF",
+                                              "content": "3",
+                                              "fontFamily": "$font",
+                                              "fontSize": 10,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "icon",
+                                          "id": "rTA8X",
+                                          "name": "Icon",
+                                          "width": 13,
+                                          "height": 13,
+                                          "icon": "pill",
+                                          "library": "lucide",
+                                          "fill": "$text-secondary"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "Ihonv",
+                                          "name": "Text",
+                                          "fill": "$text-primary",
+                                          "content": "약국",
+                                          "fontFamily": "$font",
+                                          "fontSize": 12,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         },
                         {
-                          "type": "icon",
-                          "id": "E9vsCb",
-                          "name": "Chevron",
-                          "width": 16,
-                          "height": 16,
-                          "icon": "chevron-right",
-                          "library": "lucide",
-                          "fill": "$text-tertiary"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "OYTQO",
-                      "name": "Row 중요도",
-                      "width": "fill_container",
-                      "stroke": "$border",
-                      "strokeWidth": {
-                        "bottom": 1
-                      },
-                      "gap": 12,
-                      "padding": [
-                        11,
-                        0
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
                           "type": "frame",
-                          "id": "r5Dio6",
-                          "name": "Text",
+                          "id": "m9BTJ2",
+                          "name": "Line 중요도 · 균형형",
                           "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 3,
+                          "gap": 10,
+                          "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "ViW7N",
-                              "name": "Label",
-                              "fill": "$text-tertiary",
-                              "content": "중요도",
-                              "fontFamily": "$font",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
+                              "type": "frame",
+                              "id": "f257E2",
+                              "name": "Icon Wrap",
+                              "width": 32,
+                              "height": 32,
+                              "fill": "$mint-50",
+                              "cornerRadius": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "KnwgG",
+                                  "name": "Icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "sliders-horizontal",
+                                  "library": "lucide",
+                                  "fill": "$primary"
+                                }
+                              ]
                             },
                             {
-                              "type": "text",
-                              "id": "BI5P5",
-                              "name": "Value",
-                              "fill": "$text-primary",
-                              "content": "균형형 · 가격 40 출퇴근 35 생활 25",
-                              "fontFamily": "$font",
-                              "fontSize": 15,
-                              "fontWeight": "600"
+                              "type": "frame",
+                              "id": "o6CIyz",
+                              "name": "Content",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "jN73z",
+                                  "name": "Label",
+                                  "fill": "$text-tertiary",
+                                  "content": "중요도 · 균형형",
+                                  "fontFamily": "$font",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "MmDrG",
+                                  "name": "Weight Bar",
+                                  "clip": true,
+                                  "width": "fill_container",
+                                  "height": 8,
+                                  "cornerRadius": 4,
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "id": "ELMo0",
+                                      "name": "Seg 가격",
+                                      "fill": "$primary",
+                                      "width": 109,
+                                      "height": 8
+                                    },
+                                    {
+                                      "type": "rectangle",
+                                      "id": "u4XMk",
+                                      "name": "Seg 출퇴근",
+                                      "fill": "#00C89DA6",
+                                      "width": 95,
+                                      "height": 8
+                                    },
+                                    {
+                                      "type": "rectangle",
+                                      "id": "tVTTM",
+                                      "name": "Seg 생활",
+                                      "fill": "#00C89D59",
+                                      "width": "fill_container",
+                                      "height": 8
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "VEqOl",
+                                  "name": "Weight Legend",
+                                  "gap": 12,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "d2uDb9",
+                                      "name": "Legend 가격",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "Hw0v2",
+                                          "name": "Dot",
+                                          "fill": "$primary",
+                                          "width": 6,
+                                          "height": 6
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "sLUOX",
+                                          "name": "Text",
+                                          "fill": "$text-secondary",
+                                          "content": "가격 40%",
+                                          "fontFamily": "$font",
+                                          "fontSize": 11,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "zqGDV",
+                                      "name": "Legend 출퇴근",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "W3GVy6",
+                                          "name": "Dot",
+                                          "fill": "#00C89DA6",
+                                          "width": 6,
+                                          "height": 6
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "l1obAX",
+                                          "name": "Text",
+                                          "fill": "$text-secondary",
+                                          "content": "출퇴근 35%",
+                                          "fontFamily": "$font",
+                                          "fontSize": 11,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Eul1Q",
+                                      "name": "Legend 생활",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "UABXo",
+                                          "name": "Dot",
+                                          "fill": "#00C89D59",
+                                          "width": 6,
+                                          "height": 6
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "ViOU3",
+                                          "name": "Text",
+                                          "fill": "$text-secondary",
+                                          "content": "생활 25%",
+                                          "fontFamily": "$font",
+                                          "fontSize": 11,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         },
                         {
-                          "type": "icon",
-                          "id": "u5iMT",
-                          "name": "Chevron",
-                          "width": 16,
-                          "height": 16,
-                          "icon": "chevron-right",
-                          "library": "lucide",
-                          "fill": "$text-tertiary"
+                          "type": "frame",
+                          "id": "FXnUL",
+                          "name": "Row 나의 기준 수정",
+                          "width": "fill_container",
+                          "stroke": "$border",
+                          "strokeWidth": {
+                            "top": 1
+                          },
+                          "gap": 4,
+                          "padding": [
+                            12,
+                            0
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "o0wOdf",
+                              "name": "Label",
+                              "fill": "$primary",
+                              "content": "나의 기준 수정",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "VVRlW",
+                              "name": "Chevron",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "chevron-right",
+                              "library": "lucide",
+                              "fill": "$primary"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -23487,7 +24666,7 @@
           "id": "NbEf4",
           "x": 6580,
           "y": 4470,
-          "name": "M1E 기준 수정",
+          "name": "M1E4 나의 기준 수정 (중요도)",
           "clip": true,
           "width": 390,
           "height": 844,
@@ -23513,18 +24692,18 @@
                   "enabled": true
                 },
                 "FZKlq": {
-                  "content": "중요도 수정"
+                  "content": "나의 기준 수정"
                 },
                 "ERrsV": {
                   "content": "4 / 4",
-                  "enabled": false
+                  "enabled": true
                 },
                 "q6NKS": {
-                  "enabled": false
+                  "enabled": true
                 },
                 "j7njvR": {
                   "width": 390,
-                  "enabled": false
+                  "enabled": true
                 }
               }
             },
@@ -24819,6 +25998,270 @@
             },
             {
               "id": "gcM73",
+              "type": "ref",
+              "ref": "JWw1x",
+              "name": "Home",
+              "x": 136,
+              "y": 828,
+              "layoutPosition": "absolute"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "MLvcP",
+          "x": 7520,
+          "y": 4470,
+          "name": "M1E1 나의 기준 수정 (회사 위치)",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$bg",
+          "cornerRadius": 24,
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "s1p4vC",
+              "type": "ref",
+              "ref": "xORhK",
+              "name": "Status"
+            },
+            {
+              "id": "y6wK5a",
+              "type": "ref",
+              "ref": "MAYW7",
+              "name": "Nav",
+              "descendants": {
+                "M3IKbZ": {
+                  "enabled": true
+                },
+                "FZKlq": {
+                  "content": "나의 기준 수정"
+                },
+                "ERrsV": {
+                  "content": "1 / 4"
+                },
+                "q6NKS": {
+                  "enabled": true
+                },
+                "j7njvR": {
+                  "width": 97.5
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "IftFR",
+              "name": "Body",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 22,
+              "padding": [
+                26,
+                24,
+                0,
+                25
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ogx8G",
+                  "name": "Heading",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "l490f",
+                      "name": "Title",
+                      "fill": "$text-primary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "주로 어디로 출근하나요?",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font",
+                      "fontSize": 22,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "HnV9P",
+                      "name": "Subtitle",
+                      "fill": "$text-secondary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "회사 이름이나 가까운 역을 검색해 주세요.",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "id": "dGaFm",
+                  "type": "ref",
+                  "ref": "Bn65I",
+                  "name": "Search",
+                  "width": "fill_container",
+                  "descendants": {
+                    "D0D8jy": {
+                      "content": "강남역"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "ypw5D",
+                  "name": "Tabs",
+                  "gap": 42,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "de88U",
+                      "name": "통합",
+                      "fill": "$primary",
+                      "content": "통합",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "olbS7",
+                      "name": "지하철역",
+                      "fill": "$text-secondary",
+                      "content": "지하철역",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "qj4c0",
+                      "name": "주소",
+                      "fill": "$text-secondary",
+                      "content": "주소",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Q7OpX",
+                  "name": "Results",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "id": "LCKpV",
+                      "type": "ref",
+                      "ref": "b3qrW",
+                      "name": "Result 강남역",
+                      "width": "fill_container",
+                      "descendants": {
+                        "E85gzb": {
+                          "content": "강남역"
+                        },
+                        "Dol4X": {
+                          "content": "2호선, 서울 강남구 역삼동"
+                        }
+                      }
+                    },
+                    {
+                      "id": "Ej4ih",
+                      "type": "ref",
+                      "ref": "b3qrW",
+                      "name": "Result 강남역",
+                      "width": "fill_container",
+                      "descendants": {
+                        "E85gzb": {
+                          "content": "강남역"
+                        },
+                        "Dol4X": {
+                          "content": "신분당선, 서울 강남구 역삼동"
+                        }
+                      }
+                    },
+                    {
+                      "id": "dHEnz",
+                      "type": "ref",
+                      "ref": "b3qrW",
+                      "name": "Result 강남구청역",
+                      "width": "fill_container",
+                      "descendants": {
+                        "E85gzb": {
+                          "content": "강남구청역"
+                        },
+                        "Dol4X": {
+                          "content": "7호선, 서울 강남구 삼성동"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "yX0N2",
+                  "name": "Selected",
+                  "fill": "$primary",
+                  "content": "선택한 위치  강남역 2호선",
+                  "fontFamily": "$font",
+                  "fontSize": 11,
+                  "fontWeight": "700"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "gt1g1",
+              "name": "Footer",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 8,
+              "padding": [
+                12,
+                24,
+                35,
+                25
+              ],
+              "children": [
+                {
+                  "id": "C9fIm",
+                  "type": "ref",
+                  "ref": "p3qPFM",
+                  "name": "Button 이 위치로 다음",
+                  "width": "fill_container",
+                  "descendants": {
+                    "kiQ6y": {
+                      "content": "다음"
+                    }
+                  }
+                },
+                {
+                  "id": "DPhBf",
+                  "type": "ref",
+                  "ref": "rmB88",
+                  "name": "Button 저장하고 나가기",
+                  "width": "fill_container",
+                  "descendants": {
+                    "DSSdf": {
+                      "content": "저장하고 나가기",
+                      "fontWeight": "700",
+                      "fill": "$primary"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "QNoKu",
               "type": "ref",
               "ref": "JWw1x",
               "name": "Home",
