@@ -1,0 +1,103 @@
+
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+
+    outputs:
+      backend: ${{ steps.detect.outputs.backend }}
+      frontend: ${{ steps.detect.outputs.frontend }}
+      frontend-ready: ${{ steps.detect.outputs.frontend-ready }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed files
+        id: detect
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          files=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
+
+          backend=false
+          frontend=false
+          frontend_ready=false
+
+          if echo "$files" | grep -Eq '^(backend/|\.github/workflows/backend-ci\.yml$|\.github/workflows/ci-gate\.yml$|\.editorconfig$|\.gitignore$)'; then
+            backend=true
+          fi
+
+          if echo "$files" | grep -Eq '^(frontend/|\.github/workflows/frontend-ci\.yml$|\.github/workflows/ci-gate\.yml$|\.editorconfig$|\.gitignore$)'; then
+            frontend=true
+          fi
+
+          if [ -f frontend/package.json ] && [ -f frontend/package-lock.json ]; then
+            frontend_ready=true
+          fi
+
+          echo "backend=$backend" >> "$GITHUB_OUTPUT"
+          echo "frontend=$frontend" >> "$GITHUB_OUTPUT"
+          echo "frontend-ready=$frontend_ready" >> "$GITHUB_OUTPUT"
+
+  backend:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    uses: ./.github/workflows/backend-ci.yml
+
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true' && needs.changes.outputs.frontend-ready == 'true'
+    uses: ./.github/workflows/frontend-ci.yml
+
+  gate:
+    name: CI Gate
+    runs-on: ubuntu-latest
+    needs: [changes, backend, frontend]
+    if: always()
+
+    env:
+      CHANGES_RESULT: ${{ needs.changes.result }}
+      BACKEND_REQUIRED: ${{ needs.changes.outputs.backend }}
+      FRONTEND_REQUIRED: ${{ needs.changes.outputs.frontend }}
+      FRONTEND_READY: ${{ needs.changes.outputs.frontend-ready }}
+      BACKEND_RESULT: ${{ needs.backend.result }}
+      FRONTEND_RESULT: ${{ needs.frontend.result }}
+
+    steps:
+      - name: Verify CI results
+        run: |
+          if [ "$CHANGES_RESULT" != "success" ]; then
+            exit 1
+          fi
+
+          if [ "$BACKEND_REQUIRED" = "true" ] && [ "$BACKEND_RESULT" != "success" ]; then
+            exit 1
+          fi
+
+          if [ "$FRONTEND_REQUIRED" = "true" ] && [ "$FRONTEND_READY" = "true" ] && [ "$FRONTEND_RESULT" != "success" ]; then
+            exit 1
+          fi
+
+          if [ "$FRONTEND_REQUIRED" = "true" ] && [ "$FRONTEND_READY" != "true" ]; then
+            if [ -f /dev/null ]; then
+              :
+            fi
+            echo "::warning::Frontend CI is not ready"
+          fi
+
+          echo "CI Gate passed"
