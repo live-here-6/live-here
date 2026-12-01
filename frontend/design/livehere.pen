@@ -6062,9 +6062,13 @@
                       "name": "Tag 저렴 59",
                       "x": 80,
                       "y": 246,
+                      "fill": "$bg",
+                      "stroke": "$primary",
+                      "strokeWidth": 1.5,
                       "descendants": {
                         "iNQEE": {
-                          "content": "저렴 59"
+                          "content": "저렴 59",
+                          "fill": "$primary"
                         }
                       }
                     },
@@ -6251,6 +6255,91 @@
                       "fontFamily": "$font",
                       "fontSize": 12,
                       "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "TDoXy",
+                      "name": "Legend",
+                      "gap": 14,
+                      "padding": [
+                        4,
+                        0,
+                        0,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "KFuoU",
+                          "name": "Legend 신규 계약",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 2,
+                              "id": "XXf0q",
+                              "name": "Swatch",
+                              "fill": "$primary",
+                              "width": 22,
+                              "height": 12,
+                              "stroke": "$primary",
+                              "strokeWidth": 1.5
+                            },
+                            {
+                              "type": "text",
+                              "id": "bQeqQ",
+                              "name": "Label",
+                              "fill": "$text-secondary",
+                              "content": "신규 계약",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "D4aGC",
+                          "name": "Legend 갱신 계약",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 2,
+                              "id": "KrAtO",
+                              "name": "Swatch",
+                              "fill": "$bg",
+                              "width": 22,
+                              "height": 12,
+                              "stroke": "$primary",
+                              "strokeWidth": 1.5
+                            },
+                            {
+                              "type": "text",
+                              "id": "xUslO",
+                              "name": "Label",
+                              "fill": "$text-secondary",
+                              "content": "갱신 계약",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "Afu1O",
+                          "name": "Note",
+                          "fill": "$text-tertiary",
+                          "content": "둘 다 가격 비교에 넣어요",
+                          "fontFamily": "$font",
+                          "fontSize": 11,
+                          "fontWeight": "normal"
+                        }
+                      ]
                     }
                   ]
                 }
