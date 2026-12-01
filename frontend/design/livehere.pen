@@ -1498,7 +1498,7 @@
                   "width": "fill_container",
                   "descendants": {
                     "kiQ6y": {
-                      "content": "내 기준 만들기"
+                      "content": "나의 기준 만들기"
                     }
                   }
                 }
@@ -3238,7 +3238,7 @@
                           "content": "지하철역"
                         },
                         "WsEOj": {
-                          "content": "도보 10분 이내면 충족, 비중 50%"
+                          "content": "도보 10분 이내면 충족, 반영 50%"
                         }
                       }
                     },
@@ -3256,7 +3256,7 @@
                           "content": "마트"
                         },
                         "WsEOj": {
-                          "content": "도보 10분 이내면 충족, 비중 30%"
+                          "content": "도보 10분 이내면 충족, 반영 30%"
                         }
                       }
                     },
@@ -3274,7 +3274,7 @@
                           "content": "공원"
                         },
                         "WsEOj": {
-                          "content": "도보 10분 이내면 충족, 비중 20%"
+                          "content": "도보 10분 이내면 충족, 반영 20%"
                         }
                       }
                     }
@@ -3610,7 +3610,7 @@
                   "width": "fill_container",
                   "descendants": {
                     "kiQ6y": {
-                      "content": "이 기준으로 집 확인"
+                      "content": "이 기준으로 시작하기"
                     }
                   }
                 }
@@ -4737,7 +4737,7 @@
                   "enabled": true
                 },
                 "FZKlq": {
-                  "content": "조건 확인 중"
+                  "content": "살펴보는 중"
                 },
                 "ERrsV": {
                   "enabled": false
@@ -4780,7 +4780,7 @@
                       "fill": "$text-primary",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "집의 조건을 확인하고 있어요",
+                      "content": "집의 조건을 살펴보고 있어요",
                       "lineHeight": 1.5,
                       "fontFamily": "$font",
                       "fontSize": 22,
@@ -4892,7 +4892,7 @@
                           "id": "IHHzz",
                           "name": "Text",
                           "fill": "$text-primary",
-                          "content": "우선순위 시설 확인",
+                          "content": "우선순위 시설 찾기",
                           "fontFamily": "$font",
                           "fontSize": 14,
                           "fontWeight": "normal"
@@ -5121,7 +5121,7 @@
                           "id": "BN2Z3",
                           "name": "Link",
                           "fill": "$primary",
-                          "content": "비중 바꿔 보기 ›",
+                          "content": "중요도 바꿔 보기 ›",
                           "fontFamily": "$font",
                           "fontSize": 10,
                           "fontWeight": "700"
@@ -5202,7 +5202,7 @@
                           "content": "역과 마트가 가까워요"
                         },
                         "k0mbZQ": {
-                          "content": "역 4분, 마트 7분 / 공원 13분은 조금 멀어요"
+                          "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
                           "content": "83",
@@ -5304,7 +5304,7 @@
           "id": "a9mrt",
           "x": 2350,
           "y": 3366,
-          "name": "B3W 비중 바꿔 보기",
+          "name": "B3W 중요도 바꿔 보기",
           "clip": true,
           "width": 390,
           "height": 844,
@@ -5544,7 +5544,7 @@
                           "content": "역과 마트가 가까워요"
                         },
                         "k0mbZQ": {
-                          "content": "역 4분, 마트 7분 / 공원 13분은 조금 멀어요"
+                          "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
                           "content": "83",
@@ -5617,7 +5617,7 @@
                       "id": "F0yD5x",
                       "name": "Title",
                       "fill": "$text-primary",
-                      "content": "비중 바꿔 보기",
+                      "content": "중요도 바꿔 보기",
                       "fontFamily": "$font",
                       "fontSize": 18,
                       "fontWeight": "700"
@@ -5641,7 +5641,7 @@
                   "fill": "$text-secondary",
                   "textGrowth": "fixed-width",
                   "width": "fill_container",
-                  "content": "항목 점수(가격 56, 출퇴근 79, 생활 83)는 그대로 두고 비중만 바꿔 바로 다시 계산해요. 이 결과에만 적용돼요. 나의 기준은 마이페이지에서 바꿀 수 있어요.",
+                  "content": "항목 점수(가격 56, 출퇴근 79, 생활 83)는 그대로 두고 중요도만 바꿔 바로 다시 계산해요. 이 결과에만 적용돼요. 나의 기준은 마이페이지에서 바꿀 수 있어요.",
                   "lineHeight": 1.55,
                   "fontFamily": "$font",
                   "fontSize": 11,
@@ -5774,7 +5774,7 @@
                   "width": "fill_container",
                   "descendants": {
                     "kiQ6y": {
-                      "content": "이 비중으로 보기"
+                      "content": "이 중요도로 보기"
                     }
                   }
                 }
@@ -7295,7 +7295,7 @@
                           "id": "WLq0l",
                           "name": "Link",
                           "fill": "$primary",
-                          "content": "비중 바꿔 보기 ›",
+                          "content": "중요도 바꿔 보기 ›",
                           "fontFamily": "$font",
                           "fontSize": 10,
                           "fontWeight": "700"
@@ -7634,7 +7634,7 @@
                       "fill": "$text-secondary",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "비중을 바꿔 다시 보기 (가격을 낮추면 점수가 달라져요)\n생활 시설 순위 바꾸기\n다른 위치의 집 확인하기",
+                      "content": "중요도를 바꿔 다시 보기 (가격을 낮추면 점수가 달라져요)\n생활 시설 순위 바꾸기\n다른 위치의 집 확인하기",
                       "lineHeight": 1.8,
                       "fontFamily": "$font",
                       "fontSize": 12,
@@ -7691,7 +7691,7 @@
                   "width": "fill_container",
                   "descendants": {
                     "kiQ6y": {
-                      "content": "비중 바꿔 보기"
+                      "content": "중요도 바꿔 보기"
                     }
                   }
                 }
@@ -11379,7 +11379,7 @@
                           "id": "eIyHL",
                           "name": "Link",
                           "fill": "$primary",
-                          "content": "비중 바꿔 보기 ›",
+                          "content": "중요도 바꿔 보기 ›",
                           "fontFamily": "$font",
                           "fontSize": 10,
                           "fontWeight": "700"
@@ -11747,7 +11747,7 @@
                           "id": "TT8HK",
                           "name": "Link",
                           "fill": "$primary",
-                          "content": "비중 바꿔 보기 ›",
+                          "content": "중요도 바꿔 보기 ›",
                           "fontFamily": "$font",
                           "fontSize": 10,
                           "fontWeight": "700"
@@ -11884,7 +11884,7 @@
                           "content": "역과 마트가 가까워요"
                         },
                         "k0mbZQ": {
-                          "content": "역 4분, 마트 7분 / 공원 13분은 조금 멀어요"
+                          "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
                           "content": "83",
@@ -12149,7 +12149,7 @@
                           "id": "Nwydi",
                           "name": "Link",
                           "fill": "$primary",
-                          "content": "비중 바꿔 보기 ›",
+                          "content": "중요도 바꿔 보기 ›",
                           "fontFamily": "$font",
                           "fontSize": 10,
                           "fontWeight": "700"
@@ -12296,7 +12296,7 @@
                           "content": "역과 마트가 가까워요"
                         },
                         "k0mbZQ": {
-                          "content": "역 4분, 마트 7분 / 공원 13분은 조금 멀어요"
+                          "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
                           "content": "83",
@@ -12598,7 +12598,7 @@
                       "fill": "$text-secondary",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "출퇴근과 생활 시설만으로 계산했어요. 비중은 출퇴근 58%, 생활 42%로 다시 맞췄어요.",
+                      "content": "출퇴근과 생활 시설만으로 계산했어요. 중요도는 출퇴근 58%, 생활 42%로 다시 맞췄어요.",
                       "lineHeight": 1.6,
                       "fontFamily": "$font",
                       "fontSize": 12,
@@ -13052,7 +13052,7 @@
                           "id": "xJlX9",
                           "name": "Link",
                           "fill": "$primary",
-                          "content": "비중 바꿔 보기 ›",
+                          "content": "중요도 바꿔 보기 ›",
                           "fontFamily": "$font",
                           "fontSize": 10,
                           "fontWeight": "700"
@@ -13133,7 +13133,7 @@
                           "content": "역과 마트가 가까워요"
                         },
                         "k0mbZQ": {
-                          "content": "역 4분, 마트 7분 / 공원 13분은 조금 멀어요"
+                          "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
                           "fill": "$positive",
@@ -13942,7 +13942,7 @@
                           "id": "J9xfhw",
                           "name": "Link",
                           "fill": "$primary",
-                          "content": "비중 바꿔 보기 ›",
+                          "content": "중요도 바꿔 보기 ›",
                           "fontFamily": "$font",
                           "fontSize": 10,
                           "fontWeight": "700"
@@ -14023,7 +14023,7 @@
                           "content": "역과 마트가 가까워요"
                         },
                         "k0mbZQ": {
-                          "content": "역 4분, 마트 7분 / 공원 13분은 조금 멀어요"
+                          "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
                           "fill": "$positive",
@@ -14790,7 +14790,7 @@
                           "id": "wuvNn",
                           "name": "Link",
                           "fill": "$primary",
-                          "content": "비중 바꿔 보기 ›",
+                          "content": "중요도 바꿔 보기 ›",
                           "fontFamily": "$font",
                           "fontSize": 10,
                           "fontWeight": "700"
@@ -14871,7 +14871,7 @@
                           "content": "역과 마트가 가까워요"
                         },
                         "k0mbZQ": {
-                          "content": "역 4분, 마트 7분 / 공원 13분은 조금 멀어요"
+                          "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
                           "fill": "$positive",
@@ -16112,7 +16112,7 @@
                           "id": "ssLbW",
                           "name": "Link",
                           "fill": "$primary",
-                          "content": "비중 바꿔 보기 ›",
+                          "content": "중요도 바꿔 보기 ›",
                           "fontFamily": "$font",
                           "fontSize": 10,
                           "fontWeight": "700"
@@ -16193,7 +16193,7 @@
                           "content": "역과 마트가 가까워요"
                         },
                         "k0mbZQ": {
-                          "content": "역 4분, 마트 7분 / 공원 13분은 조금 멀어요"
+                          "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
                           "fill": "$positive",
@@ -16357,7 +16357,7 @@
                   "fill": "$text-secondary",
                   "textGrowth": "fixed-width",
                   "width": "fill_container",
-                  "content": "세 점수를 내가 정한 비중대로 합쳐요. 비중을 바꾸면 결과도 바로 바뀌어요.",
+                  "content": "세 점수를 내가 정한 중요도대로 합쳐요. 중요도를 바꾸면 결과도 바로 바뀌어요.",
                   "lineHeight": 1.55,
                   "fontFamily": "$font",
                   "fontSize": 13,
@@ -16612,7 +16612,7 @@
                   "width": "fill_container",
                   "descendants": {
                     "kiQ6y": {
-                      "content": "비중 바꿔 보기"
+                      "content": "중요도 바꿔 보기"
                     }
                   }
                 }
@@ -16856,7 +16856,7 @@
                           "id": "PxWpB",
                           "name": "Link",
                           "fill": "$primary",
-                          "content": "비중 바꿔 보기 ›",
+                          "content": "중요도 바꿔 보기 ›",
                           "fontFamily": "$font",
                           "fontSize": 10,
                           "fontWeight": "700"
@@ -16937,7 +16937,7 @@
                           "content": "역과 마트가 가까워요"
                         },
                         "k0mbZQ": {
-                          "content": "역 4분, 마트 7분 / 공원 13분은 조금 멀어요"
+                          "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
                           "fill": "$positive",
@@ -17095,7 +17095,7 @@
                       "id": "pac3F",
                       "name": "Title",
                       "fill": "$text-primary",
-                      "content": "저장한 집 23개",
+                      "content": "저장한 집",
                       "fontFamily": "$font",
                       "fontSize": 14,
                       "fontWeight": "700"
@@ -18800,7 +18800,7 @@
                       "id": "poFoN",
                       "name": "Note",
                       "fill": "$text-tertiary",
-                      "content": "탈퇴하면 내 기준과 저장한 기록이 바로 모두 지워져요.",
+                      "content": "탈퇴하면 내 기준과 저장한 집이 바로 모두 지워져요.",
                       "fontFamily": "$font",
                       "fontSize": 11,
                       "fontWeight": "normal"
@@ -21265,7 +21265,7 @@
                       "id": "LnXo3",
                       "name": "Note",
                       "fill": "$text-tertiary",
-                      "content": "탈퇴하면 내 기준과 저장한 기록이 바로 모두 지워져요.",
+                      "content": "탈퇴하면 내 기준과 저장한 집이 바로 모두 지워져요.",
                       "fontFamily": "$font",
                       "fontSize": 11,
                       "fontWeight": "normal"
@@ -21330,7 +21330,7 @@
                   "fill": "$text-secondary",
                   "textGrowth": "fixed-width",
                   "width": "fill_container",
-                  "content": "다시 로그인하면 내 기준과 저장한 기록을 그대로 볼 수 있어요.",
+                  "content": "다시 로그인하면 내 기준과 저장한 집을 그대로 볼 수 있어요.",
                   "lineHeight": 1.5,
                   "fontFamily": "$font",
                   "fontSize": 13,
@@ -22449,7 +22449,7 @@
                       "id": "T8iYe",
                       "name": "Note",
                       "fill": "$text-tertiary",
-                      "content": "탈퇴하면 내 기준과 저장한 기록이 바로 모두 지워져요.",
+                      "content": "탈퇴하면 내 기준과 저장한 집이 바로 모두 지워져요.",
                       "fontFamily": "$font",
                       "fontSize": 11,
                       "fontWeight": "normal"
@@ -22514,7 +22514,7 @@
                   "fill": "$text-secondary",
                   "textGrowth": "fixed-width",
                   "width": "fill_container",
-                  "content": "내 기준과 저장한 집 기록 23개가 바로 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요.",
+                  "content": "내 기준과 저장한 집 23개가 바로 모두 지워져요. 지운 뒤에는 되돌릴 수 없어요.",
                   "lineHeight": 1.5,
                   "fontFamily": "$font",
                   "fontSize": 13,
@@ -22821,7 +22821,7 @@
                           "id": "fL4RK",
                           "name": "Link",
                           "fill": "$primary",
-                          "content": "비중 바꿔 보기 ›",
+                          "content": "중요도 바꿔 보기 ›",
                           "fontFamily": "$font",
                           "fontSize": 10,
                           "fontWeight": "700"
@@ -22902,7 +22902,7 @@
                           "content": "역과 마트가 가까워요"
                         },
                         "k0mbZQ": {
-                          "content": "역 4분, 마트 7분 / 공원 13분은 조금 멀어요"
+                          "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
                           "fill": "$positive",
@@ -23291,7 +23291,7 @@
                           "id": "D6KUl",
                           "name": "Link",
                           "fill": "$primary",
-                          "content": "비중 바꿔 보기 ›",
+                          "content": "중요도 바꿔 보기 ›",
                           "fontFamily": "$font",
                           "fontSize": 10,
                           "fontWeight": "700"
@@ -23372,7 +23372,7 @@
                           "content": "역과 마트가 가까워요"
                         },
                         "k0mbZQ": {
-                          "content": "역 4분, 마트 7분 / 공원 13분은 조금 멀어요"
+                          "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
                           "fill": "$positive",
@@ -23709,7 +23709,7 @@
                           "id": "uRHSo",
                           "name": "Link",
                           "fill": "$primary",
-                          "content": "비중 바꿔 보기 ›",
+                          "content": "중요도 바꿔 보기 ›",
                           "fontFamily": "$font",
                           "fontSize": 10,
                           "fontWeight": "700"
@@ -23790,7 +23790,7 @@
                           "content": "역과 마트가 가까워요"
                         },
                         "k0mbZQ": {
-                          "content": "역 4분, 마트 7분 / 공원 13분은 조금 멀어요"
+                          "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
                           "fill": "$positive",
@@ -24987,7 +24987,7 @@
                       "fill": "$text-secondary",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "바꾼 기준은 다음 확인부터 적용돼요. 저장한 기록은 그대로예요.",
+                      "content": "바꾼 기준은 다음 확인부터 적용돼요. 저장한 집은 그대로예요.",
                       "lineHeight": 1.5,
                       "fontFamily": "$font",
                       "fontSize": 12,
@@ -28294,7 +28294,7 @@
                   "width": "fill_container",
                   "descendants": {
                     "kiQ6y": {
-                      "content": "이 기준으로 집 확인"
+                      "content": "이 기준으로 시작하기"
                     }
                   }
                 }
@@ -28508,7 +28508,7 @@
                           "id": "yvPxb",
                           "name": "Link",
                           "fill": "$primary",
-                          "content": "비중 바꿔 보기 ›",
+                          "content": "중요도 바꿔 보기 ›",
                           "fontFamily": "$font",
                           "fontSize": 10,
                           "fontWeight": "700"
@@ -28589,7 +28589,7 @@
                           "content": "역과 마트가 가까워요"
                         },
                         "k0mbZQ": {
-                          "content": "역 4분, 마트 7분 / 공원 13분은 조금 멀어요"
+                          "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
                           "fill": "$positive",
@@ -29531,7 +29531,7 @@
                           "content": "지하철역"
                         },
                         "WsEOj": {
-                          "content": "도보 10분 이내면 충족, 비중 50%"
+                          "content": "도보 10분 이내면 충족, 반영 50%"
                         }
                       }
                     },
@@ -29549,7 +29549,7 @@
                           "content": "마트"
                         },
                         "WsEOj": {
-                          "content": "도보 10분 이내면 충족, 비중 30%"
+                          "content": "도보 10분 이내면 충족, 반영 30%"
                         }
                       }
                     },
@@ -29567,7 +29567,7 @@
                           "content": "공원"
                         },
                         "WsEOj": {
-                          "content": "도보 10분 이내면 충족, 비중 20%"
+                          "content": "도보 10분 이내면 충족, 반영 20%"
                         }
                       }
                     }
@@ -30141,7 +30141,7 @@
                       "id": "OxmTe",
                       "name": "Note",
                       "fill": "$text-tertiary",
-                      "content": "탈퇴하면 내 기준과 저장한 기록이 바로 모두 지워져요.",
+                      "content": "탈퇴하면 내 기준과 저장한 집이 바로 모두 지워져요.",
                       "fontFamily": "$font",
                       "fontSize": 11,
                       "fontWeight": "normal"
@@ -30358,7 +30358,7 @@
                           "id": "Gwh7B",
                           "name": "Link",
                           "fill": "$primary",
-                          "content": "비중 바꿔 보기 ›",
+                          "content": "중요도 바꿔 보기 ›",
                           "fontFamily": "$font",
                           "fontSize": 10,
                           "fontWeight": "700"
@@ -30439,7 +30439,7 @@
                           "content": "역과 마트가 가까워요"
                         },
                         "k0mbZQ": {
-                          "content": "역 4분, 마트 7분 / 공원 13분은 조금 멀어요"
+                          "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
                           "fill": "$positive",
