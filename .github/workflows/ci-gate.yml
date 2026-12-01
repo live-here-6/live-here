@@ -1,0 +1,121 @@
+
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    outputs:
+      backend: ${{ steps.detect.outputs.backend }}
+      frontend: ${{ steps.detect.outputs.frontend }}
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed files
+        id: detect
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Write first so a failed git command cannot become a successful skip.
+          git diff --name-only --no-renames -z "$BASE_SHA...$HEAD_SHA" > "$RUNNER_TEMP/ci-changed-files"
+
+          backend=false
+          frontend=false
+          frontend_initialized=false
+
+          while IFS= read -r -d '' file; do
+            case "$file" in
+              frontend/design/*|docs/*|*/docs/*|*.md|*.mdx|*.rst) ;;
+              backend/*|.github/workflows/backend-ci.yml) backend=true ;;
+              frontend/*|.github/workflows/frontend-ci.yml) frontend=true ;;
+              .github/workflows/ci-gate.yml|.github/actions/*|.github/scripts/*|.editorconfig|.gitignore|.gitattributes)
+                backend=true
+                frontend=true
+                ;;
+            esac
+          done < "$RUNNER_TEMP/ci-changed-files"
+
+          # Check both revisions: deleting project files must not disable CI.
+          # Only design/docs/placeholders means that React has not been set up.
+          git ls-tree -r --name-only -z "$BASE_SHA" -- frontend > "$RUNNER_TEMP/ci-frontend-files"
+          git ls-files -z -- frontend >> "$RUNNER_TEMP/ci-frontend-files"
+          while IFS= read -r -d '' file; do
+            case "$file" in
+              frontend/design/*|frontend/docs/*|*.md|*.mdx|*.rst|*/.gitkeep) ;;
+              *) frontend_initialized=true ;;
+            esac
+          done < "$RUNNER_TEMP/ci-frontend-files"
+
+          if [ "$frontend" = "true" ] && [ "$frontend_initialized" = "false" ]; then
+            echo "::notice::Frontend CI deferred: only design/docs exist; add the React project with package.json, package-lock.json and a build script to enable it."
+            frontend=false
+          fi
+
+          echo "backend=$backend" >> "$GITHUB_OUTPUT"
+          echo "frontend=$frontend" >> "$GITHUB_OUTPUT"
+
+  backend:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    uses: ./.github/workflows/backend-ci.yml
+
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    uses: ./.github/workflows/frontend-ci.yml
+
+  gate:
+    name: CI Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [changes, backend, frontend]
+    if: always()
+
+    env:
+      CHANGES_RESULT: ${{ needs.changes.result }}
+      BACKEND_REQUIRED: ${{ needs.changes.outputs.backend }}
+      FRONTEND_REQUIRED: ${{ needs.changes.outputs.frontend }}
+      BACKEND_RESULT: ${{ needs.backend.result }}
+      FRONTEND_RESULT: ${{ needs.frontend.result }}
+
+    steps:
+      - name: Verify CI results
+        shell: bash
+        run: |
+          if [ "$CHANGES_RESULT" != "success" ]; then
+            echo "::error::Change detection did not succeed: $CHANGES_RESULT"
+            exit 1
+          fi
+
+          verify_result() {
+            local part="$1" required="$2" result="$3"
+            case "$required:$result" in
+              true:success|false:skipped) ;;
+              *)
+                echo "::error::$part CI: required=$required, result=$result"
+                return 1
+                ;;
+            esac
+          }
+
+          verify_result Backend "$BACKEND_REQUIRED" "$BACKEND_RESULT"
+          verify_result Frontend "$FRONTEND_REQUIRED" "$FRONTEND_RESULT"
+
+          echo "CI Gate passed"
