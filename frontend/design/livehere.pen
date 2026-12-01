@@ -4906,7 +4906,7 @@
                   "id": "v8fde",
                   "name": "Note",
                   "fill": "$text-tertiary",
-                  "content": "입력한 조건은 그대로 보관하고 있어요.",
+                  "content": "입력한 조건은 그대로 보관하고 있어요. 뒤로 가면 확인을 멈추고 입력 화면으로 돌아가요.",
                   "fontFamily": "$font",
                   "fontSize": 10,
                   "fontWeight": "normal"
@@ -18565,7 +18565,7 @@
                           "name": "Chevron",
                           "width": 14,
                           "height": 14,
-                          "icon": "chevron-right",
+                          "icon": "external-link",
                           "library": "lucide",
                           "fill": "$text-tertiary"
                         }
@@ -18601,7 +18601,7 @@
                           "name": "Chevron",
                           "width": 14,
                           "height": 14,
-                          "icon": "chevron-right",
+                          "icon": "external-link",
                           "library": "lucide",
                           "fill": "$text-tertiary"
                         }
@@ -18637,7 +18637,7 @@
                           "name": "Chevron",
                           "width": 14,
                           "height": 14,
-                          "icon": "chevron-right",
+                          "icon": "external-link",
                           "library": "lucide",
                           "fill": "$text-tertiary"
                         }
@@ -18673,7 +18673,7 @@
                           "name": "Chevron",
                           "width": 14,
                           "height": 14,
-                          "icon": "chevron-right",
+                          "icon": "external-link",
                           "library": "lucide",
                           "fill": "$text-tertiary"
                         }
@@ -21030,7 +21030,7 @@
                           "name": "Chevron",
                           "width": 14,
                           "height": 14,
-                          "icon": "chevron-right",
+                          "icon": "external-link",
                           "library": "lucide",
                           "fill": "$text-tertiary"
                         }
@@ -21066,7 +21066,7 @@
                           "name": "Chevron",
                           "width": 14,
                           "height": 14,
-                          "icon": "chevron-right",
+                          "icon": "external-link",
                           "library": "lucide",
                           "fill": "$text-tertiary"
                         }
@@ -21102,7 +21102,7 @@
                           "name": "Chevron",
                           "width": 14,
                           "height": 14,
-                          "icon": "chevron-right",
+                          "icon": "external-link",
                           "library": "lucide",
                           "fill": "$text-tertiary"
                         }
@@ -21138,7 +21138,7 @@
                           "name": "Chevron",
                           "width": 14,
                           "height": 14,
-                          "icon": "chevron-right",
+                          "icon": "external-link",
                           "library": "lucide",
                           "fill": "$text-tertiary"
                         }
@@ -22214,7 +22214,7 @@
                           "name": "Chevron",
                           "width": 14,
                           "height": 14,
-                          "icon": "chevron-right",
+                          "icon": "external-link",
                           "library": "lucide",
                           "fill": "$text-tertiary"
                         }
@@ -22250,7 +22250,7 @@
                           "name": "Chevron",
                           "width": 14,
                           "height": 14,
-                          "icon": "chevron-right",
+                          "icon": "external-link",
                           "library": "lucide",
                           "fill": "$text-tertiary"
                         }
@@ -22286,7 +22286,7 @@
                           "name": "Chevron",
                           "width": 14,
                           "height": 14,
-                          "icon": "chevron-right",
+                          "icon": "external-link",
                           "library": "lucide",
                           "fill": "$text-tertiary"
                         }
@@ -22322,7 +22322,7 @@
                           "name": "Chevron",
                           "width": 14,
                           "height": 14,
-                          "icon": "chevron-right",
+                          "icon": "external-link",
                           "library": "lucide",
                           "fill": "$text-tertiary"
                         }
@@ -23507,6 +23507,16 @@
                   "fontFamily": "$font",
                   "fontSize": 13,
                   "fontWeight": "500"
+                },
+                {
+                  "type": "text",
+                  "id": "g6JmFw",
+                  "name": "Action",
+                  "fill": "$primary",
+                  "content": "보기",
+                  "fontFamily": "$font",
+                  "fontSize": 13,
+                  "fontWeight": "700"
                 }
               ]
             }
@@ -26226,7 +26236,7 @@
                   "id": "LnTjC",
                   "name": "Note",
                   "fill": "$text-tertiary",
-                  "content": "보통 10초 안에 끝나요. 지금 결과는 그대로 남아 있어요.",
+                  "content": "보통 10초 안에 끝나요. 뒤로 가면 비교를 멈추고 확인 결과로 돌아가요.",
                   "fontFamily": "$font",
                   "fontSize": 10,
                   "fontWeight": "normal"
@@ -29906,7 +29916,7 @@
                           "name": "Chevron",
                           "width": 14,
                           "height": 14,
-                          "icon": "chevron-right",
+                          "icon": "external-link",
                           "library": "lucide",
                           "fill": "$text-tertiary"
                         }
@@ -29942,7 +29952,7 @@
                           "name": "Chevron",
                           "width": 14,
                           "height": 14,
-                          "icon": "chevron-right",
+                          "icon": "external-link",
                           "library": "lucide",
                           "fill": "$text-tertiary"
                         }
@@ -29978,7 +29988,7 @@
                           "name": "Chevron",
                           "width": 14,
                           "height": 14,
-                          "icon": "chevron-right",
+                          "icon": "external-link",
                           "library": "lucide",
                           "fill": "$text-tertiary"
                         }
@@ -30014,7 +30024,7 @@
                           "name": "Chevron",
                           "width": 14,
                           "height": 14,
-                          "icon": "chevron-right",
+                          "icon": "external-link",
                           "library": "lucide",
                           "fill": "$text-tertiary"
                         }
@@ -31112,6 +31122,264 @@
                       "fontWeight": "700"
                     }
                   ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "mwtOT",
+          "x": 9870,
+          "y": 4470,
+          "name": "S0W 탈퇴 완료",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$bg",
+          "cornerRadius": 24,
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "fXZNf",
+              "type": "ref",
+              "ref": "xORhK",
+              "name": "Status"
+            },
+            {
+              "type": "frame",
+              "id": "y4rOU3",
+              "name": "Body",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 18,
+              "padding": [
+                0,
+                32
+              ],
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "AOrSI",
+                  "name": "Logo",
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "w6RKQ",
+                      "name": "Logo Mark",
+                      "width": 54,
+                      "height": 47,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "Ejiq9",
+                          "x": 0,
+                          "y": 0,
+                          "name": "House",
+                          "geometry": "M33 46h-20a4 4 0 0 1-4-4v-19.5l18-15.5 15.5 13",
+                          "viewBox": [
+                            0,
+                            0,
+                            60,
+                            52
+                          ],
+                          "width": 54,
+                          "height": 47,
+                          "stroke": "$text-primary",
+                          "strokeWidth": 6,
+                          "strokeLinejoin": "round",
+                          "strokeLinecap": "round"
+                        },
+                        {
+                          "type": "path",
+                          "id": "RKiwQ",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Check",
+                          "geometry": "M20 30.5l9 9 22-23.5",
+                          "viewBox": [
+                            0,
+                            0,
+                            60,
+                            52
+                          ],
+                          "width": 54,
+                          "height": 47,
+                          "stroke": "$primary",
+                          "strokeWidth": 7,
+                          "strokeLinejoin": "round",
+                          "strokeLinecap": "round"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "LE1S3",
+                      "name": "Wordmark",
+                      "fill": "$text-primary",
+                      "content": "여기살각",
+                      "fontFamily": "$font",
+                      "fontSize": 36,
+                      "fontWeight": "800"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "U5Mb4g",
+                  "name": "Tagline",
+                  "fill": "$text-secondary",
+                  "content": "어느 앱에서 찾았든,\n계약 전에 30초 확인",
+                  "lineHeight": 1.6,
+                  "textAlign": "center",
+                  "fontFamily": "$font",
+                  "fontSize": 15,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "y4vmI",
+              "name": "Footer",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 10,
+              "padding": [
+                12,
+                24,
+                35,
+                24
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "d42yOb",
+                  "name": "Button Kakao",
+                  "width": "fill_container",
+                  "height": 52,
+                  "fill": "#FEE500",
+                  "cornerRadius": 8,
+                  "gap": 8,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "UFlXO",
+                      "name": "Icon",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "message-circle",
+                      "library": "lucide",
+                      "fill": "#191919"
+                    },
+                    {
+                      "type": "text",
+                      "id": "xxpwh",
+                      "name": "Label",
+                      "fill": "#191919",
+                      "content": "카카오로 시작하기",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "aB4tt",
+                  "name": "Button Google",
+                  "width": "fill_container",
+                  "height": 52,
+                  "fill": "$bg",
+                  "cornerRadius": 8,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "gap": 8,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "BbEzS",
+                      "name": "Mark",
+                      "fill": "#4285F4",
+                      "content": "G",
+                      "fontFamily": "Roboto",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "G6gUgD",
+                      "name": "Label",
+                      "fill": "$text-primary",
+                      "content": "Google로 시작하기",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "RlNK8",
+              "type": "ref",
+              "ref": "JWw1x",
+              "name": "Home",
+              "x": 136,
+              "y": 828,
+              "layoutPosition": "absolute"
+            },
+            {
+              "type": "frame",
+              "id": "uAW3x",
+              "layoutPosition": "absolute",
+              "x": 20,
+              "y": 620,
+              "name": "Toast",
+              "width": 350,
+              "fill": "$text-primary",
+              "cornerRadius": 10,
+              "gap": 8,
+              "padding": [
+                12,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "PWc78",
+                  "name": "Icon",
+                  "width": 16,
+                  "height": 16,
+                  "icon": "circle-check",
+                  "library": "lucide",
+                  "fill": "$primary"
+                },
+                {
+                  "type": "text",
+                  "id": "g59WuD",
+                  "name": "Text",
+                  "fill": "#FFFFFF",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "탈퇴했어요. 나의 기준과 저장한 집을 모두 지웠어요.",
+                  "lineHeight": 1.4,
+                  "fontFamily": "$font",
+                  "fontSize": 13,
+                  "fontWeight": "500"
                 }
               ]
             }
