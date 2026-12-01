@@ -16706,7 +16706,7 @@
                       "id": "pac3F",
                       "name": "Title",
                       "fill": "$text-primary",
-                      "content": "저장한 집 6개",
+                      "content": "저장한 집 23개",
                       "fontFamily": "$font",
                       "fontSize": 14,
                       "fontWeight": "700"
@@ -16716,7 +16716,7 @@
                       "id": "Yz3Cu",
                       "name": "Limit",
                       "fill": "$text-tertiary",
-                      "content": "최대 100개",
+                      "content": "23 / 100",
                       "fontFamily": "$font",
                       "fontSize": 12,
                       "fontWeight": "normal"
@@ -17299,6 +17299,41 @@
                           ]
                         }
                       ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "z2J7yQ",
+                  "name": "Load More",
+                  "width": "fill_container",
+                  "height": 44,
+                  "cornerRadius": 8,
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "gap": 4,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "L94vV",
+                      "name": "Label",
+                      "fill": "$text-secondary",
+                      "content": "10개 더 보기",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "q7StY",
+                      "name": "Icon",
+                      "width": 14,
+                      "height": 14,
+                      "icon": "chevron-down",
+                      "library": "lucide",
+                      "fill": "$text-secondary"
                     }
                   ]
                 },
@@ -23079,6 +23114,838 @@
             },
             {
               "id": "L2BuGA",
+              "type": "ref",
+              "ref": "JWw1x",
+              "name": "Home",
+              "x": 136,
+              "y": 828,
+              "layoutPosition": "absolute"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "k3wMDZ",
+          "x": 7050,
+          "y": 4470,
+          "name": "H2S 선택 삭제",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$bg",
+          "cornerRadius": 24,
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "rPZF1",
+              "type": "ref",
+              "ref": "xORhK",
+              "name": "Status"
+            },
+            {
+              "id": "KVzvr",
+              "type": "ref",
+              "ref": "MAYW7",
+              "name": "Nav",
+              "descendants": {
+                "M3IKbZ": {
+                  "enabled": false
+                },
+                "FZKlq": {
+                  "content": "2개 선택"
+                },
+                "ERrsV": {
+                  "enabled": true,
+                  "x": 354,
+                  "fill": "$text-secondary",
+                  "content": "취소",
+                  "fontWeight": "700"
+                },
+                "q6NKS": {
+                  "enabled": false
+                },
+                "j7njvR": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "qt698",
+              "name": "Body",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 4,
+              "padding": [
+                8,
+                20,
+                0,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "r77BOr",
+                  "name": "Count",
+                  "width": "fill_container",
+                  "padding": [
+                    0,
+                    0,
+                    4,
+                    0
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "swa8V",
+                      "name": "Title",
+                      "fill": "$text-primary",
+                      "content": "지울 기록을 골라 주세요",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "z7uYI",
+                      "name": "Limit",
+                      "fill": "$text-tertiary",
+                      "content": "전체 선택",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "j4xkU",
+                  "name": "List",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "vMypv",
+                      "name": "Item 신림동 오피스텔 22㎡",
+                      "width": "fill_container",
+                      "stroke": "$border",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "gap": 12,
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "hEOFZ",
+                          "name": "Checkbox",
+                          "width": 20,
+                          "height": 20,
+                          "fill": "$bg",
+                          "cornerRadius": 6,
+                          "stroke": "$border",
+                          "strokeWidth": 1.5,
+                          "justifyContent": "center",
+                          "alignItems": "center"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "aZ2f7",
+                          "name": "Info",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Qvthz",
+                              "name": "Name",
+                              "fill": "$text-primary",
+                              "content": "신림동 오피스텔 22㎡",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "dzuaW",
+                              "name": "Meta",
+                              "fill": "$text-tertiary",
+                              "content": "보증금 1,000 · 월세 55 · 오늘",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "sJSE1",
+                          "name": "Result",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "UeT79",
+                              "name": "Verdict",
+                              "gap": 5,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "mhlda",
+                                  "name": "Dot",
+                                  "fill": "$positive",
+                                  "width": 7,
+                                  "height": 7
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "m0GOm0",
+                                  "name": "Label",
+                                  "fill": "$positive",
+                                  "content": "살각",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "QvCAJ",
+                              "name": "Score",
+                              "fill": "$text-primary",
+                              "content": "84점",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "AmwrY",
+                      "name": "Item 봉천동 빌라 24㎡",
+                      "width": "fill_container",
+                      "fill": "$mint-50",
+                      "stroke": "$border",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "gap": 12,
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "VZbES",
+                          "name": "Checkbox",
+                          "width": 20,
+                          "height": 20,
+                          "fill": "$primary",
+                          "cornerRadius": 6,
+                          "stroke": "$primary",
+                          "strokeWidth": 1.5,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "GjzCa",
+                              "name": "Icon",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "check",
+                              "library": "lucide",
+                              "fill": "#FFFFFF"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "kLtS1",
+                          "name": "Info",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "wflF9",
+                              "name": "Name",
+                              "fill": "$text-primary",
+                              "content": "봉천동 빌라 24㎡",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "C3jZ2",
+                              "name": "Meta",
+                              "fill": "$text-tertiary",
+                              "content": "보증금 500 · 월세 65 · 3일 전",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "U1tEV",
+                          "name": "Result",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "um7fl",
+                              "name": "Verdict",
+                              "gap": 5,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "f2gW1r",
+                                  "name": "Dot",
+                                  "fill": "$caution-dot",
+                                  "width": 7,
+                                  "height": 7
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "GNKYG",
+                                  "name": "Label",
+                                  "fill": "$caution-text",
+                                  "content": "고민각",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "B8DzWv",
+                              "name": "Score",
+                              "fill": "$text-primary",
+                              "content": "71점",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "N1a7w1",
+                      "name": "Item 서원동 원룸 18㎡",
+                      "width": "fill_container",
+                      "stroke": "$border",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "gap": 12,
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "npY4Z",
+                          "name": "Checkbox",
+                          "width": 20,
+                          "height": 20,
+                          "fill": "$bg",
+                          "cornerRadius": 6,
+                          "stroke": "$border",
+                          "strokeWidth": 1.5,
+                          "justifyContent": "center",
+                          "alignItems": "center"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "R18r6",
+                          "name": "Info",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ZTj5d",
+                              "name": "Name",
+                              "fill": "$text-primary",
+                              "content": "서원동 원룸 18㎡",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "iAjzE",
+                              "name": "Meta",
+                              "fill": "$text-tertiary",
+                              "content": "보증금 300 · 월세 50 · 1주 전",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "mXtto",
+                          "name": "Result",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "FqnYH",
+                              "name": "Verdict",
+                              "gap": 5,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "OyCFv",
+                                  "name": "Dot",
+                                  "fill": "$negative",
+                                  "width": 7,
+                                  "height": 7
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "juQ9y",
+                                  "name": "Label",
+                                  "fill": "$negative",
+                                  "content": "패스각",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "b103L",
+                              "name": "Score",
+                              "fill": "$text-primary",
+                              "content": "52점",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Rt43Y",
+                      "name": "Item 낙성대동 빌라 26㎡",
+                      "width": "fill_container",
+                      "stroke": "$border",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "gap": 12,
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "XGrg9",
+                          "name": "Checkbox",
+                          "width": 20,
+                          "height": 20,
+                          "fill": "$bg",
+                          "cornerRadius": 6,
+                          "stroke": "$border",
+                          "strokeWidth": 1.5,
+                          "justifyContent": "center",
+                          "alignItems": "center"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "DatcH",
+                          "name": "Info",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "haFkN",
+                              "name": "Name",
+                              "fill": "$text-primary",
+                              "content": "낙성대동 빌라 26㎡",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "pl3mH",
+                              "name": "Meta",
+                              "fill": "$text-tertiary",
+                              "content": "보증금 1,000 · 월세 58 · 2주 전",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "akGaM",
+                          "name": "Result",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "tPpXQ",
+                              "name": "Verdict",
+                              "gap": 5,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "xBkCJ",
+                                  "name": "Dot",
+                                  "fill": "$caution-dot",
+                                  "width": 7,
+                                  "height": 7
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "MavWB",
+                                  "name": "Label",
+                                  "fill": "$caution-text",
+                                  "content": "고민각",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "ZCZdc",
+                              "name": "Score",
+                              "fill": "$text-primary",
+                              "content": "66점",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "JIVTp",
+                      "name": "Item 청룡동 오피스텔 20㎡",
+                      "width": "fill_container",
+                      "stroke": "$border",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "gap": 12,
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "IL4Ze",
+                          "name": "Checkbox",
+                          "width": 20,
+                          "height": 20,
+                          "fill": "$bg",
+                          "cornerRadius": 6,
+                          "stroke": "$border",
+                          "strokeWidth": 1.5,
+                          "justifyContent": "center",
+                          "alignItems": "center"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "W3Ws2y",
+                          "name": "Info",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "wlA42",
+                              "name": "Name",
+                              "fill": "$text-primary",
+                              "content": "청룡동 오피스텔 20㎡",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "g12qi",
+                              "name": "Meta",
+                              "fill": "$text-tertiary",
+                              "content": "보증금 2,000 · 월세 48 · 1달 전",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ivIKp",
+                          "name": "Result",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "ejsvY",
+                              "name": "Verdict",
+                              "gap": 5,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "CdSBX",
+                                  "name": "Dot",
+                                  "fill": "$positive",
+                                  "width": 7,
+                                  "height": 7
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "YvCZJ",
+                                  "name": "Label",
+                                  "fill": "$positive",
+                                  "content": "살각",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "M8ZRAt",
+                              "name": "Score",
+                              "fill": "$text-primary",
+                              "content": "81점",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "rtbfi",
+                      "name": "Item 봉천동 빌라 24㎡",
+                      "width": "fill_container",
+                      "fill": "$mint-50",
+                      "stroke": "$border",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "gap": 12,
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "xjCnm",
+                          "name": "Checkbox",
+                          "width": 20,
+                          "height": 20,
+                          "fill": "$primary",
+                          "cornerRadius": 6,
+                          "stroke": "$primary",
+                          "strokeWidth": 1.5,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "yqT8S",
+                              "name": "Icon",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "check",
+                              "library": "lucide",
+                              "fill": "#FFFFFF"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "MFWD1",
+                          "name": "Info",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "iLjWx",
+                              "name": "Name",
+                              "fill": "$text-primary",
+                              "content": "봉천동 빌라 24㎡",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "fUQFC",
+                              "name": "Meta",
+                              "fill": "$text-tertiary",
+                              "content": "보증금 500 · 월세 70 · 3달 전",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "nTWLT",
+                          "name": "Result",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "NvuCz",
+                              "name": "Verdict",
+                              "gap": 5,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "PyDmx",
+                                  "name": "Dot",
+                                  "fill": "$negative",
+                                  "width": 7,
+                                  "height": 7
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "I0z5ED",
+                                  "name": "Label",
+                                  "fill": "$negative",
+                                  "content": "패스각",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "wfbQ7",
+                              "name": "Score",
+                              "fill": "$text-primary",
+                              "content": "55점",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "CnBJJ",
+              "name": "Footer",
+              "width": "fill_container",
+              "padding": [
+                12,
+                24,
+                35,
+                25
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "A7jHy1",
+                  "name": "Button 2개 지우기",
+                  "width": "fill_container",
+                  "height": 52,
+                  "fill": "$negative",
+                  "cornerRadius": 8,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Q3MBQ",
+                      "name": "Label",
+                      "fill": "#FFFFFF",
+                      "content": "2개 지우기",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "700"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "Y8JYS",
               "type": "ref",
               "ref": "JWw1x",
               "name": "Home",
