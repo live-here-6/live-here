@@ -1172,7 +1172,7 @@
                       "fill": "$text-secondary",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "먼저 내 기준을 만들어요.\n같은 집도 기준에 따라 판정이 달라져요.",
+                      "content": "먼저 나만의 기준을 만들어요.\n같은 집도 기준에 따라 판정이 달라져요.",
                       "lineHeight": 1.6,
                       "fontFamily": "$font",
                       "fontSize": 14,
