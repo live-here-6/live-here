@@ -1961,7 +1961,7 @@
                                   "id": "N19CEU",
                                   "name": "Name",
                                   "fill": "$text-primary",
-                                  "content": "서원동 원룸 18㎡",
+                                  "content": "서원동 빌라 18㎡",
                                   "fontFamily": "$font",
                                   "fontSize": 15,
                                   "fontWeight": "600"
@@ -16949,7 +16949,7 @@
                               "id": "x2nxY",
                               "name": "Name",
                               "fill": "$text-primary",
-                              "content": "서원동 원룸 18㎡",
+                              "content": "서원동 빌라 18㎡",
                               "fontFamily": "$font",
                               "fontSize": 15,
                               "fontWeight": "600"
@@ -23500,7 +23500,7 @@
                               "id": "ZTj5d",
                               "name": "Name",
                               "fill": "$text-primary",
-                              "content": "서원동 원룸 18㎡",
+                              "content": "서원동 빌라 18㎡",
                               "fontFamily": "$font",
                               "fontSize": 15,
                               "fontWeight": "600"
