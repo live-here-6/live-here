@@ -485,14 +485,27 @@
                   "alignItems": "center",
                   "children": [
                     {
-                      "type": "text",
-                      "id": "W2OAI",
+                      "type": "frame",
+                      "id": "SGIxI",
                       "name": "Rank",
+                      "width": 22,
+                      "height": 22,
                       "fill": "$primary",
-                      "content": "1",
-                      "fontFamily": "$font",
-                      "fontSize": 13,
-                      "fontWeight": "700"
+                      "cornerRadius": 11,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "p57lUQ",
+                          "name": "No",
+                          "fill": "#FFFFFF",
+                          "content": "1",
+                          "fontFamily": "$font",
+                          "fontSize": 11,
+                          "fontWeight": "700"
+                        }
+                      ]
                     },
                     {
                       "type": "frame",
@@ -2922,11 +2935,50 @@
                           "width": 108,
                           "descendants": {
                             "TNEID": {
-                              "content": "지하철역"
+                              "type": "frame",
+                              "id": "KOIEQ",
+                              "name": "Label Wrap",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "KG5aS",
+                                  "name": "Rank",
+                                  "width": 18,
+                                  "height": 18,
+                                  "fill": "$primary",
+                                  "cornerRadius": 9,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "PpE3J",
+                                      "name": "No",
+                                      "fill": "#FFFFFF",
+                                      "content": "1",
+                                      "fontFamily": "$font",
+                                      "fontSize": 10,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "OApaZ",
+                                  "name": "Label",
+                                  "fill": "$text-primary",
+                                  "content": "지하철역",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "700"
+                                }
+                              ]
                             },
                             "sXzmF": {
                               "content": "1",
-                              "enabled": true
+                              "enabled": false
                             }
                           }
                         },
@@ -2941,11 +2993,50 @@
                           "width": 108,
                           "descendants": {
                             "TNEID": {
-                              "content": "마트"
+                              "type": "frame",
+                              "id": "IskhU",
+                              "name": "Label Wrap",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "kj5vu",
+                                  "name": "Rank",
+                                  "width": 18,
+                                  "height": 18,
+                                  "fill": "$primary",
+                                  "cornerRadius": 9,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "TlwFu",
+                                      "name": "No",
+                                      "fill": "#FFFFFF",
+                                      "content": "2",
+                                      "fontFamily": "$font",
+                                      "fontSize": 10,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "fk9Wd",
+                                  "name": "Label",
+                                  "fill": "$text-primary",
+                                  "content": "마트",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "700"
+                                }
+                              ]
                             },
                             "sXzmF": {
                               "content": "2",
-                              "enabled": true
+                              "enabled": false
                             }
                           }
                         },
@@ -2960,11 +3051,50 @@
                           "width": 108,
                           "descendants": {
                             "TNEID": {
-                              "content": "공원"
+                              "type": "frame",
+                              "id": "m6PAq",
+                              "name": "Label Wrap",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "tdTs8",
+                                  "name": "Rank",
+                                  "width": 18,
+                                  "height": 18,
+                                  "fill": "$primary",
+                                  "cornerRadius": 9,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "JC4oY",
+                                      "name": "No",
+                                      "fill": "#FFFFFF",
+                                      "content": "3",
+                                      "fontFamily": "$font",
+                                      "fontSize": 10,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "hYozW",
+                                  "name": "Label",
+                                  "fill": "$text-primary",
+                                  "content": "공원",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "700"
+                                }
+                              ]
                             },
                             "sXzmF": {
                               "content": "3",
-                              "enabled": true
+                              "enabled": false
                             }
                           }
                         }
@@ -3157,7 +3287,7 @@
                       "name": "Priority 지하철역",
                       "width": "fill_container",
                       "descendants": {
-                        "W2OAI": {
+                        "p57lUQ": {
                           "content": "1"
                         },
                         "emu1x": {
@@ -3175,7 +3305,7 @@
                       "name": "Priority 마트",
                       "width": "fill_container",
                       "descendants": {
-                        "W2OAI": {
+                        "p57lUQ": {
                           "content": "2"
                         },
                         "emu1x": {
@@ -3193,7 +3323,7 @@
                       "name": "Priority 공원",
                       "width": "fill_container",
                       "descendants": {
-                        "W2OAI": {
+                        "p57lUQ": {
                           "content": "3"
                         },
                         "emu1x": {
@@ -6074,16 +6204,41 @@
                       "gap": 4,
                       "padding": [
                         0,
-                        8
+                        8,
+                        0,
+                        4
                       ],
                       "alignItems": "center",
                       "children": [
+                        {
+                          "type": "frame",
+                          "id": "a9mxw",
+                          "name": "Rank",
+                          "width": 14,
+                          "height": 14,
+                          "fill": "$primary",
+                          "cornerRadius": 7,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "U0VnWH",
+                              "name": "No",
+                              "fill": "#FFFFFF",
+                              "content": "1",
+                              "fontFamily": "$font",
+                              "fontSize": 9,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
                         {
                           "type": "text",
                           "id": "s1Dm84",
                           "name": "Text",
                           "fill": "$text-primary",
-                          "content": "1 지하철역 4분",
+                          "content": "지하철역 4분",
                           "fontFamily": "$font",
                           "fontSize": 10,
                           "fontWeight": "700"
@@ -6104,16 +6259,41 @@
                       "gap": 4,
                       "padding": [
                         0,
-                        8
+                        8,
+                        0,
+                        4
                       ],
                       "alignItems": "center",
                       "children": [
+                        {
+                          "type": "frame",
+                          "id": "U5NVC",
+                          "name": "Rank",
+                          "width": 14,
+                          "height": 14,
+                          "fill": "$primary",
+                          "cornerRadius": 7,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "BOxW5",
+                              "name": "No",
+                              "fill": "#FFFFFF",
+                              "content": "2",
+                              "fontFamily": "$font",
+                              "fontSize": 9,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
                         {
                           "type": "text",
                           "id": "TIbCJ",
                           "name": "Text",
                           "fill": "$text-primary",
-                          "content": "2 마트 7분",
+                          "content": "마트 7분",
                           "fontFamily": "$font",
                           "fontSize": 10,
                           "fontWeight": "700"
@@ -6134,16 +6314,41 @@
                       "gap": 4,
                       "padding": [
                         0,
-                        8
+                        8,
+                        0,
+                        4
                       ],
                       "alignItems": "center",
                       "children": [
+                        {
+                          "type": "frame",
+                          "id": "meVOq",
+                          "name": "Rank",
+                          "width": 14,
+                          "height": 14,
+                          "fill": "$primary",
+                          "cornerRadius": 7,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "aU8PB",
+                              "name": "No",
+                              "fill": "#FFFFFF",
+                              "content": "3",
+                              "fontFamily": "$font",
+                              "fontSize": 9,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
                         {
                           "type": "text",
                           "id": "CwUYv",
                           "name": "Text",
                           "fill": "$text-primary",
-                          "content": "3 공원 13분",
+                          "content": "공원 13분",
                           "fontFamily": "$font",
                           "fontSize": 10,
                           "fontWeight": "700"
@@ -15009,17 +15214,37 @@
                           "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "K2IVAt",
+                              "type": "frame",
+                              "id": "z9vDYH",
                               "name": "순위",
-                              "fill": "$text-primary",
-                              "textGrowth": "fixed-width",
                               "width": 36,
-                              "content": "1",
-                              "textAlign": "center",
-                              "fontFamily": "$font",
-                              "fontSize": 13,
-                              "fontWeight": "500"
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Z8Tgr",
+                                  "name": "Rank",
+                                  "width": 18,
+                                  "height": 18,
+                                  "fill": "$primary",
+                                  "cornerRadius": 9,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "bWYC9",
+                                      "name": "No",
+                                      "fill": "#FFFFFF",
+                                      "content": "1",
+                                      "fontFamily": "$font",
+                                      "fontSize": 10,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                }
+                              ]
                             },
                             {
                               "type": "text",
@@ -15090,17 +15315,37 @@
                           "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "k6ed7u",
+                              "type": "frame",
+                              "id": "E3C8FL",
                               "name": "순위",
-                              "fill": "$text-primary",
-                              "textGrowth": "fixed-width",
                               "width": 36,
-                              "content": "2",
-                              "textAlign": "center",
-                              "fontFamily": "$font",
-                              "fontSize": 13,
-                              "fontWeight": "500"
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "gN1Bl",
+                                  "name": "Rank",
+                                  "width": 18,
+                                  "height": 18,
+                                  "fill": "$primary",
+                                  "cornerRadius": 9,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "uVaMu",
+                                      "name": "No",
+                                      "fill": "#FFFFFF",
+                                      "content": "2",
+                                      "fontFamily": "$font",
+                                      "fontSize": 10,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                }
+                              ]
                             },
                             {
                               "type": "text",
@@ -15167,17 +15412,37 @@
                           "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "dkeB6",
+                              "type": "frame",
+                              "id": "uuNgY",
                               "name": "순위",
-                              "fill": "$text-primary",
-                              "textGrowth": "fixed-width",
                               "width": 36,
-                              "content": "3",
-                              "textAlign": "center",
-                              "fontFamily": "$font",
-                              "fontSize": 13,
-                              "fontWeight": "500"
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Z8iofa",
+                                  "name": "Rank",
+                                  "width": 18,
+                                  "height": 18,
+                                  "fill": "$primary",
+                                  "cornerRadius": 9,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "NORAf",
+                                      "name": "No",
+                                      "fill": "#FFFFFF",
+                                      "content": "3",
+                                      "fontFamily": "$font",
+                                      "fontSize": 10,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                }
+                              ]
                             },
                             {
                               "type": "text",
