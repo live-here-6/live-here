@@ -1785,7 +1785,7 @@
                                   "id": "C2Ax4",
                                   "name": "Meta",
                                   "fill": "$text-tertiary",
-                                  "content": "보증금 1,000, 월세 55, 오늘",
+                                  "content": "보증금 1,000 / 월세 55 / 오늘",
                                   "fontFamily": "$font",
                                   "fontSize": 12,
                                   "fontWeight": "normal"
@@ -1880,7 +1880,7 @@
                                   "id": "C49et",
                                   "name": "Meta",
                                   "fill": "$text-tertiary",
-                                  "content": "보증금 500, 월세 65, 3일 전",
+                                  "content": "보증금 500 / 월세 65 / 3일 전",
                                   "fontFamily": "$font",
                                   "fontSize": 12,
                                   "fontWeight": "normal"
@@ -1971,7 +1971,7 @@
                                   "id": "aAyEj",
                                   "name": "Meta",
                                   "fill": "$text-tertiary",
-                                  "content": "보증금 300, 월세 60, 1주 전",
+                                  "content": "보증금 300 / 월세 60 / 1주 전",
                                   "fontFamily": "$font",
                                   "fontSize": 12,
                                   "fontWeight": "normal"
@@ -16935,7 +16935,7 @@
                               "id": "D7QDaW",
                               "name": "Meta",
                               "fill": "$text-tertiary",
-                              "content": "보증금 1,000, 월세 55, 오늘",
+                              "content": "보증금 1,000 / 월세 55 / 오늘",
                               "fontFamily": "$font",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -17030,7 +17030,7 @@
                               "id": "POhxN",
                               "name": "Meta",
                               "fill": "$text-tertiary",
-                              "content": "보증금 500, 월세 65, 3일 전",
+                              "content": "보증금 500 / 월세 65 / 3일 전",
                               "fontFamily": "$font",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -17125,7 +17125,7 @@
                               "id": "CtcT4",
                               "name": "Meta",
                               "fill": "$text-tertiary",
-                              "content": "보증금 300, 월세 50, 1주 전",
+                              "content": "보증금 300 / 월세 50 / 1주 전",
                               "fontFamily": "$font",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -17220,7 +17220,7 @@
                               "id": "GeFfe",
                               "name": "Meta",
                               "fill": "$text-tertiary",
-                              "content": "보증금 1,000, 월세 58, 2주 전",
+                              "content": "보증금 1,000 / 월세 58 / 2주 전",
                               "fontFamily": "$font",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -17315,7 +17315,7 @@
                               "id": "hzJrf",
                               "name": "Meta",
                               "fill": "$text-tertiary",
-                              "content": "보증금 2,000, 월세 48, 1달 전",
+                              "content": "보증금 2,000 / 월세 48 / 1달 전",
                               "fontFamily": "$font",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -17410,7 +17410,7 @@
                               "id": "s7rV0z",
                               "name": "Meta",
                               "fill": "$text-tertiary",
-                              "content": "보증금 500, 월세 70, 3달 전",
+                              "content": "보증금 500 / 월세 70 / 3달 전",
                               "fontFamily": "$font",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -18118,7 +18118,7 @@
                                   "id": "IGf0a",
                                   "name": "Label",
                                   "fill": "$text-tertiary",
-                                  "content": "중요도 (균형형)",
+                                  "content": "중요도: 균형형",
                                   "fontFamily": "$font",
                                   "fontSize": 11,
                                   "fontWeight": "normal"
@@ -20569,7 +20569,7 @@
                                   "id": "Qmkks",
                                   "name": "Label",
                                   "fill": "$text-tertiary",
-                                  "content": "중요도 (균형형)",
+                                  "content": "중요도: 균형형",
                                   "fontFamily": "$font",
                                   "fontSize": 11,
                                   "fontWeight": "normal"
@@ -21753,7 +21753,7 @@
                                   "id": "jN73z",
                                   "name": "Label",
                                   "fill": "$text-tertiary",
-                                  "content": "중요도 (균형형)",
+                                  "content": "중요도: 균형형",
                                   "fontFamily": "$font",
                                   "fontSize": 11,
                                   "fontWeight": "normal"
@@ -25115,7 +25115,7 @@
                               "id": "dzuaW",
                               "name": "Meta",
                               "fill": "$text-tertiary",
-                              "content": "보증금 1,000, 월세 55, 오늘",
+                              "content": "보증금 1,000 / 월세 55 / 오늘",
                               "fontFamily": "$font",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -25236,7 +25236,7 @@
                               "id": "C3jZ2",
                               "name": "Meta",
                               "fill": "$text-tertiary",
-                              "content": "보증금 500, 월세 65, 3일 전",
+                              "content": "보증금 500 / 월세 65 / 3일 전",
                               "fontFamily": "$font",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -25344,7 +25344,7 @@
                               "id": "iAjzE",
                               "name": "Meta",
                               "fill": "$text-tertiary",
-                              "content": "보증금 300, 월세 50, 1주 전",
+                              "content": "보증금 300 / 월세 50 / 1주 전",
                               "fontFamily": "$font",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -25452,7 +25452,7 @@
                               "id": "pl3mH",
                               "name": "Meta",
                               "fill": "$text-tertiary",
-                              "content": "보증금 1,000, 월세 58, 2주 전",
+                              "content": "보증금 1,000 / 월세 58 / 2주 전",
                               "fontFamily": "$font",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -25560,7 +25560,7 @@
                               "id": "g12qi",
                               "name": "Meta",
                               "fill": "$text-tertiary",
-                              "content": "보증금 2,000, 월세 48, 1달 전",
+                              "content": "보증금 2,000 / 월세 48 / 1달 전",
                               "fontFamily": "$font",
                               "fontSize": 12,
                               "fontWeight": "normal"
@@ -25681,7 +25681,7 @@
                               "id": "fUQFC",
                               "name": "Meta",
                               "fill": "$text-tertiary",
-                              "content": "보증금 500, 월세 70, 3달 전",
+                              "content": "보증금 500 / 월세 70 / 3달 전",
                               "fontFamily": "$font",
                               "fontSize": 12,
                               "fontWeight": "normal"
