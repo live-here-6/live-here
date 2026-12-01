@@ -12915,7 +12915,7 @@
               "id": "j4Sd1Y",
               "layoutPosition": "absolute",
               "x": 0,
-              "y": 212,
+              "y": 273,
               "name": "Bottom Sheet",
               "width": 390,
               "fill": "#FFFFFF",
@@ -13430,44 +13430,6 @@
                           "fontWeight": "normal"
                         }
                       ]
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "gXWMb",
-                  "name": "Accordion 자세한 계산 방법",
-                  "width": "fill_container",
-                  "stroke": "$border",
-                  "strokeWidth": {
-                    "top": 1
-                  },
-                  "padding": [
-                    12,
-                    0
-                  ],
-                  "justifyContent": "space_between",
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "x4tFaC",
-                      "name": "Label",
-                      "fill": "$text-secondary",
-                      "content": "자세한 계산 방법",
-                      "fontFamily": "$font",
-                      "fontSize": 13,
-                      "fontWeight": "500"
-                    },
-                    {
-                      "type": "icon",
-                      "id": "givxZ",
-                      "name": "Chevron",
-                      "width": 18,
-                      "height": 18,
-                      "icon": "chevron-down",
-                      "library": "lucide",
-                      "fill": "$text-tertiary"
                     }
                   ]
                 }
