@@ -529,7 +529,7 @@
                           "id": "WsEOj",
                           "name": "Sub",
                           "fill": "$text-tertiary",
-                          "content": "도보 10분 이내면 충족, 비중 50%",
+                          "content": "도보 10분 이내면 충족, 반영 50%",
                           "fontFamily": "$font",
                           "fontSize": 11,
                           "fontWeight": "normal"
@@ -26241,7 +26241,7 @@
                   "fill": "$text-tertiary",
                   "textGrowth": "fixed-width",
                   "width": "fill_container",
-                  "content": "보통 10초 안에 끝나요.\n뒤로 가면 비교를 멈추고 확인 결과로 돌아가요.",
+                  "content": "주변 동네 몇 곳을 비교하고 있어요. 잠시만 기다려 주세요.\n뒤로 가면 비교를 멈추고 확인 결과로 돌아가요.",
                   "lineHeight": 1.5,
                   "fontFamily": "$font",
                   "fontSize": 10,
