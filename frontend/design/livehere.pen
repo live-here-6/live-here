@@ -1645,7 +1645,7 @@
                       "id": "U3c27o",
                       "name": "Desc",
                       "fill": "#FFFFFFCC",
-                      "content": "매물 앱에서 본 집, 30초면 검증해요",
+                      "content": "매물 앱에서 본 집, 30초면 확인해요",
                       "fontFamily": "$font",
                       "fontSize": 13,
                       "fontWeight": "normal"
@@ -1663,7 +1663,7 @@
                           "id": "ljF0Z",
                           "name": "Title",
                           "fill": "#FFFFFF",
-                          "content": "집 검증하기",
+                          "content": "집 확인하기",
                           "fontFamily": "$font",
                           "fontSize": 22,
                           "fontWeight": "800"
@@ -2167,7 +2167,7 @@
                   "id": "HXQ7k",
                   "name": "Tagline",
                   "fill": "$text-secondary",
-                  "content": "어느 앱에서 찾았든,\n계약 전에 30초 검증",
+                  "content": "어느 앱에서 찾았든,\n계약 전에 30초 확인",
                   "lineHeight": 1.6,
                   "textAlign": "center",
                   "fontFamily": "$font",
@@ -3610,7 +3610,7 @@
                   "width": "fill_container",
                   "descendants": {
                     "kiQ6y": {
-                      "content": "이 기준으로 집 검증"
+                      "content": "이 기준으로 집 확인"
                     }
                   }
                 }
@@ -3658,7 +3658,7 @@
                   "enabled": true
                 },
                 "FZKlq": {
-                  "content": "집 검증하기"
+                  "content": "집 확인하기"
                 },
                 "ERrsV": {
                   "enabled": false
@@ -4274,7 +4274,7 @@
                   "width": "fill_container",
                   "descendants": {
                     "kiQ6y": {
-                      "content": "내 기준으로 검증하기"
+                      "content": "내 기준으로 확인하기"
                     }
                   }
                 }
@@ -4955,7 +4955,7 @@
                   "enabled": true
                 },
                 "FZKlq": {
-                  "content": "검증 리포트"
+                  "content": "확인 결과"
                 },
                 "ERrsV": {
                   "enabled": true,
@@ -5330,7 +5330,7 @@
                   "enabled": true
                 },
                 "FZKlq": {
-                  "content": "검증 리포트"
+                  "content": "확인 결과"
                 },
                 "ERrsV": {
                   "enabled": false
@@ -7156,7 +7156,7 @@
                   "enabled": true
                 },
                 "FZKlq": {
-                  "content": "검증 리포트"
+                  "content": "확인 결과"
                 },
                 "ERrsV": {
                   "enabled": true,
@@ -11232,7 +11232,7 @@
                   "enabled": true
                 },
                 "FZKlq": {
-                  "content": "검증 리포트"
+                  "content": "확인 결과"
                 },
                 "ERrsV": {
                   "enabled": true,
@@ -11600,7 +11600,7 @@
                   "enabled": true
                 },
                 "FZKlq": {
-                  "content": "검증 리포트"
+                  "content": "확인 결과"
                 },
                 "ERrsV": {
                   "enabled": true,
@@ -12002,7 +12002,7 @@
                   "enabled": true
                 },
                 "FZKlq": {
-                  "content": "검증 리포트"
+                  "content": "확인 결과"
                 },
                 "ERrsV": {
                   "enabled": true,
@@ -12886,7 +12886,7 @@
                   "enabled": true
                 },
                 "FZKlq": {
-                  "content": "검증 리포트"
+                  "content": "확인 결과"
                 },
                 "ERrsV": {
                   "enabled": true,
@@ -13776,7 +13776,7 @@
                   "enabled": true
                 },
                 "FZKlq": {
-                  "content": "검증 리포트"
+                  "content": "확인 결과"
                 },
                 "ERrsV": {
                   "enabled": true,
@@ -14624,7 +14624,7 @@
                   "enabled": true
                 },
                 "FZKlq": {
-                  "content": "검증 리포트"
+                  "content": "확인 결과"
                 },
                 "ERrsV": {
                   "enabled": true,
@@ -15946,7 +15946,7 @@
                   "enabled": true
                 },
                 "FZKlq": {
-                  "content": "검증 리포트"
+                  "content": "확인 결과"
                 },
                 "ERrsV": {
                   "enabled": true,
@@ -18851,7 +18851,7 @@
                   "enabled": true
                 },
                 "FZKlq": {
-                  "content": "집 검증하기"
+                  "content": "집 확인하기"
                 },
                 "ERrsV": {
                   "enabled": false
@@ -19495,7 +19495,7 @@
                   "width": "fill_container",
                   "descendants": {
                     "kiQ6y": {
-                      "content": "내 기준으로 검증하기"
+                      "content": "내 기준으로 확인하기"
                     }
                   }
                 }
@@ -19543,7 +19543,7 @@
                   "enabled": true
                 },
                 "FZKlq": {
-                  "content": "집 검증하기"
+                  "content": "집 확인하기"
                 },
                 "ERrsV": {
                   "enabled": false
@@ -23125,7 +23125,7 @@
                   "enabled": true
                 },
                 "FZKlq": {
-                  "content": "검증 리포트"
+                  "content": "확인 결과"
                 },
                 "ERrsV": {
                   "enabled": true,
@@ -23543,7 +23543,7 @@
                   "enabled": true
                 },
                 "FZKlq": {
-                  "content": "검증 리포트"
+                  "content": "확인 결과"
                 },
                 "ERrsV": {
                   "enabled": true,
@@ -24106,7 +24106,7 @@
                   "id": "X7j2Y",
                   "name": "Desc",
                   "fill": "$text-secondary",
-                  "content": "집을 검증하고 \"결과 저장\"을 누르면 여기에 모여요.",
+                  "content": "집을 확인하고 \"결과 저장\"을 누르면 여기에 모여요.",
                   "textAlign": "center",
                   "fontFamily": "$font",
                   "fontSize": 13,
@@ -24120,7 +24120,7 @@
                   "width": 200,
                   "descendants": {
                     "kiQ6y": {
-                      "content": "집 검증하기"
+                      "content": "집 확인하기"
                     }
                   }
                 }
@@ -24492,7 +24492,7 @@
                   "id": "p57bB",
                   "name": "Tagline",
                   "fill": "$text-secondary",
-                  "content": "어느 앱에서 찾았든,\n계약 전에 30초 검증",
+                  "content": "어느 앱에서 찾았든,\n계약 전에 30초 확인",
                   "lineHeight": 1.6,
                   "textAlign": "center",
                   "fontFamily": "$font",
@@ -24750,7 +24750,7 @@
                   "id": "PVUCY",
                   "name": "Tagline",
                   "fill": "$text-secondary",
-                  "content": "어느 앱에서 찾았든,\n계약 전에 30초 검증",
+                  "content": "어느 앱에서 찾았든,\n계약 전에 30초 확인",
                   "lineHeight": 1.6,
                   "textAlign": "center",
                   "fontFamily": "$font",
@@ -24987,7 +24987,7 @@
                       "fill": "$text-secondary",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "바꾼 기준은 다음 검증부터 적용돼요. 저장한 기록은 그대로예요.",
+                      "content": "바꾼 기준은 다음 확인부터 적용돼요. 저장한 기록은 그대로예요.",
                       "lineHeight": 1.5,
                       "fontFamily": "$font",
                       "fontSize": 12,
@@ -28294,7 +28294,7 @@
                   "width": "fill_container",
                   "descendants": {
                     "kiQ6y": {
-                      "content": "이 기준으로 집 검증"
+                      "content": "이 기준으로 집 확인"
                     }
                   }
                 }
@@ -28342,7 +28342,7 @@
                   "enabled": true
                 },
                 "FZKlq": {
-                  "content": "검증 리포트"
+                  "content": "확인 결과"
                 },
                 "ERrsV": {
                   "enabled": true,
@@ -29836,7 +29836,7 @@
                           "fill": "$text-secondary",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "회사 위치, 집 종류, 시설, 중요도를 정하면 집을 검증할 수 있어요.",
+                          "content": "회사 위치, 집 종류, 시설, 중요도를 정하면 집을 확인할 수 있어요.",
                           "lineHeight": 1.5,
                           "textAlign": "center",
                           "fontFamily": "$font",
@@ -30192,7 +30192,7 @@
                   "enabled": true
                 },
                 "FZKlq": {
-                  "content": "검증 리포트"
+                  "content": "확인 결과"
                 },
                 "ERrsV": {
                   "enabled": true,
