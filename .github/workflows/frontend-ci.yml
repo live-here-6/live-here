@@ -20,6 +20,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Verify project files
+        run: |
+          test -f package.json || { echo "::error::frontend/package.json is required"; exit 1; }
+          test -f package-lock.json || { echo "::error::frontend/package-lock.json is required"; exit 1; }
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -29,6 +34,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Lint if configured
+        run: npm run lint --if-present
 
       - name: Build
         run: npm run build

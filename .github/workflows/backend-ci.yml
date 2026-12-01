@@ -32,7 +32,7 @@ jobs:
         working-directory: backend
 
     env:
-      SPRING_PROFILES_ACTIVE: local
+      SPRING_PROFILES_ACTIVE: ci
       SPRING_DOCKER_COMPOSE_ENABLED: 'false'
       SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/livehere
       SPRING_DATASOURCE_USERNAME: livehere

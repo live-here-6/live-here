@@ -15,11 +15,11 @@ concurrency:
 jobs:
   changes:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
 
     outputs:
       backend: ${{ steps.detect.outputs.backend }}
       frontend: ${{ steps.detect.outputs.frontend }}
-      frontend-ready: ${{ steps.detect.outputs.frontend-ready }}
 
     steps:
       - uses: actions/checkout@v4
@@ -28,31 +28,48 @@ jobs:
 
       - name: Detect changed files
         id: detect
+        shell: bash
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          files=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
+          # Write first so a failed git command cannot become a successful skip.
+          git diff --name-only --no-renames -z "$BASE_SHA...$HEAD_SHA" > "$RUNNER_TEMP/ci-changed-files"
 
           backend=false
           frontend=false
-          frontend_ready=false
+          frontend_initialized=false
 
-          if echo "$files" | grep -Eq '^(backend/|\.github/workflows/backend-ci\.yml$|\.github/workflows/ci-gate\.yml$|\.editorconfig$|\.gitignore$)'; then
-            backend=true
-          fi
+          while IFS= read -r -d '' file; do
+            case "$file" in
+              frontend/design/*|docs/*|*/docs/*|*.md|*.mdx|*.rst) ;;
+              backend/*|.github/workflows/backend-ci.yml) backend=true ;;
+              frontend/*|.github/workflows/frontend-ci.yml) frontend=true ;;
+              .github/workflows/ci-gate.yml|.github/actions/*|.github/scripts/*|.editorconfig|.gitignore|.gitattributes)
+                backend=true
+                frontend=true
+                ;;
+            esac
+          done < "$RUNNER_TEMP/ci-changed-files"
 
-          if echo "$files" | grep -Eq '^(frontend/|\.github/workflows/frontend-ci\.yml$|\.github/workflows/ci-gate\.yml$|\.editorconfig$|\.gitignore$)'; then
-            frontend=true
-          fi
+          # Check both revisions: deleting project files must not disable CI.
+          # Only design/docs/placeholders means that React has not been set up.
+          git ls-tree -r --name-only -z "$BASE_SHA" -- frontend > "$RUNNER_TEMP/ci-frontend-files"
+          git ls-files -z -- frontend >> "$RUNNER_TEMP/ci-frontend-files"
+          while IFS= read -r -d '' file; do
+            case "$file" in
+              frontend/design/*|frontend/docs/*|*.md|*.mdx|*.rst|*/.gitkeep) ;;
+              *) frontend_initialized=true ;;
+            esac
+          done < "$RUNNER_TEMP/ci-frontend-files"
 
-          if [ -f frontend/package.json ] && [ -f frontend/package-lock.json ]; then
-            frontend_ready=true
+          if [ "$frontend" = "true" ] && [ "$frontend_initialized" = "false" ]; then
+            echo "::notice::Frontend CI deferred: only design/docs exist; add the React project with package.json, package-lock.json and a build script to enable it."
+            frontend=false
           fi
 
           echo "backend=$backend" >> "$GITHUB_OUTPUT"
           echo "frontend=$frontend" >> "$GITHUB_OUTPUT"
-          echo "frontend-ready=$frontend_ready" >> "$GITHUB_OUTPUT"
 
   backend:
     needs: changes
@@ -61,12 +78,13 @@ jobs:
 
   frontend:
     needs: changes
-    if: needs.changes.outputs.frontend == 'true' && needs.changes.outputs.frontend-ready == 'true'
+    if: needs.changes.outputs.frontend == 'true'
     uses: ./.github/workflows/frontend-ci.yml
 
   gate:
     name: CI Gate
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     needs: [changes, backend, frontend]
     if: always()
 
@@ -74,30 +92,30 @@ jobs:
       CHANGES_RESULT: ${{ needs.changes.result }}
       BACKEND_REQUIRED: ${{ needs.changes.outputs.backend }}
       FRONTEND_REQUIRED: ${{ needs.changes.outputs.frontend }}
-      FRONTEND_READY: ${{ needs.changes.outputs.frontend-ready }}
       BACKEND_RESULT: ${{ needs.backend.result }}
       FRONTEND_RESULT: ${{ needs.frontend.result }}
 
     steps:
       - name: Verify CI results
+        shell: bash
         run: |
           if [ "$CHANGES_RESULT" != "success" ]; then
+            echo "::error::Change detection did not succeed: $CHANGES_RESULT"
             exit 1
           fi
 
-          if [ "$BACKEND_REQUIRED" = "true" ] && [ "$BACKEND_RESULT" != "success" ]; then
-            exit 1
-          fi
+          verify_result() {
+            local part="$1" required="$2" result="$3"
+            case "$required:$result" in
+              true:success|false:skipped) ;;
+              *)
+                echo "::error::$part CI: required=$required, result=$result"
+                return 1
+                ;;
+            esac
+          }
 
-          if [ "$FRONTEND_REQUIRED" = "true" ] && [ "$FRONTEND_READY" = "true" ] && [ "$FRONTEND_RESULT" != "success" ]; then
-            exit 1
-          fi
-
-          if [ "$FRONTEND_REQUIRED" = "true" ] && [ "$FRONTEND_READY" != "true" ]; then
-            if [ -f /dev/null ]; then
-              :
-            fi
-            echo "::warning::Frontend CI is not ready"
-          fi
+          verify_result Backend "$BACKEND_REQUIRED" "$BACKEND_RESULT"
+          verify_result Frontend "$FRONTEND_REQUIRED" "$FRONTEND_RESULT"
 
           echo "CI Gate passed"
