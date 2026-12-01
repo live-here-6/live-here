@@ -17733,7 +17733,7 @@
                   "fill": "$text-tertiary",
                   "textGrowth": "fixed-width",
                   "width": "fill_container",
-                  "content": "오래된 기록은 자동으로 지우지 않아요. 100개가 다 차면 지운 뒤에 저장할 수 있어요.",
+                  "content": "100개까지 저장할 수 있고, 자동으로 지우지 않아요.\n다 차면 오래된 집을 지운 뒤에 저장해 주세요.",
                   "lineHeight": 1.5,
                   "fontFamily": "$font",
                   "fontSize": 11,
