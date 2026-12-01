@@ -2672,16 +2672,7 @@
                           "enabled": false
                         }
                       }
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "K5Yy0",
-                  "name": "Chip Row",
-                  "width": "fill_container",
-                  "gap": 8,
-                  "children": [
+                    },
                     {
                       "id": "zjmDG",
                       "type": "ref",
@@ -2694,25 +2685,6 @@
                       "descendants": {
                         "Dj3hl": {
                           "content": "아파트"
-                        },
-                        "u0Y0v5": {
-                          "content": "",
-                          "enabled": false
-                        }
-                      }
-                    },
-                    {
-                      "id": "cYEGG",
-                      "type": "ref",
-                      "ref": "ZRc89",
-                      "variant": {
-                        "state": "default"
-                      },
-                      "name": "Chip 상관없음",
-                      "width": "fill_container",
-                      "descendants": {
-                        "Dj3hl": {
-                          "content": "상관없음"
                         },
                         "u0Y0v5": {
                           "content": "",
@@ -2768,7 +2740,7 @@
                   "id": "u02evb",
                   "name": "Note",
                   "fill": "$text-tertiary",
-                  "content": "선택한 조건은 집 입력 화면에서 바꿀 수 있어요.",
+                  "content": "보고 있는 집을 확인할 때 다시 고를 수 있어요.",
                   "fontFamily": "$font",
                   "fontSize": 10,
                   "fontWeight": "normal"
@@ -5292,11 +5264,11 @@
                       "id": "yNE6x",
                       "type": "ref",
                       "ref": "FCa7v",
-                      "name": "Button 반경 500m 가격 보기",
+                      "name": "Button 주변 거래 지도 보기",
                       "width": "fill_container",
                       "descendants": {
                         "L4hKq": {
-                          "content": "반경 500m 가격 보기"
+                          "content": "주변 거래 지도 보기"
                         }
                       }
                     }
@@ -6399,7 +6371,7 @@
                       "fill": "$text-secondary",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "전용 19~29㎡ 빌라, 최근 1년. 가격표를 누르면 계약 조건을 볼 수 있어요.\n숫자는 내 1~3순위 시설까지 도보 시간이에요.",
+                      "content": "반경 500m, 전용 19~29㎡ 빌라, 최근 1년. 가격표를 누르면 계약 조건을 볼 수 있어요.\n숫자는 내 1~3순위 시설까지 도보 시간이에요.",
                       "lineHeight": 1.55,
                       "fontFamily": "$font",
                       "fontSize": 12,
@@ -7466,11 +7438,11 @@
                       "id": "jcfKL",
                       "type": "ref",
                       "ref": "FCa7v",
-                      "name": "Button 반경 500m 가격 보기",
+                      "name": "Button 주변 거래 지도 보기",
                       "width": "fill_container",
                       "descendants": {
                         "L4hKq": {
-                          "content": "반경 500m 가격 보기"
+                          "content": "주변 거래 지도 보기"
                         }
                       }
                     }
@@ -11562,11 +11534,11 @@
                       "id": "IRWIf",
                       "type": "ref",
                       "ref": "FCa7v",
-                      "name": "Button 반경 500m 가격 보기",
+                      "name": "Button 주변 거래 지도 보기",
                       "width": "fill_container",
                       "descendants": {
                         "L4hKq": {
-                          "content": "반경 500m 가격 보기"
+                          "content": "주변 거래 지도 보기"
                         }
                       }
                     }
@@ -11964,11 +11936,11 @@
                       "id": "P0VGP",
                       "type": "ref",
                       "ref": "FCa7v",
-                      "name": "Button 반경 1km 가격 보기",
+                      "name": "Button 주변 거래 지도 보기",
                       "width": "fill_container",
                       "descendants": {
                         "L4hKq": {
-                          "content": "반경 1km 가격 보기"
+                          "content": "주변 거래 지도 보기"
                         }
                       }
                     }
@@ -12234,11 +12206,21 @@
                       "fill": "$text-secondary",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "전용면적을 몰라 20~33㎡ 구간 전체와 비교했어요. 면적을 넣으면 더 정확해져요. 신뢰도: 보통",
+                      "content": "전용면적을 몰라 20~33㎡ 구간 전체와 비교했어요. 신뢰도: 보통",
                       "lineHeight": 1.5,
                       "fontFamily": "$font",
                       "fontSize": 10,
                       "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "LqquS",
+                      "name": "Link",
+                      "fill": "$primary",
+                      "content": "전용면적 넣고 다시 보기 ›",
+                      "fontFamily": "$font",
+                      "fontSize": 11,
+                      "fontWeight": "700"
                     }
                   ]
                 },
@@ -12366,11 +12348,11 @@
                       "id": "vPCwL",
                       "type": "ref",
                       "ref": "FCa7v",
-                      "name": "Button 전용면적 넣고 다시 보기",
+                      "name": "Button 주변 거래 지도 보기",
                       "width": "fill_container",
                       "descendants": {
                         "L4hKq": {
-                          "content": "전용면적 넣고 다시 보기"
+                          "content": "주변 거래 지도 보기"
                         }
                       }
                     }
@@ -13190,11 +13172,11 @@
                   "id": "MKBJ8",
                   "type": "ref",
                   "ref": "FCa7v",
-                  "name": "Button 반경 500m 가격 보기",
+                  "name": "Button 주변 거래 지도 보기",
                   "width": "fill_container",
                   "descendants": {
                     "L4hKq": {
-                      "content": "반경 500m 가격 보기"
+                      "content": "주변 거래 지도 보기"
                     }
                   }
                 },
@@ -14080,11 +14062,11 @@
                   "id": "XLP1e",
                   "type": "ref",
                   "ref": "FCa7v",
-                  "name": "Button 반경 500m 가격 보기",
+                  "name": "Button 주변 거래 지도 보기",
                   "width": "fill_container",
                   "descendants": {
                     "L4hKq": {
-                      "content": "반경 500m 가격 보기"
+                      "content": "주변 거래 지도 보기"
                     }
                   }
                 },
@@ -14928,11 +14910,11 @@
                   "id": "fw077",
                   "type": "ref",
                   "ref": "FCa7v",
-                  "name": "Button 반경 500m 가격 보기",
+                  "name": "Button 주변 거래 지도 보기",
                   "width": "fill_container",
                   "descendants": {
                     "L4hKq": {
-                      "content": "반경 500m 가격 보기"
+                      "content": "주변 거래 지도 보기"
                     }
                   }
                 },
@@ -16250,11 +16232,11 @@
                   "id": "D7dKc",
                   "type": "ref",
                   "ref": "FCa7v",
-                  "name": "Button 반경 500m 가격 보기",
+                  "name": "Button 주변 거래 지도 보기",
                   "width": "fill_container",
                   "descendants": {
                     "L4hKq": {
-                      "content": "반경 500m 가격 보기"
+                      "content": "주변 거래 지도 보기"
                     }
                   }
                 },
@@ -16994,11 +16976,11 @@
                   "id": "rT144",
                   "type": "ref",
                   "ref": "FCa7v",
-                  "name": "Button 반경 500m 가격 보기",
+                  "name": "Button 주변 거래 지도 보기",
                   "width": "fill_container",
                   "descendants": {
                     "L4hKq": {
-                      "content": "반경 500m 가격 보기"
+                      "content": "주변 거래 지도 보기"
                     }
                   }
                 },
@@ -19639,14 +19621,28 @@
                         "FIb6L": {
                           "content": "위치 (주소나 건물명)"
                         },
+                        "I4tcU": {
+                          "stroke": "$negative"
+                        },
                         "r8hMn": {
-                          "content": "봉천동 123-45"
+                          "content": "주소나 건물명",
+                          "fill": "$text-tertiary"
                         },
                         "mz7oa": {
                           "enabled": false,
                           "content": ""
                         }
                       }
+                    },
+                    {
+                      "type": "text",
+                      "id": "tL3T4",
+                      "name": "Loc Error",
+                      "fill": "$negative",
+                      "content": "주소나 건물명을 넣어 주세요",
+                      "fontFamily": "$font",
+                      "fontSize": 11,
+                      "fontWeight": "500"
                     },
                     {
                       "type": "text",
@@ -20200,7 +20196,7 @@
                   "fill": "$disabled",
                   "descendants": {
                     "kiQ6y": {
-                      "content": "빈 칸을 채워 주세요"
+                      "content": "빈 칸 2개를 채워 주세요"
                     }
                   }
                 }
@@ -22945,11 +22941,11 @@
                   "id": "H5967Y",
                   "type": "ref",
                   "ref": "FCa7v",
-                  "name": "Button 반경 500m 가격 보기",
+                  "name": "Button 주변 거래 지도 보기",
                   "width": "fill_container",
                   "descendants": {
                     "L4hKq": {
-                      "content": "반경 500m 가격 보기"
+                      "content": "주변 거래 지도 보기"
                     }
                   }
                 },
@@ -23435,11 +23431,11 @@
                       "id": "v1uEG",
                       "type": "ref",
                       "ref": "FCa7v",
-                      "name": "Button 반경 500m 가격 보기",
+                      "name": "Button 주변 거래 지도 보기",
                       "width": "fill_container",
                       "descendants": {
                         "L4hKq": {
-                          "content": "반경 500m 가격 보기"
+                          "content": "주변 거래 지도 보기"
                         }
                       }
                     }
@@ -23852,11 +23848,11 @@
                       "id": "Q2i6qP",
                       "type": "ref",
                       "ref": "FCa7v",
-                      "name": "Button 반경 500m 가격 보기",
+                      "name": "Button 주변 거래 지도 보기",
                       "width": "fill_container",
                       "descendants": {
                         "L4hKq": {
-                          "content": "반경 500m 가격 보기"
+                          "content": "주변 거래 지도 보기"
                         }
                       }
                     }
@@ -26499,6 +26495,1809 @@
             },
             {
               "id": "QNoKu",
+              "type": "ref",
+              "ref": "JWw1x",
+              "name": "Home",
+              "x": 136,
+              "y": 828,
+              "layoutPosition": "absolute"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "WdIxz",
+          "x": 5640,
+          "y": 3366,
+          "name": "C1R 주변 가격 (1km로 넓힘)",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$bg",
+          "cornerRadius": 24,
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "VlZ0Z",
+              "type": "ref",
+              "ref": "xORhK",
+              "name": "Status"
+            },
+            {
+              "id": "AVWgF",
+              "type": "ref",
+              "ref": "MAYW7",
+              "name": "Nav",
+              "descendants": {
+                "M3IKbZ": {
+                  "enabled": true
+                },
+                "FZKlq": {
+                  "content": "주변 가격"
+                },
+                "ERrsV": {
+                  "enabled": false
+                },
+                "q6NKS": {
+                  "enabled": false
+                },
+                "j7njvR": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "u0fWT",
+              "name": "Body",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 20,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "O5JYY3",
+                  "name": "Map",
+                  "clip": true,
+                  "width": 390,
+                  "height": 550,
+                  "fill": "$map-base",
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "kQLZV",
+                      "x": 0,
+                      "y": 30,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 42,
+                      "height": 70
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "GAaBW",
+                      "x": 84,
+                      "y": 48,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 58,
+                      "height": 58
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "N17ImZ",
+                      "x": 166,
+                      "y": 44,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 74,
+                      "height": 92
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "IriNa",
+                      "x": 250,
+                      "y": 30,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 40,
+                      "height": 72
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "kNiJE",
+                      "x": 330,
+                      "y": 0,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 60,
+                      "height": 40
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "tgIGL",
+                      "x": 66,
+                      "y": 200,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 76,
+                      "height": 58
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "zx365",
+                      "x": 232,
+                      "y": 182,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 86,
+                      "height": 72
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "OiqXE",
+                      "x": 46,
+                      "y": 300,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 44,
+                      "height": 56
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "EYJw6",
+                      "x": 130,
+                      "y": 318,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 58,
+                      "height": 56
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "QZcey",
+                      "x": 240,
+                      "y": 330,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 48,
+                      "height": 72
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "DoXVN",
+                      "x": 318,
+                      "y": 334,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 72,
+                      "height": 46
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "jIRrh",
+                      "x": 14,
+                      "y": 430,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 40,
+                      "height": 58
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "wngCA",
+                      "x": 296,
+                      "y": 432,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 36,
+                      "height": 52
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "B0F3EM",
+                      "x": -20,
+                      "y": 66,
+                      "name": "Road",
+                      "rotation": 3.0000000000000004,
+                      "fill": "#FFFFFF",
+                      "width": 430,
+                      "height": 22
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "P4KwA",
+                      "x": 78,
+                      "y": 0,
+                      "name": "Road",
+                      "fill": "#FFFFFF",
+                      "width": 20,
+                      "height": 550
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "neDAm",
+                      "x": 300,
+                      "y": 0,
+                      "name": "Road",
+                      "fill": "#FFFFFF",
+                      "width": 22,
+                      "height": 550
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "dH1kY",
+                      "x": 64,
+                      "y": 120,
+                      "name": "Radius 500m",
+                      "fill": "#00C89D1A",
+                      "width": 264,
+                      "height": 264,
+                      "stroke": "$primary",
+                      "strokeWidth": 1
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "XSNau",
+                      "x": 188,
+                      "y": 244,
+                      "name": "Base Point",
+                      "fill": "$primary",
+                      "width": 16,
+                      "height": 16,
+                      "stroke": "#FFFFFF",
+                      "strokeWidth": 3
+                    },
+                    {
+                      "type": "text",
+                      "id": "GJuND",
+                      "x": 21,
+                      "y": 142,
+                      "name": "Label 봉천역",
+                      "fill": "$text-secondary",
+                      "content": "봉천역",
+                      "fontFamily": "$font",
+                      "fontSize": 11,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "t1vHW",
+                      "x": 264,
+                      "y": 418,
+                      "name": "Label 서울대입구역",
+                      "fill": "$text-secondary",
+                      "content": "서울대입구역",
+                      "fontFamily": "$font",
+                      "fontSize": 11,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "G3P0b",
+                      "x": 280,
+                      "y": 330,
+                      "name": "1km",
+                      "fill": "$primary",
+                      "content": "1km",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "id": "W0wC1S",
+                      "type": "ref",
+                      "ref": "erSge",
+                      "name": "Tag 저렴 58",
+                      "x": 56,
+                      "y": 150,
+                      "variant": {
+                        "kind": "cheap"
+                      },
+                      "descendants": {
+                        "iNQEE": {
+                          "content": "저렴 58"
+                        }
+                      }
+                    },
+                    {
+                      "id": "S7DZmm",
+                      "type": "ref",
+                      "ref": "erSge",
+                      "name": "Tag 저렴 61",
+                      "x": 207,
+                      "y": 196,
+                      "variant": {
+                        "kind": "cheap"
+                      },
+                      "descendants": {
+                        "iNQEE": {
+                          "content": "저렴 61"
+                        }
+                      }
+                    },
+                    {
+                      "id": "PuTn9",
+                      "type": "ref",
+                      "ref": "erSge",
+                      "name": "Tag 저렴 59",
+                      "x": 80,
+                      "y": 246,
+                      "fill": "$bg",
+                      "stroke": "$primary",
+                      "strokeWidth": 1.5,
+                      "variant": {
+                        "kind": "cheap"
+                      },
+                      "descendants": {
+                        "iNQEE": {
+                          "fill": "$primary",
+                          "content": "저렴 59"
+                        }
+                      }
+                    },
+                    {
+                      "id": "JckCu",
+                      "type": "ref",
+                      "ref": "erSge",
+                      "name": "Tag 비쌈 73",
+                      "x": 174,
+                      "y": 324,
+                      "variant": {
+                        "kind": "expensive"
+                      },
+                      "descendants": {
+                        "HuyKj": {
+                          "content": "비쌈 73"
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "j38oo4",
+                      "x": 150,
+                      "y": 100,
+                      "name": "Facility 1 지하철역 4분",
+                      "height": 22,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 11,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "gap": 4,
+                      "padding": [
+                        0,
+                        8,
+                        0,
+                        4
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "A443g",
+                          "name": "Rank",
+                          "width": 14,
+                          "height": 14,
+                          "fill": "$primary",
+                          "cornerRadius": 7,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ian9e",
+                              "name": "No",
+                              "fill": "#FFFFFF",
+                              "content": "1",
+                              "fontFamily": "$font",
+                              "fontSize": 9,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "v6bdL",
+                          "name": "Text",
+                          "fill": "$text-primary",
+                          "content": "지하철역 4분",
+                          "fontFamily": "$font",
+                          "fontSize": 10,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "aD3IL",
+                      "x": 14,
+                      "y": 200,
+                      "name": "Facility 2 마트 7분",
+                      "height": 22,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 11,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "gap": 4,
+                      "padding": [
+                        0,
+                        8,
+                        0,
+                        4
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "FmPXX",
+                          "name": "Rank",
+                          "width": 14,
+                          "height": 14,
+                          "fill": "$primary",
+                          "cornerRadius": 7,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "vSxGr",
+                              "name": "No",
+                              "fill": "#FFFFFF",
+                              "content": "2",
+                              "fontFamily": "$font",
+                              "fontSize": 9,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "NN8bs",
+                          "name": "Text",
+                          "fill": "$text-primary",
+                          "content": "마트 7분",
+                          "fontFamily": "$font",
+                          "fontSize": 10,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Uc2Ov",
+                      "x": 262,
+                      "y": 388,
+                      "name": "Facility 3 공원 13분",
+                      "height": 22,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 11,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "gap": 4,
+                      "padding": [
+                        0,
+                        8,
+                        0,
+                        4
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Cy0zT",
+                          "name": "Rank",
+                          "width": 14,
+                          "height": 14,
+                          "fill": "$primary",
+                          "cornerRadius": 7,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "gcs0B",
+                              "name": "No",
+                              "fill": "#FFFFFF",
+                              "content": "3",
+                              "fontFamily": "$font",
+                              "fontSize": 9,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "kWitQ",
+                          "name": "Text",
+                          "fill": "$text-primary",
+                          "content": "공원 13분",
+                          "fontFamily": "$font",
+                          "fontSize": 10,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "eg7Uk",
+                      "x": 236,
+                      "y": 14,
+                      "name": "Company",
+                      "height": 26,
+                      "fill": "$text-primary",
+                      "cornerRadius": 13,
+                      "padding": [
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Q9xJ9",
+                          "name": "Text",
+                          "fill": "#FFFFFF",
+                          "content": "회사 강남역, 38분 →",
+                          "fontFamily": "$font",
+                          "fontSize": 10,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "k6ZXcF",
+                      "x": 21,
+                      "y": 520,
+                      "name": "Caption",
+                      "fill": "$text-tertiary",
+                      "content": "개념 지도, 예시 거래",
+                      "fontFamily": "$font",
+                      "fontSize": 10,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "QWxp5",
+                  "name": "Info",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": [
+                    0,
+                    24,
+                    0,
+                    25
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "zgDg3",
+                      "name": "Banner",
+                      "width": "fill_container",
+                      "fill": "$caution-50",
+                      "cornerRadius": 8,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "padding": [
+                        10,
+                        12
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "XJMYl",
+                          "name": "Title",
+                          "fill": "$caution-text",
+                          "content": "비교 범위를 1km로 넓혔어요",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Q6dWnJ",
+                          "name": "Sub",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "반경 500m 안의 비슷한 거래가 3건뿐이라 1km까지 넓혔어요.",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font",
+                          "fontSize": 11,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "Uj7Ay",
+                      "name": "Title",
+                      "fill": "$text-primary",
+                      "content": "비슷한 거래 9건",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "mhqoK",
+                      "name": "Body",
+                      "fill": "$text-secondary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "반경 1km, 전용 19~29㎡ 빌라, 최근 1년. 가격표를 누르면 계약 조건을 볼 수 있어요.",
+                      "lineHeight": 1.55,
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Z2d3rn",
+                      "name": "Legend",
+                      "gap": 14,
+                      "padding": [
+                        4,
+                        0,
+                        0,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Jfhk8",
+                          "name": "Legend 신규 계약",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 2,
+                              "id": "Y5Bbmb",
+                              "name": "Swatch",
+                              "fill": "$primary",
+                              "width": 22,
+                              "height": 12,
+                              "stroke": "$primary",
+                              "strokeWidth": 1.5
+                            },
+                            {
+                              "type": "text",
+                              "id": "bqSwR",
+                              "name": "Label",
+                              "fill": "$text-secondary",
+                              "content": "신규 계약",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "kTsai",
+                          "name": "Legend 갱신 계약",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 2,
+                              "id": "gLSO4",
+                              "name": "Swatch",
+                              "fill": "$bg",
+                              "width": 22,
+                              "height": 12,
+                              "stroke": "$primary",
+                              "strokeWidth": 1.5
+                            },
+                            {
+                              "type": "text",
+                              "id": "KnrXv",
+                              "name": "Label",
+                              "fill": "$text-secondary",
+                              "content": "갱신 계약",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "FfWvI",
+                          "name": "Note",
+                          "fill": "$text-tertiary",
+                          "content": "둘 다 가격 비교에 넣어요",
+                          "fontFamily": "$font",
+                          "fontSize": 11,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "iZ1At",
+              "type": "ref",
+              "ref": "JWw1x",
+              "name": "Home",
+              "x": 136,
+              "y": 828,
+              "layoutPosition": "absolute"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "AC4RV",
+          "x": 6110,
+          "y": 3366,
+          "name": "C1D 주변 가격 (같은 동 더함)",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$bg",
+          "cornerRadius": 24,
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "swHb3",
+              "type": "ref",
+              "ref": "xORhK",
+              "name": "Status"
+            },
+            {
+              "id": "K4mQ4h",
+              "type": "ref",
+              "ref": "MAYW7",
+              "name": "Nav",
+              "descendants": {
+                "M3IKbZ": {
+                  "enabled": true
+                },
+                "FZKlq": {
+                  "content": "주변 가격"
+                },
+                "ERrsV": {
+                  "enabled": false
+                },
+                "q6NKS": {
+                  "enabled": false
+                },
+                "j7njvR": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "Z8Qiu",
+              "name": "Body",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 20,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "G0z2K",
+                  "name": "Map",
+                  "clip": true,
+                  "width": 390,
+                  "height": 550,
+                  "fill": "$map-base",
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "DFwUL",
+                      "x": 0,
+                      "y": 30,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 42,
+                      "height": 70
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "AzfZa",
+                      "x": 84,
+                      "y": 48,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 58,
+                      "height": 58
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "qT81O",
+                      "x": 166,
+                      "y": 44,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 74,
+                      "height": 92
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "w8RGbJ",
+                      "x": 250,
+                      "y": 30,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 40,
+                      "height": 72
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "Rz4an",
+                      "x": 330,
+                      "y": 0,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 60,
+                      "height": 40
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "Rm2wF",
+                      "x": 66,
+                      "y": 200,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 76,
+                      "height": 58
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "B090r",
+                      "x": 232,
+                      "y": 182,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 86,
+                      "height": 72
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "h5iwUa",
+                      "x": 46,
+                      "y": 300,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 44,
+                      "height": 56
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "Z9oUW",
+                      "x": 130,
+                      "y": 318,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 58,
+                      "height": 56
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "Ejikc",
+                      "x": 240,
+                      "y": 330,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 48,
+                      "height": 72
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "upzCw",
+                      "x": 318,
+                      "y": 334,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 72,
+                      "height": 46
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "aikNf",
+                      "x": 14,
+                      "y": 430,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 40,
+                      "height": 58
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "D7RRT",
+                      "x": 296,
+                      "y": 432,
+                      "name": "Block",
+                      "fill": "$map-block",
+                      "width": 36,
+                      "height": 52
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "VcPUC",
+                      "x": -20,
+                      "y": 66,
+                      "name": "Road",
+                      "rotation": 3.0000000000000004,
+                      "fill": "#FFFFFF",
+                      "width": 430,
+                      "height": 22
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "sbw5a",
+                      "x": 78,
+                      "y": 0,
+                      "name": "Road",
+                      "fill": "#FFFFFF",
+                      "width": 20,
+                      "height": 550
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "Z01ms",
+                      "x": 300,
+                      "y": 0,
+                      "name": "Road",
+                      "fill": "#FFFFFF",
+                      "width": 22,
+                      "height": 550
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "W5nlk",
+                      "x": 64,
+                      "y": 120,
+                      "name": "Radius 500m",
+                      "fill": "#00C89D1A",
+                      "width": 264,
+                      "height": 264,
+                      "stroke": "$primary",
+                      "strokeWidth": 1
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "ccnua",
+                      "x": 188,
+                      "y": 244,
+                      "name": "Base Point",
+                      "fill": "$primary",
+                      "width": 16,
+                      "height": 16,
+                      "stroke": "#FFFFFF",
+                      "strokeWidth": 3
+                    },
+                    {
+                      "type": "text",
+                      "id": "YIzrw",
+                      "x": 21,
+                      "y": 142,
+                      "name": "Label 봉천역",
+                      "fill": "$text-secondary",
+                      "content": "봉천역",
+                      "fontFamily": "$font",
+                      "fontSize": 11,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "w5xEy",
+                      "x": 264,
+                      "y": 418,
+                      "name": "Label 서울대입구역",
+                      "fill": "$text-secondary",
+                      "content": "서울대입구역",
+                      "fontFamily": "$font",
+                      "fontSize": 11,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Y5AIE",
+                      "x": 280,
+                      "y": 330,
+                      "name": "1km",
+                      "fill": "$primary",
+                      "content": "1km",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "id": "r9YDH6",
+                      "type": "ref",
+                      "ref": "erSge",
+                      "name": "Tag 저렴 58",
+                      "x": 56,
+                      "y": 150,
+                      "variant": {
+                        "kind": "cheap"
+                      },
+                      "descendants": {
+                        "iNQEE": {
+                          "content": "저렴 58"
+                        }
+                      }
+                    },
+                    {
+                      "id": "xPeMK",
+                      "type": "ref",
+                      "ref": "erSge",
+                      "name": "Tag 저렴 61",
+                      "x": 207,
+                      "y": 196,
+                      "variant": {
+                        "kind": "cheap"
+                      },
+                      "descendants": {
+                        "iNQEE": {
+                          "content": "저렴 61"
+                        }
+                      }
+                    },
+                    {
+                      "id": "ZzrPp",
+                      "type": "ref",
+                      "ref": "erSge",
+                      "name": "Tag 저렴 59",
+                      "x": 80,
+                      "y": 246,
+                      "fill": "$bg",
+                      "stroke": "$primary",
+                      "strokeWidth": 1.5,
+                      "variant": {
+                        "kind": "cheap"
+                      },
+                      "descendants": {
+                        "iNQEE": {
+                          "fill": "$primary",
+                          "content": "저렴 59"
+                        }
+                      }
+                    },
+                    {
+                      "id": "gFgbL",
+                      "type": "ref",
+                      "ref": "erSge",
+                      "name": "Tag 비쌈 73",
+                      "x": 174,
+                      "y": 324,
+                      "variant": {
+                        "kind": "expensive"
+                      },
+                      "descendants": {
+                        "HuyKj": {
+                          "content": "비쌈 73"
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kHeyk",
+                      "x": 150,
+                      "y": 100,
+                      "name": "Facility 1 지하철역 4분",
+                      "height": 22,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 11,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "gap": 4,
+                      "padding": [
+                        0,
+                        8,
+                        0,
+                        4
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "QLA2y",
+                          "name": "Rank",
+                          "width": 14,
+                          "height": 14,
+                          "fill": "$primary",
+                          "cornerRadius": 7,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "vlNlm",
+                              "name": "No",
+                              "fill": "#FFFFFF",
+                              "content": "1",
+                              "fontFamily": "$font",
+                              "fontSize": 9,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "F2jqK1",
+                          "name": "Text",
+                          "fill": "$text-primary",
+                          "content": "지하철역 4분",
+                          "fontFamily": "$font",
+                          "fontSize": 10,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "mticp",
+                      "x": 14,
+                      "y": 200,
+                      "name": "Facility 2 마트 7분",
+                      "height": 22,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 11,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "gap": 4,
+                      "padding": [
+                        0,
+                        8,
+                        0,
+                        4
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "n4eASO",
+                          "name": "Rank",
+                          "width": 14,
+                          "height": 14,
+                          "fill": "$primary",
+                          "cornerRadius": 7,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "pZT0O",
+                              "name": "No",
+                              "fill": "#FFFFFF",
+                              "content": "2",
+                              "fontFamily": "$font",
+                              "fontSize": 9,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "pu19e",
+                          "name": "Text",
+                          "fill": "$text-primary",
+                          "content": "마트 7분",
+                          "fontFamily": "$font",
+                          "fontSize": 10,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "P1TRK",
+                      "x": 262,
+                      "y": 388,
+                      "name": "Facility 3 공원 13분",
+                      "height": 22,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 11,
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "gap": 4,
+                      "padding": [
+                        0,
+                        8,
+                        0,
+                        4
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "RweGB",
+                          "name": "Rank",
+                          "width": 14,
+                          "height": 14,
+                          "fill": "$primary",
+                          "cornerRadius": 7,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Nk8Bh",
+                              "name": "No",
+                              "fill": "#FFFFFF",
+                              "content": "3",
+                              "fontFamily": "$font",
+                              "fontSize": 9,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "Pi4u8",
+                          "name": "Text",
+                          "fill": "$text-primary",
+                          "content": "공원 13분",
+                          "fontFamily": "$font",
+                          "fontSize": 10,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "i9wSp",
+                      "x": 236,
+                      "y": 14,
+                      "name": "Company",
+                      "height": 26,
+                      "fill": "$text-primary",
+                      "cornerRadius": 13,
+                      "padding": [
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "o0qD9m",
+                          "name": "Text",
+                          "fill": "#FFFFFF",
+                          "content": "회사 강남역, 38분 →",
+                          "fontFamily": "$font",
+                          "fontSize": 10,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "yX51y",
+                      "x": 21,
+                      "y": 520,
+                      "name": "Caption",
+                      "fill": "$text-tertiary",
+                      "content": "개념 지도, 예시 거래",
+                      "fontFamily": "$font",
+                      "fontSize": 10,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "wUMNU",
+                  "name": "Info",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": [
+                    0,
+                    24,
+                    0,
+                    25
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ZWUhG",
+                      "name": "Banner",
+                      "width": "fill_container",
+                      "fill": "$caution-50",
+                      "cornerRadius": 8,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "padding": [
+                        10,
+                        12
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "JvPBC",
+                          "name": "Title",
+                          "fill": "$caution-text",
+                          "content": "봉천동 거래를 더했어요",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "gY88E",
+                          "name": "Sub",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "1km 안에도 4건뿐이라 같은 동 거래 3건을 더했어요. 지번이 가려진 거래 2건은 지도에 나오지 않아요.",
+                          "lineHeight": 1.5,
+                          "fontFamily": "$font",
+                          "fontSize": 11,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "OKl2J",
+                      "name": "Title",
+                      "fill": "$text-primary",
+                      "content": "비슷한 거래 7건 (지도에 5건)",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "IkMTN",
+                      "name": "Body",
+                      "fill": "$text-secondary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "반경 1km와 봉천동, 전용 19~29㎡ 빌라, 최근 1년.",
+                      "lineHeight": 1.55,
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jrBjE",
+                      "name": "Legend",
+                      "gap": 14,
+                      "padding": [
+                        4,
+                        0,
+                        0,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "XU7i5",
+                          "name": "Legend 신규 계약",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 2,
+                              "id": "NS8TS",
+                              "name": "Swatch",
+                              "fill": "$primary",
+                              "width": 22,
+                              "height": 12,
+                              "stroke": "$primary",
+                              "strokeWidth": 1.5
+                            },
+                            {
+                              "type": "text",
+                              "id": "V1fJyp",
+                              "name": "Label",
+                              "fill": "$text-secondary",
+                              "content": "신규 계약",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "nbMGw",
+                          "name": "Legend 갱신 계약",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 2,
+                              "id": "iOKBe",
+                              "name": "Swatch",
+                              "fill": "$bg",
+                              "width": 22,
+                              "height": 12,
+                              "stroke": "$primary",
+                              "strokeWidth": 1.5
+                            },
+                            {
+                              "type": "text",
+                              "id": "rvF5x",
+                              "name": "Label",
+                              "fill": "$text-secondary",
+                              "content": "갱신 계약",
+                              "fontFamily": "$font",
+                              "fontSize": 11,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "kd36r",
+                          "name": "Note",
+                          "fill": "$text-tertiary",
+                          "content": "둘 다 가격 비교에 넣어요",
+                          "fontFamily": "$font",
+                          "fontSize": 11,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "dHLBV",
+              "type": "ref",
+              "ref": "JWw1x",
+              "name": "Home",
+              "x": 136,
+              "y": 828,
+              "layoutPosition": "absolute"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "kZJak",
+          "x": 2820,
+          "y": 2082,
+          "name": "A4S 중요도 설정 (시설 건너뜀)",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$bg",
+          "cornerRadius": 24,
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "wqTAT",
+              "type": "ref",
+              "ref": "xORhK",
+              "name": "Status"
+            },
+            {
+              "id": "rnwlk",
+              "type": "ref",
+              "ref": "MAYW7",
+              "name": "Nav",
+              "descendants": {
+                "M3IKbZ": {
+                  "enabled": true
+                },
+                "FZKlq": {
+                  "content": "나의 기준"
+                },
+                "ERrsV": {
+                  "content": "4 / 4"
+                },
+                "q6NKS": {
+                  "enabled": true
+                },
+                "j7njvR": {
+                  "width": 390
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "KLTjF",
+              "name": "Body",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 26,
+              "padding": [
+                26,
+                24,
+                0,
+                25
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "QKLU9",
+                  "name": "Heading",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "fRxbP",
+                      "name": "Title",
+                      "fill": "$text-primary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "무엇을 더 중요하게 볼까요?",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font",
+                      "fontSize": 22,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "h0DOQ",
+                      "name": "Subtitle",
+                      "fill": "$text-secondary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "추천 기준을 내 생활에 맞춰 조절해요.",
+                      "lineHeight": 1.5,
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "N4XZF",
+                  "name": "Presets",
+                  "width": "fill_container",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "jrOmY",
+                      "name": "균형형",
+                      "fill": "$primary",
+                      "textGrowth": "fixed-width",
+                      "width": 85,
+                      "content": "균형형",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "A8qlz",
+                      "name": "가성비",
+                      "fill": "$text-secondary",
+                      "textGrowth": "fixed-width",
+                      "width": 85,
+                      "content": "가성비",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "sQjDq",
+                      "name": "출퇴근",
+                      "fill": "$text-secondary",
+                      "textGrowth": "fixed-width",
+                      "width": 85,
+                      "content": "출퇴근",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "PECp5",
+                      "x": 255,
+                      "y": 0,
+                      "name": "생활형",
+                      "enabled": false,
+                      "fill": "$text-secondary",
+                      "textGrowth": "fixed-width",
+                      "width": 85,
+                      "content": "생활형",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "c6QmT0",
+                  "name": "Sliders",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 30,
+                  "children": [
+                    {
+                      "id": "gHhly",
+                      "type": "ref",
+                      "ref": "TwLjB",
+                      "name": "Slider 가격",
+                      "width": "fill_container",
+                      "descendants": {
+                        "RvFrx": {
+                          "content": "가격"
+                        },
+                        "tpgAO": {
+                          "content": "55%"
+                        },
+                        "MtXoZ": {
+                          "width": 188
+                        },
+                        "DVQbj": {
+                          "x": 177
+                        }
+                      }
+                    },
+                    {
+                      "id": "owtm7",
+                      "type": "ref",
+                      "ref": "TwLjB",
+                      "name": "Slider 출퇴근",
+                      "width": "fill_container",
+                      "descendants": {
+                        "RvFrx": {
+                          "content": "출퇴근"
+                        },
+                        "tpgAO": {
+                          "content": "45%"
+                        },
+                        "MtXoZ": {
+                          "width": 154
+                        },
+                        "DVQbj": {
+                          "x": 143
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "r2UkEB",
+                      "name": "Locked 생활 시설",
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": 8,
+                      "gap": 8,
+                      "padding": [
+                        12,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "aa4sH",
+                          "name": "Icon",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "lock",
+                          "library": "lucide",
+                          "fill": "$text-tertiary"
+                        },
+                        {
+                          "type": "text",
+                          "id": "hLmk3",
+                          "name": "Text",
+                          "fill": "$text-tertiary",
+                          "content": "생활 시설 0%",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "iXbiw",
+                          "name": "Sub",
+                          "fill": "$text-tertiary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "시설을 고르지 않아 빼고 계산해요",
+                          "textAlign": "right",
+                          "fontFamily": "$font",
+                          "fontSize": 11,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "mbvvR",
+                      "name": "Link",
+                      "fill": "$primary",
+                      "content": "시설 고르러 가기 ›",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "qhol2",
+                  "name": "Total",
+                  "gap": 42,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "saCai",
+                      "name": "Sum",
+                      "fill": "$primary",
+                      "content": "합계 100%",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Zvy2Q",
+                      "name": "Note",
+                      "fill": "$text-tertiary",
+                      "content": "5% 단위, 가격과 출퇴근끼리 자동 조정",
+                      "fontFamily": "$font",
+                      "fontSize": 10,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "C83SEl",
+              "name": "Footer",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 8,
+              "padding": [
+                12,
+                24,
+                35,
+                25
+              ],
+              "children": [
+                {
+                  "id": "zUJra",
+                  "type": "ref",
+                  "ref": "p3qPFM",
+                  "name": "Button 이 기준으로 집 검증",
+                  "width": "fill_container",
+                  "descendants": {
+                    "kiQ6y": {
+                      "content": "이 기준으로 집 검증"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "JBTaR",
               "type": "ref",
               "ref": "JWw1x",
               "name": "Home",
