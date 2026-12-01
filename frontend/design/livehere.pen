@@ -17580,7 +17580,7 @@
               "width": "fill_container",
               "height": "fill_container",
               "layout": "vertical",
-              "gap": 28,
+              "gap": 18,
               "padding": [
                 12,
                 20,
@@ -17679,7 +17679,7 @@
                       },
                       "gap": 12,
                       "padding": [
-                        14,
+                        11,
                         0
                       ],
                       "alignItems": "center",
@@ -17737,7 +17737,7 @@
                       },
                       "gap": 12,
                       "padding": [
-                        14,
+                        11,
                         0
                       ],
                       "alignItems": "center",
@@ -17795,7 +17795,7 @@
                       },
                       "gap": 12,
                       "padding": [
-                        14,
+                        11,
                         0
                       ],
                       "alignItems": "center",
@@ -17853,7 +17853,7 @@
                       },
                       "gap": 12,
                       "padding": [
-                        14,
+                        11,
                         0
                       ],
                       "alignItems": "center",
@@ -17904,6 +17904,169 @@
                 },
                 {
                   "type": "frame",
+                  "id": "HaakK",
+                  "name": "Section 안내",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "f6ZFgq",
+                      "name": "Title",
+                      "fill": "$text-tertiary",
+                      "content": "안내",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "U4oqhg",
+                      "name": "Row 개인정보 처리방침",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "padding": [
+                        7,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "lM73G",
+                          "name": "Label",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "개인정보 처리방침",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "C3PYdd",
+                          "name": "Chevron",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$text-tertiary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "sae4b",
+                      "name": "Row 이용약관",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "padding": [
+                        7,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "zPFoX",
+                          "name": "Label",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "이용약관",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "FEtyq",
+                          "name": "Chevron",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$text-tertiary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "vsSh3",
+                      "name": "Row 데이터 출처",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "padding": [
+                        7,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "urqQF",
+                          "name": "Label",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "데이터 출처",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "o85F2",
+                          "name": "Chevron",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$text-tertiary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "W2atm",
+                      "name": "Row 문의하기",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "padding": [
+                        7,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "y2XR4",
+                          "name": "Label",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "문의하기",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "lvZ1i",
+                          "name": "Chevron",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$text-tertiary"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
                   "id": "Kdk6U",
                   "name": "Section 계정",
                   "width": "fill_container",
@@ -17931,7 +18094,7 @@
                       },
                       "gap": 12,
                       "padding": [
-                        14,
+                        11,
                         0
                       ],
                       "alignItems": "center",
@@ -17979,7 +18142,7 @@
                       },
                       "gap": 12,
                       "padding": [
-                        14,
+                        11,
                         0
                       ],
                       "alignItems": "center",
@@ -19475,7 +19638,7 @@
               "width": "fill_container",
               "height": "fill_container",
               "layout": "vertical",
-              "gap": 28,
+              "gap": 18,
               "padding": [
                 12,
                 20,
@@ -19574,7 +19737,7 @@
                       },
                       "gap": 12,
                       "padding": [
-                        14,
+                        11,
                         0
                       ],
                       "alignItems": "center",
@@ -19632,7 +19795,7 @@
                       },
                       "gap": 12,
                       "padding": [
-                        14,
+                        11,
                         0
                       ],
                       "alignItems": "center",
@@ -19690,7 +19853,7 @@
                       },
                       "gap": 12,
                       "padding": [
-                        14,
+                        11,
                         0
                       ],
                       "alignItems": "center",
@@ -19748,7 +19911,7 @@
                       },
                       "gap": 12,
                       "padding": [
-                        14,
+                        11,
                         0
                       ],
                       "alignItems": "center",
@@ -19799,6 +19962,169 @@
                 },
                 {
                   "type": "frame",
+                  "id": "m1HSpF",
+                  "name": "Section 안내",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "m5vCfJ",
+                      "name": "Title",
+                      "fill": "$text-tertiary",
+                      "content": "안내",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "nBMvk",
+                      "name": "Row 개인정보 처리방침",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "padding": [
+                        7,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "aTmvv",
+                          "name": "Label",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "개인정보 처리방침",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "u6iNYA",
+                          "name": "Chevron",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$text-tertiary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "fn58k",
+                      "name": "Row 이용약관",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "padding": [
+                        7,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "KlS1l",
+                          "name": "Label",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "이용약관",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "sfN9H",
+                          "name": "Chevron",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$text-tertiary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "m6INB",
+                      "name": "Row 데이터 출처",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "padding": [
+                        7,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Wb7ke",
+                          "name": "Label",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "데이터 출처",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "i8z6Je",
+                          "name": "Chevron",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$text-tertiary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "A2wIYE",
+                      "name": "Row 문의하기",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "padding": [
+                        7,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "N98X33",
+                          "name": "Label",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "문의하기",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "HhkIB",
+                          "name": "Chevron",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$text-tertiary"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
                   "id": "m0oxZQ",
                   "name": "Section 계정",
                   "width": "fill_container",
@@ -19826,7 +20152,7 @@
                       },
                       "gap": 12,
                       "padding": [
-                        14,
+                        11,
                         0
                       ],
                       "alignItems": "center",
@@ -19874,7 +20200,7 @@
                       },
                       "gap": 12,
                       "padding": [
-                        14,
+                        11,
                         0
                       ],
                       "alignItems": "center",
@@ -20103,7 +20429,7 @@
               "width": "fill_container",
               "height": "fill_container",
               "layout": "vertical",
-              "gap": 28,
+              "gap": 18,
               "padding": [
                 12,
                 20,
@@ -20202,7 +20528,7 @@
                       },
                       "gap": 12,
                       "padding": [
-                        14,
+                        11,
                         0
                       ],
                       "alignItems": "center",
@@ -20260,7 +20586,7 @@
                       },
                       "gap": 12,
                       "padding": [
-                        14,
+                        11,
                         0
                       ],
                       "alignItems": "center",
@@ -20318,7 +20644,7 @@
                       },
                       "gap": 12,
                       "padding": [
-                        14,
+                        11,
                         0
                       ],
                       "alignItems": "center",
@@ -20376,7 +20702,7 @@
                       },
                       "gap": 12,
                       "padding": [
-                        14,
+                        11,
                         0
                       ],
                       "alignItems": "center",
@@ -20427,6 +20753,169 @@
                 },
                 {
                   "type": "frame",
+                  "id": "v1Jef7",
+                  "name": "Section 안내",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "kxRWm",
+                      "name": "Title",
+                      "fill": "$text-tertiary",
+                      "content": "안내",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "vkq1i",
+                      "name": "Row 개인정보 처리방침",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "padding": [
+                        7,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Ff6Tc",
+                          "name": "Label",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "개인정보 처리방침",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "U49xG",
+                          "name": "Chevron",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$text-tertiary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "S4Y1ot",
+                      "name": "Row 이용약관",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "padding": [
+                        7,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "DBizi",
+                          "name": "Label",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "이용약관",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "hJlpv",
+                          "name": "Chevron",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$text-tertiary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v5taw",
+                      "name": "Row 데이터 출처",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "padding": [
+                        7,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "RAHYP",
+                          "name": "Label",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "데이터 출처",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "WH5Y6",
+                          "name": "Chevron",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$text-tertiary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "TOHp7",
+                      "name": "Row 문의하기",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "padding": [
+                        7,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "DZaTj",
+                          "name": "Label",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "문의하기",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "CqeCR",
+                          "name": "Chevron",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$text-tertiary"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
                   "id": "qFzGw",
                   "name": "Section 계정",
                   "width": "fill_container",
@@ -20454,7 +20943,7 @@
                       },
                       "gap": 12,
                       "padding": [
-                        14,
+                        11,
                         0
                       ],
                       "alignItems": "center",
@@ -20502,7 +20991,7 @@
                       },
                       "gap": 12,
                       "padding": [
-                        14,
+                        11,
                         0
                       ],
                       "alignItems": "center",
