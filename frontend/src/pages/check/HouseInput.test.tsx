@@ -5,6 +5,7 @@ import App from '../../App.tsx';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
 import {
+  invalidFields,
   missingFields,
   toCheckRequest,
   INITIAL_CHECK_DRAFT,
@@ -99,6 +100,8 @@ describe('B1 집 확인하기', () => {
       target: { value: '60' },
     });
 
+    // 칸을 벗어나면 올바른 금액에 쉼표를 붙인다
+    fireEvent.blur(screen.getByLabelText('생각하는 보증금'));
     expect(screen.getByLabelText('생각하는 보증금')).toHaveValue('1,000');
     expect(
       screen.getByRole('heading', { name: '월세로 치면 65만원' }),
@@ -109,6 +112,91 @@ describe('B1 집 확인하기', () => {
     expect(
       screen.getByRole('heading', { name: '봉천동 123-45 조건을 살펴볼게요' }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('B1 금액 입력 검사 (리뷰 반영 회귀 테스트)', () => {
+  // 위치와 건물 종류는 채워 두고 금액만 바꿔 본다
+  async function renderWithLocation() {
+    saveMockCriteria();
+    renderCheck();
+    await screen.findByRole('radio', { name: '오피스텔', checked: true });
+    await chooseLocation();
+  }
+
+  const typeMoney = (label: string, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+  it('붙여넣은 1,000과 0은 그대로 받아 계산하고 다음 단계로 갈 수 있다', async () => {
+    await renderWithLocation();
+    typeMoney('생각하는 보증금', '1,000');
+    typeMoney('생각하는 월세', '0');
+
+    expect(
+      screen.getByRole('heading', { name: '월세로 치면 5만원' }),
+    ).toBeInTheDocument();
+    expect(button('내 기준으로 확인하기')).toBeEnabled();
+    fireEvent.click(button('내 기준으로 확인하기'));
+    expect(
+      screen.getByRole('heading', { name: '봉천동 123-45 조건을 살펴볼게요' }),
+    ).toBeInTheDocument();
+  });
+
+  it('60.5는 605로 바뀌지 않고 정수로 넣으라고 알리며, 계산과 다음 단계를 막는다', async () => {
+    await renderWithLocation();
+    typeMoney('생각하는 보증금', '1000');
+    typeMoney('생각하는 월세', '60.5');
+    fireEvent.blur(screen.getByLabelText('생각하는 월세'));
+
+    expect(screen.getByLabelText('생각하는 월세')).toHaveValue('60.5');
+    expect(screen.getByLabelText('생각하는 월세')).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
+    expect(
+      screen.getByText('만원 단위 정수로 입력해 주세요'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: /월세로 치면/ }),
+    ).not.toBeInTheDocument();
+    expect(button('금액을 다시 확인해 주세요')).toBeDisabled();
+  });
+
+  it('-60은 60으로 바뀌지 않고 0 이상으로 넣으라고 알리며, 계산과 다음 단계를 막는다', async () => {
+    await renderWithLocation();
+    typeMoney('생각하는 보증금', '-60');
+    typeMoney('생각하는 월세', '60');
+    fireEvent.blur(screen.getByLabelText('생각하는 보증금'));
+
+    expect(screen.getByLabelText('생각하는 보증금')).toHaveValue('-60');
+    expect(screen.getByText('0 이상으로 입력해 주세요')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: /월세로 치면/ }),
+    ).not.toBeInTheDocument();
+    expect(button('금액을 다시 확인해 주세요')).toBeDisabled();
+  });
+
+  it('글자와 잘못된 쉼표도 오류로 알리고 막는다', async () => {
+    await renderWithLocation();
+    typeMoney('생각하는 보증금', '1,00');
+    typeMoney('생각하는 월세', '60만원');
+
+    expect(screen.getByText('쉼표 위치를 확인해 주세요')).toBeInTheDocument();
+    expect(screen.getByText('숫자만 입력해 주세요')).toBeInTheDocument();
+    expect(button('금액을 다시 확인해 주세요')).toBeDisabled();
+  });
+
+  it('잘못된 값을 고치면 다시 진행할 수 있다', async () => {
+    await renderWithLocation();
+    typeMoney('생각하는 보증금', '1000');
+    typeMoney('생각하는 월세', '60.5');
+    expect(button('금액을 다시 확인해 주세요')).toBeDisabled();
+
+    typeMoney('생각하는 월세', '60');
+    expect(
+      screen.queryByText('만원 단위 정수로 입력해 주세요'),
+    ).not.toBeInTheDocument();
+    expect(button('내 기준으로 확인하기')).toBeEnabled();
   });
 
   it('잘 모르겠어요를 누르면 크기 구간을 고른다 (B1S)', async () => {
@@ -152,6 +240,91 @@ describe('B1 집 확인하기', () => {
   });
 });
 
+describe('B1 면적 범위 검사 (리뷰 반영 회귀 테스트)', () => {
+  // 위치, 건물 종류, 금액을 모두 채워서 면적만 문제인 상태를 만든다
+  async function renderFilled() {
+    saveMockCriteria();
+    renderCheck();
+    await screen.findByRole('radio', { name: '오피스텔', checked: true });
+    await chooseLocation();
+    fireEvent.change(screen.getByLabelText('생각하는 보증금'), {
+      target: { value: '1000' },
+    });
+    fireEvent.change(screen.getByLabelText('생각하는 월세'), {
+      target: { value: '60' },
+    });
+    expect(button('내 기준으로 확인하기')).toBeEnabled();
+  }
+
+  const typeArea = (value: string) => {
+    fireEvent.click(
+      screen.getByRole('button', { name: /전용면적 .*눌러서 직접 입력/ }),
+    );
+    const input = screen.getByRole('textbox', {
+      name: /^전용면적 \((㎡|평)\)$/,
+    });
+    fireEvent.change(input, { target: { value } });
+    fireEvent.blur(input);
+  };
+
+  it('1㎡는 평으로 바꿔도 3.3㎡라 바꾸기를 권하지 않고, 이전 면적으로 넘어가지 않게 막는다', async () => {
+    await renderFilled();
+    typeArea('1');
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      '1㎡는 너무 작아요. 전용면적은 10에서 150㎡ 사이로 넣어 주세요.',
+    );
+    expect(
+      screen.queryByRole('button', { name: '1평(3.3㎡)으로 바꾸기' }),
+    ).not.toBeInTheDocument();
+    expect(button('면적을 다시 확인해 주세요')).toBeDisabled();
+  });
+
+  it('평 단위로 1평(3.3㎡)을 넣어도 거부한다', async () => {
+    await renderFilled();
+    fireEvent.click(screen.getByRole('radio', { name: '평' }));
+    typeArea('1');
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      '전용면적은 10에서 150㎡ 사이로 넣어 주세요.',
+    );
+    expect(button('면적을 다시 확인해 주세요')).toBeDisabled();
+  });
+
+  it('8㎡는 8평(26.4㎡)으로 바꾸기를 권하고, 누르면 정상 반영된다', async () => {
+    await renderFilled();
+    typeArea('8');
+
+    expect(button('면적을 다시 확인해 주세요')).toBeDisabled();
+    fireEvent.click(button('8평(26.4㎡)으로 바꾸기'));
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(button('전용면적 8평, 눌러서 직접 입력')).toBeInTheDocument();
+    expect(button('내 기준으로 확인하기')).toBeEnabled();
+  });
+
+  it('150㎡를 넘게 넣으면 막고, 슬라이더로 범위 안 값을 고르면 다시 진행할 수 있다', async () => {
+    await renderFilled();
+    typeArea('200');
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      '전용면적은 10에서 150㎡ 사이로 넣어 주세요.',
+    );
+    expect(button('면적을 다시 확인해 주세요')).toBeDisabled();
+
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '30' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(button('내 기준으로 확인하기')).toBeEnabled();
+  });
+
+  it('크기 구간으로 바꾸면 면적 직접 입력 오류와 상관없이 진행할 수 있다', async () => {
+    await renderFilled();
+    typeArea('1');
+    fireEvent.click(button('잘 모르겠어요 ›'));
+    expect(button('내 기준으로 확인하기')).toBeEnabled();
+  });
+});
+
 describe('넘기는 값 (가격 비교 API 요청)', () => {
   const location = {
     id: 'x',
@@ -176,8 +349,8 @@ describe('넘기는 값 (가격 비교 API 요청)', () => {
     const draft = {
       ...INITIAL_CHECK_DRAFT,
       location,
-      deposit: 1000,
-      monthlyRent: 60,
+      depositText: '1,000',
+      monthlyRentText: '60',
     };
     expect(toCheckRequest(draft, 'VILLA')).toEqual({
       lat: 37.4812,
@@ -197,5 +370,49 @@ describe('넘기는 값 (가격 비교 API 요청)', () => {
         'VILLA',
       ),
     ).toMatchObject({ exclusiveArea: null, areaBand: 'LARGE' });
+  });
+
+  it('잘못된 금액은 다른 금액으로 바뀌어 요청에 들어가지 않는다', () => {
+    const draft = { ...INITIAL_CHECK_DRAFT, location, depositText: '1000' };
+    expect(invalidFields({ ...draft, monthlyRentText: '60.5' })).toEqual([
+      'monthlyRent',
+    ]);
+    expect(
+      toCheckRequest({ ...draft, monthlyRentText: '60.5' }, 'VILLA'),
+    ).toBeNull();
+    expect(
+      toCheckRequest({ ...draft, monthlyRentText: '-60' }, 'VILLA'),
+    ).toBeNull();
+    expect(
+      toCheckRequest({ ...draft, monthlyRentText: '0' }, 'VILLA'),
+    ).toMatchObject({ deposit: 1000, monthlyRent: 0 });
+  });
+
+  it('면적이 범위 밖이거나 안내가 남아 있으면 요청을 만들지 않는다', () => {
+    const draft = {
+      ...INITIAL_CHECK_DRAFT,
+      location,
+      depositText: '1000',
+      monthlyRentText: '60',
+    };
+    expect(
+      toCheckRequest({ ...draft, exclusiveArea: 3.3 }, 'VILLA'),
+    ).toBeNull();
+    expect(
+      toCheckRequest({ ...draft, exclusiveArea: 151 }, 'VILLA'),
+    ).toBeNull();
+    expect(
+      toCheckRequest({ ...draft, areaError: '범위 밖' }, 'VILLA'),
+    ).toBeNull();
+    expect(
+      toCheckRequest({ ...draft, exclusiveArea: 26.4 }, 'VILLA'),
+    ).toMatchObject({ exclusiveArea: 26.4 });
+    // 크기 구간이면 면적 직접 입력 값은 보내지 않는다
+    expect(
+      toCheckRequest(
+        { ...draft, areaMode: 'BAND', areaError: '범위 밖' },
+        'VILLA',
+      ),
+    ).toMatchObject({ exclusiveArea: null, areaBand: 'SMALL' });
   });
 });

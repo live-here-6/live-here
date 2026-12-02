@@ -24,11 +24,20 @@ import {
   formatNumber,
   isAreaInRange,
   looksLikePyeong,
-  parseManwon,
   toPyeong,
   toSqm,
+  validateManwon,
 } from '../../utils/house.ts';
-import { CHECK_PATH, missingFields, useCheck } from './checkState.ts';
+import {
+  CHECK_PATH,
+  invalidFields,
+  isAreaValid,
+  missingFields,
+  moneyResult,
+  moneyValue,
+  useCheck,
+  type MoneyField,
+} from './checkState.ts';
 import styles from './House.module.css';
 
 const TICKS = [10, 50, 100, 150];
@@ -70,16 +79,30 @@ export default function HouseInputPage() {
 
   const missing = missingFields(draft);
   const missingCount = missing.length + (buildingType ? 0 : 1);
+  const invalid = invalidFields(draft);
   const showError = (field: 'location' | 'deposit' | 'monthlyRent') =>
     touched[field] && missing.includes(field);
 
+  // 금액 칸 안내: 형식이 잘못됐으면 바로, 비었으면 손댄 뒤에
+  const moneyError = (field: MoneyField, emptyMessage: string) => {
+    const result = moneyResult(draft, field);
+    if (result.status === 'invalid') return result.message;
+    return showError(field) ? emptyMessage : null;
+  };
+
+  // 검사를 통과한 금액으로만 계산한다
+  const deposit = moneyValue(draft, 'deposit');
+  const monthlyRent = moneyValue(draft, 'monthlyRent');
   const converted =
-    draft.deposit !== null && draft.monthlyRent !== null
-      ? convertedRent(draft.deposit, draft.monthlyRent)
+    deposit !== null && monthlyRent !== null
+      ? convertedRent(deposit, monthlyRent)
       : null;
 
+  const areaValid = isAreaValid(draft);
+  const canSubmit = missingCount === 0 && invalid.length === 0 && areaValid;
+
   const handleSubmit = () => {
-    if (missingCount > 0 || !buildingType) return;
+    if (!canSubmit || !buildingType) return;
     update({ buildingType });
     navigate(CHECK_PATH.LOADING);
   };
@@ -196,22 +219,18 @@ export default function HouseInputPage() {
 
         {/* 보증금, 월세 */}
         <div className={styles.money}>
-          <MoneyField
+          <MoneyInput
             label="생각하는 보증금"
-            value={draft.deposit}
-            error={
-              showError('deposit') ? '보증금을 넣어 주세요. 없으면 0' : null
-            }
-            onChange={(deposit) => update({ deposit })}
+            text={draft.depositText}
+            error={moneyError('deposit', '보증금을 넣어 주세요. 없으면 0')}
+            onChange={(depositText) => update({ depositText })}
             onBlur={() => touch('deposit')}
           />
-          <MoneyField
+          <MoneyInput
             label="생각하는 월세"
-            value={draft.monthlyRent}
-            error={
-              showError('monthlyRent') ? '월세를 넣어 주세요. 없으면 0' : null
-            }
-            onChange={(monthlyRent) => update({ monthlyRent })}
+            text={draft.monthlyRentText}
+            error={moneyError('monthlyRent', '월세를 넣어 주세요. 없으면 0')}
+            onChange={(monthlyRentText) => update({ monthlyRentText })}
             onBlur={() => touch('monthlyRent')}
           />
         </div>
@@ -226,8 +245,8 @@ export default function HouseInputPage() {
               월세로 치면 {formatConvertedRent(converted)}만원
             </h2>
             <p className={styles.convertedBody}>
-              {formatNumber(draft.monthlyRent)}만원 +{' '}
-              {formatNumber(draft.deposit)}만원 × {CONVERSION_RATE}% ÷ 12
+              {formatNumber(monthlyRent)}만원 + {formatNumber(deposit)}만원 ×{' '}
+              {CONVERSION_RATE}% ÷ 12
               {'\n'}
               보증금을 월세로 바꿔 더한 값, 관리비 제외
             </p>
@@ -239,35 +258,35 @@ export default function HouseInputPage() {
         <button
           type="button"
           className={styles.primaryButton}
-          disabled={missingCount > 0}
+          disabled={!canSubmit}
           onClick={handleSubmit}
         >
           {missingCount > 0
             ? `빈 칸 ${missingCount}개를 채워 주세요`
-            : '내 기준으로 확인하기'}
+            : invalid.length > 0
+              ? '금액을 다시 확인해 주세요'
+              : !areaValid
+                ? '면적을 다시 확인해 주세요'
+                : '내 기준으로 확인하기'}
         </button>
       </footer>
     </div>
   );
 }
 
-interface MoneyFieldProps {
+interface MoneyInputProps {
   label: string;
-  value: number | null;
+  text: string;
   error: string | null;
-  onChange: (value: number | null) => void;
+  onChange: (text: string) => void;
   onBlur: () => void;
 }
 
-// 만원 단위 숫자 칸. 숫자만 받고 쉼표를 붙여 보여 준다
-function MoneyField({
-  label,
-  value,
-  error,
-  onChange,
-  onBlur,
-}: MoneyFieldProps) {
+// 만원 단위 금액 칸. 입력한 글자는 그대로 두고(붙여넣기 포함), 칸을 벗어날 때
+// 올바른 금액이면 1,000처럼 쉼표를 붙여 보여 준다. 잘못된 입력은 바꾸지 않고 오류로 알린다
+function MoneyInput({ label, text, error, onChange, onBlur }: MoneyInputProps) {
   const id = useId();
+  const errorId = useId();
   return (
     <div className={styles.moneyField}>
       <div className={styles.field}>
@@ -279,15 +298,25 @@ function MoneyField({
             id={id}
             className={styles.input}
             inputMode="numeric"
-            value={formatNumber(value)}
+            value={text}
             aria-invalid={error ? true : undefined}
-            onChange={(e) => onChange(parseManwon(e.target.value))}
-            onBlur={onBlur}
+            aria-describedby={error ? errorId : undefined}
+            onChange={(e) => onChange(e.target.value)}
+            onBlur={() => {
+              const result = validateManwon(text);
+              if (result.status === 'valid')
+                onChange(formatNumber(result.value));
+              onBlur();
+            }}
           />
           <span className={styles.unit}>만원</span>
         </span>
       </div>
-      {error && <p className={styles.error}>{error}</p>}
+      {error && (
+        <p className={styles.error} id={errorId}>
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -297,9 +326,8 @@ function AreaExact() {
   const { draft, update } = useCheck();
   const [editing, setEditing] = useState(false);
   const [typed, setTyped] = useState('');
-  const [problem, setProblem] = useState<
-    { kind: 'pyeong'; value: number } | { kind: 'range' } | null
-  >(null);
+  // ㎡로 10보다 작게 넣어서 평으로 바꿀지 묻는 중인 값 (평으로 바꿔도 범위 안일 때만)
+  const [pyeongCandidate, setPyeongCandidate] = useState<number | null>(null);
 
   const sqm = draft.exclusiveArea;
   const isPyeong = draft.unit === 'PYEONG';
@@ -307,21 +335,42 @@ function AreaExact() {
   const unitLabel = isPyeong ? '평' : '㎡';
   const [low, high] = compareRange(sqm);
 
+  const rangeMessage = `전용면적은 ${AREA_MIN}에서 ${AREA_MAX}㎡ 사이로 넣어 주세요.`;
+
+  // 확정은 항상 범위 검사를 거친다. 벗어나면 값을 바꾸지 않고(10㎡로 보정하거나
+  // 이전 값으로 넘어가지 않고) 안내를 남겨 다음 단계를 막는다
+  const confirmArea = (nextSqm: number, unit = draft.unit) => {
+    setPyeongCandidate(null);
+    if (!isAreaInRange(nextSqm)) {
+      update({ areaError: rangeMessage });
+      return;
+    }
+    update({
+      exclusiveArea: Math.round(nextSqm * 10) / 10,
+      unit,
+      areaError: null,
+    });
+  };
+
   const commit = () => {
     setEditing(false);
     const value = Number(typed);
     if (!typed || Number.isNaN(value)) return;
+
     if (looksLikePyeong(value, draft.unit)) {
-      setProblem({ kind: 'pyeong', value });
+      // 평으로 바꿔도 범위 밖이면(예: 1평 = 3.3㎡) 바꾸기를 권하지 않고 범위 안내만
+      if (isAreaInRange(toSqm(value))) {
+        setPyeongCandidate(value);
+        update({
+          areaError: `${value}㎡는 너무 작아요. 평으로 입력하신 건가요?`,
+        });
+      } else {
+        setPyeongCandidate(null);
+        update({ areaError: `${value}㎡는 너무 작아요. ${rangeMessage}` });
+      }
       return;
     }
-    const next = isPyeong ? toSqm(value) : value;
-    if (!isAreaInRange(next)) {
-      setProblem({ kind: 'range' });
-      return;
-    }
-    setProblem(null);
-    update({ exclusiveArea: Math.round(next * 10) / 10 });
+    confirmArea(isPyeong ? toSqm(value) : value);
   };
 
   return (
@@ -401,10 +450,7 @@ function AreaExact() {
             aria-labelledby="area-label"
             aria-valuetext={`${shown}${unitLabel}`}
             style={{ '--fill': `${sliderPercent(sqm)}%` } as CSSProperties}
-            onChange={(e) => {
-              setProblem(null);
-              update({ exclusiveArea: Number(e.target.value) });
-            }}
+            onChange={(e) => confirmArea(Number(e.target.value))}
           />
           <div className={styles.ticks} aria-hidden="true">
             {TICKS.map((tick) => (
@@ -420,24 +466,22 @@ function AreaExact() {
         </div>
       </div>
 
-      {problem?.kind === 'pyeong' && (
-        <p className={styles.warning}>
-          {problem.value}㎡는 너무 작아요. 평으로 입력하신 건가요?{' '}
-          <button
-            type="button"
-            className={styles.inlineLink}
-            onClick={() => {
-              update({ exclusiveArea: toSqm(problem.value), unit: 'PYEONG' });
-              setProblem(null);
-            }}
-          >
-            {problem.value}평({toSqm(problem.value)}㎡)으로 바꾸기
-          </button>
-        </p>
-      )}
-      {problem?.kind === 'range' && (
-        <p className={styles.warning}>
-          전용면적은 {AREA_MIN}에서 {AREA_MAX}㎡ 사이로 넣어 주세요.
+      {draft.areaError && (
+        <p className={styles.warning} role="alert">
+          {draft.areaError}
+          {pyeongCandidate !== null && (
+            <>
+              {' '}
+              <button
+                type="button"
+                className={styles.inlineLink}
+                // 바꾼 값도 confirmArea에서 다시 범위를 검사한다
+                onClick={() => confirmArea(toSqm(pyeongCandidate), 'PYEONG')}
+              >
+                {pyeongCandidate}평({toSqm(pyeongCandidate)}㎡)으로 바꾸기
+              </button>
+            </>
+          )}
         </p>
       )}
 

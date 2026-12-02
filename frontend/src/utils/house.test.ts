@@ -5,9 +5,10 @@ import {
   formatNumber,
   isAreaInRange,
   looksLikePyeong,
-  parseManwon,
+  MAX_MANWON,
   toPyeong,
   toSqm,
+  validateManwon,
 } from './house.ts';
 
 describe('월세로 치면 (환산월세, 전환율 6%)', () => {
@@ -53,11 +54,64 @@ describe('전용면적', () => {
   });
 });
 
-describe('만원 칸', () => {
-  it('숫자만 남기고, 쉼표를 붙여 보여 준다', () => {
-    expect(parseManwon('1,000')).toBe(1000);
-    expect(parseManwon('6o0만')).toBe(60);
-    expect(parseManwon('')).toBeNull();
+describe('금액 칸 검사 (validateManwon)', () => {
+  const valid = (value: number) => ({ status: 'valid', value });
+  const invalid = (message: string) => ({ status: 'invalid', message });
+
+  it('1000, 1,000(세 자리 쉼표), 0은 그대로 받는다', () => {
+    expect(validateManwon('1000')).toEqual(valid(1000));
+    expect(validateManwon('1,000')).toEqual(valid(1000));
+    expect(validateManwon('12,345,678')).toEqual(valid(12345678));
+    expect(validateManwon('0')).toEqual(valid(0));
+    expect(validateManwon(' 60 ')).toEqual(valid(60));
+  });
+
+  it('비었으면 빈 칸', () => {
+    expect(validateManwon('')).toEqual({ status: 'empty' });
+    expect(validateManwon('   ')).toEqual({ status: 'empty' });
+  });
+
+  it('소수는 다른 금액(605)으로 바꾸지 않고 정수로 넣으라고 알린다', () => {
+    expect(validateManwon('60.5')).toEqual(
+      invalid('만원 단위 정수로 입력해 주세요'),
+    );
+    expect(validateManwon('1,000.5')).toEqual(
+      invalid('만원 단위 정수로 입력해 주세요'),
+    );
+  });
+
+  it('음수는 다른 금액(60)으로 바꾸지 않고 0 이상으로 넣으라고 알린다', () => {
+    expect(validateManwon('-60')).toEqual(invalid('0 이상으로 입력해 주세요'));
+    expect(validateManwon('-1,000')).toEqual(
+      invalid('0 이상으로 입력해 주세요'),
+    );
+  });
+
+  it('글자나 단위가 섞이면 오류', () => {
+    for (const text of ['60만원', '6o0', 'abc', '1 000', '₩60']) {
+      expect(validateManwon(text)).toEqual(invalid('숫자만 입력해 주세요'));
+    }
+  });
+
+  it('쉼표 위치가 잘못되면 오류', () => {
+    for (const text of ['1,00', '10,0000', ',100', '100,', '1,,000']) {
+      expect(validateManwon(text)).toEqual(
+        invalid('쉼표 위치를 확인해 주세요'),
+      );
+    }
+  });
+
+  it('백엔드 Integer 범위를 넘으면 오류', () => {
+    expect(validateManwon(String(MAX_MANWON))).toEqual(valid(MAX_MANWON));
+    expect(validateManwon(String(MAX_MANWON + 1))).toEqual(
+      invalid('입력할 수 있는 금액을 넘었어요'),
+    );
+    expect(validateManwon('99999999999999999999')).toEqual(
+      invalid('입력할 수 있는 금액을 넘었어요'),
+    );
+  });
+
+  it('올바른 금액은 쉼표를 붙여 보여 준다', () => {
     expect(formatNumber(1000)).toBe('1,000');
     expect(formatNumber(0)).toBe('0');
     expect(formatNumber(null)).toBe('');

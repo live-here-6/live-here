@@ -45,10 +45,39 @@ export function looksLikePyeong(value: number, unit: AreaUnit): boolean {
   return unit === 'SQM' && value > 0 && value < AREA_MIN;
 }
 
-// 숫자 칸: 숫자만 남기고 쉼표를 붙여 보여 준다
-export function parseManwon(text: string): number | null {
-  const digits = text.replace(/[^\d]/g, '');
-  return digits === '' ? null : Number(digits);
+// 금액은 백엔드에서 Integer(만원 단위)라 int 최댓값을 넘지 않게 한다
+export const MAX_MANWON = 2_147_483_647;
+
+export type ManwonResult =
+  | { status: 'empty' }
+  | { status: 'valid'; value: number }
+  | { status: 'invalid'; message: string };
+
+// 금액 칸 검사. 붙여넣기도 받되, 다른 금액으로 바꾸지 않고 잘못된 입력은 그대로 오류로 알린다
+// - 허용: 1000, 1,000(세 자리마다 쉼표), 0
+// - 소수, 음수, 글자나 단위, 잘못된 쉼표, int 범위를 넘는 값은 오류
+export function validateManwon(text: string): ManwonResult {
+  const trimmed = text.trim();
+  if (trimmed === '') return { status: 'empty' };
+
+  if (/^-/.test(trimmed)) {
+    return { status: 'invalid', message: '0 이상으로 입력해 주세요' };
+  }
+  if (/^[\d,]*\.\d*$/.test(trimmed)) {
+    return { status: 'invalid', message: '만원 단위 정수로 입력해 주세요' };
+  }
+  if (!/^[\d,]+$/.test(trimmed)) {
+    return { status: 'invalid', message: '숫자만 입력해 주세요' };
+  }
+  if (trimmed.includes(',') && !/^\d{1,3}(,\d{3})+$/.test(trimmed)) {
+    return { status: 'invalid', message: '쉼표 위치를 확인해 주세요' };
+  }
+
+  const value = Number(trimmed.replace(/,/g, ''));
+  if (!Number.isSafeInteger(value) || value > MAX_MANWON) {
+    return { status: 'invalid', message: '입력할 수 있는 금액을 넘었어요' };
+  }
+  return { status: 'valid', value };
 }
 
 export function formatNumber(value: number | null): string {
