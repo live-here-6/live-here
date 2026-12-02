@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
 import { saveCriteria } from '../../api/criteria.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
+import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
 
 vi.mock('../../api/criteria.ts', () => ({
   saveCriteria: vi.fn(() => Promise.resolve()),
@@ -41,8 +42,15 @@ async function goToAmenities() {
   ).toBeInTheDocument();
 }
 
+// 온보딩은 로그인이 필요한 화면이라 로그인한 상태로 시작한다
+beforeEach(() => {
+  setAccessToken('test-token');
+});
+
 afterEach(() => {
   vi.mocked(saveCriteria).mockClear();
+  resetSessionForTest();
+  sessionStorage.clear();
 });
 
 describe('온보딩', () => {

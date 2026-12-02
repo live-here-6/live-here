@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { CSSProperties } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { ApiError } from '../../api/client.ts';
@@ -40,10 +40,15 @@ const AFTER_SAVE_PATH = '/';
 // A4 중요도 설정 (+ A4S 시설 건너뜀)
 export default function WeightsPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { draft, update } = useOnboarding();
   const save = useMutation({
     mutationFn: saveCriteria,
-    onSuccess: () => navigate(AFTER_SAVE_PATH, { replace: true }),
+    onSuccess: async () => {
+      // 기준이 생겼으니 홈이 "기준 있음"으로 바뀌도록 내 정보를 다시 받는다
+      await queryClient.invalidateQueries({ queryKey: ['me'] });
+      navigate(AFTER_SAVE_PATH, { replace: true });
+    },
   });
 
   const missing = firstMissingStep(draft);

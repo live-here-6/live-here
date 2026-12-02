@@ -3,6 +3,9 @@
 export const USE_MOCK =
   import.meta.env.DEV && import.meta.env.VITE_USE_MOCK !== 'false';
 
+// mock 모드에서 기준을 저장했는지 (GET /api/me의 hasCriteria 흉내)
+export const MOCK_HAS_CRITERIA_KEY = 'livehere:mock-has-criteria';
+
 export function mockDelay<T>(value: T, ms = 300): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(value), ms));
 }

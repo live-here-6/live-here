@@ -1,4 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
+import RequireAuth from './components/RequireAuth.tsx';
+import SessionExpiredListener from './components/SessionExpiredListener.tsx';
+import AuthCallbackPage from './pages/AuthCallbackPage.tsx';
 import HomePage from './pages/HomePage.tsx';
 import NotFoundPage from './pages/NotFoundPage.tsx';
 import AmenitiesPage from './pages/onboarding/AmenitiesPage.tsx';
@@ -6,19 +9,28 @@ import BuildingTypePage from './pages/onboarding/BuildingTypePage.tsx';
 import OnboardingLayout from './pages/onboarding/OnboardingLayout.tsx';
 import WeightsPage from './pages/onboarding/WeightsPage.tsx';
 import WorkplacePage from './pages/onboarding/WorkplacePage.tsx';
+import StartPage from './pages/StartPage.tsx';
 
 export default function App() {
   return (
     <div className="app">
+      <SessionExpiredListener />
       <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="onboarding" element={<OnboardingLayout />}>
-          <Route index element={<Navigate to="workplace" replace />} />
-          <Route path="workplace" element={<WorkplacePage />} />
-          <Route path="building-type" element={<BuildingTypePage />} />
-          <Route path="amenities" element={<AmenitiesPage />} />
-          <Route path="weights" element={<WeightsPage />} />
+        <Route path="start" element={<StartPage />} />
+        <Route path="auth/callback" element={<AuthCallbackPage />} />
+
+        {/* 로그인 필수 (게스트 없음) */}
+        <Route element={<RequireAuth />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="onboarding" element={<OnboardingLayout />}>
+            <Route index element={<Navigate to="workplace" replace />} />
+            <Route path="workplace" element={<WorkplacePage />} />
+            <Route path="building-type" element={<BuildingTypePage />} />
+            <Route path="amenities" element={<AmenitiesPage />} />
+            <Route path="weights" element={<WeightsPage />} />
+          </Route>
         </Route>
+
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </div>

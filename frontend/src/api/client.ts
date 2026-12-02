@@ -1,3 +1,9 @@
+import {
+  expireSession,
+  getAccessToken,
+  refreshAccessToken,
+} from './session.ts';
+
 // 백엔드 호출은 이 파일의 함수로만 한다 (코드 컨벤션 9번).
 const BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? '';
 
@@ -48,31 +54,56 @@ async function readBody(response: Response): Promise<unknown> {
   return isJson ? JSON.parse(text) : text;
 }
 
-export async function request<T>(
+async function send(
   path: string,
-  { method = 'GET', body, headers }: RequestOptions = {},
-): Promise<T> {
+  { method = 'GET', body, headers }: RequestOptions,
+): Promise<{ response: Response; data: unknown }> {
+  const token = getAccessToken();
   const response = await fetch(`${BASE_URL}${path}`, {
     method,
     credentials: 'include',
     headers: {
       ...(body !== undefined && { 'Content-Type': 'application/json' }),
+      ...(token && { Authorization: `Bearer ${token}` }),
       ...headers,
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
+  return { response, data: await readBody(response) };
+}
 
-  const data = await readBody(response);
+function toApiError(response: Response, data: unknown): ApiError {
+  const error =
+    typeof data === 'object' ? (data as Partial<ErrorResponse> | null) : null;
+  return new ApiError(
+    response.status,
+    error?.code,
+    error?.message ?? response.statusText,
+    error?.errors,
+  );
+}
 
-  if (!response.ok) {
-    const error =
-      typeof data === 'object' ? (data as Partial<ErrorResponse> | null) : null;
-    throw new ApiError(
-      response.status,
-      error?.code,
-      error?.message ?? response.statusText,
-      error?.errors,
-    );
+// 401 처리 (API 명세 12/2 확정)
+// - TOKEN_EXPIRED: refresh를 한 번만 부르고 원래 요청을 다시 보낸다
+// - UNAUTHORIZED, refresh 실패, 다시 보낸 요청도 401: 토큰을 지우고 시작 화면(S0)으로
+export async function request<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  let { response, data } = await send(path, options);
+
+  if (response.status === 401) {
+    const error = toApiError(response, data);
+    const hadToken = getAccessToken() !== null;
+
+    if (error.code === 'TOKEN_EXPIRED' && (await refreshAccessToken())) {
+      ({ response, data } = await send(path, options));
+      if (response.status === 401) expireSession();
+    } else if (hadToken) {
+      expireSession();
+    }
   }
+
+  if (!response.ok) throw toApiError(response, data);
   return data as T;
 }
