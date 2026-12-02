@@ -51,6 +51,6 @@ springdoc:
 app:
   frontend-url: ${FRONTEND_URL:http://localhost:5173}
   auth:
-    # shortcut: 개발용 기본값이 있다. 배포 환경에서는 반드시 JWT_SECRET(32바이트 이상)을 넣는다
-    jwt-secret: ${JWT_SECRET:local-dev-only-jwt-secret-change-me-0123456789}
+    # 기본값 없음: JWT_SECRET(32바이트 이상)이 없으면 앱이 시작되지 않는다. 개발용 키는 local 프로필에만 있다
+    jwt-secret: ${JWT_SECRET}
     cookie-secure: ${AUTH_COOKIE_SECURE:true}

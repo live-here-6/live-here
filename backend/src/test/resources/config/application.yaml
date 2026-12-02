@@ -1,0 +1,4 @@
+# 테스트 클래스패스에만 있는 설정. classpath:/config/application.yaml은 main의 application.yaml 위에 더해진다
+app:
+  auth:
+    jwt-secret: test-only-jwt-secret-not-for-deploy-0123456789
