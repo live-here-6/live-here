@@ -1,6 +1,10 @@
 spring:
   application:
     name: backend
+  http:
+    clients:
+      connect-timeout: ${REST_CLIENT_CONNECT_TIMEOUT:3s}
+      read-timeout: ${REST_CLIENT_READ_TIMEOUT:5s}
   profiles:
     active: local
   jpa:
