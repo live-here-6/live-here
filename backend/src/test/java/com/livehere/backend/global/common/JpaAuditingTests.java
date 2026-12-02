@@ -17,7 +17,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.auditing.DateTimeProvider;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -122,7 +122,8 @@ class JpaAuditingTests {
                 """, String.class)).containsExactlyInAnyOrder("created_records", "updated_records");
     }
 
-    @TestConfiguration
+    // @TestConfiguration이면 BackendApplication까지 불러와 도메인 빈(리포지토리 필요)이 섞인다
+    @Configuration(proxyBeanMethods = false)
     @EnableAutoConfiguration
     @EntityScan(basePackageClasses = CreatedRecord.class)
     @Import(JpaAuditingConfig.class)
