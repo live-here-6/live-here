@@ -1,7 +1,9 @@
-import type { Weights } from '../constants/score.ts';
-import { adjustWeights, isValidWeights, presetWeights } from './weights.ts';
-
-const sum = (w: Weights) => w.price + w.commute + w.amenity;
+import {
+  isValidWeights,
+  presetWeights,
+  setWeight,
+  totalWeight,
+} from './weights.ts';
 
 describe('presetWeights', () => {
   it('시설이 있으면 프리셋 값 그대로', () => {
@@ -41,54 +43,35 @@ describe('presetWeights', () => {
   });
 });
 
-describe('adjustWeights', () => {
+describe('setWeight', () => {
   const balanced = presetWeights('BALANCED', true);
 
-  it('하나를 올리면 나머지가 지금 비율대로 줄어든다', () => {
-    expect(adjustWeights(balanced, 'price', 50, true)).toEqual({
+  it('움직인 항목만 바뀌고 나머지는 그대로', () => {
+    expect(setWeight(balanced, 'price', 50)).toEqual({
       price: 50,
-      commute: 30,
-      amenity: 20,
+      commute: 35,
+      amenity: 25,
     });
   });
 
-  it('하나를 0이나 100으로 보내도 합계 100', () => {
-    expect(adjustWeights(balanced, 'price', 100, true)).toEqual({
-      price: 100,
-      commute: 0,
-      amenity: 0,
-    });
-    expect(adjustWeights(balanced, 'price', 0, true)).toEqual({
-      price: 0,
-      commute: 60,
-      amenity: 40,
-    });
+  it('합계가 100이 아니어도 그대로 둔다 (사용자가 직접 맞춘다)', () => {
+    const next = setWeight(balanced, 'price', 60);
+    expect(totalWeight(next)).toBe(120);
+    expect(isValidWeights(next, true)).toBe(false);
   });
 
-  it('나머지 둘이 모두 0이면 반씩 나눈다', () => {
-    expect(
-      adjustWeights({ price: 100, commute: 0, amenity: 0 }, 'price', 50, true),
-    ).toEqual({ price: 50, commute: 25, amenity: 25 });
+  it('5% 단위로 맞추고 0에서 100 사이로 제한한다', () => {
+    expect(setWeight(balanced, 'commute', 42).commute).toBe(40);
+    expect(setWeight(balanced, 'commute', 130).commute).toBe(100);
+    expect(setWeight(balanced, 'commute', -10).commute).toBe(0);
   });
 
-  it('시설을 건너뛰었으면 가격과 출퇴근끼리만 조정하고 생활 시설은 0', () => {
-    expect(
-      adjustWeights(presetWeights('BALANCED', false), 'price', 70, false),
-    ).toEqual({ price: 70, commute: 30, amenity: 0 });
-  });
-
-  it('5% 단위로 맞춘다', () => {
-    expect(adjustWeights(balanced, 'commute', 42, true).commute).toBe(40);
-  });
-
-  it('어떤 값으로 움직여도 합계 100, 모두 5의 배수', () => {
-    for (const item of ['price', 'commute', 'amenity'] as const) {
-      for (let value = 0; value <= 100; value += 5) {
-        const next = adjustWeights(balanced, item, value, true);
-        expect(sum(next)).toBe(100);
-        expect(isValidWeights(next, true)).toBe(true);
-      }
-    }
+  it('세 항목을 직접 맞춰 합계 100이 되면 시작할 수 있다', () => {
+    let weights = setWeight(balanced, 'price', 50);
+    weights = setWeight(weights, 'commute', 30);
+    weights = setWeight(weights, 'amenity', 20);
+    expect(totalWeight(weights)).toBe(100);
+    expect(isValidWeights(weights, true)).toBe(true);
   });
 });
 

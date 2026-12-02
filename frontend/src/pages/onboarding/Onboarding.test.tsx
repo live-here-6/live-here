@@ -80,7 +80,7 @@ describe('온보딩', () => {
     ).toBeInTheDocument();
   });
 
-  it('시설을 건너뛰면 생활 시설 0%, 가격과 출퇴근만 조정한다 (A4S)', async () => {
+  it('시설을 건너뛰면 생활 시설 0%, 가격과 출퇴근을 직접 맞춰 합계 100이어야 시작할 수 있다 (A4S)', async () => {
     await goToAmenities();
     click('건너뛰기 (생활 시설 없이 평가)');
 
@@ -88,12 +88,39 @@ describe('온보딩', () => {
     expect(screen.getByText('55%')).toBeInTheDocument();
     expect(screen.getByText('45%')).toBeInTheDocument();
     expect(screen.queryByLabelText('생활 시설')).not.toBeInTheDocument();
+    // 시설이 없으니 생활형 프리셋은 고를 수 없다
+    expect(
+      screen.queryByRole('tab', { name: '생활형' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+    expect(
+      screen.queryByText('합계를 100%로 맞춰 주세요'),
+    ).not.toBeInTheDocument();
 
+    // 가격만 올리면 출퇴근은 그대로라 합계가 넘치고, 시작 버튼이 잠긴다
     fireEvent.change(screen.getByLabelText('가격'), {
       target: { value: '70' },
     });
-    expect(screen.getByText('30%')).toBeInTheDocument();
+    expect(screen.getByText('45%')).toBeInTheDocument();
+    expect(screen.getByText('합계 115%')).toBeInTheDocument();
+    expect(screen.getByText('15% 줄여 주세요')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: '이 기준으로 시작하기' }),
+    ).toBeDisabled();
+    expect(screen.getByText('합계를 100%로 맞춰 주세요')).toBeInTheDocument();
+
+    // 너무 줄이면 모자란 만큼 안내하고, 100%를 맞추면 다시 열린다
+    fireEvent.change(screen.getByLabelText('출퇴근'), {
+      target: { value: '20' },
+    });
+    expect(screen.getByText('10% 더 나눠 주세요')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('출퇴근'), {
+      target: { value: '30' },
+    });
     expect(screen.getByText('합계 100%')).toBeInTheDocument();
+    expect(
+      screen.queryByText('합계를 100%로 맞춰 주세요'),
+    ).not.toBeInTheDocument();
 
     click('이 기준으로 시작하기');
     await waitFor(() => expect(saveCriteria).toHaveBeenCalledTimes(1));
@@ -102,6 +129,23 @@ describe('온보딩', () => {
       preset: 'CUSTOM',
       weights: { price: 70, commute: 30, amenity: 0 },
     });
+  });
+
+  it('생활형을 골랐다가 시설을 건너뛰면 균형형으로 돌아간다', async () => {
+    await goToAmenities();
+    click('지하철역');
+    click('선택 완료');
+    fireEvent.click(screen.getByRole('tab', { name: '생활형' }));
+
+    click('뒤로 가기');
+    click('건너뛰기 (생활 시설 없이 평가)');
+
+    expect(screen.getByRole('tab', { name: '균형형' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByText('55%')).toBeInTheDocument();
+    expect(screen.getByText('45%')).toBeInTheDocument();
   });
 
   it('검색 결과가 없으면 안내를 보여 준다 (A1E)', async () => {

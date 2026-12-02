@@ -7,9 +7,10 @@ import { LockIcon } from '../../components/icons.tsx';
 import type { Preset, ScoreItem } from '../../constants/score.ts';
 import {
   activeItems,
-  adjustWeights,
   isValidWeights,
   presetWeights,
+  setWeight,
+  totalWeight,
   WEIGHT_STEP,
 } from '../../utils/weights.ts';
 import styles from './Onboarding.module.css';
@@ -50,9 +51,19 @@ export default function WeightsPage() {
 
   const hasAmenities = draft.amenities.length > 0;
   const items = activeItems(hasAmenities);
+  // 시설을 건너뛰었으면 생활 시설 비중이 0이라 생활형 프리셋은 의미가 없어서 뺀다
+  const presetTabs = hasAmenities
+    ? PRESET_TABS
+    : PRESET_TABS.filter(({ preset }) => preset !== 'LIFE');
   const { weights } = draft;
-  const total = weights.price + weights.commute + weights.amenity;
+  const total = totalWeight(weights);
+  const isTotalValid = total === 100;
   const canSave = isValidWeights(weights, hasAmenities) && !save.isPending;
+  const totalHint = isTotalValid
+    ? '5% 단위, 합계가 100%면 시작할 수 있어요'
+    : total < 100
+      ? `${100 - total}% 더 나눠 주세요`
+      : `${total - 100}% 줄여 주세요`;
 
   const handleSave = () => {
     if (!draft.workplace || !draft.buildingType) return;
@@ -80,6 +91,9 @@ export default function WeightsPage() {
                 : '저장하지 못했어요. 잠시 후 다시 시도해 주세요.'}
             </p>
           )}
+          {!isTotalValid && (
+            <p className={styles.buttonHint}>합계를 100%로 맞춰 주세요</p>
+          )}
           <button
             type="button"
             className={styles.primaryButton}
@@ -92,7 +106,7 @@ export default function WeightsPage() {
       }
     >
       <div className={styles.presets} role="tablist" aria-label="프리셋">
-        {PRESET_TABS.map(({ preset, label }) => (
+        {presetTabs.map(({ preset, label }) => (
           <button
             key={preset}
             type="button"
@@ -129,12 +143,7 @@ export default function WeightsPage() {
               onChange={(e) =>
                 update({
                   preset: 'CUSTOM',
-                  weights: adjustWeights(
-                    weights,
-                    item,
-                    Number(e.target.value),
-                    hasAmenities,
-                  ),
+                  weights: setWeight(weights, item, Number(e.target.value)),
                 })
               }
             />
@@ -158,13 +167,13 @@ export default function WeightsPage() {
         )}
       </div>
 
-      <p className={styles.total}>
+      <p
+        className={styles.total}
+        data-invalid={!isTotalValid || undefined}
+        aria-live="polite"
+      >
         <strong>합계 {total}%</strong>
-        <span>
-          {hasAmenities
-            ? '5% 단위, 나머지 비율 자동 조정'
-            : '5% 단위, 가격과 출퇴근끼리 자동 조정'}
-        </span>
+        <span>{totalHint}</span>
       </p>
     </OnboardingScreen>
   );

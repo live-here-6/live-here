@@ -30,7 +30,11 @@ export default function AmenitiesPage() {
   const finish = (amenities: AmenityType[]) => {
     const hasAmenities = amenities.length > 0;
     const hadAmenities = draft.weights.amenity > 0;
-    const preset = draft.preset === 'CUSTOM' ? 'BALANCED' : draft.preset;
+    // 직접 조정했거나, 시설을 건너뛰는데 생활형이었으면(시설 없이는 고를 수 없음) 균형형으로
+    const preset =
+      draft.preset === 'CUSTOM' || (!hasAmenities && draft.preset === 'LIFE')
+        ? 'BALANCED'
+        : draft.preset;
     update({
       amenities,
       amenitiesDone: true,

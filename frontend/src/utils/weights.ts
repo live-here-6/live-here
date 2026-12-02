@@ -29,31 +29,19 @@ export function presetWeights(
   return { price, commute: 100 - price, amenity: 0 };
 }
 
-// 슬라이더 하나를 움직이면 나머지 항목이 지금 비율대로 나눠 가져서 합계 100을 유지한다 (5% 단위)
-export function adjustWeights(
+// 슬라이더는 서로 영향을 주지 않는다. 움직인 항목만 5% 단위로 바뀌고,
+// 합계를 100으로 맞추는 건 사용자가 한다 (12/2 변경: 자동 조정 제거)
+export function setWeight(
   weights: Weights,
   item: ScoreItem,
   value: number,
-  hasAmenities: boolean,
 ): Weights {
-  const items = activeItems(hasAmenities);
-  const target = Math.min(100, Math.max(0, roundToStep(value)));
-  const others = items.filter((i) => i !== item);
-  const remaining = 100 - target;
-  const next: Weights = { price: 0, commute: 0, amenity: 0 };
-  next[item] = target;
+  const next = Math.min(100, Math.max(0, roundToStep(value)));
+  return { ...weights, [item]: next };
+}
 
-  if (others.length === 1) {
-    next[others[0]] = remaining;
-    return next;
-  }
-
-  const [a, b] = others;
-  const sum = weights[a] + weights[b];
-  const share = sum === 0 ? remaining / 2 : (remaining * weights[a]) / sum;
-  next[a] = Math.min(remaining, roundToStep(share));
-  next[b] = remaining - next[a];
-  return next;
+export function totalWeight(weights: Weights): number {
+  return SCORE_ITEMS.reduce((sum, item) => sum + weights[item], 0);
 }
 
 export function isValidWeights(
@@ -61,9 +49,8 @@ export function isValidWeights(
   hasAmenities: boolean,
 ): boolean {
   const values = SCORE_ITEMS.map((i) => weights[i]);
-  const total = values.reduce((sum, w) => sum + w, 0);
   return (
-    total === 100 &&
+    totalWeight(weights) === 100 &&
     values.every((w) => w >= 0 && w % WEIGHT_STEP === 0) &&
     (hasAmenities || weights.amenity === 0)
   );
