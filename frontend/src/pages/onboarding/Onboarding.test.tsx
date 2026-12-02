@@ -8,6 +8,7 @@ import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
 
 vi.mock('../../api/criteria.ts', () => ({
   saveCriteria: vi.fn(() => Promise.resolve()),
+  getCriteria: vi.fn(() => Promise.resolve(null)),
 }));
 
 function renderAt(path: string) {
@@ -54,7 +55,7 @@ afterEach(() => {
 });
 
 describe('온보딩', () => {
-  it('A1~A4를 거쳐 나의 기준을 한 번 저장하고 홈으로 간다', async () => {
+  it('A1~A4를 거쳐 나의 기준을 한 번 저장하고 B1 집 확인하기로 간다', async () => {
     await goToAmenities();
 
     click('지하철역');
@@ -83,8 +84,9 @@ describe('온보딩', () => {
       preset: 'VALUE',
       weights: { price: 60, commute: 25, amenity: 15 },
     });
+    // 저장 후 B1 집 확인하기로 (PRD 9.2)
     expect(
-      await screen.findByRole('heading', { name: '여기살각' }),
+      await screen.findByRole('heading', { name: /마음에 든 집의/ }),
     ).toBeInTheDocument();
   });
 

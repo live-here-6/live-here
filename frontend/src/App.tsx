@@ -2,6 +2,9 @@ import { Navigate, Route, Routes } from 'react-router';
 import RequireAuth from './components/RequireAuth.tsx';
 import SessionExpiredListener from './components/SessionExpiredListener.tsx';
 import AuthCallbackPage from './pages/AuthCallbackPage.tsx';
+import CheckLayout from './pages/check/CheckLayout.tsx';
+import CheckLoadingPage from './pages/check/CheckLoadingPage.tsx';
+import HouseInputPage from './pages/check/HouseInputPage.tsx';
 import HomePage from './pages/HomePage.tsx';
 import NotFoundPage from './pages/NotFoundPage.tsx';
 import AmenitiesPage from './pages/onboarding/AmenitiesPage.tsx';
@@ -22,6 +25,10 @@ export default function App() {
         {/* 로그인 필수 (게스트 없음) */}
         <Route element={<RequireAuth />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="check" element={<CheckLayout />}>
+            <Route index element={<HouseInputPage />} />
+            <Route path="loading" element={<CheckLoadingPage />} />
+          </Route>
           <Route path="onboarding" element={<OnboardingLayout />}>
             <Route index element={<Navigate to="workplace" replace />} />
             <Route path="workplace" element={<WorkplacePage />} />
