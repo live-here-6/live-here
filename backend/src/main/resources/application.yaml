@@ -15,3 +15,9 @@ spring:
     baseline-on-migrate: false
     clean-disabled: true
     out-of-order: false
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
