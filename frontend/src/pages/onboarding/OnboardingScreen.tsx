@@ -1,0 +1,69 @@
+import type { ReactNode } from 'react';
+import { useNavigate } from 'react-router';
+import { ChevronLeftIcon } from '../../components/icons.tsx';
+import styles from './Onboarding.module.css';
+
+const TOTAL_STEPS = 4;
+
+interface Props {
+  step: number;
+  title: string;
+  description: string;
+  // 본문 블록 사이 간격 (시안: A1 22, A2 20, A3 18, A4 26)
+  gap: number;
+  children: ReactNode;
+  footer: ReactNode;
+}
+
+// A1~A4 공통 틀: 상단 바(‹, 나의 기준, n / 4, 진행 막대), 제목, 본문, 하단 버튼
+export default function OnboardingScreen({
+  step,
+  title,
+  description,
+  gap,
+  children,
+  footer,
+}: Props) {
+  const navigate = useNavigate();
+
+  return (
+    <div className={styles.screen}>
+      <header className={styles.nav}>
+        <button
+          type="button"
+          className={styles.back}
+          onClick={() => navigate(-1)}
+          aria-label="뒤로 가기"
+        >
+          <ChevronLeftIcon width={22} height={22} />
+        </button>
+        <span className={styles.navTitle}>나의 기준</span>
+        <span className={styles.stepCount}>
+          {step} / {TOTAL_STEPS}
+        </span>
+        <div
+          className={styles.progress}
+          role="progressbar"
+          aria-valuemin={1}
+          aria-valuemax={TOTAL_STEPS}
+          aria-valuenow={step}
+        >
+          <div
+            className={styles.progressFill}
+            style={{ width: `${(step / TOTAL_STEPS) * 100}%` }}
+          />
+        </div>
+      </header>
+
+      <main className={styles.body} style={{ gap }}>
+        <div className={styles.heading}>
+          <h1 className={styles.title}>{title}</h1>
+          <p className={styles.description}>{description}</p>
+        </div>
+        {children}
+      </main>
+
+      <footer className={styles.footer}>{footer}</footer>
+    </div>
+  );
+}

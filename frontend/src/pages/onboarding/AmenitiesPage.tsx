@@ -1,0 +1,117 @@
+import { Navigate, useNavigate } from 'react-router';
+import {
+  AMENITY_LABEL,
+  AMENITY_RANK_WEIGHTS,
+  AMENITY_TYPES,
+  MAX_AMENITIES,
+  type AmenityType,
+} from '../../constants/amenity.ts';
+import { toggleAmenity } from '../../utils/amenity.ts';
+import { presetWeights } from '../../utils/weights.ts';
+import styles from './Onboarding.module.css';
+import { ONBOARDING_PATH, useOnboarding } from './onboardingState.ts';
+import OnboardingScreen from './OnboardingScreen.tsx';
+
+// A3 시설 우선순위
+export default function AmenitiesPage() {
+  const navigate = useNavigate();
+  const { draft, update } = useOnboarding();
+
+  if (!draft.workplace)
+    return <Navigate to={ONBOARDING_PATH.WORKPLACE} replace />;
+  if (!draft.buildingType)
+    return <Navigate to={ONBOARDING_PATH.BUILDING_TYPE} replace />;
+
+  const selected = draft.amenities;
+  const rankWeights = AMENITY_RANK_WEIGHTS[selected.length] ?? [];
+  const isFull = selected.length >= MAX_AMENITIES;
+
+  // 시설이 있다가 없어지거나 없다가 생기면 비중을 지금 프리셋으로 다시 맞춘다
+  const finish = (amenities: AmenityType[]) => {
+    const hasAmenities = amenities.length > 0;
+    const hadAmenities = draft.weights.amenity > 0;
+    const preset = draft.preset === 'CUSTOM' ? 'BALANCED' : draft.preset;
+    update({
+      amenities,
+      amenitiesDone: true,
+      ...(hasAmenities !== hadAmenities && {
+        preset,
+        weights: presetWeights(preset, hasAmenities),
+      }),
+    });
+    navigate(ONBOARDING_PATH.WEIGHTS);
+  };
+
+  return (
+    <OnboardingScreen
+      step={3}
+      gap={18}
+      title="집 근처에 꼭 필요한 곳은?"
+      description="중요한 순서대로 최대 3개를 골라 주세요."
+      footer={
+        <>
+          <button
+            type="button"
+            className={styles.textButton}
+            onClick={() => finish([])}
+          >
+            건너뛰기 (생활 시설 없이 평가)
+          </button>
+          <button
+            type="button"
+            className={styles.primaryButton}
+            disabled={selected.length === 0}
+            onClick={() => finish(selected)}
+          >
+            선택 완료
+          </button>
+        </>
+      }
+    >
+      <div className={styles.chips}>
+        {AMENITY_TYPES.map((type) => {
+          const rank = selected.indexOf(type) + 1;
+          const isSelected = rank > 0;
+          return (
+            <button
+              key={type}
+              type="button"
+              className={styles.chip}
+              aria-pressed={isSelected}
+              aria-disabled={!isSelected && isFull}
+              onClick={() =>
+                update({ amenities: toggleAmenity(selected, type) })
+              }
+            >
+              {isSelected && <span className={styles.chipRank}>{rank}</span>}
+              {AMENITY_LABEL[type]}
+            </button>
+          );
+        })}
+      </div>
+
+      {selected.length > 0 && (
+        <>
+          <p className={styles.countHint}>
+            {selected.length}개 선택, 선택한 순서가 우선순위예요
+          </p>
+          <ol className={styles.priorities}>
+            {selected.map((type, index) => (
+              <li key={type} className={styles.priority}>
+                <span className={styles.rank}>{index + 1}</span>
+                <span className={styles.priorityTexts}>
+                  <span className={styles.priorityName}>
+                    {AMENITY_LABEL[type]}
+                  </span>
+                  <span className={styles.priorityDetail}>
+                    도보 10분 이내면 충족, 반영 {rankWeights[index]}%
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+    </OnboardingScreen>
+  );
+}
