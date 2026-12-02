@@ -34,8 +34,8 @@ const ITEM_LABEL: Record<ScoreItem, string> = {
   amenity: '생활 시설',
 };
 
-// 기준을 저장한 뒤 갈 곳. PRD 9.2는 B1(집 확인하기)이지만 아직 화면이 없어 홈으로 보낸다
-const AFTER_SAVE_PATH = '/';
+// 기준을 저장한 뒤 갈 곳: B1 집 확인하기 (PRD 9.2)
+const AFTER_SAVE_PATH = '/check';
 
 // A4 중요도 설정 (+ A4S 시설 건너뜀)
 export default function WeightsPage() {
@@ -45,8 +45,9 @@ export default function WeightsPage() {
   const save = useMutation({
     mutationFn: saveCriteria,
     onSuccess: async () => {
-      // 기준이 생겼으니 홈이 "기준 있음"으로 바뀌도록 내 정보를 다시 받는다
+      // 기준이 생겼으니 홈이 "기준 있음"으로 바뀌고 B1이 새 건물 종류를 쓰도록 다시 받는다
       await queryClient.invalidateQueries({ queryKey: ['me'] });
+      await queryClient.invalidateQueries({ queryKey: ['criteria'] });
       navigate(AFTER_SAVE_PATH, { replace: true });
     },
   });
