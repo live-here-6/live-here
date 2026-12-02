@@ -3,3 +3,10 @@ spring:
     url: jdbc:postgresql://localhost:5432/livehere
     username: livehere
     password: livehere
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
