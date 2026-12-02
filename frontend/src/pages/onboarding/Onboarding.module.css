@@ -1,0 +1,578 @@
+/* 온보딩 A1~A4: livehere.pen 화면 치수 기준 (390px, 왼쪽 25px, 오른쪽 24px) */
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  /* 시안 글자 상자 높이에 맞춘 줄 높이 (12px 글자 → 17px) */
+  line-height: 1.45;
+}
+
+/* 상단 바 */
+.nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  flex-shrink: 0;
+}
+
+.back {
+  position: absolute;
+  left: 18px;
+  display: flex;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.navTitle {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.stepCount {
+  position: absolute;
+  right: 28px;
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+}
+
+.progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--color-surface);
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--color-primary);
+  transition: width 0.2s;
+}
+
+/* 본문 */
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 26px 24px 0 25px;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.description {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+/* 하단 버튼 */
+.footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 24px 35px 25px;
+  background: var(--color-bg);
+}
+
+.primaryButton {
+  height: 52px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primaryButton:disabled {
+  background: var(--color-disabled);
+  cursor: not-allowed;
+}
+
+.textButton {
+  height: 36px;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-negative);
+  text-align: center;
+}
+
+/* 탭 (A1 검색 탭, A4 프리셋) */
+.tabs {
+  display: flex;
+  gap: 42px;
+}
+
+.tab {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.tab[aria-selected='true'] {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* A4 프리셋: 4칸을 같은 너비로 나누고 글자는 왼쪽 정렬 */
+.presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.presets .tab {
+  text-align: left;
+}
+
+/* A1 검색 */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 15px;
+}
+
+.search input::placeholder {
+  color: var(--color-text-secondary);
+}
+
+/* 브라우저 기본 지우기(×) 버튼은 시안에 없어서 숨긴다 */
+.search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 85px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.resultTexts {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.resultName {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.resultDetail {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+}
+
+.resultAction {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 40px 0;
+  color: var(--color-text-tertiary);
+  text-align: center;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.emptyText {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.selectedHint {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+/* A3 "n개 선택" 안내: 시안은 굵지 않은 글씨 */
+.countHint {
+  margin: 0;
+  font-size: 11px;
+  color: var(--color-primary);
+}
+
+/* A2 집 종류 */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.fieldLabel {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.segments {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.segment {
+  height: 42px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.segment[aria-checked='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-mint-50);
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+
+.divider {
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--color-border);
+}
+
+.typeDetail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.typeTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.typeText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+  white-space: pre-line;
+}
+
+.note {
+  margin: 8px 0 0;
+  line-height: 1.4;
+  font-size: 10px;
+  color: var(--color-text-tertiary);
+}
+
+/* A3 시설 칩과 순위 */
+.chips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 42px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-mint-50);
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+
+.chip[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.chipRank,
+.rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.chipRank {
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+}
+
+.rank {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+}
+
+.priorities {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.priority {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 66px;
+  padding: 0 24px;
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.priorityTexts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.priorityName {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.priorityDetail {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+}
+
+/* A4 중요도 슬라이더 */
+.sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.slider {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sliderHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sliderLabel {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.sliderValue {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.range {
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    var(--color-primary) var(--fill),
+    var(--color-border) var(--fill)
+  );
+}
+
+.range::-moz-range-track {
+  height: 2px;
+  background: var(--color-border);
+}
+
+.range::-moz-range-progress {
+  height: 2px;
+  background: var(--color-primary);
+}
+
+.range::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  margin-top: -10px;
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+  background: #fff;
+  appearance: none;
+}
+
+.range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.range:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+}
+
+.locked {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text-tertiary);
+}
+
+.lockedLabel {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lockedText {
+  margin-left: auto;
+  font-size: 11px;
+}
+
+.link {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.total {
+  display: flex;
+  align-items: center;
+  gap: 42px;
+  margin: 0;
+}
+
+.total strong {
+  font-size: 13px;
+  color: var(--color-primary);
+}
+
+.total span {
+  font-size: 10px;
+  color: var(--color-text-tertiary);
+}
+
+/* 합계가 100이 아니면 합계 숫자만 빨간 글씨, 세부 설명은 회색 그대로 */
+.total[data-invalid] strong {
+  color: var(--color-negative);
+}
+
+/* 시작 버튼이 꺼져 있을 때 버튼 바로 위 안내 */
+.buttonHint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  text-align: center;
+}

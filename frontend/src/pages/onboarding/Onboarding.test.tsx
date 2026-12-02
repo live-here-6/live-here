@@ -1,0 +1,170 @@
+import { QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import App from '../../App.tsx';
+import { saveCriteria } from '../../api/criteria.ts';
+import { createQueryClient } from '../../api/queryClient.ts';
+
+vi.mock('../../api/criteria.ts', () => ({
+  saveCriteria: vi.fn(() => Promise.resolve()),
+}));
+
+function renderAt(path: string) {
+  return render(
+    <QueryClientProvider client={createQueryClient()}>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+const click = (name: string | RegExp) =>
+  fireEvent.click(screen.getByRole('button', { name }));
+
+// A1에서 강남구청역을 고르고 A2에서 오피스텔을 골라 A3까지 간다
+async function goToAmenities() {
+  renderAt('/onboarding');
+  fireEvent.change(screen.getByLabelText('회사 위치 검색'), {
+    target: { value: '강남구청' },
+  });
+  fireEvent.click(await screen.findByRole('button', { name: /강남구청역/ }));
+  expect(screen.getByText('선택한 위치')).toBeInTheDocument();
+  expect(screen.getByText('강남구청역 7호선')).toBeInTheDocument();
+  click('이 위치로 다음');
+
+  expect(screen.getByRole('button', { name: '다음' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('radio', { name: '오피스텔' }));
+  click('다음');
+  expect(
+    screen.getByRole('heading', { name: '집 근처에 꼭 필요한 곳은?' }),
+  ).toBeInTheDocument();
+}
+
+afterEach(() => {
+  vi.mocked(saveCriteria).mockClear();
+});
+
+describe('온보딩', () => {
+  it('A1~A4를 거쳐 나의 기준을 한 번 저장하고 홈으로 간다', async () => {
+    await goToAmenities();
+
+    click('지하철역');
+    click('마트');
+    expect(
+      screen.getByText('2개 선택, 선택한 순서가 우선순위예요'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('도보 10분 이내면 충족, 반영 60%'),
+    ).toBeInTheDocument();
+    click('선택 완료');
+
+    fireEvent.click(screen.getByRole('tab', { name: '가성비' }));
+    expect(screen.getByRole('tab', { name: '가성비' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByText('60%')).toBeInTheDocument();
+    click('이 기준으로 시작하기');
+
+    await waitFor(() => expect(saveCriteria).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(saveCriteria).mock.calls[0][0]).toEqual({
+      workplace: { name: '강남구청역 7호선', lat: 37.5172, lng: 127.0413 },
+      buildingType: 'OFFICETEL',
+      amenities: ['SUBWAY', 'MART'],
+      preset: 'VALUE',
+      weights: { price: 60, commute: 25, amenity: 15 },
+    });
+    expect(
+      await screen.findByRole('heading', { name: '여기살각' }),
+    ).toBeInTheDocument();
+  });
+
+  it('시설을 건너뛰면 생활 시설 0%, 가격과 출퇴근을 직접 맞춰 합계 100이어야 시작할 수 있다 (A4S)', async () => {
+    await goToAmenities();
+    click('건너뛰기 (생활 시설 없이 평가)');
+
+    expect(screen.getByText('생활 시설 0%')).toBeInTheDocument();
+    expect(screen.getByText('55%')).toBeInTheDocument();
+    expect(screen.getByText('45%')).toBeInTheDocument();
+    expect(screen.queryByLabelText('생활 시설')).not.toBeInTheDocument();
+    // 시설이 없으니 생활형 프리셋은 고를 수 없다
+    expect(
+      screen.queryByRole('tab', { name: '생활형' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+    expect(
+      screen.queryByText('합계를 100%로 맞춰 주세요'),
+    ).not.toBeInTheDocument();
+
+    // 가격만 올리면 출퇴근은 그대로라 합계가 넘치고, 시작 버튼이 잠긴다
+    fireEvent.change(screen.getByLabelText('가격'), {
+      target: { value: '70' },
+    });
+    expect(screen.getByText('45%')).toBeInTheDocument();
+    expect(screen.getByText('합계 115%')).toBeInTheDocument();
+    expect(screen.getByText('15% 줄여 주세요')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: '이 기준으로 시작하기' }),
+    ).toBeDisabled();
+    expect(screen.getByText('합계를 100%로 맞춰 주세요')).toBeInTheDocument();
+
+    // 너무 줄이면 모자란 만큼 안내하고, 100%를 맞추면 다시 열린다
+    fireEvent.change(screen.getByLabelText('출퇴근'), {
+      target: { value: '20' },
+    });
+    expect(screen.getByText('10% 더 나눠 주세요')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('출퇴근'), {
+      target: { value: '30' },
+    });
+    expect(screen.getByText('합계 100%')).toBeInTheDocument();
+    expect(
+      screen.queryByText('합계를 100%로 맞춰 주세요'),
+    ).not.toBeInTheDocument();
+
+    click('이 기준으로 시작하기');
+    await waitFor(() => expect(saveCriteria).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(saveCriteria).mock.calls[0][0]).toMatchObject({
+      amenities: [],
+      preset: 'CUSTOM',
+      weights: { price: 70, commute: 30, amenity: 0 },
+    });
+  });
+
+  it('생활형을 골랐다가 시설을 건너뛰면 균형형으로 돌아간다', async () => {
+    await goToAmenities();
+    click('지하철역');
+    click('선택 완료');
+    fireEvent.click(screen.getByRole('tab', { name: '생활형' }));
+
+    click('뒤로 가기');
+    click('건너뛰기 (생활 시설 없이 평가)');
+
+    expect(screen.getByRole('tab', { name: '균형형' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByText('55%')).toBeInTheDocument();
+    expect(screen.getByText('45%')).toBeInTheDocument();
+  });
+
+  it('검색 결과가 없으면 안내를 보여 준다 (A1E)', async () => {
+    renderAt('/onboarding/workplace');
+    fireEvent.change(screen.getByLabelText('회사 위치 검색'), {
+      target: { value: '없는회사' },
+    });
+    expect(
+      await screen.findByText("'없는회사' 검색 결과가 없어요"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: '이 위치로 다음' }),
+    ).toBeDisabled();
+  });
+
+  it('앞 단계 입력 없이 들어오면 첫 단계로 돌려보낸다', () => {
+    renderAt('/onboarding/weights');
+    expect(
+      screen.getByRole('heading', { name: '주로 어디로 출근하나요?' }),
+    ).toBeInTheDocument();
+  });
+});
