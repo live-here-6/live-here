@@ -1,0 +1,87 @@
+import { useEffect } from 'react';
+import { Navigate, useLocation } from 'react-router';
+import {
+  LOGIN_PROVIDER_LABEL,
+  startLogin,
+  type LoginProvider,
+} from '../api/auth.ts';
+import { refreshAccessToken } from '../api/session.ts';
+import {
+  CircleAlertIcon,
+  HourglassIcon,
+  LogoMark,
+  MessageCircleIcon,
+} from '../components/icons.tsx';
+import { useSessionStatus } from '../hooks/useSession.ts';
+import styles from './StartPage.module.css';
+
+// 시작 화면으로 올 때 함께 넘기는 안내 (S0F 로그인 실패, S0X 세션 만료)
+export type StartNotice =
+  | { notice: 'loginFailed'; provider: LoginProvider | null }
+  | { notice: 'sessionExpired' };
+
+function noticeText(state: StartNotice) {
+  if (state.notice === 'sessionExpired') {
+    return '로그인이 만료됐어요.\n다시 로그인하면 이어서 쓸 수 있어요.';
+  }
+  const provider = LOGIN_PROVIDER_LABEL[state.provider ?? 'KAKAO'];
+  return `${provider} 로그인을 마치지 못했어요.\n다시 시도해 주세요.`;
+}
+
+// S0 시작 (+ S0F 로그인 실패, S0X 세션 만료 안내)
+export default function StartPage() {
+  const status = useSessionStatus();
+  const state = useLocation().state as StartNotice | null;
+
+  // 이미 로그인해 있으면(refresh 쿠키가 살아 있으면) 바로 홈으로
+  useEffect(() => {
+    if (status === 'unknown') void refreshAccessToken();
+  }, [status]);
+
+  if (status === 'authenticated') return <Navigate to="/" replace />;
+
+  return (
+    <div className={styles.screen}>
+      <main className={styles.body}>
+        <h1 className={styles.logo}>
+          <LogoMark width={54} height={47} />
+          여기살각
+        </h1>
+        <p className={styles.tagline}>
+          어느 앱에서 찾았든,{'\n'}계약 전에 30초 확인
+        </p>
+      </main>
+
+      <footer className={styles.footer}>
+        {state?.notice && (
+          <div className={styles.toast} role="status">
+            {state.notice === 'sessionExpired' ? (
+              <HourglassIcon width={16} height={16} />
+            ) : (
+              <CircleAlertIcon width={16} height={16} />
+            )}
+            <p>{noticeText(state)}</p>
+          </div>
+        )}
+        <button
+          type="button"
+          className={styles.kakao}
+          onClick={() => startLogin('KAKAO')}
+        >
+          <MessageCircleIcon width={18} height={18} />
+          카카오로 시작하기
+        </button>
+        <button
+          type="button"
+          className={styles.google}
+          onClick={() => startLogin('GOOGLE')}
+        >
+          <span className={styles.googleMark} aria-hidden="true">
+            G
+          </span>
+          Google로 시작하기
+        </button>
+      </footer>
+    </div>
+  );
+}
