@@ -10,6 +10,7 @@ public enum ErrorCode {
     INVALID_INPUT(HttpStatus.BAD_REQUEST, "INVALID_INPUT", "입력값을 확인해 주세요."),
     SCORE_MISMATCH(HttpStatus.BAD_REQUEST, "SCORE_MISMATCH", "점수와 판정이 일치하지 않아요."),
     UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "로그인이 필요해요."),
+    TOKEN_EXPIRED(HttpStatus.UNAUTHORIZED, "TOKEN_EXPIRED", "로그인이 만료됐어요. 다시 시도해 주세요."),
     CRITERIA_NOT_FOUND(HttpStatus.NOT_FOUND, "CRITERIA_NOT_FOUND", "나의 기준이 없어요."),
     EVALUATION_NOT_FOUND(HttpStatus.NOT_FOUND, "EVALUATION_NOT_FOUND", "평가 기록을 찾을 수 없어요."),
     EVALUATION_LIMIT_EXCEEDED(HttpStatus.CONFLICT, "EVALUATION_LIMIT_EXCEEDED",

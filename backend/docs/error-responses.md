@@ -12,10 +12,16 @@ Security 필터 처리는 이 PR 범위에 포함하지 않는다.
 | INVALID_INPUT | 400 |
 | SCORE_MISMATCH | 400 |
 | UNAUTHORIZED | 401 |
+| TOKEN_EXPIRED | 401 |
 | CRITERIA_NOT_FOUND | 404 |
 | EVALUATION_NOT_FOUND | 404 |
 | EVALUATION_LIMIT_EXCEEDED | 409 |
 | INTERNAL_ERROR | 500 |
+
+12/2 API 명세의 401 처리에 따라 만료된 access 토큰에만 `TOKEN_EXPIRED`를 사용한다.
+프론트는 refresh를 한 번 요청하고 성공하면 원래 요청을 재시도한다.
+토큰 없음·잘못된 토큰·refresh 실패는 `UNAUTHORIZED`를 사용하며 프론트는 토큰을 지우고 시작 화면(S0)으로 이동한다.
+실제 토큰 판별과 Security 필터 구현은 인증 담당자의 후속 작업이다.
 
 일반 오류 응답은 `{"code":"CRITERIA_NOT_FOUND","message":"나의 기준이 없어요."}`이다.
 `INVALID_INPUT`에만 `errors` 배열이 추가된다.
@@ -37,6 +43,7 @@ Enum 및 파라미터 타입 오류는 400이다. 필드를 안전하게 확인�
 승인된 업무 코드가 없는 프레임워크 오류(없는 경로 404, 허용하지 않은 메서드 405,
 지원하지 않는 미디어 타입 415 등)는 원래 HTTP 상태와 헤더를 유지하고 최소 ProblemDetail을 반환한다.
 공통 업무 DTO 적용 범위와 구별하며, 새로운 업무 코드는 팀 합의 후 추가한다.
+프론트는 `code`가 없는 프레임워크 오류를 HTTP 상태로 처리해야 한다.
 예외의 내부 메시지는 응답에 사용하지 않는다.
 
 거래 부족, 가격 점수 없음, 시설 미선택은 업무의 정상 상태로 처리한다.
