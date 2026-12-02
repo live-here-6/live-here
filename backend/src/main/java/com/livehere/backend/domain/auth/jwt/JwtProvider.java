@@ -39,7 +39,7 @@ public class JwtProvider {
         SecretKey key = new SecretKeySpec(bytes, "HmacSHA256");
         this.encoder = NimbusJwtEncoder.withSecretKey(key).algorithm(MacAlgorithm.HS256).build();
         NimbusJwtDecoder nimbusDecoder = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
-        // 만료는 parseUserId에서 직접 확인해 TOKEN_EXPIRED와 UNAUTHORIZED를 나눈다
+        // 기본 시간 검증기(exp, nbf)를 끄고 parseUserId에서 같은 검사를 직접 해 TOKEN_EXPIRED와 UNAUTHORIZED를 나눈다
         nimbusDecoder.setJwtValidator(jwt -> OAuth2TokenValidatorResult.success());
         this.decoder = nimbusDecoder;
         this.clock = clock;
@@ -56,7 +56,7 @@ public class JwtProvider {
                 .getTokenValue();
     }
 
-    /** 서명이 틀리거나 형식이 잘못되면 UNAUTHORIZED, 만료면 TOKEN_EXPIRED. */
+    /** 서명이 틀리거나 형식이 잘못되면(exp 없음, nbf 전 포함) UNAUTHORIZED, exp가 지났을 때만 TOKEN_EXPIRED. */
     public Long parseUserId(String token) {
         Jwt jwt;
         try {
@@ -64,7 +64,11 @@ public class JwtProvider {
         } catch (JwtException e) {
             throw new BusinessException(ErrorCode.UNAUTHORIZED);
         }
-        if (jwt.getExpiresAt() == null || !jwt.getExpiresAt().isAfter(clock.instant())) {
+        Instant now = clock.instant();
+        if (jwt.getExpiresAt() == null || (jwt.getNotBefore() != null && jwt.getNotBefore().isAfter(now))) {
+            throw new BusinessException(ErrorCode.UNAUTHORIZED);
+        }
+        if (!jwt.getExpiresAt().isAfter(now)) {
             throw new BusinessException(ErrorCode.TOKEN_EXPIRED);
         }
         try {

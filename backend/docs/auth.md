@@ -15,8 +15,8 @@
 
 | code | 언제 |
 | --- | --- |
-| `TOKEN_EXPIRED` | access 토큰이 만료됐을 때만 |
-| `UNAUTHORIZED` | 토큰 없음, 잘못된 토큰, refresh 실패(없음, 이미 씀, 만료) |
+| `TOKEN_EXPIRED` | access 토큰의 exp가 지났을 때만 |
+| `UNAUTHORIZED` | 토큰 없음, 잘못된 토큰(서명 오류, exp 없음, nbf 전), refresh 실패(없음, 이미 씀, 만료) |
 
 ## 로그인 필수가 아닌 경로
 
@@ -37,7 +37,7 @@ public CriteriaResponse get(@LoginUser Long userId) { ... }
 | --- | --- | --- |
 | `KAKAO_CLIENT_ID`, `KAKAO_CLIENT_SECRET` | 카카오 REST API 키, Client Secret | 가짜 값 (실제 로그인 안 됨) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | 구글 OAuth 클라이언트 | 가짜 값 |
-| `JWT_SECRET` | HS256 서명 키, 32바이트 이상 | 개발용 값. **배포에서는 반드시 설정** |
+| `JWT_SECRET` | HS256 서명 키, 32바이트 이상 | 없음. 없으면 앱이 시작되지 않는다. local 프로필에만 개발용 값, 테스트는 `src/test/resources/config/application.yaml` |
 | `FRONTEND_URL` | 로그인 후 보낼 프론트 주소 | `http://localhost:5173` |
 | `AUTH_COOKIE_SECURE` | refresh 쿠키 Secure | `true` (local 프로필은 `false`) |
 
