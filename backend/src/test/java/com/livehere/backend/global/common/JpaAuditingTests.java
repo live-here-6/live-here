@@ -31,7 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
         "spring.docker.compose.enabled=false",
         "spring.jpa.hibernate.ddl-auto=validate",
         "spring.sql.init.mode=never",
-        "spring.flyway.enabled=false"
+        "spring.flyway.enabled=false",
+        "spring.data.jpa.repositories.enabled=false"
 })
 @ContextConfiguration(initializers = AuditingDatabaseInitializer.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
