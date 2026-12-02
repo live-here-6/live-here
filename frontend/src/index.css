@@ -1,0 +1,50 @@
+/* 디자인 토큰: frontend/design/livehere.pen 디자인 시스템 기준 */
+:root {
+  --color-primary: #00c89d;
+  --color-mint-50: #e8fbf6;
+  --color-disabled: #a7e9da;
+  --color-text-primary: #1f2933;
+  --color-text-secondary: #6b7280;
+  --color-text-tertiary: #9ca3af;
+  --color-border: #e5e7eb;
+  --color-surface: #f3f4f6;
+  --color-bg: #ffffff;
+  --color-positive: #168461;
+  --color-caution: #c96a00;
+  --color-caution-text: #b45309;
+  --color-caution-dot: #f5b800;
+  --color-caution-50: #fff6dc;
+  --color-negative: #d14d4d;
+  --color-negative-50: #fceeee;
+
+  font-family:
+    'Noto Sans KR',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Apple SD Gothic Neo',
+    sans-serif;
+  color: var(--color-text-primary);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+/* 모바일 화면(390px) 기준. 넓은 화면에서는 가운데에 둔다 */
+.app {
+  max-width: 390px;
+  min-height: 100dvh;
+  margin: 0 auto;
+}
+
+.page {
+  padding: 24px 20px;
+}
