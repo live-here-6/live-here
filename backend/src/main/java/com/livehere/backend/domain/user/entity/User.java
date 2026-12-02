@@ -56,4 +56,8 @@ public class User extends BaseCreatedEntity {
         // 가입이 곧 첫 로그인
         this.lastLoginAt = LocalDateTime.now(SeoulDateTimeConverter.SEOUL_ZONE);
     }
+
+    public void recordLogin(LocalDateTime loginAt) {
+        this.lastLoginAt = loginAt;
+    }
 }
