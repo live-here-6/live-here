@@ -94,8 +94,8 @@ export default function HouseInputPage() {
   const deposit = moneyValue(draft, 'deposit');
   const monthlyRent = moneyValue(draft, 'monthlyRent');
   const converted =
-    deposit !== null && monthlyRent !== null
-      ? convertedRent(deposit, monthlyRent)
+    deposit !== null && monthlyRent !== null && buildingType !== null
+      ? convertedRent(deposit, monthlyRent, buildingType)
       : null;
 
   const areaValid = isAreaValid(draft);
@@ -246,7 +246,7 @@ export default function HouseInputPage() {
             </h2>
             <p className={styles.convertedBody}>
               {formatNumber(monthlyRent)}만원 + {formatNumber(deposit)}만원 ×{' '}
-              {CONVERSION_RATE}% ÷ 12
+              {buildingType && CONVERSION_RATE[buildingType]}% ÷ 12
               {'\n'}
               보증금을 월세로 바꿔 더한 값, 관리비 제외
             </p>

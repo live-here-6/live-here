@@ -104,7 +104,7 @@ describe('B1 집 확인하기', () => {
     fireEvent.blur(screen.getByLabelText('생각하는 보증금'));
     expect(screen.getByLabelText('생각하는 보증금')).toHaveValue('1,000');
     expect(
-      screen.getByRole('heading', { name: '월세로 치면 65만원' }),
+      screen.getByRole('heading', { name: '월세로 치면 65.1만원' }),
     ).toBeInTheDocument();
     expect(screen.getByText('전용 19~29㎡ 집과 비교해요')).toBeInTheDocument();
 
@@ -133,7 +133,7 @@ describe('B1 금액 입력 검사 (리뷰 반영 회귀 테스트)', () => {
     typeMoney('생각하는 월세', '0');
 
     expect(
-      screen.getByRole('heading', { name: '월세로 치면 5만원' }),
+      screen.getByRole('heading', { name: '월세로 치면 5.1만원' }),
     ).toBeInTheDocument();
     expect(button('내 기준으로 확인하기')).toBeEnabled();
     fireEvent.click(button('내 기준으로 확인하기'));

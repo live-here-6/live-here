@@ -1,12 +1,22 @@
+import type { BuildingType } from '../constants/building.ts';
+
 // 집 입력(B1) 계산 규칙 (PRD 8장, FR-IN-03, FR-IN-08부터 FR-IN-10)
 
-// 전월세전환율(%). PRD 13장에서 6% 고정과 지역별 중 미정이라 우선 6%
-export const CONVERSION_RATE = 6;
+// 전월세전환율(%). 한국부동산원 서울 2026년 9월 (12/3 결정). 백엔드 시세 비교와 같은 값이어야 한다
+export const CONVERSION_RATE: Record<BuildingType, number> = {
+  APARTMENT: 4.8,
+  VILLA: 4.6,
+  OFFICETEL: 6.1,
+};
 
 // 월세로 치면 = 월세 + 보증금 × 전환율 ÷ 12 (만원 단위)
-// 예) 60 + 1,000 × 6% ÷ 12 = 65
-export function convertedRent(deposit: number, monthlyRent: number): number {
-  return monthlyRent + (deposit * CONVERSION_RATE) / 100 / 12;
+// 예) 오피스텔 60 + 1,200 × 6.1% ÷ 12 = 66.1
+export function convertedRent(
+  deposit: number,
+  monthlyRent: number,
+  buildingType: BuildingType,
+): number {
+  return monthlyRent + (deposit * CONVERSION_RATE[buildingType]) / 100 / 12;
 }
 
 // 화면 표시: 정수면 그대로, 아니면 소수 첫째 자리까지 (67.5)
