@@ -1,6 +1,7 @@
 package com.livehere.backend.domain.rent.batch;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 import com.livehere.backend.global.config.JpaAuditingConfig;
@@ -43,5 +44,20 @@ class BuildingCenterLoaderTest {
         var expected = NaviDb.toWgs84(1_000_000, 2_000_000);
         assertThat(jdbcTemplate.queryForObject("SELECT lat FROM building_centers WHERE bd_mgt_sn = 'A'",
                 Double.class)).isCloseTo(expected.lat(), within(1e-9));
+    }
+
+    @Test
+    void refuseToWipeWithTooFewBuildings(@TempDir Path dir) throws Exception {
+        NaviDb navi = FakeNaviDb.load(dir);
+        for (int i = 0; i < 5; i++) {
+            jdbcTemplate.update("""
+                    INSERT INTO building_centers (bd_mgt_sn, lat, lng, source_ym, created_at)
+                    VALUES (?, 0, 0, '202609', CURRENT_TIMESTAMP)
+                    """, "X" + i);
+        }
+
+        // 새 2건 < 기존 5건의 절반 → 지우지 않고 멈춘다
+        assertThatThrownBy(() -> loader.load(navi, "202610")).isInstanceOf(IllegalStateException.class);
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM building_centers", Integer.class)).isEqualTo(5);
     }
 }

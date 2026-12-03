@@ -22,6 +22,12 @@ public class BuildingCenterLoader {
     public int load(NaviDb navi, String navidbYm) {
         List<Object[]> rows = new ArrayList<>();
         navi.forEachBuildingCenter((id, c) -> rows.add(new Object[] {id, c.lat(), c.lng(), navidbYm}));
+        // 잘린 파일이나 잘못된 폴더로 기존 좌표를 지우지 않게: 비었거나 지금의 절반도 안 되면 멈춘다
+        Integer existing = jdbcTemplate.queryForObject("SELECT count(*) FROM building_centers", Integer.class);
+        if (rows.isEmpty() || rows.size() * 2 < existing) {
+            throw new IllegalStateException(
+                    "내비DB 건물 수가 너무 적어요: 새 " + rows.size() + "건, 기존 " + existing + "건");
+        }
         jdbcTemplate.update("DELETE FROM building_centers");
         jdbcTemplate.batchUpdate("""
                 INSERT INTO building_centers (bd_mgt_sn, lat, lng, source_ym, created_at)
