@@ -1,6 +1,7 @@
 package com.livehere.backend.domain.rent.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 import com.livehere.backend.global.common.enums.AreaBand;
 import com.livehere.backend.global.common.enums.BuildingType;
@@ -40,7 +41,7 @@ class RentComparisonServiceTest {
     void useMedianWithin500mWhenEnoughDeals() {
         long near = parcel(LAT + 0.003, LNG);   // 약 334m
         for (int rent : List.of(40, 50, 60, 70, 80)) {
-            deal(near, "ROW_HOUSE", "24.00", TODAY.minusMonths(1), 1000, rent); // 월세로 치면 rent + 5
+            deal(near, "ROW_HOUSE", "24.00", TODAY.minusMonths(1), 1200, rent); // 빌라 4.6%: rent + 4.6
         }
         deal(near, "APT", "24.00", TODAY.minusMonths(1), 0, 999);              // 다른 종류
         deal(near, "ROW_HOUSE", "24.00", TODAY.minusYears(2), 0, 999);         // 1년 넘음
@@ -49,7 +50,9 @@ class RentComparisonServiceTest {
 
         var result = service.compare(LAT, LNG, BuildingType.VILLA, new BigDecimal("24"), null, TODAY);
 
-        assertThat(result).isEqualTo(new RentComparison(500, 5, 65.0));
+        assertThat(result.radiusMeters()).isEqualTo(500);
+        assertThat(result.dealCount()).isEqualTo(5);
+        assertThat(result.medianConvertedRent()).isCloseTo(64.6, within(1e-9));
     }
 
     @Test
@@ -75,6 +78,13 @@ class RentComparisonServiceTest {
 
         assertThat(service.compare(LAT, LNG, BuildingType.APARTMENT, null, AreaBand.LARGE, TODAY).dealCount())
                 .isZero();
+    }
+
+    @Test
+    void conversionRateByBuildingType() {
+        assertThat(RentComparisonService.conversionRate(BuildingType.APARTMENT)).isEqualTo(4.8);
+        assertThat(RentComparisonService.conversionRate(BuildingType.VILLA)).isEqualTo(4.6);
+        assertThat(RentComparisonService.conversionRate(BuildingType.OFFICETEL)).isEqualTo(6.1);
     }
 
     @Test

@@ -23,8 +23,6 @@ public class RentComparisonService {
 
     static final int[] RADII_METERS = {500, 1000};
     static final int MIN_DEALS = 5;
-    // 전월세전환율(%). MVP는 6% 고정 (12/3 결정, 프론트 CONVERSION_RATE와 같음)
-    static final double CONVERSION_RATE = 6;
     private static final double METERS_PER_DEGREE_LAT = 111_320;
     private static final BigDecimal AREA_TOLERANCE = new BigDecimal("0.2");
 
@@ -45,8 +43,7 @@ public class RentComparisonService {
                 : bandRange(areaBand);
         RentComparison result = null;
         for (int radius : RADII_METERS) {
-            List<Double> rents = convertedRents(lat, lng, radius, sourceType(buildingType), areaRange,
-                    today.minusYears(1));
+            List<Double> rents = convertedRents(lat, lng, radius, buildingType, areaRange, today.minusYears(1));
             result = new RentComparison(radius, rents.size(), rents.size() >= MIN_DEALS ? median(rents) : null);
             if (result.enough()) {
                 return result;
@@ -56,7 +53,7 @@ public class RentComparisonService {
     }
 
     // 면적 범위는 [min, max] 양끝 포함, max가 null이면 위로 제한 없음
-    private List<Double> convertedRents(double lat, double lng, int radius, RentSourceType type,
+    private List<Double> convertedRents(double lat, double lng, int radius, BuildingType buildingType,
             BigDecimal[] areaRange, LocalDate from) {
         double dLat = radius / METERS_PER_DEGREE_LAT;
         double dLng = radius / (METERS_PER_DEGREE_LAT * Math.cos(Math.toRadians(lat)));
@@ -73,10 +70,10 @@ public class RentComparisonService {
                   AND d.exclusive_area >= ?
                   AND (CAST(? AS numeric) IS NULL OR d.exclusive_area <= ?)
                 """, Double.class,
-                CONVERSION_RATE,
+                conversionRate(buildingType),
                 lat - dLat, lat + dLat, lng - dLng, lng + dLng,
                 lat, lat, lng, radius,
-                type.name(), Date.valueOf(from),
+                sourceType(buildingType).name(), Date.valueOf(from),
                 areaRange[0], areaRange[1], areaRange[1]);
     }
 
@@ -86,6 +83,15 @@ public class RentComparisonService {
             case SMALL -> new BigDecimal[] {BigDecimal.ZERO, new BigDecimal("20")};
             case MEDIUM -> new BigDecimal[] {new BigDecimal("20"), new BigDecimal("33")};
             case LARGE -> new BigDecimal[] {new BigDecimal("33"), null};
+        };
+    }
+
+    // 전월세전환율(%). 한국부동산원 서울 2026년 9월 (12/3 결정). 프론트 집 입력 미리보기와 같은 값이어야 한다
+    static double conversionRate(BuildingType buildingType) {
+        return switch (buildingType) {
+            case APARTMENT -> 4.8;
+            case VILLA -> 4.6;
+            case OFFICETEL -> 6.1;
         };
     }
 
