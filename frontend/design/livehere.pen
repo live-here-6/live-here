@@ -31744,7 +31744,7 @@
     },
     "caution": {
       "type": "color",
-      "value": "#C96A00"
+      "value": "#A35A00"
     },
     "caution-text": {
       "type": "color",
@@ -31752,7 +31752,7 @@
     },
     "caution-dot": {
       "type": "color",
-      "value": "#F5B800"
+      "value": "#E0A100"
     },
     "caution-50": {
       "type": "color",
@@ -31760,7 +31760,7 @@
     },
     "negative": {
       "type": "color",
-      "value": "#D14D4D"
+      "value": "#B54A3F"
     },
     "negative-50": {
       "type": "color",
