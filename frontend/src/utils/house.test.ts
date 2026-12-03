@@ -11,15 +11,15 @@ import {
   validateManwon,
 } from './house.ts';
 
-describe('월세로 치면 (환산월세, 전환율 6%)', () => {
-  it('PRD 예시와 같다', () => {
-    expect(convertedRent(1000, 60)).toBe(65);
-    expect(convertedRent(500, 65)).toBe(67.5);
-    expect(convertedRent(3000, 45)).toBe(60);
+describe('월세로 치면 (환산월세, 집 종류별 전환율)', () => {
+  it('집 종류별 전환율을 쓴다', () => {
+    expect(convertedRent(1200, 60, 'OFFICETEL')).toBeCloseTo(66.1);
+    expect(convertedRent(1000, 60, 'APARTMENT')).toBeCloseTo(64);
+    expect(convertedRent(1200, 60, 'VILLA')).toBeCloseTo(64.6);
   });
 
   it('보증금이 0이면 월세 그대로', () => {
-    expect(convertedRent(0, 55)).toBe(55);
+    expect(convertedRent(0, 55, 'VILLA')).toBe(55);
   });
 
   it('정수면 그대로, 아니면 소수 첫째 자리까지 보여 준다', () => {
