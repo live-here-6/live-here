@@ -23,7 +23,7 @@ public class RentComparisonService {
 
     static final int[] RADII_METERS = {500, 1000};
     static final int MIN_DEALS = 5;
-    // 전월세전환율(%). 프론트 CONVERSION_RATE와 같은 값 (PRD 13장 미정, 우선 6%)
+    // 전월세전환율(%). MVP는 6% 고정 (12/3 결정, 프론트 CONVERSION_RATE와 같음)
     static final double CONVERSION_RATE = 6;
     private static final double METERS_PER_DEGREE_LAT = 111_320;
     private static final BigDecimal AREA_TOLERANCE = new BigDecimal("0.2");
