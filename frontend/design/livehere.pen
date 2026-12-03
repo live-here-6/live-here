@@ -18191,16 +18191,6 @@
                                           ]
                                         },
                                         {
-                                          "type": "icon",
-                                          "id": "R3S375",
-                                          "name": "Icon",
-                                          "width": 13,
-                                          "height": 13,
-                                          "icon": "store",
-                                          "library": "lucide",
-                                          "fill": "$text-secondary"
-                                        },
-                                        {
                                           "type": "text",
                                           "id": "Xlpsh",
                                           "name": "Text",
@@ -18251,16 +18241,6 @@
                                           ]
                                         },
                                         {
-                                          "type": "icon",
-                                          "id": "P8Obu",
-                                          "name": "Icon",
-                                          "width": 13,
-                                          "height": 13,
-                                          "icon": "dumbbell",
-                                          "library": "lucide",
-                                          "fill": "$text-secondary"
-                                        },
-                                        {
                                           "type": "text",
                                           "id": "EDwJX",
                                           "name": "Text",
@@ -18309,16 +18289,6 @@
                                               "fontWeight": "700"
                                             }
                                           ]
-                                        },
-                                        {
-                                          "type": "icon",
-                                          "id": "r5pUk2",
-                                          "name": "Icon",
-                                          "width": 13,
-                                          "height": 13,
-                                          "icon": "pill",
-                                          "library": "lucide",
-                                          "fill": "$text-secondary"
                                         },
                                         {
                                           "type": "text",
