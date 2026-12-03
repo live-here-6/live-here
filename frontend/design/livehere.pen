@@ -4963,7 +4963,7 @@
                 "ERrsV": {
                   "enabled": true,
                   "content": "나가기",
-                  "fill": "$primary",
+                  "fill": "$text-primary",
                   "fontWeight": "700",
                   "x": 337,
                   "fontSize": 14
@@ -7165,7 +7165,7 @@
                 "ERrsV": {
                   "enabled": true,
                   "content": "나가기",
-                  "fill": "$primary",
+                  "fill": "$text-primary",
                   "fontWeight": "700",
                   "x": 337,
                   "fontSize": 14
@@ -11242,7 +11242,7 @@
                 "ERrsV": {
                   "enabled": true,
                   "content": "나가기",
-                  "fill": "$primary",
+                  "fill": "$text-primary",
                   "fontWeight": "700",
                   "x": 337,
                   "fontSize": 14
@@ -11611,7 +11611,7 @@
                 "ERrsV": {
                   "enabled": true,
                   "content": "나가기",
-                  "fill": "$primary",
+                  "fill": "$text-primary",
                   "fontWeight": "700",
                   "x": 337,
                   "fontSize": 14
@@ -12014,7 +12014,7 @@
                 "ERrsV": {
                   "enabled": true,
                   "content": "나가기",
-                  "fill": "$primary",
+                  "fill": "$text-primary",
                   "fontWeight": "700",
                   "x": 337,
                   "fontSize": 14
@@ -12427,7 +12427,7 @@
                 "ERrsV": {
                   "enabled": true,
                   "content": "나가기",
-                  "fill": "$primary",
+                  "fill": "$text-primary",
                   "fontWeight": "700",
                   "x": 337,
                   "fontSize": 14
@@ -12900,7 +12900,7 @@
                 "ERrsV": {
                   "enabled": true,
                   "x": 337,
-                  "fill": "$primary",
+                  "fill": "$text-primary",
                   "content": "나가기",
                   "fontWeight": "700",
                   "fontSize": 14
@@ -13791,7 +13791,7 @@
                 "ERrsV": {
                   "enabled": true,
                   "x": 337,
-                  "fill": "$primary",
+                  "fill": "$text-primary",
                   "content": "나가기",
                   "fontWeight": "700",
                   "fontSize": 14
@@ -14640,7 +14640,7 @@
                 "ERrsV": {
                   "enabled": true,
                   "x": 337,
-                  "fill": "$primary",
+                  "fill": "$text-primary",
                   "content": "나가기",
                   "fontWeight": "700",
                   "fontSize": 14
@@ -15963,7 +15963,7 @@
                 "ERrsV": {
                   "enabled": true,
                   "x": 337,
-                  "fill": "$primary",
+                  "fill": "$text-primary",
                   "content": "나가기",
                   "fontWeight": "700",
                   "fontSize": 14
@@ -23146,7 +23146,7 @@
                 "ERrsV": {
                   "enabled": true,
                   "x": 337,
-                  "fill": "$primary",
+                  "fill": "$text-primary",
                   "content": "나가기",
                   "fontWeight": "700",
                   "fontSize": 14
@@ -23575,7 +23575,7 @@
                 "ERrsV": {
                   "enabled": true,
                   "x": 337,
-                  "fill": "$primary",
+                  "fill": "$text-primary",
                   "content": "나가기",
                   "fontWeight": "700",
                   "fontSize": 14
@@ -28364,7 +28364,7 @@
                 "ERrsV": {
                   "enabled": true,
                   "x": 337,
-                  "fill": "$primary",
+                  "fill": "$text-primary",
                   "content": "나가기",
                   "fontWeight": "700",
                   "fontSize": 14
@@ -30215,7 +30215,7 @@
                 "ERrsV": {
                   "enabled": true,
                   "x": 337,
-                  "fill": "$primary",
+                  "fill": "$text-primary",
                   "content": "나가기",
                   "fontWeight": "700",
                   "fontSize": 14
