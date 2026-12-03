@@ -5,9 +5,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.livehere.backend.domain.auth.jwt.JwtProvider;
+import com.livehere.backend.domain.criteria.entity.UserCriteria;
+import com.livehere.backend.domain.criteria.repository.UserCriteriaRepository;
 import com.livehere.backend.domain.user.entity.User;
 import com.livehere.backend.domain.user.repository.UserRepository;
+import com.livehere.backend.global.common.enums.AmenityType;
+import com.livehere.backend.global.common.enums.BuildingType;
+import com.livehere.backend.global.common.enums.Preset;
 import com.livehere.backend.global.common.enums.Provider;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -24,11 +30,14 @@ class UserControllerTest {
     private final MockMvc mockMvc;
     private final JwtProvider jwtProvider;
     private final UserRepository userRepository;
+    private final UserCriteriaRepository userCriteriaRepository;
 
-    UserControllerTest(MockMvc mockMvc, JwtProvider jwtProvider, UserRepository userRepository) {
+    UserControllerTest(MockMvc mockMvc, JwtProvider jwtProvider, UserRepository userRepository,
+            UserCriteriaRepository userCriteriaRepository) {
         this.mockMvc = mockMvc;
         this.jwtProvider = jwtProvider;
         this.userRepository = userRepository;
+        this.userCriteriaRepository = userCriteriaRepository;
     }
 
     @Test
@@ -43,6 +52,21 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.email").doesNotExist())
                 .andExpect(jsonPath("$.provider").value("KAKAO"))
                 .andExpect(jsonPath("$.hasCriteria").value(false));
+    }
+
+    @Test
+    void hasCriteriaIsTrueAfterSavingCriteria() throws Exception {
+        User user = userRepository.save(User.builder()
+                .nickname("기준있음").provider(Provider.KAKAO).providerUserId("kakao-criteria").build());
+        userCriteriaRepository.save(UserCriteria.builder().user(user).workplaceAddress("테스트 도로 1")
+                .workplaceBuildingManagementNo("1".repeat(25))
+                .buildingType(BuildingType.VILLA).preset(Preset.CUSTOM)
+                .weightPrice((short) 40).weightCommute((short) 35).weightAmenity((short) 25)
+                .amenities(List.of(AmenityType.MART)).build());
+
+        mockMvc.perform(get("/api/me").header("Authorization", "Bearer " + jwtProvider.createAccessToken(user.getId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.hasCriteria").value(true));
     }
 
     @Test
