@@ -4533,16 +4533,49 @@
                       ]
                     },
                     {
-                      "type": "icon",
-                      "id": "nVIdJ",
-                      "x": 177,
-                      "y": 206,
+                      "type": "frame",
+                      "id": "iNBIK",
+                      "x": 179,
+                      "y": 199,
                       "name": "Pin",
-                      "width": 36,
-                      "height": 36,
-                      "icon": "map-pin",
-                      "library": "lucide",
-                      "fill": "$primary"
+                      "width": 32,
+                      "height": 44,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "RTbra",
+                          "x": 9,
+                          "y": 38,
+                          "name": "Shadow",
+                          "fill": "#1F293333",
+                          "width": 14,
+                          "height": 5
+                        },
+                        {
+                          "type": "path",
+                          "id": "LSbwf",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Body",
+                          "geometry": "M16 0c8.8 0 16 7 16 15.7 0 6.2-4.2 12.2-8.6 16.7-2.8 2.9-5.5 5.2-7.4 6.8-1.9-1.6-4.6-3.9-7.4-6.8-4.4-4.5-8.6-10.5-8.6-16.7 0-8.7 7.2-15.7 16-15.7z",
+                          "fill": "$primary",
+                          "width": 32,
+                          "height": 40,
+                          "stroke": "#FFFFFF",
+                          "strokeWidth": 2
+                        },
+                        {
+                          "type": "ellipse",
+                          "id": "U11G0",
+                          "x": 10,
+                          "y": 9.7,
+                          "name": "Dot",
+                          "fill": "#FFFFFF",
+                          "width": 12,
+                          "height": 12
+                        }
+                      ]
                     },
                     {
                       "type": "frame",
