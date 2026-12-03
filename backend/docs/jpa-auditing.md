@@ -28,7 +28,7 @@ public class User extends BaseCreatedEntity {
 | --- | --- |
 | users | BaseCreatedEntity 상속. lastLoginAt은 도메인에서 갱신 |
 | refresh_tokens | BaseCreatedEntity 상속. expiresAt은 도메인에서 설정 |
-| evaluations, rent_deals, geocode_caches | BaseCreatedEntity 상속 |
+| evaluations, rent_deals | BaseCreatedEntity 상속 |
 | user_criteria | 상속하지 않고 updatedAt에 @LastModifiedDate 적용 |
 | commute_caches | 상속하지 않고 fetchedAt을 실제 수집 완료 시점에 설정 |
 | conversion_rates, stations, user_criteria_amenities | 불필요한 시간 필드 추가 금지 |

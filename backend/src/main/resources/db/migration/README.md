@@ -1,5 +1,11 @@
 # Migration 파일
 
+## 번호 예약
+
+- V4: #57 주소 좌표 캐시 제거, 현아 (`V4__drop_geocode_caches.sql`)
+- V5: 최신 Notion 기준 남일의 rent 테이블 생성 예정. V4 병합 후 진행한다.
+- V3 생성 SQL은 보존한다. V4/V5 번호를 다른 작업에서 중복 사용하지 않는다.
+
 실제 도메인 Entity를 구현하는 담당자가 SQL을 함께 추가합니다.
 설정만을 위한 빈 migration이나 전체 ERD를 생성하는 SQL은 넣지 않습니다.
 

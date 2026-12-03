@@ -1,22 +1,26 @@
-# 주소 좌표 캐시 저장 기반
+# 주소 좌표 캐시 제거
 
-- 이슈 #41, migration `V3__create_geocode_caches.sql`.
-- V1은 users, V2는 인증 이슈 #39의 refresh_tokens다. V2 병합 후 최신 dev를 반영하고 V3를 병합한다. 개인 DB에는 V3를 먼저 적용하지 않는다.
-- 병합 후 PostgreSQL을 실행하고 서버를 시작하면 Flyway가 미적용 SQL을 순서대로 실행한다. Hibernate는 validate로 Entity와 테이블 매핑을 확인한다. 기존 DB·볼륨을 삭제하거나 적용한 SQL을 수정하지 않는다.
+- 생성 이력: #41, `V3__create_geocode_caches.sql` (수정하지 않음)
+- 제거: #57, `V4__drop_geocode_caches.sql` (현아 담당)
+- 근거: [12/3 카카오맵 이용약관 대응안](https://app.notion.com/p/42b827ee37088151aaa8e6e2079960cf)
 
-## 저장 계약
+카카오 좌표 결과와 파생값을 저장하지 않는 정책에 따라 `GeocodeCache`,
+`GeocodeCacheRepository`와 `geocode_caches` 테이블을 제거한다.
+기존 캐시 저장 기능 전용 테스트는 실제 V3 → V4 전환 테스트로 대체한다.
 
-`domain.geo.entity.GeocodeCache`는 주소를 좌표로 변환하는 데 성공한 결과만 저장한다. 사용자와 FK 관계가 없는 공유 캐시이며 rent 수집 배치가 요청하는 지번 주소의 변환 결과를 재사용하기 위한 기반이다.
+## 팀원이 해야 할 것
 
-| 필드 | DB | 규칙 |
-| --- | --- | --- |
-| id | bigint identity | Long PK |
-| addressKey | varchar(255) | NOT NULL, UNIQUE. 호출 측에서 정규화한 주소 |
-| lat, lng | double precision | Double, NOT NULL |
-| createdAt | timestamptz | NOT NULL, BaseCreatedEntity의 JPA Auditing 사용 |
+병합 후 최신 dev를 받고 서버를 시작하면 Flyway가 V4를 적용한다.
+`geocode_caches`의 데이터와 테이블이 삭제된다. users, refresh_tokens는 유지한다.
+DB나 Docker 볼륨 초기화, Flyway clean, V3 수정은 하지 않는다.
 
-조회는 `GeocodeCacheRepository.findByAddressKey(addressKey)`로 하며 없으면 `Optional.empty()`를 반환한다. 생성 시 `GeocodeCache.builder().addressKey(addressKey).lat(lat).lng(lng).build()`를 사용한다. 주소 정규화는 Entity/Repository가 수행하지 않는다.
+빈 DB에서는 V1 → V2 → V3 → V4로 실행되므로 캐시 테이블 생성 후 삭제된다.
+V3까지 적용한 DB에서는 V4만 실행하며, 이후 재시작에서는 다시 실행하지 않는다.
+V4는 이 작업에 예약됐으며 최신 Notion의 rent 작업은 V4 병합 후 V5로 진행한다.
 
-검색 결과 없음·외부 API 실패를 NULL 좌표로 저장하지 않는다. 성공 여부 판단과 저장 호출은 후속 GeoService에서 구현한다. 좌표 0 자체를 실패로 취급하지 않는다. 생성 시각은 기존 공통 규칙대로 LocalDateTime(Asia/Seoul)을 timestamptz로 매핑한다.
+## 후속 geo 구현 기준
 
-이번 작업은 Entity·Repository·테이블만 제공한다. 카카오 호출, GeoService, 주소 정규화 방식, 캐시 유효기간, 동시 캐시 저장 충돌 처리는 후속 서비스 작업에서 정한다. 공개 API, 사용자 인증, 다른 도메인 테이블은 추가하지 않는다.
+집·회사 주소 검색은 행안부 API로 전환한다. 시세 비교에는 내비DB 좌표를,
+화면 핀·시설 검색·출퇴근 조회에는 카카오 실시간 좌표를 사용한다.
+내비DB 좌표는 화면에 노출하지 않으며 카카오 결과는 저장하지 않는다.
+이번 변경에는 외부 API 연동이나 대체 좌표 서비스 구현을 포함하지 않는다.
