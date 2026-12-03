@@ -5630,7 +5630,7 @@
                       "type": "text",
                       "id": "eLX8r",
                       "name": "Live",
-                      "fill": "$caution",
+                      "fill": "#4B5563",
                       "content": "고민각  71점",
                       "fontFamily": "$font",
                       "fontSize": 14,
