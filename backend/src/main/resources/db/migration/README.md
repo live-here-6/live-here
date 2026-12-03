@@ -6,6 +6,7 @@
 - V5: 남일의 rent 테이블 생성 (dev 반영 완료).
 - V6: #65 사용자 기준 저장 기반, 현아 (`V6__create_user_criteria.sql`).
 - V7: #66 저장한 집 입력값 저장 기반, 현아 (V6 이후 적용).
+- V8: 남일의 내비DB 건물 좌표 테이블 (`V8__create_building_centers.sql`).
 - 기존 SQL은 보존한다. 예약 번호를 다른 작업에서 중복 사용하지 않는다.
 
 실제 도메인 Entity를 구현하는 담당자가 SQL을 함께 추가합니다.

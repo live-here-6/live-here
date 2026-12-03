@@ -23,6 +23,17 @@ SPRING_PROFILES_ACTIVE=local,rent-load MOLIT_API_KEY=... NAVIDB_DIR=~/navidb NAV
 - API 오류는 3번 재시도 후 FAILED로 남기고 다음 단위로 간다. 다시 돌리면 된다.
 - 로그에는 단위별 건수와 매칭률만 남는다.
 
+## 건물 좌표 적재 (building-load)
+
+평가할 집의 건물관리번호(bdMgtSn) → 건물중심점을 `building_centers`에 넣는다. 내비DB를 새로 받을 때마다 한 번 돌린다.
+국토부 키는 필요 없다. 통째로 지우고 다시 넣어서 몇 번 돌려도 결과가 같다 (서울 약 59만 건, 수십 초).
+
+```bash
+SPRING_PROFILES_ACTIVE=local,building-load NAVIDB_DIR=~/navidb NAVIDB_YM=202610 ./gradlew bootRun
+```
+
+로그에는 건수만 남는다. 조회는 `BuildingCenterService.findCenterByBuildingId`, 사용처는 `docs/price-evaluation.md`.
+
 ## 보안각서
 
 - 내비DB 파일은 레포, 테스트, 외부 서비스에 올리지 않는다. 레포 밖 폴더에만 둔다.

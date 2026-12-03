@@ -1,0 +1,13 @@
+# 내비DB 건물 좌표 수동 적재 전용: SPRING_PROFILES_ACTIVE=local,building-load
+# 내비DB 경로는 환경변수로만 받는다. 파일은 레포에 넣지 않는다 (보안각서)
+server:
+  port: 0
+
+spring:
+  jpa:
+    show-sql: false
+
+app:
+  rent:
+    navidb-dir: ${NAVIDB_DIR}
+    navidb-ym: ${NAVIDB_YM}
