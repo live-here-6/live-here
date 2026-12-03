@@ -1,0 +1,22 @@
+# 실거래가 수동 적재 전용: SPRING_PROFILES_ACTIVE=local,rent-load
+# 키와 내비DB 경로는 환경변수로만 받는다. 내비DB 파일은 레포에 넣지 않는다 (보안각서)
+# 웹 설정(Security)이 웹 컨텍스트를 필요로 해서 서버는 임의 포트로 뜨고, 적재가 끝나면 Runner가 종료한다
+server:
+  port: 0
+
+spring:
+  http:
+    clients:
+      # 1000건 페이지 응답이 느려 적재에서만 늘린다
+      read-timeout: ${REST_CLIENT_READ_TIMEOUT:30s}
+  jpa:
+    show-sql: false
+
+app:
+  rent:
+    molit-api-key: ${MOLIT_API_KEY}
+    navidb-dir: ${NAVIDB_DIR}
+    navidb-ym: ${NAVIDB_YM}
+    load:
+      months: ${RENT_LOAD_MONTHS:13}
+      sgg-codes: ${RENT_LOAD_SGG_CODES:}
