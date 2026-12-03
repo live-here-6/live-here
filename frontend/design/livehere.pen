@@ -684,7 +684,7 @@
                               "type": "text",
                               "id": "o0ztx",
                               "name": "Score",
-                              "fill": "$positive",
+                              "fill": "#1F2933",
                               "content": "80",
                               "lineHeight": 1,
                               "fontFamily": "$font",
@@ -695,7 +695,7 @@
                               "type": "text",
                               "id": "Rr3en",
                               "name": "Unit",
-                              "fill": "$positive",
+                              "fill": "#1F2933",
                               "content": "점",
                               "fontFamily": "$font",
                               "fontSize": 12,
@@ -972,7 +972,7 @@
                           "type": "text",
                           "id": "lWIxN",
                           "name": "Score",
-                          "fill": "$text-primary",
+                          "fill": "#1F2933",
                           "content": "81점",
                           "fontFamily": "$font",
                           "fontSize": 16,
@@ -1844,7 +1844,7 @@
                                   "type": "text",
                                   "id": "Ybjas",
                                   "name": "Score",
-                                  "fill": "$text-primary",
+                                  "fill": "#1F2933",
                                   "content": "84점",
                                   "fontFamily": "$font",
                                   "fontSize": 16,
@@ -1939,7 +1939,7 @@
                                   "type": "text",
                                   "id": "rXcIN",
                                   "name": "Score",
-                                  "fill": "$text-primary",
+                                  "fill": "#4B5563",
                                   "content": "71점",
                                   "fontFamily": "$font",
                                   "fontSize": 16,
@@ -2030,7 +2030,7 @@
                                   "type": "text",
                                   "id": "OgVcC",
                                   "name": "Score",
-                                  "fill": "$text-primary",
+                                  "fill": "#8A919C",
                                   "content": "52점",
                                   "fontFamily": "$font",
                                   "fontSize": 16,
@@ -5064,7 +5064,7 @@
                           "type": "text",
                           "id": "tTwgU",
                           "name": "Score",
-                          "fill": "$text-primary",
+                          "fill": "#4B5563",
                           "content": "71점",
                           "fontFamily": "$font",
                           "fontSize": 32,
@@ -5160,10 +5160,10 @@
                         },
                         "o0ztx": {
                           "content": "56",
-                          "fill": "$negative"
+                          "fill": "#8A919C"
                         },
                         "Rr3en": {
-                          "fill": "$negative"
+                          "fill": "#8A919C"
                         }
                       }
                     },
@@ -5185,10 +5185,10 @@
                         },
                         "o0ztx": {
                           "content": "79",
-                          "fill": "$caution-text"
+                          "fill": "#4B5563"
                         },
                         "Rr3en": {
-                          "fill": "$caution-text"
+                          "fill": "#4B5563"
                         }
                       }
                     },
@@ -5210,10 +5210,10 @@
                         },
                         "o0ztx": {
                           "content": "83",
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         },
                         "Rr3en": {
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         }
                       }
                     }
@@ -5435,7 +5435,7 @@
                           "type": "text",
                           "id": "PQwoY",
                           "name": "Score",
-                          "fill": "$text-primary",
+                          "fill": "#4B5563",
                           "content": "71점",
                           "fontFamily": "$font",
                           "fontSize": 32,
@@ -5502,10 +5502,10 @@
                         },
                         "o0ztx": {
                           "content": "56",
-                          "fill": "$negative"
+                          "fill": "#8A919C"
                         },
                         "Rr3en": {
-                          "fill": "$negative"
+                          "fill": "#8A919C"
                         }
                       }
                     },
@@ -5527,10 +5527,10 @@
                         },
                         "o0ztx": {
                           "content": "79",
-                          "fill": "$caution-text"
+                          "fill": "#4B5563"
                         },
                         "Rr3en": {
-                          "fill": "$caution-text"
+                          "fill": "#4B5563"
                         }
                       }
                     },
@@ -5552,10 +5552,10 @@
                         },
                         "o0ztx": {
                           "content": "83",
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         },
                         "Rr3en": {
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         }
                       }
                     }
@@ -7048,7 +7048,7 @@
                       "type": "text",
                       "id": "ZUvTo",
                       "name": "Score",
-                      "fill": "$text-primary",
+                      "fill": "#4B5563",
                       "content": "66점",
                       "fontFamily": "$font",
                       "fontSize": 22,
@@ -7073,7 +7073,8 @@
                       "content": "서울대입구역"
                     },
                     "lWIxN": {
-                      "content": "81점"
+                      "content": "81점",
+                      "fill": "#1F2933"
                     },
                     "Aw4Ol/h66tv": {
                       "content": "61만원"
@@ -7103,7 +7104,8 @@
                       "content": "낙성대역"
                     },
                     "lWIxN": {
-                      "content": "77점"
+                      "content": "77점",
+                      "fill": "#4B5563"
                     },
                     "Aw4Ol/h66tv": {
                       "content": "63만원"
@@ -7258,7 +7260,7 @@
                           "type": "text",
                           "id": "lPnQ3",
                           "name": "Score",
-                          "fill": "$text-primary",
+                          "fill": "#1F2933",
                           "content": "92점",
                           "fontFamily": "$font",
                           "fontSize": 32,
@@ -7335,10 +7337,10 @@
                         },
                         "o0ztx": {
                           "content": "92",
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         },
                         "Rr3en": {
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         }
                       }
                     },
@@ -7360,10 +7362,10 @@
                         },
                         "o0ztx": {
                           "content": "91",
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         },
                         "Rr3en": {
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         }
                       }
                     },
@@ -7385,10 +7387,10 @@
                         },
                         "o0ztx": {
                           "content": "93",
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         },
                         "Rr3en": {
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         }
                       }
                     }
@@ -7602,7 +7604,7 @@
                       "type": "text",
                       "id": "dHxA8",
                       "name": "Score",
-                      "fill": "$text-primary",
+                      "fill": "#4B5563",
                       "content": "66점",
                       "fontFamily": "$font",
                       "fontSize": 22,
@@ -10317,10 +10319,10 @@
                             },
                             "o0ztx": {
                               "content": "56",
-                              "fill": "$negative"
+                              "fill": "#8A919C"
                             },
                             "Rr3en": {
-                              "fill": "$negative"
+                              "fill": "#8A919C"
                             }
                           }
                         }
@@ -10392,7 +10394,12 @@
                           "type": "ref",
                           "ref": "JChxV",
                           "name": "Alt",
-                          "width": "fill_container"
+                          "width": "fill_container",
+                          "descendants": {
+                            "lWIxN": {
+                              "fill": "#1F2933"
+                            }
+                          }
                         }
                       ]
                     },
@@ -11343,7 +11350,7 @@
                           "type": "text",
                           "id": "vMhmD",
                           "name": "Score",
-                          "fill": "$text-primary",
+                          "fill": "#4B5563",
                           "content": "67점",
                           "fontFamily": "$font",
                           "fontSize": 32,
@@ -11420,10 +11427,10 @@
                         },
                         "o0ztx": {
                           "content": "56",
-                          "fill": "$negative"
+                          "fill": "#8A919C"
                         },
                         "Rr3en": {
-                          "fill": "$negative"
+                          "fill": "#8A919C"
                         }
                       }
                     },
@@ -11445,10 +11452,10 @@
                         },
                         "o0ztx": {
                           "content": "79",
-                          "fill": "$caution-text"
+                          "fill": "#4B5563"
                         },
                         "Rr3en": {
-                          "fill": "$caution-text"
+                          "fill": "#4B5563"
                         }
                       }
                     }
@@ -11712,7 +11719,7 @@
                           "type": "text",
                           "id": "FS7et",
                           "name": "Score",
-                          "fill": "$text-primary",
+                          "fill": "#4B5563",
                           "content": "70점",
                           "fontFamily": "$font",
                           "fontSize": 32,
@@ -11845,10 +11852,10 @@
                         },
                         "o0ztx": {
                           "content": "53",
-                          "fill": "$negative"
+                          "fill": "#8A919C"
                         },
                         "Rr3en": {
-                          "fill": "$negative"
+                          "fill": "#8A919C"
                         }
                       }
                     },
@@ -11870,10 +11877,10 @@
                         },
                         "o0ztx": {
                           "content": "79",
-                          "fill": "$caution-text"
+                          "fill": "#4B5563"
                         },
                         "Rr3en": {
-                          "fill": "$caution-text"
+                          "fill": "#4B5563"
                         }
                       }
                     },
@@ -11895,10 +11902,10 @@
                         },
                         "o0ztx": {
                           "content": "83",
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         },
                         "Rr3en": {
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         }
                       }
                     }
@@ -12115,7 +12122,7 @@
                           "type": "text",
                           "id": "tBXU2",
                           "name": "Score",
-                          "fill": "$text-primary",
+                          "fill": "#4B5563",
                           "content": "72점",
                           "fontFamily": "$font",
                           "fontSize": 32,
@@ -12258,10 +12265,10 @@
                         },
                         "o0ztx": {
                           "content": "59",
-                          "fill": "$negative"
+                          "fill": "#8A919C"
                         },
                         "Rr3en": {
-                          "fill": "$negative"
+                          "fill": "#8A919C"
                         }
                       }
                     },
@@ -12283,10 +12290,10 @@
                         },
                         "o0ztx": {
                           "content": "79",
-                          "fill": "$caution-text"
+                          "fill": "#4B5563"
                         },
                         "Rr3en": {
-                          "fill": "$caution-text"
+                          "fill": "#4B5563"
                         }
                       }
                     },
@@ -12308,10 +12315,10 @@
                         },
                         "o0ztx": {
                           "content": "83",
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         },
                         "Rr3en": {
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         }
                       }
                     }
@@ -12592,7 +12599,7 @@
                           "type": "text",
                           "id": "xvIrR",
                           "name": "Score",
-                          "fill": "$text-primary",
+                          "fill": "#4B5563",
                           "content": "77점",
                           "fontFamily": "$font",
                           "fontSize": 26,
@@ -13001,7 +13008,7 @@
                           "type": "text",
                           "id": "Z1xfv",
                           "name": "Score",
-                          "fill": "$text-primary",
+                          "fill": "#4B5563",
                           "content": "71점",
                           "fontFamily": "$font",
                           "fontSize": 32,
@@ -13096,11 +13103,11 @@
                           "content": "월세로 치면 65만원, 보통 가격 60만원\n최근 1년, 반경 500m, 전용 19~29㎡ 빌라 14건"
                         },
                         "o0ztx": {
-                          "fill": "$negative",
+                          "fill": "#8A919C",
                           "content": "56"
                         },
                         "Rr3en": {
-                          "fill": "$negative"
+                          "fill": "#8A919C"
                         }
                       }
                     },
@@ -13121,11 +13128,11 @@
                           "content": "도보 9분, 환승 1회, 평일 오전 8시 대중교통"
                         },
                         "o0ztx": {
-                          "fill": "$caution-text",
+                          "fill": "#4B5563",
                           "content": "79"
                         },
                         "Rr3en": {
-                          "fill": "$caution-text"
+                          "fill": "#4B5563"
                         }
                       }
                     },
@@ -13146,11 +13153,11 @@
                           "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
-                          "fill": "$positive",
+                          "fill": "#1F2933",
                           "content": "83"
                         },
                         "Rr3en": {
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         }
                       }
                     }
@@ -13892,7 +13899,7 @@
                           "type": "text",
                           "id": "HtYuh",
                           "name": "Score",
-                          "fill": "$text-primary",
+                          "fill": "#4B5563",
                           "content": "71점",
                           "fontFamily": "$font",
                           "fontSize": 32,
@@ -13987,11 +13994,11 @@
                           "content": "월세로 치면 65만원, 보통 가격 60만원\n최근 1년, 반경 500m, 전용 19~29㎡ 빌라 14건"
                         },
                         "o0ztx": {
-                          "fill": "$negative",
+                          "fill": "#8A919C",
                           "content": "56"
                         },
                         "Rr3en": {
-                          "fill": "$negative"
+                          "fill": "#8A919C"
                         }
                       }
                     },
@@ -14012,11 +14019,11 @@
                           "content": "도보 9분, 환승 1회, 평일 오전 8시 대중교통"
                         },
                         "o0ztx": {
-                          "fill": "$caution-text",
+                          "fill": "#4B5563",
                           "content": "79"
                         },
                         "Rr3en": {
-                          "fill": "$caution-text"
+                          "fill": "#4B5563"
                         }
                       }
                     },
@@ -14037,11 +14044,11 @@
                           "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
-                          "fill": "$positive",
+                          "fill": "#1F2933",
                           "content": "83"
                         },
                         "Rr3en": {
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         }
                       }
                     }
@@ -14741,7 +14748,7 @@
                           "type": "text",
                           "id": "CoCXx",
                           "name": "Score",
-                          "fill": "$text-primary",
+                          "fill": "#4B5563",
                           "content": "71점",
                           "fontFamily": "$font",
                           "fontSize": 32,
@@ -14836,11 +14843,11 @@
                           "content": "월세로 치면 65만원, 보통 가격 60만원\n최근 1년, 반경 500m, 전용 19~29㎡ 빌라 14건"
                         },
                         "o0ztx": {
-                          "fill": "$negative",
+                          "fill": "#8A919C",
                           "content": "56"
                         },
                         "Rr3en": {
-                          "fill": "$negative"
+                          "fill": "#8A919C"
                         }
                       }
                     },
@@ -14861,11 +14868,11 @@
                           "content": "도보 9분, 환승 1회, 평일 오전 8시 대중교통"
                         },
                         "o0ztx": {
-                          "fill": "$caution-text",
+                          "fill": "#4B5563",
                           "content": "79"
                         },
                         "Rr3en": {
-                          "fill": "$caution-text"
+                          "fill": "#4B5563"
                         }
                       }
                     },
@@ -14886,11 +14893,11 @@
                           "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
-                          "fill": "$positive",
+                          "fill": "#1F2933",
                           "content": "83"
                         },
                         "Rr3en": {
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         }
                       }
                     }
@@ -15245,7 +15252,7 @@
                               "type": "text",
                               "id": "WH1ov",
                               "name": "점수",
-                              "fill": "$text-primary",
+                              "fill": "#1F2933",
                               "textGrowth": "fixed-width",
                               "width": 44,
                               "content": "96",
@@ -15346,7 +15353,7 @@
                               "type": "text",
                               "id": "xQTIr",
                               "name": "점수",
-                              "fill": "$text-primary",
+                              "fill": "#1F2933",
                               "textGrowth": "fixed-width",
                               "width": 44,
                               "content": "83",
@@ -15443,7 +15450,7 @@
                               "type": "text",
                               "id": "IwQgT",
                               "name": "점수",
-                              "fill": "$text-primary",
+                              "fill": "#8A919C",
                               "textGrowth": "fixed-width",
                               "width": 44,
                               "content": "52",
@@ -16064,7 +16071,7 @@
                           "type": "text",
                           "id": "YVL31",
                           "name": "Score",
-                          "fill": "$text-primary",
+                          "fill": "#4B5563",
                           "content": "71점",
                           "fontFamily": "$font",
                           "fontSize": 32,
@@ -16159,11 +16166,11 @@
                           "content": "월세로 치면 65만원, 보통 가격 60만원\n최근 1년, 반경 500m, 전용 19~29㎡ 빌라 14건"
                         },
                         "o0ztx": {
-                          "fill": "$negative",
+                          "fill": "#8A919C",
                           "content": "56"
                         },
                         "Rr3en": {
-                          "fill": "$negative"
+                          "fill": "#8A919C"
                         }
                       }
                     },
@@ -16184,11 +16191,11 @@
                           "content": "도보 9분, 환승 1회, 평일 오전 8시 대중교통"
                         },
                         "o0ztx": {
-                          "fill": "$caution-text",
+                          "fill": "#4B5563",
                           "content": "79"
                         },
                         "Rr3en": {
-                          "fill": "$caution-text"
+                          "fill": "#4B5563"
                         }
                       }
                     },
@@ -16209,11 +16216,11 @@
                           "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
-                          "fill": "$positive",
+                          "fill": "#1F2933",
                           "content": "83"
                         },
                         "Rr3en": {
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         }
                       }
                     }
@@ -16809,7 +16816,7 @@
                           "type": "text",
                           "id": "AN3b6",
                           "name": "Score",
-                          "fill": "$text-primary",
+                          "fill": "#4B5563",
                           "content": "71점",
                           "fontFamily": "$font",
                           "fontSize": 32,
@@ -16904,11 +16911,11 @@
                           "content": "월세로 치면 65만원, 보통 가격 60만원\n최근 1년, 반경 500m, 전용 19~29㎡ 빌라 14건"
                         },
                         "o0ztx": {
-                          "fill": "$negative",
+                          "fill": "#8A919C",
                           "content": "56"
                         },
                         "Rr3en": {
-                          "fill": "$negative"
+                          "fill": "#8A919C"
                         }
                       }
                     },
@@ -16929,11 +16936,11 @@
                           "content": "도보 9분, 환승 1회, 평일 오전 8시 대중교통"
                         },
                         "o0ztx": {
-                          "fill": "$caution-text",
+                          "fill": "#4B5563",
                           "content": "79"
                         },
                         "Rr3en": {
-                          "fill": "$caution-text"
+                          "fill": "#4B5563"
                         }
                       }
                     },
@@ -16954,11 +16961,11 @@
                           "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
-                          "fill": "$positive",
+                          "fill": "#1F2933",
                           "content": "83"
                         },
                         "Rr3en": {
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         }
                       }
                     }
@@ -17219,7 +17226,7 @@
                               "type": "text",
                               "id": "kklsI",
                               "name": "Score",
-                              "fill": "$text-primary",
+                              "fill": "#1F2933",
                               "content": "84점",
                               "fontFamily": "$font",
                               "fontSize": 16,
@@ -17599,7 +17606,7 @@
                               "type": "text",
                               "id": "R0C7c",
                               "name": "Score",
-                              "fill": "$text-primary",
+                              "fill": "#1F2933",
                               "content": "81점",
                               "fontFamily": "$font",
                               "fontSize": 16,
@@ -22776,7 +22783,7 @@
                           "type": "text",
                           "id": "A341bR",
                           "name": "Score",
-                          "fill": "$text-primary",
+                          "fill": "#4B5563",
                           "content": "71점",
                           "fontFamily": "$font",
                           "fontSize": 32,
@@ -22871,11 +22878,11 @@
                           "content": "월세로 치면 65만원, 보통 가격 60만원\n최근 1년, 반경 500m, 전용 19~29㎡ 빌라 14건"
                         },
                         "o0ztx": {
-                          "fill": "$negative",
+                          "fill": "#8A919C",
                           "content": "56"
                         },
                         "Rr3en": {
-                          "fill": "$negative"
+                          "fill": "#8A919C"
                         }
                       }
                     },
@@ -22896,11 +22903,11 @@
                           "content": "도보 9분, 환승 1회, 평일 오전 8시 대중교통"
                         },
                         "o0ztx": {
-                          "fill": "$caution-text",
+                          "fill": "#4B5563",
                           "content": "79"
                         },
                         "Rr3en": {
-                          "fill": "$caution-text"
+                          "fill": "#4B5563"
                         }
                       }
                     },
@@ -22921,11 +22928,11 @@
                           "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
-                          "fill": "$positive",
+                          "fill": "#1F2933",
                           "content": "83"
                         },
                         "Rr3en": {
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         }
                       }
                     }
@@ -23247,7 +23254,7 @@
                           "type": "text",
                           "id": "Bomad",
                           "name": "Score",
-                          "fill": "$text-primary",
+                          "fill": "#4B5563",
                           "content": "71점",
                           "fontFamily": "$font",
                           "fontSize": 32,
@@ -23342,11 +23349,11 @@
                           "content": "월세로 치면 65만원, 보통 가격 60만원\n최근 1년, 반경 500m, 전용 19~29㎡ 빌라 14건"
                         },
                         "o0ztx": {
-                          "fill": "$negative",
+                          "fill": "#8A919C",
                           "content": "56"
                         },
                         "Rr3en": {
-                          "fill": "$negative"
+                          "fill": "#8A919C"
                         }
                       }
                     },
@@ -23367,11 +23374,11 @@
                           "content": "도보 9분, 환승 1회, 평일 오전 8시 대중교통"
                         },
                         "o0ztx": {
-                          "fill": "$caution-text",
+                          "fill": "#4B5563",
                           "content": "79"
                         },
                         "Rr3en": {
-                          "fill": "$caution-text"
+                          "fill": "#4B5563"
                         }
                       }
                     },
@@ -23392,11 +23399,11 @@
                           "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
-                          "fill": "$positive",
+                          "fill": "#1F2933",
                           "content": "83"
                         },
                         "Rr3en": {
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         }
                       }
                     }
@@ -23676,7 +23683,7 @@
                           "type": "text",
                           "id": "l5MeOa",
                           "name": "Score",
-                          "fill": "$text-primary",
+                          "fill": "#4B5563",
                           "content": "71점",
                           "fontFamily": "$font",
                           "fontSize": 32,
@@ -23771,11 +23778,11 @@
                           "content": "월세로 치면 65만원, 보통 가격 60만원\n최근 1년, 반경 500m, 전용 19~29㎡ 빌라 14건"
                         },
                         "o0ztx": {
-                          "fill": "$negative",
+                          "fill": "#8A919C",
                           "content": "56"
                         },
                         "Rr3en": {
-                          "fill": "$negative"
+                          "fill": "#8A919C"
                         }
                       }
                     },
@@ -23796,11 +23803,11 @@
                           "content": "도보 9분, 환승 1회, 평일 오전 8시 대중교통"
                         },
                         "o0ztx": {
-                          "fill": "$caution-text",
+                          "fill": "#4B5563",
                           "content": "79"
                         },
                         "Rr3en": {
-                          "fill": "$caution-text"
+                          "fill": "#4B5563"
                         }
                       }
                     },
@@ -23821,11 +23828,11 @@
                           "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
-                          "fill": "$positive",
+                          "fill": "#1F2933",
                           "content": "83"
                         },
                         "Rr3en": {
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         }
                       }
                     }
@@ -25427,7 +25434,7 @@
                               "type": "text",
                               "id": "QvCAJ",
                               "name": "Score",
-                              "fill": "$text-primary",
+                              "fill": "#1F2933",
                               "content": "84점",
                               "fontFamily": "$font",
                               "fontSize": 16,
@@ -25548,7 +25555,7 @@
                               "type": "text",
                               "id": "B8DzWv",
                               "name": "Score",
-                              "fill": "$text-primary",
+                              "fill": "#4B5563",
                               "content": "71점",
                               "fontFamily": "$font",
                               "fontSize": 16,
@@ -25656,7 +25663,7 @@
                               "type": "text",
                               "id": "b103L",
                               "name": "Score",
-                              "fill": "$text-primary",
+                              "fill": "#8A919C",
                               "content": "52점",
                               "fontFamily": "$font",
                               "fontSize": 16,
@@ -25764,7 +25771,7 @@
                               "type": "text",
                               "id": "ZCZdc",
                               "name": "Score",
-                              "fill": "$text-primary",
+                              "fill": "#4B5563",
                               "content": "66점",
                               "fontFamily": "$font",
                               "fontSize": 16,
@@ -25872,7 +25879,7 @@
                               "type": "text",
                               "id": "M8ZRAt",
                               "name": "Score",
-                              "fill": "$text-primary",
+                              "fill": "#1F2933",
                               "content": "81점",
                               "fontFamily": "$font",
                               "fontSize": 16,
@@ -25993,7 +26000,7 @@
                               "type": "text",
                               "id": "wfbQ7",
                               "name": "Score",
-                              "fill": "$text-primary",
+                              "fill": "#8A919C",
                               "content": "55점",
                               "fontFamily": "$font",
                               "fontSize": 16,
@@ -28465,7 +28472,7 @@
                           "type": "text",
                           "id": "T81I1s",
                           "name": "Score",
-                          "fill": "$text-primary",
+                          "fill": "#4B5563",
                           "content": "71점",
                           "fontFamily": "$font",
                           "fontSize": 32,
@@ -28560,11 +28567,11 @@
                           "content": "월세로 치면 65만원, 보통 가격 60만원\n최근 1년, 반경 500m, 전용 19~29㎡ 빌라 14건"
                         },
                         "o0ztx": {
-                          "fill": "$negative",
+                          "fill": "#8A919C",
                           "content": "56"
                         },
                         "Rr3en": {
-                          "fill": "$negative"
+                          "fill": "#8A919C"
                         }
                       }
                     },
@@ -28585,11 +28592,11 @@
                           "content": "도보 9분, 환승 1회, 평일 오전 8시 대중교통"
                         },
                         "o0ztx": {
-                          "fill": "$caution-text",
+                          "fill": "#4B5563",
                           "content": "79"
                         },
                         "Rr3en": {
-                          "fill": "$caution-text"
+                          "fill": "#4B5563"
                         }
                       }
                     },
@@ -28610,11 +28617,11 @@
                           "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
-                          "fill": "$positive",
+                          "fill": "#1F2933",
                           "content": "83"
                         },
                         "Rr3en": {
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         }
                       }
                     }
@@ -30316,7 +30323,7 @@
                           "type": "text",
                           "id": "njti7",
                           "name": "Score",
-                          "fill": "$text-primary",
+                          "fill": "#4B5563",
                           "content": "71점",
                           "fontFamily": "$font",
                           "fontSize": 32,
@@ -30411,11 +30418,11 @@
                           "content": "월세로 치면 65만원, 보통 가격 60만원\n최근 1년, 반경 500m, 전용 19~29㎡ 빌라 14건"
                         },
                         "o0ztx": {
-                          "fill": "$negative",
+                          "fill": "#8A919C",
                           "content": "56"
                         },
                         "Rr3en": {
-                          "fill": "$negative"
+                          "fill": "#8A919C"
                         }
                       }
                     },
@@ -30436,11 +30443,11 @@
                           "content": "도보 9분, 환승 1회, 평일 오전 8시 대중교통"
                         },
                         "o0ztx": {
-                          "fill": "$caution-text",
+                          "fill": "#4B5563",
                           "content": "79"
                         },
                         "Rr3en": {
-                          "fill": "$caution-text"
+                          "fill": "#4B5563"
                         }
                       }
                     },
@@ -30461,11 +30468,11 @@
                           "content": "역 4분, 마트 7분. 공원은 13분이라 조금 멀어요"
                         },
                         "o0ztx": {
-                          "fill": "$positive",
+                          "fill": "#1F2933",
                           "content": "83"
                         },
                         "Rr3en": {
-                          "fill": "$positive"
+                          "fill": "#1F2933"
                         }
                       }
                     }
@@ -30747,7 +30754,7 @@
                               "type": "text",
                               "id": "ak3S5",
                               "name": "Score",
-                              "fill": "$text-primary",
+                              "fill": "#1F2933",
                               "content": "84점",
                               "fontFamily": "$font",
                               "fontSize": 16,
@@ -30868,7 +30875,7 @@
                               "type": "text",
                               "id": "HJcDc",
                               "name": "Score",
-                              "fill": "$text-primary",
+                              "fill": "#4B5563",
                               "content": "71점",
                               "fontFamily": "$font",
                               "fontSize": 16,
@@ -30976,7 +30983,7 @@
                               "type": "text",
                               "id": "lU4zN",
                               "name": "Score",
-                              "fill": "$text-primary",
+                              "fill": "#8A919C",
                               "content": "52점",
                               "fontFamily": "$font",
                               "fontSize": 16,
@@ -31097,7 +31104,7 @@
                               "type": "text",
                               "id": "TQ9Rq",
                               "name": "Score",
-                              "fill": "$text-primary",
+                              "fill": "#4B5563",
                               "content": "66점",
                               "fontFamily": "$font",
                               "fontSize": 16,
