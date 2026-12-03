@@ -5627,14 +5627,33 @@
                       "fontWeight": "700"
                     },
                     {
-                      "type": "text",
-                      "id": "eLX8r",
+                      "type": "frame",
+                      "id": "x6WB3",
                       "name": "Live",
-                      "fill": "#4B5563",
-                      "content": "고민각  71점",
-                      "fontFamily": "$font",
-                      "fontSize": 14,
-                      "fontWeight": "700"
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "idTGW",
+                          "name": "Verdict",
+                          "fill": "$caution",
+                          "content": "고민각",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "pVQs0",
+                          "name": "Score",
+                          "fill": "#4B5563",
+                          "content": "71점",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "700"
+                        }
+                      ]
                     }
                   ]
                 },
