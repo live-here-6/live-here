@@ -26009,7 +26009,7 @@
                   "name": "Button 2개 지우기",
                   "width": "fill_container",
                   "height": 52,
-                  "fill": "$negative",
+                  "fill": "$text-primary",
                   "cornerRadius": 8,
                   "justifyContent": "center",
                   "alignItems": "center",
