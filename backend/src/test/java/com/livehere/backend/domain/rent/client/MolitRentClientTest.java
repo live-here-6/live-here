@@ -2,8 +2,16 @@ package com.livehere.backend.domain.rent.client;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+
+import com.livehere.backend.domain.rent.entity.RentSourceType;
+import java.time.YearMonth;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
 class MolitRentClientTest {
@@ -41,6 +49,38 @@ class MolitRentClientTest {
                 <?xml version="1.0"?><!DOCTYPE r [<!ENTITY x SYSTEM "file:///etc/passwd">]><r>&x;</r>
                 """))
                 .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void fetchAllPagesUntilTotalCount() {
+        var builder = RestClient.builder();
+        var server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(requestTo(containsString("pageNo=1"))).andRespond(withSuccess(page(2, 3), MediaType.APPLICATION_XML));
+        server.expect(requestTo(containsString("pageNo=2"))).andRespond(withSuccess(page(1, 3), MediaType.APPLICATION_XML));
+
+        var items = new MolitRentClient(builder, "key").fetch(RentSourceType.APT, "11000", YearMonth.of(2026, 10));
+
+        assertThat(items).hasSize(3);
+        server.verify();
+    }
+
+    @Test
+    void rejectEmptyPageBeforeTotalCount() {
+        var builder = RestClient.builder();
+        var server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(requestTo(containsString("pageNo=1"))).andRespond(withSuccess(page(2, 3), MediaType.APPLICATION_XML));
+        server.expect(requestTo(containsString("pageNo=2"))).andRespond(withSuccess(page(0, 3), MediaType.APPLICATION_XML));
+        var client = new MolitRentClient(builder, "key");
+
+        assertThatThrownBy(() -> client.fetch(RentSourceType.APT, "11000", YearMonth.of(2026, 10)))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("건수 불일치");
+    }
+
+    private static String page(int itemCount, int totalCount) {
+        return "<response><header><resultCode>000</resultCode></header><body><items>"
+                + "<item><umdNm>테스트동</umdNm></item>".repeat(itemCount)
+                + "</items><totalCount>" + totalCount + "</totalCount></body></response>";
     }
 
     @Test

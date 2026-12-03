@@ -44,6 +44,11 @@ public class MolitRentClient {
             Page result = parsePage(getWithRetry(type, sggCode, dealYm, page));
             items.addAll(result.items());
             if (result.items().isEmpty() || items.size() >= result.totalCount()) {
+                // 덜 받은 채로 끝나면 기존 월 데이터를 일부로 바꾸지 않게 실패로 돌려 그 단위를 FAILED로 남긴다
+                if (items.size() != result.totalCount()) {
+                    throw new IllegalStateException("MOLIT 건수 불일치: totalCount=" + result.totalCount()
+                            + " 받은 건수=" + items.size());
+                }
                 return items;
             }
         }
