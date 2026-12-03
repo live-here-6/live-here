@@ -1,0 +1,105 @@
+package com.livehere.backend.domain.rent.service;
+
+import com.livehere.backend.domain.rent.entity.RentSourceType;
+import com.livehere.backend.global.common.enums.AreaBand;
+import com.livehere.backend.global.common.enums.BuildingType;
+import java.math.BigDecimal;
+import java.sql.Date;
+import java.time.LocalDate;
+import java.util.List;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * 평가할 집 주변 실거래 시세. bbox로 지번을 고르고 haversine으로 반경 안만 남긴 뒤,
+ * 최근 1년, 같은 집 종류, 면적 조건의 거래로 "월세로 치면" 중앙값을 낸다.
+ * 순서: 500m → 1km → 자료 부족. 면적 조건은 넓히지 않는다.
+ * 집 좌표는 메모리에서만 쓰고 저장하지 않는다.
+ */
+@Service
+@Transactional(readOnly = true)
+public class RentComparisonService {
+
+    static final int[] RADII_METERS = {500, 1000};
+    static final int MIN_DEALS = 5;
+    // 전월세전환율(%). 프론트 CONVERSION_RATE와 같은 값 (PRD 13장 미정, 우선 6%)
+    static final double CONVERSION_RATE = 6;
+    private static final double METERS_PER_DEGREE_LAT = 111_320;
+    private static final BigDecimal AREA_TOLERANCE = new BigDecimal("0.2");
+
+    private final JdbcTemplate jdbcTemplate;
+
+    public RentComparisonService(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    /**
+     * @param area 전용면적 ㎡. "잘 모르겠어요"면 null이고 areaBand 구간 전체로 비교
+     */
+    public RentComparison compare(double lat, double lng, BuildingType buildingType,
+            BigDecimal area, AreaBand areaBand, LocalDate today) {
+        BigDecimal[] areaRange = area != null
+                ? new BigDecimal[] {area.multiply(BigDecimal.ONE.subtract(AREA_TOLERANCE)),
+                        area.multiply(BigDecimal.ONE.add(AREA_TOLERANCE))}
+                : bandRange(areaBand);
+        RentComparison result = null;
+        for (int radius : RADII_METERS) {
+            List<Double> rents = convertedRents(lat, lng, radius, sourceType(buildingType), areaRange,
+                    today.minusYears(1));
+            result = new RentComparison(radius, rents.size(), rents.size() >= MIN_DEALS ? median(rents) : null);
+            if (result.enough()) {
+                return result;
+            }
+        }
+        return result;
+    }
+
+    // 면적 범위는 [min, max] 양끝 포함, max가 null이면 위로 제한 없음
+    private List<Double> convertedRents(double lat, double lng, int radius, RentSourceType type,
+            BigDecimal[] areaRange, LocalDate from) {
+        double dLat = radius / METERS_PER_DEGREE_LAT;
+        double dLng = radius / (METERS_PER_DEGREE_LAT * Math.cos(Math.toRadians(lat)));
+        return jdbcTemplate.queryForList("""
+                SELECT d.monthly_rent + d.deposit * ? / 100.0 / 12
+                FROM parcel_coords p
+                JOIN rent_deals d ON d.parcel_coord_id = p.id
+                WHERE p.match_status = 'MATCHED'
+                  AND p.lat BETWEEN ? AND ? AND p.lng BETWEEN ? AND ?
+                  AND 2 * 6371000 * asin(sqrt(power(sin(radians(p.lat - ?) / 2), 2)
+                      + cos(radians(?)) * cos(radians(p.lat)) * power(sin(radians(p.lng - ?) / 2), 2))) <= ?
+                  AND d.source_type = ?
+                  AND d.deal_date >= ?
+                  AND d.exclusive_area >= ?
+                  AND (CAST(? AS numeric) IS NULL OR d.exclusive_area <= ?)
+                """, Double.class,
+                CONVERSION_RATE,
+                lat - dLat, lat + dLat, lng - dLng, lng + dLng,
+                lat, lat, lng, radius,
+                type.name(), Date.valueOf(from),
+                areaRange[0], areaRange[1], areaRange[1]);
+    }
+
+    // SMALL ~20 / MEDIUM 20~33 / LARGE 33~ (경계값 20, 33은 두 구간 모두에 들어감)
+    static BigDecimal[] bandRange(AreaBand band) {
+        return switch (band) {
+            case SMALL -> new BigDecimal[] {BigDecimal.ZERO, new BigDecimal("20")};
+            case MEDIUM -> new BigDecimal[] {new BigDecimal("20"), new BigDecimal("33")};
+            case LARGE -> new BigDecimal[] {new BigDecimal("33"), null};
+        };
+    }
+
+    static RentSourceType sourceType(BuildingType buildingType) {
+        return switch (buildingType) {
+            case APARTMENT -> RentSourceType.APT;
+            case OFFICETEL -> RentSourceType.OFFICETEL;
+            case VILLA -> RentSourceType.ROW_HOUSE;
+        };
+    }
+
+    static double median(List<Double> values) {
+        List<Double> sorted = values.stream().sorted().toList();
+        int mid = sorted.size() / 2;
+        return sorted.size() % 2 == 1 ? sorted.get(mid) : (sorted.get(mid - 1) + sorted.get(mid)) / 2;
+    }
+}
