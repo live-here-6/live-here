@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import org.locationtech.proj4j.CRSFactory;
 import org.locationtech.proj4j.CoordinateTransform;
@@ -89,6 +90,11 @@ public final class NaviDb {
 
     public Set<String> sggCodes() {
         return sggCodes;
+    }
+
+    /** 건물관리번호마다 중심점(WGS84). building_centers 적재용 */
+    public void forEachBuildingCenter(BiConsumer<String, LatLng> action) {
+        buildingCenters.forEach((id, c) -> action.accept(id, toWgs84(c[0], c[1])));
     }
 
     static LatLng toWgs84(double x, double y) {

@@ -53,6 +53,14 @@ class RentComparisonServiceTest {
         assertThat(result.radiusMeters()).isEqualTo(500);
         assertThat(result.dealCount()).isEqualTo(5);
         assertThat(result.medianConvertedRent()).isCloseTo(64.6, within(1e-9));
+        assertThat(result.areaMin()).isEqualByComparingTo("19.2");
+        assertThat(result.areaMax()).isEqualByComparingTo("28.8");
+        assertThat(result.deals().get(0)).satisfies(d -> {
+            assertThat(d.address()).isEqualTo("서울특별시 테스트동 1-0");
+            assertThat(d.contractType()).isEqualTo("UNKNOWN");
+            assertThat(d.deposit()).isEqualTo(1200);
+            assertThat(d.convertedRent()).isCloseTo(d.monthlyRent() + 4.6, within(1e-9));
+        });
     }
 
     @Test
@@ -62,11 +70,15 @@ class RentComparisonServiceTest {
             deal(far, "OFFICETEL", "18.00", TODAY.minusMonths(2), 0, rent);
         }
 
-        assertThat(service.compare(LAT, LNG, BuildingType.OFFICETEL, null, AreaBand.SMALL, TODAY))
-                .isEqualTo(new RentComparison(1000, 6, 65.0));
-        assertThat(service.compare(LAT, LNG, BuildingType.OFFICETEL, null, AreaBand.MEDIUM, TODAY))
-                .satisfies(r -> assertThat(r.enough()).isFalse())
-                .isEqualTo(new RentComparison(1000, 0, null));
+        var small = service.compare(LAT, LNG, BuildingType.OFFICETEL, null, AreaBand.SMALL, TODAY);
+        assertThat(small.radiusMeters()).isEqualTo(1000);
+        assertThat(small.dealCount()).isEqualTo(6);
+        assertThat(small.medianConvertedRent()).isEqualTo(65.0);
+
+        var medium = service.compare(LAT, LNG, BuildingType.OFFICETEL, null, AreaBand.MEDIUM, TODAY);
+        assertThat(medium.enough()).isFalse();
+        assertThat(medium.radiusMeters()).isEqualTo(1000);
+        assertThat(medium.dealCount()).isZero();
     }
 
     @Test
@@ -88,6 +100,14 @@ class RentComparisonServiceTest {
     }
 
     @Test
+    void addressAndContractType() {
+        assertThat(RentComparisonService.address("11620", "봉천동", "1-2")).isEqualTo("서울특별시 관악구 봉천동 1-2");
+        assertThat(RentComparisonService.contractType("신규")).isEqualTo("NEW");
+        assertThat(RentComparisonService.contractType("갱신")).isEqualTo("RENEWAL");
+        assertThat(RentComparisonService.contractType(null)).isEqualTo("UNKNOWN");
+    }
+
+    @Test
     void medianOfEvenCount() {
         assertThat(RentComparisonService.median(List.of(4.0, 1.0, 3.0, 2.0))).isEqualTo(2.5);
     }
@@ -101,9 +121,9 @@ class RentComparisonServiceTest {
 
     private void deal(long parcelId, String type, String area, LocalDate date, int deposit, int monthlyRent) {
         jdbcTemplate.update("""
-                INSERT INTO rent_deals (source_type, sgg_code, umd_name, parcel_coord_id, exclusive_area,
+                INSERT INTO rent_deals (source_type, sgg_code, umd_name, jibun, parcel_coord_id, exclusive_area,
                     deal_date, deposit, monthly_rent, created_at)
-                VALUES (?, '11000', '테스트동', ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                VALUES (?, '11000', '테스트동', '1-0', ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
                 """, type, parcelId, new BigDecimal(area), java.sql.Date.valueOf(date), deposit, monthlyRent);
     }
 }
