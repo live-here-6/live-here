@@ -17054,7 +17054,8 @@
                   "content": "선택",
                   "fill": "$primary",
                   "fontWeight": "700",
-                  "x": 350
+                  "x": 350,
+                  "fontSize": 14
                 },
                 "q6NKS": {
                   "enabled": false
@@ -25245,7 +25246,8 @@
                   "x": 354,
                   "fill": "$text-secondary",
                   "content": "취소",
-                  "fontWeight": "700"
+                  "fontWeight": "700",
+                  "fontSize": 14
                 },
                 "q6NKS": {
                   "enabled": false
