@@ -125,7 +125,7 @@ public class Evaluation extends BaseCreatedEntity {
                 || buildingType == null || preset == null || deposit == null || deposit < 0
                 || monthlyRent == null || monthlyRent < 0 || (exclusiveArea == null) == (areaBand == null)
                 || (exclusiveArea != null && (exclusiveArea.compareTo(new BigDecimal("10")) < 0
-                    || exclusiveArea.compareTo(new BigDecimal("150")) > 0
+                    || exclusiveArea.compareTo(new BigDecimal("85")) > 0
                     || exclusiveArea.stripTrailingZeros().scale() > 2))
                 || !validWeight(weightPrice) || !validWeight(weightCommute) || !validWeight(weightAmenity)
                 || weightPrice + weightCommute + weightAmenity != 100

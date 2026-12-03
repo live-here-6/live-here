@@ -115,7 +115,7 @@ class EvaluationRepositoryTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"10", "150"})
+    @ValueSource(strings = {"10", "85"})
     void acceptAreaBoundaries(String area) {
         var saved = repository.saveAndFlush(evaluation(user()).exclusiveArea(new BigDecimal(area)).build());
         entityManager.clear();
@@ -124,7 +124,7 @@ class EvaluationRepositoryTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"9.99", "150.01"})
+    @ValueSource(strings = {"9.99", "85.01"})
     void rejectOutOfRangeAreaInEntityAndDatabase(String area) {
         User owner = user();
         assertThatThrownBy(() -> evaluation(owner).exclusiveArea(new BigDecimal(area)).build())

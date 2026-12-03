@@ -24,7 +24,7 @@ CREATE TABLE evaluations (
     CONSTRAINT ck_evaluations_building_type CHECK (building_type IN ('VILLA', 'OFFICETEL', 'APARTMENT')),
     CONSTRAINT ck_evaluations_preset CHECK (preset IN ('BALANCED', 'VALUE', 'COMMUTE', 'LIFE', 'CUSTOM')),
     CONSTRAINT ck_evaluations_area CHECK (
-        (exclusive_area IS NOT NULL AND exclusive_area BETWEEN 10 AND 150 AND area_band IS NULL)
+        (exclusive_area IS NOT NULL AND exclusive_area BETWEEN 10 AND 85 AND area_band IS NULL)
         OR (exclusive_area IS NULL AND area_band IS NOT NULL AND area_band IN ('SMALL', 'MEDIUM', 'LARGE'))
     ),
     CONSTRAINT ck_evaluations_weights CHECK (
