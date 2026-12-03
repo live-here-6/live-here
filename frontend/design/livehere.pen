@@ -16658,7 +16658,7 @@
                 },
                 "ERrsV": {
                   "content": "삭제",
-                  "fill": "$negative",
+                  "fill": "$text-primary",
                   "x": 356,
                   "enabled": true,
                   "fontWeight": "700"
@@ -18778,7 +18778,7 @@
                               "type": "text",
                               "id": "R4JOzF",
                               "name": "Label",
-                              "fill": "$negative",
+                              "fill": "$text-primary",
                               "content": "회원 탈퇴",
                               "fontFamily": "$font",
                               "fontSize": 15,
@@ -21243,7 +21243,7 @@
                               "type": "text",
                               "id": "bIZu0",
                               "name": "Label",
-                              "fill": "$negative",
+                              "fill": "$text-primary",
                               "content": "회원 탈퇴",
                               "fontFamily": "$font",
                               "fontSize": 15,
@@ -22427,7 +22427,7 @@
                               "type": "text",
                               "id": "vzWKN",
                               "name": "Label",
-                              "fill": "$negative",
+                              "fill": "$text-primary",
                               "content": "회원 탈퇴",
                               "fontFamily": "$font",
                               "fontSize": 15,
@@ -22624,7 +22624,7 @@
                 "ERrsV": {
                   "enabled": true,
                   "x": 356,
-                  "fill": "$negative",
+                  "fill": "$text-primary",
                   "content": "삭제",
                   "fontWeight": "700"
                 },
@@ -30117,7 +30117,7 @@
                               "type": "text",
                               "id": "Z6khw",
                               "name": "Label",
-                              "fill": "$negative",
+                              "fill": "$text-primary",
                               "content": "회원 탈퇴",
                               "fontFamily": "$font",
                               "fontSize": 15,
