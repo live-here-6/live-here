@@ -4965,7 +4965,8 @@
                   "content": "나가기",
                   "fill": "$primary",
                   "fontWeight": "700",
-                  "x": 340
+                  "x": 337,
+                  "fontSize": 14
                 },
                 "q6NKS": {
                   "enabled": false
@@ -7166,7 +7167,8 @@
                   "content": "나가기",
                   "fill": "$primary",
                   "fontWeight": "700",
-                  "x": 340
+                  "x": 337,
+                  "fontSize": 14
                 },
                 "q6NKS": {
                   "enabled": false
@@ -11242,7 +11244,8 @@
                   "content": "나가기",
                   "fill": "$primary",
                   "fontWeight": "700",
-                  "x": 340
+                  "x": 337,
+                  "fontSize": 14
                 },
                 "q6NKS": {
                   "enabled": false
@@ -11610,7 +11613,8 @@
                   "content": "나가기",
                   "fill": "$primary",
                   "fontWeight": "700",
-                  "x": 340
+                  "x": 337,
+                  "fontSize": 14
                 },
                 "q6NKS": {
                   "enabled": false
@@ -12012,7 +12016,8 @@
                   "content": "나가기",
                   "fill": "$primary",
                   "fontWeight": "700",
-                  "x": 340
+                  "x": 337,
+                  "fontSize": 14
                 },
                 "q6NKS": {
                   "enabled": false
@@ -12424,7 +12429,8 @@
                   "content": "나가기",
                   "fill": "$primary",
                   "fontWeight": "700",
-                  "x": 340
+                  "x": 337,
+                  "fontSize": 14
                 },
                 "q6NKS": {
                   "enabled": false
@@ -12893,10 +12899,11 @@
                 },
                 "ERrsV": {
                   "enabled": true,
-                  "x": 340,
+                  "x": 337,
                   "fill": "$primary",
                   "content": "나가기",
-                  "fontWeight": "700"
+                  "fontWeight": "700",
+                  "fontSize": 14
                 },
                 "q6NKS": {
                   "enabled": false
@@ -13783,10 +13790,11 @@
                 },
                 "ERrsV": {
                   "enabled": true,
-                  "x": 340,
+                  "x": 337,
                   "fill": "$primary",
                   "content": "나가기",
-                  "fontWeight": "700"
+                  "fontWeight": "700",
+                  "fontSize": 14
                 },
                 "q6NKS": {
                   "enabled": false
@@ -14631,10 +14639,11 @@
                 },
                 "ERrsV": {
                   "enabled": true,
-                  "x": 340,
+                  "x": 337,
                   "fill": "$primary",
                   "content": "나가기",
-                  "fontWeight": "700"
+                  "fontWeight": "700",
+                  "fontSize": 14
                 },
                 "q6NKS": {
                   "enabled": false
@@ -15953,10 +15962,11 @@
                 },
                 "ERrsV": {
                   "enabled": true,
-                  "x": 340,
+                  "x": 337,
                   "fill": "$primary",
                   "content": "나가기",
-                  "fontWeight": "700"
+                  "fontWeight": "700",
+                  "fontSize": 14
                 },
                 "q6NKS": {
                   "enabled": false
@@ -16659,9 +16669,10 @@
                 "ERrsV": {
                   "content": "삭제",
                   "fill": "$text-primary",
-                  "x": 356,
+                  "x": 350,
                   "enabled": true,
-                  "fontWeight": "700"
+                  "fontWeight": "700",
+                  "fontSize": 14
                 },
                 "q6NKS": {
                   "enabled": false
@@ -17051,8 +17062,8 @@
                 },
                 "ERrsV": {
                   "enabled": true,
-                  "content": "선택",
-                  "fill": "$primary",
+                  "content": "편집",
+                  "fill": "$text-primary",
                   "fontWeight": "700",
                   "x": 350,
                   "fontSize": 14
@@ -22624,10 +22635,11 @@
                 },
                 "ERrsV": {
                   "enabled": true,
-                  "x": 356,
+                  "x": 350,
                   "fill": "$text-primary",
                   "content": "삭제",
-                  "fontWeight": "700"
+                  "fontWeight": "700",
+                  "fontSize": 14
                 },
                 "q6NKS": {
                   "enabled": false
@@ -23133,10 +23145,11 @@
                 },
                 "ERrsV": {
                   "enabled": true,
-                  "x": 340,
+                  "x": 337,
                   "fill": "$primary",
                   "content": "나가기",
-                  "fontWeight": "700"
+                  "fontWeight": "700",
+                  "fontSize": 14
                 },
                 "q6NKS": {
                   "enabled": false
@@ -23561,10 +23574,11 @@
                 },
                 "ERrsV": {
                   "enabled": true,
-                  "x": 340,
+                  "x": 337,
                   "fill": "$primary",
                   "content": "나가기",
-                  "fontWeight": "700"
+                  "fontWeight": "700",
+                  "fontSize": 14
                 },
                 "q6NKS": {
                   "enabled": false
@@ -24053,8 +24067,8 @@
                 "ERrsV": {
                   "enabled": false,
                   "x": 350,
-                  "fill": "$primary",
-                  "content": "선택",
+                  "fill": "$text-primary",
+                  "content": "편집",
                   "fontWeight": "700"
                 },
                 "q6NKS": {
@@ -25243,7 +25257,7 @@
                 },
                 "ERrsV": {
                   "enabled": true,
-                  "x": 354,
+                  "x": 350,
                   "fill": "$text-secondary",
                   "content": "취소",
                   "fontWeight": "700",
@@ -28349,10 +28363,11 @@
                 },
                 "ERrsV": {
                   "enabled": true,
-                  "x": 340,
+                  "x": 337,
                   "fill": "$primary",
                   "content": "나가기",
-                  "fontWeight": "700"
+                  "fontWeight": "700",
+                  "fontSize": 14
                 },
                 "q6NKS": {
                   "enabled": false
@@ -30199,10 +30214,11 @@
                 },
                 "ERrsV": {
                   "enabled": true,
-                  "x": 340,
+                  "x": 337,
                   "fill": "$primary",
                   "content": "나가기",
-                  "fontWeight": "700"
+                  "fontWeight": "700",
+                  "fontSize": 14
                 },
                 "q6NKS": {
                   "enabled": false
