@@ -10,7 +10,6 @@ Security 필터 처리는 이 PR 범위에 포함하지 않는다.
 | 코드 | HTTP 상태 |
 | --- | --- |
 | INVALID_INPUT | 400 |
-| SCORE_MISMATCH | 400 |
 | UNAUTHORIZED | 401 |
 | TOKEN_EXPIRED | 401 |
 | CRITERIA_NOT_FOUND | 404 |
