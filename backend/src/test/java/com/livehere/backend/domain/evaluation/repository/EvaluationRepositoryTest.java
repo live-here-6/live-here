@@ -18,6 +18,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
@@ -97,6 +99,39 @@ class EvaluationRepositoryTest {
         assertThat(columns).contains("address", "building_management_no", "weight_price", "created_at")
                 .doesNotContain("lat", "lng", "workplace_lat", "workplace_lng", "price_score", "commute_score",
                         "amenity_score", "total_score", "verdict", "evidence");
+    }
+
+    @Test
+    void rejectSavingPinWithoutSelectedAddress() {
+        User owner = user();
+        assertThatThrownBy(() -> evaluation(owner).address(null).build()).isInstanceOf(BusinessException.class);
+        assertThatThrownBy(() -> evaluation(owner).address(" ").build()).isInstanceOf(BusinessException.class);
+        assertThatThrownBy(() -> evaluation(owner).buildingManagementNo(null).build())
+                .isInstanceOf(BusinessException.class);
+        var saved = repository.saveAndFlush(evaluation(owner).build());
+        assertThatThrownBy(() -> jdbc.update(
+                "UPDATE evaluations SET building_management_no = NULL WHERE id = ?", saved.getId()))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"10", "150"})
+    void acceptAreaBoundaries(String area) {
+        var saved = repository.saveAndFlush(evaluation(user()).exclusiveArea(new BigDecimal(area)).build());
+        entityManager.clear();
+        assertThat(repository.findById(saved.getId()).orElseThrow().getExclusiveArea())
+                .isEqualByComparingTo(area);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"9.99", "150.01"})
+    void rejectOutOfRangeAreaInEntityAndDatabase(String area) {
+        User owner = user();
+        assertThatThrownBy(() -> evaluation(owner).exclusiveArea(new BigDecimal(area)).build())
+                .isInstanceOf(BusinessException.class);
+        var saved = repository.saveAndFlush(evaluation(owner).build());
+        assertThatThrownBy(() -> jdbc.update("UPDATE evaluations SET exclusive_area = ? WHERE id = ?",
+                new BigDecimal(area), saved.getId())).isInstanceOf(DataIntegrityViolationException.class);
     }
 
     private User user() {

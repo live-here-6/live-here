@@ -4,7 +4,7 @@ CREATE TABLE evaluations (
     user_id bigint NOT NULL REFERENCES users (id) ON DELETE CASCADE,
     address varchar(255) NOT NULL,
     building_name varchar(100),
-    building_management_no varchar(25),
+    building_management_no varchar(25) NOT NULL,
     building_type varchar(10) NOT NULL,
     deposit integer NOT NULL CHECK (deposit >= 0),
     monthly_rent integer NOT NULL CHECK (monthly_rent >= 0),
@@ -19,12 +19,12 @@ CREATE TABLE evaluations (
     weight_amenity smallint NOT NULL,
     created_at timestamptz NOT NULL,
     CONSTRAINT ck_evaluations_address CHECK (length(trim(address)) > 0 AND length(trim(workplace_address)) > 0),
-    CONSTRAINT ck_evaluations_building_no CHECK (building_management_no IS NULL OR building_management_no ~ '^[0-9]{25}$'),
+    CONSTRAINT ck_evaluations_building_no CHECK (building_management_no ~ '^[0-9]{25}$'),
     CONSTRAINT ck_evaluations_workplace_building_no CHECK (workplace_building_management_no ~ '^[0-9]{25}$'),
     CONSTRAINT ck_evaluations_building_type CHECK (building_type IN ('VILLA', 'OFFICETEL', 'APARTMENT')),
     CONSTRAINT ck_evaluations_preset CHECK (preset IN ('BALANCED', 'VALUE', 'COMMUTE', 'LIFE', 'CUSTOM')),
     CONSTRAINT ck_evaluations_area CHECK (
-        (exclusive_area IS NOT NULL AND exclusive_area > 0 AND area_band IS NULL)
+        (exclusive_area IS NOT NULL AND exclusive_area BETWEEN 10 AND 150 AND area_band IS NULL)
         OR (exclusive_area IS NULL AND area_band IS NOT NULL AND area_band IN ('SMALL', 'MEDIUM', 'LARGE'))
     ),
     CONSTRAINT ck_evaluations_weights CHECK (

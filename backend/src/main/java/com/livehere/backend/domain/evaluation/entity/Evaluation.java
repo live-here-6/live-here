@@ -60,7 +60,7 @@ public class Evaluation extends BaseCreatedEntity {
     @Column(length = 100)
     private String buildingName;
 
-    @Column(length = 25)
+    @Column(nullable = false, length = 25)
     private String buildingManagementNo;
 
     @Enumerated(EnumType.STRING)
@@ -120,12 +120,12 @@ public class Evaluation extends BaseCreatedEntity {
             Short weightAmenity, List<AmenityType> amenities) {
         if (user == null || !validAddress(address) || !validAddress(workplaceAddress)
                 || !validName(buildingName) || !validName(workplaceBuildingName)
-                || (buildingManagementNo != null && !validBuildingNo(buildingManagementNo))
+                || !validBuildingNo(buildingManagementNo)
                 || !validBuildingNo(workplaceBuildingManagementNo)
                 || buildingType == null || preset == null || deposit == null || deposit < 0
                 || monthlyRent == null || monthlyRent < 0 || (exclusiveArea == null) == (areaBand == null)
-                || (exclusiveArea != null && (exclusiveArea.signum() <= 0
-                    || exclusiveArea.compareTo(new BigDecimal("999.99")) > 0
+                || (exclusiveArea != null && (exclusiveArea.compareTo(new BigDecimal("10")) < 0
+                    || exclusiveArea.compareTo(new BigDecimal("150")) > 0
                     || exclusiveArea.stripTrailingZeros().scale() > 2))
                 || !validWeight(weightPrice) || !validWeight(weightCommute) || !validWeight(weightAmenity)
                 || weightPrice + weightCommute + weightAmenity != 100
