@@ -2,7 +2,9 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
+import { ApiError } from '../../api/client.ts';
 import { saveCriteria } from '../../api/criteria.ts';
+import { searchPlaces } from '../../api/places.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
 
@@ -10,6 +12,12 @@ vi.mock('../../api/criteria.ts', () => ({
   saveCriteria: vi.fn(() => Promise.resolve()),
   getCriteria: vi.fn(() => Promise.resolve(null)),
 }));
+
+// 기본은 mock 검색, 실패 테스트에서만 바꾼다
+vi.mock('../../api/places.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/places.ts')>();
+  return { searchPlaces: vi.fn(actual.searchPlaces) };
+});
 
 function renderAt(path: string) {
   return render(
@@ -24,15 +32,17 @@ function renderAt(path: string) {
 const click = (name: string | RegExp) =>
   fireEvent.click(screen.getByRole('button', { name }));
 
-// A1에서 강남구청역을 고르고 A2에서 오피스텔을 골라 A3까지 간다
+// A1에서 강남파이낸스센터를 고르고 A2에서 오피스텔을 골라 A3까지 간다
 async function goToAmenities() {
   renderAt('/onboarding');
   fireEvent.change(screen.getByLabelText('회사 위치 검색'), {
-    target: { value: '강남구청' },
+    target: { value: '테헤란로 152' },
   });
-  fireEvent.click(await screen.findByRole('button', { name: /강남구청역/ }));
+  fireEvent.click(
+    await screen.findByRole('button', { name: /강남파이낸스센터/ }),
+  );
   expect(screen.getByText('선택한 위치')).toBeInTheDocument();
-  expect(screen.getByText('강남구청역 7호선')).toBeInTheDocument();
+  expect(screen.getAllByText('강남파이낸스센터')).toHaveLength(2);
   click('이 위치로 다음');
 
   expect(screen.getByRole('button', { name: '다음' })).toBeDisabled();
@@ -78,7 +88,11 @@ describe('온보딩', () => {
 
     await waitFor(() => expect(saveCriteria).toHaveBeenCalledTimes(1));
     expect(vi.mocked(saveCriteria).mock.calls[0][0]).toEqual({
-      workplace: { name: '강남구청역 7호선', lat: 37.5172, lng: 127.0413 },
+      workplace: {
+        address: '서울특별시 강남구 테헤란로 152 (역삼동)',
+        buildingName: '강남파이낸스센터',
+        bdMgtSn: '1168010100107370000000001',
+      },
       buildingType: 'OFFICETEL',
       amenities: ['SUBWAY', 'MART'],
       preset: 'VALUE',
@@ -141,6 +155,25 @@ describe('온보딩', () => {
     });
   });
 
+  it('회사 주소 입력 오류로 저장이 거절되면 A1로 돌아가는 길을 보여 준다', async () => {
+    vi.mocked(saveCriteria).mockRejectedValueOnce(
+      new ApiError(400, 'INVALID_INPUT', '입력값을 확인해 주세요.', [
+        { field: 'workplace.bdMgtSn', reason: '올바르지 않은 값이에요.' },
+      ]),
+    );
+    await goToAmenities();
+    click('건너뛰기 (생활 시설 없이 평가)');
+    click('이 기준으로 시작하기');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '입력값을 확인해 주세요.',
+    );
+    fireEvent.click(
+      screen.getByRole('link', { name: /회사 위치 다시 고르기/ }),
+    );
+    expect(screen.getByLabelText('회사 위치 검색')).toBeInTheDocument();
+  });
+
   it('생활형을 골랐다가 시설을 건너뛰면 균형형으로 돌아간다', async () => {
     await goToAmenities();
     click('지하철역');
@@ -169,6 +202,21 @@ describe('온보딩', () => {
     expect(
       screen.getByRole('button', { name: '이 위치로 다음' }),
     ).toBeDisabled();
+  });
+
+  it('검색 API가 실패하면 결과 없음이 아니라 오류 안내를 보여 준다', async () => {
+    // 5xx는 한 번 다시 부르므로 두 번 실패시킨다
+    vi.mocked(searchPlaces)
+      .mockRejectedValueOnce(new Error('500'))
+      .mockRejectedValueOnce(new Error('500'));
+    renderAt('/onboarding/workplace');
+    fireEvent.change(screen.getByLabelText('회사 위치 검색'), {
+      target: { value: '테헤란로' },
+    });
+    expect(
+      await screen.findByText('검색하지 못했어요', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/검색 결과가 없어요/)).not.toBeInTheDocument();
   });
 
   it('앞 단계 입력 없이 들어오면 첫 단계로 돌려보낸다', () => {

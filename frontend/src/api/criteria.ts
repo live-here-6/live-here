@@ -4,10 +4,13 @@ import type { Preset, Weights } from '../constants/score.ts';
 import { ApiError, request } from './client.ts';
 import { MOCK_HAS_CRITERIA_KEY, mockDelay, USE_MOCK } from './mock.ts';
 
+// 행안부에서 고른 회사 주소. 좌표는 백엔드가 bdMgtSn으로 찾으므로 보내지 않는다
 export interface Workplace {
-  name: string;
-  lat: number;
-  lng: number;
+  address: string;
+  // 이름 없는 건물이면 null
+  buildingName: string | null;
+  // 행안부 건물관리번호 (숫자 25자리)
+  bdMgtSn: string;
 }
 
 // 나의 기준 (API 명세 GET, PUT /api/me/criteria)

@@ -26,7 +26,11 @@ function saveMockCriteria() {
   sessionStorage.setItem(
     'livehere:mock-criteria',
     JSON.stringify({
-      workplace: { name: '강남역 2호선', lat: 37.4979, lng: 127.0276 },
+      workplace: {
+        address: '서울특별시 강남구 강남대로 지하 396',
+        buildingName: '강남역(2호선)',
+        bdMgtSn: '1168010100100000001000001',
+      },
       buildingType: 'OFFICETEL',
       amenities: [],
       preset: 'BALANCED',

@@ -37,6 +37,21 @@ const ITEM_LABEL: Record<ScoreItem, string> = {
 // 기준을 저장한 뒤 갈 곳: B1 집 확인하기 (PRD 9.2)
 const AFTER_SAVE_PATH = '/check';
 
+// 저장 입력 오류(400 INVALID_INPUT)의 필드 경로를 고칠 수 있는 앞 단계로 잇는다.
+// weights 오류는 이 화면에서 고친다
+function fixStep(error: unknown): { path: string; label: string } | null {
+  if (!(error instanceof ApiError)) return null;
+  const fields = error.errors.map((e) => e.field);
+  if (fields.some((f) => f.startsWith('workplace')))
+    return {
+      path: ONBOARDING_PATH.WORKPLACE,
+      label: '회사 위치 다시 고르기 ›',
+    };
+  if (fields.includes('amenities'))
+    return { path: ONBOARDING_PATH.AMENITIES, label: '시설 다시 고르기 ›' };
+  return null;
+}
+
 // A4 중요도 설정 (+ A4S 시설 건너뜀)
 export default function WeightsPage() {
   const navigate = useNavigate();
@@ -71,6 +86,8 @@ export default function WeightsPage() {
       ? `${100 - total}% 더 나눠 주세요`
       : `${total - 100}% 줄여 주세요`;
 
+  const fix = fixStep(save.error);
+
   const handleSave = () => {
     if (!draft.workplace || !draft.buildingType) return;
     save.mutate({
@@ -96,6 +113,11 @@ export default function WeightsPage() {
                 ? save.error.message
                 : '저장하지 못했어요. 잠시 후 다시 시도해 주세요.'}
             </p>
+          )}
+          {fix && (
+            <Link to={fix.path} className={styles.link}>
+              {fix.label}
+            </Link>
           )}
           {!isTotalValid && (
             <p className={styles.buttonHint}>합계를 100%로 맞춰 주세요</p>
