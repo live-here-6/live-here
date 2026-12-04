@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -62,7 +63,37 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.nickname").value("집구하는중"))
                 .andExpect(jsonPath("$.email").doesNotExist())
                 .andExpect(jsonPath("$.provider").value("KAKAO"))
-                .andExpect(jsonPath("$.hasCriteria").value(false));
+                .andExpect(jsonPath("$.hasCriteria").value(false))
+                .andExpect(jsonPath("$.termsAgreed").value(false));
+    }
+
+    @Test
+    void agreeTermsKeepsFirstAgreedAt() throws Exception {
+        User user = userRepository.save(User.builder()
+                .nickname("동의").provider(Provider.KAKAO).providerUserId("kakao-terms").build());
+        String token = "Bearer " + jwtProvider.createAccessToken(user.getId());
+
+        mockMvc.perform(post("/api/me/terms-agreement").header("Authorization", token))
+                .andExpect(status().isNoContent());
+        entityManager.flush();
+        Object first = jdbcTemplate.queryForObject(
+                "SELECT terms_agreed_at FROM users WHERE id = ?", Object.class, user.getId());
+        assertThat(first).isNotNull();
+
+        mockMvc.perform(post("/api/me/terms-agreement").header("Authorization", token))
+                .andExpect(status().isNoContent());
+        entityManager.flush();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT terms_agreed_at FROM users WHERE id = ?", Object.class, user.getId())).isEqualTo(first);
+
+        mockMvc.perform(get("/api/me").header("Authorization", token))
+                .andExpect(jsonPath("$.termsAgreed").value(true));
+    }
+
+    @Test
+    void agreeTermsWithoutTokenIsUnauthorized() throws Exception {
+        mockMvc.perform(post("/api/me/terms-agreement"))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

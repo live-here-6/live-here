@@ -18,6 +18,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -37,9 +38,18 @@ public class UserController {
 
     @ApiResponse(responseCode = "200", content = @Content(mediaType = "application/json", schema = @Schema(implementation = MeResponse.class)))
     @GetMapping
-    @Operation(summary = "내 정보", description = "로그인한 사용자의 정보와 기준 저장 여부를 돌려줍니다. 로그인하지 않았으면 401.")
+    @Operation(summary = "내 정보", description = "로그인한 사용자의 정보와 기준 저장 여부, 약관 동의 여부를 돌려줍니다. 로그인하지 않았으면 401.")
     public MeResponse getMe(@Parameter(hidden = true) @LoginUser Long userId) {
         return userService.getMe(userId);
+    }
+
+    @ApiResponse(responseCode = "204", description = "동의 완료")
+    @PostMapping("/terms-agreement")
+    @Operation(summary = "약관 동의", description = "이용약관과 개인정보 처리방침(둘 다 필수)에 동의한 시각을 기록합니다. "
+            + "이미 동의했으면 처음 시각을 그대로 두고 204. 동의 여부는 GET /api/me의 termsAgreed.")
+    public ResponseEntity<Void> agreeTerms(@Parameter(hidden = true) @LoginUser Long userId) {
+        userService.agreeTerms(userId);
+        return ResponseEntity.noContent().build();
     }
 
     @ApiResponse(responseCode = "204", description = "탈퇴 완료. refresh 쿠키도 만료")
