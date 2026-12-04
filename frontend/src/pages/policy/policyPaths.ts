@@ -8,5 +8,6 @@ export const POLICY_PATH = {
   DATA_SOURCES: '/policies/data-sources',
 } as const;
 
-// shortcut: 구글 폼을 아직 만들지 않아서 비워 둔다. 폼 링크가 생기면 여기에 넣으면 문의하기가 열린다
-export const CONTACT_FORM_URL: string | null = null;
+// 마이페이지 문의하기: 구글 폼 "여기살각 문의하기" 응답 링크 (새 창으로 연다)
+export const CONTACT_FORM_URL =
+  'https://docs.google.com/forms/d/e/1FAIpQLSeDfmGsMSgITrC2iwxhQiyh4rTzWOPn_SIUoDqdT5NNHZ8tig/viewform';

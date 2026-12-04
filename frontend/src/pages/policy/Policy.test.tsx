@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
 import { MOCK_TERMS_AGREED_KEY } from '../../api/mock.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
+import { CONTACT_FORM_URL } from './policyPaths.ts';
 import {
   resetSessionForTest,
   setAccessToken,
@@ -77,7 +78,7 @@ describe('약관 동의', () => {
 });
 
 describe('마이페이지 안내', () => {
-  it('정책 문서 세 개로 가고, 문의하기는 아직 막혀 있다', async () => {
+  it('정책 문서 세 개로 가고, 문의하기는 구글 폼을 새 창으로 연다', async () => {
     setAccessToken('test-token');
     renderAt('/mypage');
     expect(
@@ -91,7 +92,9 @@ describe('마이페이지 안내', () => {
       'href',
       '/policies/data-sources',
     );
-    expect(screen.getByRole('button', { name: /문의하기/ })).toBeDisabled();
+    const contact = screen.getByRole('link', { name: '문의하기' });
+    expect(contact).toHaveAttribute('href', CONTACT_FORM_URL);
+    expect(contact).toHaveAttribute('target', '_blank');
   });
 
   it('정책 문서는 로그인 전에도 볼 수 있다', () => {

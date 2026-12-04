@@ -98,20 +98,14 @@ export default function MyPage() {
           <Link to={POLICY_PATH.DATA_SOURCES} className={styles.row}>
             데이터 출처
           </Link>
-          {CONTACT_FORM_URL ? (
-            <a
-              href={CONTACT_FORM_URL}
-              target="_blank"
-              rel="noreferrer"
-              className={styles.row}
-            >
-              문의하기
-            </a>
-          ) : (
-            <button type="button" className={styles.row} disabled>
-              문의하기 <span className={styles.note}>준비 중이에요</span>
-            </button>
-          )}
+          <a
+            href={CONTACT_FORM_URL}
+            target="_blank"
+            rel="noreferrer"
+            className={styles.row}
+          >
+            문의하기
+          </a>
         </section>
 
         <section className={styles.section}>

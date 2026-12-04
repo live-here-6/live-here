@@ -166,11 +166,6 @@
   cursor: pointer;
 }
 
-.row:disabled {
-  color: var(--color-text-tertiary);
-  cursor: default;
-}
-
 /* D1, D2 확인 창 */
 .layer {
   position: fixed;
