@@ -1,7 +1,8 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
+import { locateHouse } from '../../api/address.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
 import {
@@ -10,6 +11,12 @@ import {
   toCheckRequest,
   INITIAL_CHECK_DRAFT,
 } from './checkState.ts';
+
+// 기본은 mock 좌표, 실패 테스트에서만 바꾼다
+vi.mock('../../api/address.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/address.ts')>();
+  return { ...actual, locateHouse: vi.fn(actual.locateHouse) };
+});
 
 function renderCheck() {
   return render(
@@ -45,7 +52,13 @@ async function chooseLocation() {
   fireEvent.change(screen.getByPlaceholderText('주소나 건물명'), {
     target: { value: '봉천' },
   });
-  fireEvent.click(await screen.findByRole('button', { name: /봉천동 123-45/ }));
+  fireEvent.click(await screen.findByRole('button', { name: /관악 푸르지오/ }));
+  // 고른 주소를 좌표로 바꾸는 동안 기다린다
+  await waitFor(() =>
+    expect(
+      screen.queryByText('위치를 확인하고 있어요'),
+    ).not.toBeInTheDocument(),
+  );
 }
 
 beforeEach(() => {
@@ -84,6 +97,32 @@ describe('B1 집 확인하기', () => {
     expect(screen.getByText('주소나 건물명을 넣어 주세요')).toBeInTheDocument();
   });
 
+  it('고른 주소의 위치를 못 찾으면 안내하고 위치를 빈 칸으로 둔다', async () => {
+    vi.mocked(locateHouse).mockResolvedValueOnce(null);
+    saveMockCriteria();
+    renderCheck();
+    await screen.findByRole('radio', { name: '오피스텔', checked: true });
+    await chooseLocation();
+    expect(
+      screen.getByText(
+        '이 주소의 위치를 찾지 못했어요. 다른 주소로 찾아 주세요.',
+      ),
+    ).toBeInTheDocument();
+    expect(button('빈 칸 3개를 채워 주세요')).toBeDisabled();
+  });
+
+  it('좌표 변환이 실패하면 결과 없음이 아니라 다시 고르라고 안내한다', async () => {
+    vi.mocked(locateHouse).mockRejectedValueOnce(new Error('kakao'));
+    saveMockCriteria();
+    renderCheck();
+    await screen.findByRole('radio', { name: '오피스텔', checked: true });
+    await chooseLocation();
+    expect(
+      screen.getByText('위치를 확인하지 못했어요. 잠시 후 다시 골라 주세요.'),
+    ).toBeInTheDocument();
+    expect(button('빈 칸 3개를 채워 주세요')).toBeDisabled();
+  });
+
   it('기준이 없으면 건물 종류도 빈 칸으로 센다', async () => {
     renderCheck();
     expect(
@@ -114,7 +153,7 @@ describe('B1 집 확인하기', () => {
 
     fireEvent.click(button('내 기준으로 확인하기'));
     expect(
-      screen.getByRole('heading', { name: '봉천동 123-45 조건을 살펴볼게요' }),
+      screen.getByRole('heading', { name: '관악 푸르지오 조건을 살펴볼게요' }),
     ).toBeInTheDocument();
   });
 });
@@ -142,7 +181,7 @@ describe('B1 금액 입력 검사 (리뷰 반영 회귀 테스트)', () => {
     expect(button('내 기준으로 확인하기')).toBeEnabled();
     fireEvent.click(button('내 기준으로 확인하기'));
     expect(
-      screen.getByRole('heading', { name: '봉천동 123-45 조건을 살펴볼게요' }),
+      screen.getByRole('heading', { name: '관악 푸르지오 조건을 살펴볼게요' }),
     ).toBeInTheDocument();
   });
 
@@ -329,14 +368,11 @@ describe('B1 면적 범위 검사 (리뷰 반영 회귀 테스트)', () => {
   });
 });
 
-describe('넘기는 값 (가격 비교 API 요청)', () => {
+describe('넘기는 값 (평가 API 요청)', () => {
   const location = {
-    id: 'x',
-    source: 'ADDRESS' as const,
-    name: '봉천동 123-45',
-    detail: '',
-    placeName: '봉천동 123-45',
-    dongName: '봉천동',
+    address: '서울특별시 관악구 장군봉3길 33 (봉천동)',
+    buildingName: null,
+    bdMgtSn: '1162010100115220022028589',
     lat: 37.4812,
     lng: 126.9416,
   };
@@ -359,9 +395,9 @@ describe('넘기는 값 (가격 비교 API 요청)', () => {
     expect(toCheckRequest(draft, 'VILLA')).toEqual({
       lat: 37.4812,
       lng: 126.9416,
+      bdMgtSn: '1162010100115220022028589',
       locationSource: 'ADDRESS',
-      placeName: '봉천동 123-45',
-      dongName: '봉천동',
+      placeName: '서울특별시 관악구 장군봉3길 33 (봉천동)',
       buildingType: 'VILLA',
       deposit: 1000,
       monthlyRent: 60,
