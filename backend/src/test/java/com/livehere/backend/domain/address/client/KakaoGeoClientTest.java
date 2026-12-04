@@ -6,12 +6,14 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.queryParam;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
+import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.util.UriUtils;
 
 class KakaoGeoClientTest {
 
@@ -64,5 +66,31 @@ class KakaoGeoClientTest {
                 """, MediaType.APPLICATION_JSON));
 
         assertThat(client.coordToAddress(37.0, 127.0)).isEmpty();
+    }
+
+    @Test
+    void addressToCoordReadsStringXy() {
+        server.expect(queryParam("query", encoded("경기도 성남시 분당구 판교역로 235"))).andRespond(withSuccess("""
+                {"meta": {"total_count": 1}, "documents": [{"address_name": "경기 성남시 분당구 판교역로 235",
+                  "x": "127.108690978068", "y": "37.402048486442"}]}
+                """, MediaType.APPLICATION_JSON));
+
+        assertThat(client.addressToCoord("경기도 성남시 분당구 판교역로 235"))
+                .contains(new KakaoGeoClient.LatLng(37.402048486442, 127.108690978068));
+    }
+
+    @Test
+    void addressToCoordEmptyOnlyForEmptyDocuments() {
+        server.expect(queryParam("query", encoded("없는 주소"))).andRespond(withSuccess(
+                "{\"meta\": {\"total_count\": 0}, \"documents\": []}", MediaType.APPLICATION_JSON));
+        server.expect(queryParam("query", encoded("깨진 응답"))).andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+
+        assertThat(client.addressToCoord("없는 주소")).isEmpty();
+        assertThatThrownBy(() -> client.addressToCoord("깨진 응답")).isInstanceOf(IllegalStateException.class);
+    }
+
+    // 요청 URL에는 UTF-8로 인코딩된 값이 들어간다
+    private static String encoded(String value) {
+        return UriUtils.encode(value, StandardCharsets.UTF_8);
     }
 }
