@@ -29,16 +29,19 @@ export default function WorkplacePage() {
     enabled: keyword.length > 0,
   });
 
-  const selectedLabel = selected?.label ?? draft.workplace?.name;
+  const selectedLabel =
+    selected?.label ??
+    draft.workplace?.buildingName ??
+    draft.workplace?.address;
   const noResults = keyword.length > 0 && !isFetching && places.length === 0;
 
   const handleNext = () => {
     if (selected) {
       update({
         workplace: {
-          name: selected.label,
-          lat: selected.lat,
-          lng: selected.lng,
+          address: selected.address,
+          buildingName: selected.buildingName,
+          bdMgtSn: selected.bdMgtSn,
         },
       });
     }
