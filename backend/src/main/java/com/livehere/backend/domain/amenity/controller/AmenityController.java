@@ -19,6 +19,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ResponseEntity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -47,9 +49,9 @@ public class AmenityController {
     @ApiResponse(responseCode = "200", content = @Content(mediaType = "application/json", schema = @Schema(implementation = AmenityResponse.class)))
     @GetMapping
     @Operation(summary = "주변 편의시설 조회", description = "types는 우선순위순 최대 3개. 미선택 시 생략 가능. "
-            + "도보 시간은 직선거리 × 1.3 ÷ 80의 추정값이며 실제 길찾기 결과가 아닙니다. 결과는 저장하지 않습니다. 429이면 최상위 네 필드 모두 null, 기타 오류는 500. 정상 시설 없음은 0점입니다.")
-    public AmenityResponse amenities(@ParameterObject @Valid @ModelAttribute AmenityRequest request) {
-        return amenityService.evaluate(request.lat(), request.lng(),
-                request.types() == null ? List.of() : request.types());
+            + "도보 시간은 직선거리 × 1.3 ÷ 80의 추정값이며 실제 길찾기 결과가 아닙니다. 결과는 저장하지 않으며 no-store로 응답합니다. 시설 이름·좌표는 지도 표시 전용입니다. 429이면 최상위 네 필드 모두 null, 기타 오류는 500. 정상 시설 없음은 0점입니다.")
+    public ResponseEntity<AmenityResponse> amenities(@ParameterObject @Valid @ModelAttribute AmenityRequest request) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(amenityService.evaluate(request.lat(),
+                request.lng(), request.types() == null ? List.of() : request.types()));
     }
 }

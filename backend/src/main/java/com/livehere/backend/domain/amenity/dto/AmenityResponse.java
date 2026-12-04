@@ -13,7 +13,10 @@ public record AmenityResponse(
     public record Item(int rank, AmenityType type, Integer nearestWalkMinutes,
             Status status,
             @Schema(description = "500m 내 개수. 참고용이며 점수에 미반영") int countWithin500m,
-            @Schema(description = "시설 점수. 1.5km 내 시설이 없으면 0") int score) {
+            @Schema(description = "시설 점수. 1.5km 내 시설이 없으면 0") int score,
+            @Schema(description = "가장 가까운 시설 이름. 지도 표시 전용, 저장 금지. 1.5km 내 없으면 null", nullable = true) String placeName,
+            @Schema(description = "가장 가까운 시설 위도. 지도 표시 전용, 저장 금지", nullable = true) Double lat,
+            @Schema(description = "가장 가까운 시설 경도. 지도 표시 전용, 저장 금지", nullable = true) Double lng) {
     }
 
     public enum Status {

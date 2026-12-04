@@ -35,21 +35,26 @@ public class KakaoAmenityClient {
     }
 
     private Nearby lookup(double lat, double lng, AmenityType type) {
-        Double nearest = nearest(lat, lng, type);
+        Place nearest = nearest(lat, lng, type);
         if (nearest == null) {
-            return new Nearby(null, 0);
+            return new Nearby(null, 0, null, null, null);
         }
+        double placeLat = coordinate(nearest.y(), 90);
+        double placeLng = coordinate(nearest.x(), 180);
         int count = type == AmenityType.LIBRARY
                 ? libraryCount(lat, lng) : search(lat, lng, type, 500, 1).meta().totalCount();
-        return new Nearby(nearest, count);
+        return new Nearby(distance(nearest, 1500), count, nearest.placeName(), placeLat, placeLng);
     }
 
-    private Double nearest(double lat, double lng, AmenityType type) {
+    private Place nearest(double lat, double lng, AmenityType type) {
         for (int page = 1; page <= 45; page++) {
             Response response = search(lat, lng, type, 1500, page);
             for (Place place : response.documents()) {
                 if (accept(type, place)) {
-                    return distance(place, 1500);
+                    if (place.placeName() == null || place.placeName().isBlank()) {
+                        throw malformed();
+                    }
+                    return place;
                 }
             }
             if (response.meta().isEnd()) {
@@ -141,6 +146,18 @@ public class KakaoAmenityClient {
         }
     }
 
+    private static double coordinate(String raw, double limit) {
+        try {
+            double value = Double.parseDouble(raw);
+            if (!Double.isFinite(value) || Math.abs(value) > limit) {
+                throw malformed();
+            }
+            return value;
+        } catch (NumberFormatException | NullPointerException exception) {
+            throw malformed();
+        }
+    }
+
     private static void requireComplete(Response response) {
         if (response.meta().totalCount() > response.meta().pageableCount()) {
             throw malformed();
@@ -151,7 +168,8 @@ public class KakaoAmenityClient {
         return new IllegalStateException("시설 검색 응답이 불완전합니다.");
     }
 
-    public record Nearby(Double nearestMeters, int countWithin500m) {
+    // 장소명·좌표는 카카오 정책상 지도 표시용으로만 응답에 싣고 저장·로그하지 않는다.
+    public record Nearby(Double nearestMeters, int countWithin500m, String placeName, Double lat, Double lng) {
     }
 
     record Response(Meta meta, List<Place> documents) {
@@ -162,6 +180,7 @@ public class KakaoAmenityClient {
             @JsonProperty("is_end") Boolean isEnd) {
     }
 
-    record Place(String id, String distance, @JsonProperty("category_name") String categoryName) {
+    record Place(String id, String distance, @JsonProperty("category_name") String categoryName,
+            @JsonProperty("place_name") String placeName, String x, String y) {
     }
 }
