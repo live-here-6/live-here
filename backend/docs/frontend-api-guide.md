@@ -1,6 +1,6 @@
 # 프론트 API 연결 안내
 
-기준: dev 4cc8729 (#93까지). 이 문서는 실제 Controller/DTO 기준이며 예정 기능을 구현 완료로 표시하지 않는다.
+기준: dev 5fde98c (#93·#94 포함). 이 문서는 실제 Controller/DTO 기준이며 예정 기능을 구현 완료로 표시하지 않는다.
 
 ## Swagger 확인 방법
 1. 최신 브랜치를 받고 PostgreSQL 준비 후 IntelliJ BackendApplication을 local 프로필로 실행한다.
@@ -23,6 +23,7 @@
 | 내 정보 | GET /api/me | Bearer | 200 MeResponse |
 | 내 기준 조회 | GET /api/me/criteria | Bearer | 200 CriteriaResponse, 미등록 404 |
 | 내 기준 저장 | PUT /api/me/criteria | Bearer + JSON CriteriaRequest | 204 본문 없음 |
+| 총평가 | POST /api/evaluations | Bearer + JSON, 내 기준 사전 등록 | 200 TotalEvaluationResponse |
 | 가격 비교 | GET /api/rent-comparisons | Bearer + 아래 쿼리 | 200 PriceEvaluation |
 | 출퇴근 | GET /api/commutes | Bearer + fromLat, fromLng | 200 Commute |
 | 생활 시설 | GET /api/amenities | Bearer + lat, lng, types(선택) | 200 AmenityResponse |
@@ -101,15 +102,15 @@ GET은 같은 구조로 반환. 회사 주소 필수 255자 이하, 건물명 �
 - 빈 검색어는 400. 검색어 오류·결과 없음은 200 빈 배열. 행안부 키·서버 오류는 500.
 - 화면은 검색 실패와 결과 없음을 구분한다. 결과 없음은 검색어 변경, 실패는 재시도 안내.
 
-### 총평가 — PR #94 병합 대기
-`POST /api/evaluations`는 #94에서 구현·검증되었으나 이 문서 기준 dev에는 아직 없다.
+### 총평가
+`POST /api/evaluations`는 PR #94로 dev에 반영되었다.
 - Bearer 인증과 내 기준 사전 등록이 필요하다.
 - 요청: lat, lng, buildingType, deposit, monthlyRent 및 exclusiveArea 또는 areaBand 중 하나. bdMgtSn은 선택.
 - 응답: totalScore, displayScore, verdict, price, commute, amenity, weights.
 - null 항목 제외 후 재가중하고 0점은 포함한다. 유효 비중이 없으면 총점·판정 null.
 - 카카오 좌표·응답·점수·판정은 저장하지 않으며 `Cache-Control: no-store`를 반환한다.
 - 400 입력 오류, 401 인증 오류, 404 내 기준 없음, 500 처리 오류.
-- [PR #94의 상세 계약](https://github.com/live-here-6/live-here/blob/feature/total-evaluation-api/backend/docs/total-evaluation.md). 병합 후 최신 dev에서 통합 검증한다.
+- [총평가 상세 계약](total-evaluation.md).
 
 ### 핀 근처 주소 후보
 `GET /api/address-candidates?lat=37.4812&lng=126.9416`
@@ -135,7 +136,6 @@ GET은 같은 구조로 반환. 회사 주소 필수 255자 이하, 건물명 �
 행안부 주소·건물번호와 사용자 입력은 내 기준/저장한 기록의 별도 계약에 따라 저장한다.
 기존 OAuth 회원 식별·닉네임 저장은 지도/평가 결과 비저장 정책과 구분하며 인증 구현을 따른다.
 
-- #90 총평가는 PR #94 병합 대기. 위 계약과 해당 PR의 검증 범위를 참고한다.
 - /api/me/evaluations 저장·목록·상세·삭제와 재평가 연결은 예정.
 - DELETE /api/me 회원 탈퇴와 /api/recommendations도 현재 dev에 Controller 없음.
 - 예정 API는 노션 표에 있어도 호출 가능하다고 가정하지 않는다.
