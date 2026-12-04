@@ -88,11 +88,11 @@ describe('H1 홈 (첫 방문)', () => {
     expect(screen.queryByText('저장한 집')).not.toBeInTheDocument();
   });
 
-  it('마이페이지는 아직 없어 버튼을 꺼 둔다', async () => {
+  it('마이페이지 버튼은 마이페이지(M1)로 간다', async () => {
     renderHome();
     expect(
-      await screen.findByRole('button', { name: '마이페이지' }),
-    ).toBeDisabled();
+      await screen.findByRole('link', { name: '마이페이지' }),
+    ).toHaveAttribute('href', '/mypage');
   });
 });
 

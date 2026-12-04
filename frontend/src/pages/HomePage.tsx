@@ -33,15 +33,9 @@ export default function HomePage() {
     <div className={styles.screen}>
       <header className={styles.header}>
         <h1 className={styles.wordmark}>여기살각</h1>
-        {/* 마이페이지(M1)가 생기면 연결한다 */}
-        <button
-          type="button"
-          className={styles.myPage}
-          aria-label="마이페이지"
-          disabled
-        >
+        <Link to="/mypage" className={styles.myPage} aria-label="마이페이지">
           <UserRoundIcon width={20} height={20} />
-        </button>
+        </Link>
       </header>
       {me.hasCriteria ? (
         <HomeWithCriteria nickname={me.nickname} />
