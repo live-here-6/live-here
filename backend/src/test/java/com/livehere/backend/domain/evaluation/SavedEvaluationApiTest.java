@@ -259,7 +259,22 @@ class SavedEvaluationApiTest {
                 BuildingType.VILLA, Preset.CUSTOM, (short)50, (short)50, (short)0, List.of());
         mvc.perform(post("/api/me/evaluations").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON).content(BODY))
-                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_INPUT"))
+                .andExpect(jsonPath("$.errors[0].field").value("appliedWeights.amenity"))
+                .andExpect(jsonPath("$.errors[0].reason").value("시설 미선택 시 생활 비중은 0이어야 합니다."));
         assertThat(repository.countByUserId(user.getId())).isZero();
+    }
+    @Test
+    void noAmenitiesAllowsZeroAppliedAmenityWeight() throws Exception {
+        criteria.findById(user.getId()).orElseThrow().updateCriteria("회사", null, "2".repeat(25),
+                BuildingType.VILLA, Preset.CUSTOM, (short)50, (short)50, (short)0, List.of());
+        mvc.perform(post("/api/me/evaluations").header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(BODY.replace("\"price\":40,\"commute\":35,\"amenity\":25",
+                                "\"price\":50,\"commute\":50,\"amenity\":0")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.criteria.weights.amenity").value(0))
+                .andExpect(jsonPath("$.criteria.amenities").isEmpty());
+        assertThat(repository.countByUserId(user.getId())).isEqualTo(1);
     }
 }

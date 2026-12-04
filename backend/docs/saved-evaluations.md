@@ -57,7 +57,7 @@ POST 요청:
 
 ## 오류·화면 동작
 
-- 400 INVALID_INPUT: 비중 범위·5의 배수 오류는 appliedWeights.price/commute/amenity, 합 오류는 appliedWeights, 누락은 appliedWeights/appliedPreset. 시설 미선택과 생활 비중의 충돌은 엔티티 검증으로 errors가 빈 배열일 수 있다. errors의 필드로 입력을 표시. 면적 배타 조건은 areaSelectionValid, 복합 서비스 검증은 errors가 비거나 request일 수 있다.
+- 400 INVALID_INPUT: 비중 범위·5의 배수 오류는 appliedWeights.price/commute/amenity, 합 오류는 appliedWeights, 누락은 appliedWeights/appliedPreset. 시설 미선택인데 생활 비중이 양수이면 errors.field는 appliedWeights.amenity이며 저장하지 않는다. errors의 필드로 입력을 표시. 면적 배타 조건은 areaSelectionValid, 복합 서비스 검증은 errors가 비거나 request일 수 있다.
 - 401 UNAUTHORIZED / TOKEN_EXPIRED: 기존 인증 계약.
 - 404 CRITERIA_NOT_FOUND: 내 기준부터 등록. EVALUATION_NOT_FOUND: 없는 기록 또는 타인 기록.
 - 409 EVALUATION_ALREADY_EXISTS: 이미 저장된 입력 안내. LIMIT_EXCEEDED: 기존 기록 정리 안내.

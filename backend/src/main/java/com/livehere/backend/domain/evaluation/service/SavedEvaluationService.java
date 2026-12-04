@@ -9,6 +9,7 @@ import com.livehere.backend.domain.evaluation.repository.EvaluationRepository;
 import com.livehere.backend.domain.user.entity.User;
 import com.livehere.backend.global.exception.BusinessException;
 import com.livehere.backend.global.exception.ErrorCode;
+import com.livehere.backend.global.exception.ErrorResponseDto.FieldErrorDto;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import jakarta.validation.Valid;
@@ -37,6 +38,10 @@ public class SavedEvaluationService {
         User user = lockUser(userId);
         var criteria = criteriaService.get(userId);
         var weights = request.appliedWeights();
+        if (criteria.amenities().isEmpty() && weights.amenity() > 0) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT, List.of(
+                    new FieldErrorDto("appliedWeights.amenity", "시설 미선택 시 생활 비중은 0이어야 합니다.")));
+        }
         var snapshot = new SavedEvaluationResponse.SavedCriteria(criteria.workplace(), request.appliedPreset(),
                 new CriteriaResponse.Weights(weights.price(), weights.commute(), weights.amenity()), criteria.amenities());
         var saved = repository.findAllByUserIdOrderByCreatedAtDescIdDesc(userId, PageRequest.of(0, LIMIT));

@@ -30,7 +30,7 @@ import org.springframework.web.bind.annotation.*;
 @SecurityRequirement(name = "bearerAuth")
 @Tag(name = "SavedEvaluation", description = "저장한 집 입력 관리")
 @ApiResponses({
-        @ApiResponse(responseCode = "400", description = "INVALID_INPUT", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
+        @ApiResponse(responseCode = "400", description = "INVALID_INPUT. 시설 미선택인데 생활 비중이 양수이면 errors.field=appliedWeights.amenity", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
         @ApiResponse(responseCode = "401", description = "UNAUTHORIZED / TOKEN_EXPIRED", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
         @ApiResponse(responseCode = "404", description = "EVALUATION_NOT_FOUND 또는 저장 시 CRITERIA_NOT_FOUND", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
         @ApiResponse(responseCode = "409", description = "EVALUATION_ALREADY_EXISTS / EVALUATION_LIMIT_EXCEEDED", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),

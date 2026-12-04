@@ -25,7 +25,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ErrorResponseDto> handleBusinessException(BusinessException exception) {
         ErrorCode errorCode = exception.getErrorCode();
-        return ResponseEntity.status(errorCode.getStatus()).body(ErrorResponseDto.from(errorCode));
+        return ResponseEntity.status(errorCode.getStatus()).body(new ErrorResponseDto(
+                errorCode.getCode(), errorCode.getMessage(), exception.getErrors()));
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
