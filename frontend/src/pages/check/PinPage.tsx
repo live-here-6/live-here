@@ -97,9 +97,12 @@ export default function PinPage() {
           fillOpacity: 0.1,
         });
         circle.setMap(map);
-        maps.event.addListener(map, 'center_changed', () =>
-          circle.setPosition(map.getCenter()),
-        );
+        // 움직이는 동안에는 전에 찾은 위치로 정하지 못하게 한다. 멈추면(idle) 다시 찾는다
+        maps.event.addListener(map, 'center_changed', () => {
+          circle.setPosition(map.getCenter());
+          locateCount.current += 1;
+          setLocating(true);
+        });
         maps.event.addListener(map, 'idle', () => locate(maps, map));
 
         mapsRef.current = maps;

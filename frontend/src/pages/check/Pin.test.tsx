@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
 import { createQueryClient } from '../../api/queryClient.ts';
@@ -10,9 +10,12 @@ import { loadKakaoMaps, type KakaoMaps } from '../../utils/kakaoMap.ts';
 vi.mock('../../utils/kakaoMap.ts', () => ({ loadKakaoMaps: vi.fn() }));
 const loadMaps = vi.mocked(loadKakaoMaps);
 
+// 가짜 지도의 이벤트. 테스트에서 지도가 움직이는 중(center_changed)과 멈춤(idle)을 따로 일으킨다
+let listeners: Record<string, () => void> = {};
+
 // 지도 가운데가 어디든 봉천동 1-1을 돌려준다. 검색은 "봉천"이 들어가면 동(REGION)
 function fakeMaps(): KakaoMaps {
-  const listeners: Record<string, () => void> = {};
+  listeners = {};
   class LatLng {
     private lat: number;
     private lng: number;
@@ -200,6 +203,22 @@ describe('B1P 위치 찍기', () => {
         { timeout: 3000 },
       ),
     ).toBeInTheDocument();
+  });
+
+  it('지도가 움직이는 동안에는 위치를 정할 수 없고, 멈추면 다시 찾는다', async () => {
+    loadMaps.mockResolvedValue(fakeMaps());
+    await openPin();
+    const confirm = await screen.findByRole('button', {
+      name: '이 위치로 정하기',
+    });
+    await vi.waitFor(() => expect(confirm).toBeEnabled());
+
+    act(() => listeners.center_changed?.());
+    expect(confirm).toBeDisabled();
+    expect(screen.getByText('핀 위치를 확인하고 있어요')).toBeInTheDocument();
+
+    act(() => listeners.idle?.());
+    await vi.waitFor(() => expect(confirm).toBeEnabled());
   });
 
   it('찾는 곳이 없으면 알려 준다', async () => {
