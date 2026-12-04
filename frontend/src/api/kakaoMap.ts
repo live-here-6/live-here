@@ -23,16 +23,6 @@ export interface KakaoRegion {
   region_3depth_name: string;
 }
 
-// 좌표 → 지번 주소 (도로명은 쓰지 않는다)
-export interface KakaoJibun {
-  address: {
-    address_name: string;
-    region_3depth_name: string;
-    main_address_no: string;
-    sub_address_no: string;
-  } | null;
-}
-
 // 장소 이름(역, 건물) 검색 결과
 export interface KakaoPlaceResult {
   place_name: string;
@@ -87,11 +77,6 @@ export interface KakaoMaps {
         lng: number,
         lat: number,
         callback: Callback<KakaoRegion>,
-      ) => void;
-      coord2Address: (
-        lng: number,
-        lat: number,
-        callback: Callback<KakaoJibun>,
       ) => void;
     };
     Places: new () => {

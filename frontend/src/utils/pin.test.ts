@@ -16,21 +16,10 @@ const regions: KakaoRegion[] = [
   },
 ];
 
-const jibun = (main: string, sub: string) => ({
-  address: {
-    address_name: `서울 관악구 봉천동 ${main}-${sub}`,
-    region_3depth_name: '봉천동',
-    main_address_no: main,
-    sub_address_no: sub,
-  },
-});
-
 describe('핀 좌표를 집 위치로 (B1P)', () => {
-  it('법정동과 지번 주소로 만든다. 행안부 주소가 없어 bdMgtSn은 null (행정동은 쓰지 않는다)', () => {
-    expect(
-      toPinLocation(37.4812, 126.9416, regions, jibun('123', '45')),
-    ).toEqual({
-      address: '서울 관악구 봉천동 123-45',
+  it('법정동으로 만든다. 행안부 주소가 없어 bdMgtSn은 null, 주소는 동까지만 (행정동은 쓰지 않는다)', () => {
+    expect(toPinLocation(37.4812, 126.9416, regions)).toEqual({
+      address: '서울특별시 관악구 봉천동',
       buildingName: null,
       bdMgtSn: null,
       lat: 37.4812,
@@ -39,14 +28,8 @@ describe('핀 좌표를 집 위치로 (B1P)', () => {
     });
   });
 
-  it('지번이 없으면 주소는 동까지만', () => {
-    expect(toPinLocation(37.48, 126.94, regions, null)?.address).toBe(
-      '서울특별시 관악구 봉천동',
-    );
-  });
-
   it('법정동을 못 찾으면(바다 등) 쓸 수 없다', () => {
-    expect(toPinLocation(37.4, 126.5, [], null)).toBeNull();
+    expect(toPinLocation(37.4, 126.5, [])).toBeNull();
   });
 });
 

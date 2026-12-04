@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
+import * as evaluation from '../../api/evaluation.ts';
 import * as kakaoMap from '../../api/kakaoMap.ts';
 import { loadKakaoMaps, type KakaoMaps } from '../../api/kakaoMap.ts';
 
@@ -13,6 +14,12 @@ vi.mock('../../api/kakaoMap.ts', async (importActual) => ({
   loadKakaoMaps: vi.fn(),
 }));
 const loadMaps = vi.mocked(loadKakaoMaps);
+
+// 평가 요청에 무엇이 가는지 본다
+vi.mock('../../api/evaluation.ts', async (importActual) => {
+  const actual = await importActual<typeof evaluation>();
+  return { ...actual, evaluateHouse: vi.fn(actual.evaluateHouse) };
+});
 
 // 가짜 지도의 이벤트. 테스트에서 지도가 움직이는 중(center_changed)과 멈춤(idle)을 따로 일으킨다
 let listeners: Record<string, () => void> = {};
@@ -77,25 +84,6 @@ function fakeMaps(): KakaoMaps {
                 region_1depth_name: '서울특별시',
                 region_2depth_name: '관악구',
                 region_3depth_name: '봉천동',
-              },
-            ],
-            ok,
-          );
-        }
-        coord2Address(
-          _: number,
-          __: number,
-          done: (r: unknown[], s: string) => void,
-        ) {
-          done(
-            [
-              {
-                address: {
-                  address_name: '서울 관악구 봉천동 1-1',
-                  region_3depth_name: '봉천동',
-                  main_address_no: '1',
-                  sub_address_no: '1',
-                },
               },
             ],
             ok,
@@ -206,6 +194,10 @@ describe('B1P 위치 찍기', () => {
         { timeout: 3000 },
       ),
     ).toBeInTheDocument();
+    // 핀에는 행안부 주소가 없어 bdMgtSn 없이 좌표로만 평가한다
+    expect(evaluation.evaluateHouse).toHaveBeenCalledWith(
+      expect.objectContaining({ locationSource: 'PIN', bdMgtSn: null }),
+    );
   });
 
   it('지도가 움직이는 동안에는 위치를 정할 수 없고, 멈추면 다시 찾는다', async () => {

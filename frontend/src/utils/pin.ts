@@ -1,7 +1,6 @@
 import type { HouseLocation } from '../api/address.ts';
 import type {
   GeocoderResult,
-  KakaoJibun,
   KakaoMaps,
   KakaoPlaceResult,
   KakaoRegion,
@@ -60,18 +59,19 @@ export async function searchMapTarget(
     : null;
 }
 
-// 핀 좌표의 법정동과 지번을 찾아 집 위치로 만든다
+// 핀 좌표의 법정동을 찾아 집 위치로 만든다.
+// 카카오 지번 주소는 저장하면 안 되므로(카카오 약관) 가져오지 않는다. 저장할 때는
+// GET /api/address-candidates로 행안부 후보를 골라 그 주소와 bdMgtSn을 쓴다 (결과 저장에서)
 export async function locatePin(
   maps: KakaoMaps,
   lat: number,
   lng: number,
 ): Promise<HouseLocation | null> {
   const geocoder = new maps.services.Geocoder();
-  const [regions, jibuns] = await Promise.all([
-    call<KakaoRegion>((done) => geocoder.coord2RegionCode(lng, lat, done)),
-    call<KakaoJibun>((done) => geocoder.coord2Address(lng, lat, done)),
-  ]);
-  return toPinLocation(lat, lng, regions, jibuns[0] ?? null);
+  const regions = await call<KakaoRegion>((done) =>
+    geocoder.coord2RegionCode(lng, lat, done),
+  );
+  return toPinLocation(lat, lng, regions);
 }
 
 // 법정동(B)이 없으면 핀 위치로 쓸 수 없다 (바다, 국외 등)
@@ -79,19 +79,18 @@ export function toPinLocation(
   lat: number,
   lng: number,
   regions: KakaoRegion[],
-  jibun: KakaoJibun | null,
 ): HouseLocation | null {
   const region = regions.find((item) => item.region_type === 'B');
   const dongName = region?.region_3depth_name || region?.region_2depth_name;
   if (!region || !dongName) return null;
 
-  // 행안부 주소가 없으므로 bdMgtSn은 null. 주소는 카카오 지번 주소, 없으면 동까지만 적는다.
+  // 행안부 주소가 없으므로 bdMgtSn은 null이고, 주소는 동까지만 적는다.
   // 핀은 대략적인 위치라 화면에는 "봉천동 일대"로 보여 준다 (houseName)
   const area = [region.region_1depth_name, region.region_2depth_name, dongName]
     .filter(Boolean)
     .join(' ');
   return {
-    address: jibun?.address?.address_name ?? area,
+    address: area,
     buildingName: null,
     bdMgtSn: null,
     lat,
