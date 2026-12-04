@@ -1,6 +1,7 @@
 # 가격 평가 서비스 계약 (현아님 평가 API용)
 
-가격 항목 점수를 내는 서비스다. 공개 URL은 없고 평가 API가 `PriceEvaluationService.evaluate`를 호출한다.
+가격 항목 점수를 내는 서비스다. 평가 API는 `PriceEvaluationService.evaluate`를 직접 호출하고,
+프론트는 `GET /api/rent-comparisons`(로그인 필수)로 같은 결과를 받는다.
 결과는 저장하지 않는다. 코드: `domain/rent/service`.
 
 ## 호출
@@ -17,6 +18,16 @@ PriceEvaluation result = priceEvaluationService.evaluate(new PriceEvaluationRequ
 - 좌표 선택: bdMgtSn이 내비DB(`building_centers`)에 있으면 그 건물중심점, 없거나 null이면 요청 lat/lng.
   어느 좌표를 썼는지는 결과에 나오지 않는다.
 - 입력이 규칙에 맞지 않으면 `BusinessException(INVALID_INPUT)`. 컨트롤러에서 먼저 400으로 거르는 걸 권장한다.
+
+## HTTP: `GET /api/rent-comparisons`
+
+```
+GET /api/rent-comparisons?lat=37.5512&lng=127.1658&bdMgtSn=1162010100...&buildingType=OFFICETEL&deposit=1000&monthlyRent=52&exclusiveArea=24
+```
+
+- 파라미터는 위 `PriceEvaluationRequest`와 같다. `bdMgtSn`은 선택 (주소로 정했을 때만), `exclusiveArea`와 `areaBand`는 하나만.
+- 응답은 아래 `PriceEvaluation` 그대로 (감싸지 않음). 가격 비교와 주변 가격 지도가 이 응답 하나를 같이 쓴다.
+- 규칙에 맞지 않으면 400 `INVALID_INPUT`, 로그인 안 했으면 401.
 
 ## 결과 `PriceEvaluation`
 
