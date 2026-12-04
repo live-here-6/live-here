@@ -278,8 +278,8 @@ export function PrivacyPage() {
       <h3>문의할 때</h3>
       <ul>
         <li>
-          문의하기: 문의 내용과 답변 받을 이메일 (원하는 사람만) [보유기간 확정
-          전]
+          문의하기: 문의 내용과 답변 받을 이메일 (원하는 사람만, 답변을 마친 뒤
+          3개월이 지나면 지워요)
         </li>
       </ul>
 
@@ -331,7 +331,7 @@ export function PrivacyPage() {
           </tr>
           <tr>
             <td>문의 내용과 답변 받을 이메일</td>
-            <td>[보관 기간]</td>
+            <td>답변을 마친 뒤 3개월</td>
           </tr>
         </tbody>
       </table>
