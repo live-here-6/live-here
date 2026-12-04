@@ -40,9 +40,10 @@ import {
 } from './checkState.ts';
 import styles from './House.module.css';
 
-const TICKS = [10, 50, 100, 150];
+// 10에서 85㎡를 같은 간격으로 나눈 눈금
+const TICKS = [10, 35, 60, 85];
 
-// 슬라이더 위치(%): 10㎡이 0%, 150㎡이 100%
+// 슬라이더 위치(%): 10㎡이 0%, 85㎡이 100%
 const sliderPercent = (sqm: number) =>
   ((sqm - AREA_MIN) / (AREA_MAX - AREA_MIN)) * 100;
 
@@ -321,7 +322,7 @@ function MoneyInput({ label, text, error, onChange, onBlur }: MoneyInputProps) {
   );
 }
 
-// 전용면적 직접 입력 (슬라이더 10에서 150㎡, ㎡/평 전환, 숫자 눌러 입력)
+// 전용면적 직접 입력 (슬라이더 10에서 85㎡, ㎡/평 전환, 숫자 눌러 입력)
 function AreaExact() {
   const { draft, update } = useCheck();
   const [editing, setEditing] = useState(false);

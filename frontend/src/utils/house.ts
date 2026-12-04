@@ -28,7 +28,8 @@ export function formatConvertedRent(value: number): string {
 // 면적은 안에서는 항상 ㎡로 다룬다 (1평 = 3.3058㎡)
 export const SQM_PER_PYEONG = 3.3058;
 export const AREA_MIN = 10;
-export const AREA_MAX = 150;
+// 상한은 백엔드 평가 저장 범위(10에서 85㎡)와 같아야 한다
+export const AREA_MAX = 85;
 export const DEFAULT_AREA = 24;
 
 export type AreaUnit = 'SQM' | 'PYEONG';

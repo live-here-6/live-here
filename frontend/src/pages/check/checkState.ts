@@ -23,7 +23,7 @@ export interface CheckDraft {
   // EXACT: 전용면적 직접 입력, BAND: 크기 구간 (B1S)
   areaMode: 'EXACT' | 'BAND';
   exclusiveArea: number;
-  // 직접 입력한 면적이 범위(10에서 150㎡)를 벗어났거나 확인이 필요할 때의 안내.
+  // 직접 입력한 면적이 범위(10에서 85㎡)를 벗어났거나 확인이 필요할 때의 안내.
   // 해결되기 전에는 이전 면적으로 조용히 넘어가지 않도록 다음 단계를 막는다
   areaError: string | null;
   areaBand: AreaBand;
@@ -106,7 +106,7 @@ export function invalidFields(draft: CheckDraft): MoneyField[] {
   );
 }
 
-// 면적: 크기 구간이면 항상 통과, 직접 입력이면 안내가 없고 10에서 150㎡ 안이어야 한다
+// 면적: 크기 구간이면 항상 통과, 직접 입력이면 안내가 없고 10에서 85㎡ 안이어야 한다
 export function isAreaValid(draft: CheckDraft): boolean {
   if (draft.areaMode === 'BAND') return true;
   return draft.areaError === null && isAreaInRange(draft.exclusiveArea);

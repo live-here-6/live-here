@@ -40,11 +40,11 @@ describe('전용면적', () => {
     expect(toSqm(8)).toBe(26.4);
   });
 
-  it('10에서 150㎡ 밖이면 범위 밖', () => {
+  it('10에서 85㎡ 밖이면 범위 밖 (백엔드 평가 저장 범위와 같다)', () => {
     expect(isAreaInRange(10)).toBe(true);
-    expect(isAreaInRange(150)).toBe(true);
+    expect(isAreaInRange(85)).toBe(true);
     expect(isAreaInRange(9.9)).toBe(false);
-    expect(isAreaInRange(151)).toBe(false);
+    expect(isAreaInRange(85.1)).toBe(false);
   });
 
   it('㎡로 10보다 작게 넣으면 평으로 넣은 것일 수 있다', () => {
