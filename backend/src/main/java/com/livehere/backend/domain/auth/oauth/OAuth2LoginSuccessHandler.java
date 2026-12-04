@@ -38,7 +38,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
         Provider provider = Provider.valueOf(token.getAuthorizedClientRegistrationId().toUpperCase(Locale.ROOT));
         OAuth2User user = token.getPrincipal();
 
-        String refreshToken = authService.login(provider, user.getName(), nickname(provider, user), email(provider, user));
+        String refreshToken = authService.login(provider, user.getName(), nickname(provider, user));
 
         // 로그인 시작 때 쓴 세션은 더 필요 없다 (이후 인증은 JWT만 사용)
         HttpSession session = request.getSession(false);
@@ -55,13 +55,5 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
             return properties instanceof Map<?, ?> map && map.get("nickname") instanceof String s ? s : null;
         }
         return user.getAttribute("name");
-    }
-
-    private static String email(Provider provider, OAuth2User user) {
-        if (provider == Provider.KAKAO) {
-            Object account = user.getAttribute("kakao_account");
-            return account instanceof Map<?, ?> map && map.get("email") instanceof String s ? s : null;
-        }
-        return user.getAttribute("email");
     }
 }

@@ -8,6 +8,7 @@
 - V7: #66 저장한 집 입력값 저장 기반, 현아 (V6 이후 적용).
 - V8: 남일의 내비DB 건물 좌표 테이블 (`V8__create_building_centers.sql`).
 - V9: #123 약관 동의 시각 `users.terms_agreed_at`, 남일 (`V9__add_users_terms_agreed_at.sql`).
+- V10: #123 `users.email` 삭제, 남일 (`V10__drop_users_email.sql`).
 - 기존 SQL은 보존한다. 예약 번호를 다른 작업에서 중복 사용하지 않는다.
 
 실제 도메인 Entity를 구현하는 담당자가 SQL을 함께 추가합니다.

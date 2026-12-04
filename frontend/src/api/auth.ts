@@ -52,7 +52,6 @@ export async function logout(): Promise<void> {
 export interface Me {
   id: number;
   nickname: string;
-  email: string | null;
   provider: LoginProvider;
   hasCriteria: boolean;
   // 이용약관과 개인정보 처리방침에 동의했는지. false면 홈 대신 약관 동의 화면(/terms)으로 보낸다
@@ -66,7 +65,6 @@ export function getMe(): Promise<Me> {
     return mockDelay({
       id: 1,
       nickname: '지은',
-      email: null,
       provider: getLastLoginProvider() ?? 'KAKAO',
       hasCriteria: sessionStorage.getItem(MOCK_HAS_CRITERIA_KEY) === '1',
       termsAgreed: sessionStorage.getItem(MOCK_TERMS_AGREED_KEY) === '1',

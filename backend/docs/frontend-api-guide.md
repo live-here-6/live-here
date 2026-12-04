@@ -42,7 +42,7 @@ refresh/logout은 Bearer가 아니라 브라우저 쿠키를 사용한다. 기�
 ## 요청과 응답
 
 ### 내 정보·내 기준
-MeResponse: id, nickname, email(nullable), provider(KAKAO/GOOGLE), hasCriteria, termsAgreed.
+MeResponse: id, nickname, provider(KAKAO/GOOGLE), hasCriteria, termsAgreed.
 
 POST /api/me/terms-agreement: 이용약관과 개인정보 처리방침(둘 다 필수) 동의 시각을 `users.terms_agreed_at`에 남긴다. 이미 동의했으면 처음 시각을 그대로 둔다. termsAgreed가 false면 FE는 홈 대신 약관 동의 화면(/terms)을 보여 준다.
 id는 응답 식별자이며 /api/me 호출에 userId를 보내지 않는다.

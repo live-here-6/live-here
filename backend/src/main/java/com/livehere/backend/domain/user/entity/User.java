@@ -33,8 +33,6 @@ public class User extends BaseCreatedEntity {
     @Column(nullable = false, length = 30)
     private String nickname;
 
-    private String email;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     private Provider provider;
@@ -53,9 +51,8 @@ public class User extends BaseCreatedEntity {
     private LocalDateTime termsAgreedAt;
 
     @Builder
-    private User(String nickname, String email, Provider provider, String providerUserId) {
+    private User(String nickname, Provider provider, String providerUserId) {
         this.nickname = nickname;
-        this.email = email;
         this.provider = provider;
         this.providerUserId = providerUserId;
         // 가입이 곧 첫 로그인
