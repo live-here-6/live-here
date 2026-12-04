@@ -49,6 +49,8 @@ export const INITIAL_CHECK_DRAFT: CheckDraft = {
 
 export const CHECK_PATH = {
   INPUT: '/check',
+  // B1P 지도에서 위치 찍기
+  PIN: '/check/pin',
   // B2 살펴보는 중과 B3 결과(오류 E2, E3 포함)를 같은 주소에서 보여 준다
   RESULT: '/check/result',
 } as const;

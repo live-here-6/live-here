@@ -39,6 +39,7 @@ import {
   type MoneyField,
 } from './checkState.ts';
 import styles from './House.module.css';
+import type { PinPageState } from './PinPage.tsx';
 
 // 10에서 85㎡를 같은 간격으로 나눈 눈금
 const TICKS = [10, 35, 60, 85];
@@ -75,8 +76,6 @@ export default function HouseInputPage() {
   });
   const touch = (field: keyof typeof touched) =>
     setTouched((prev) => ({ ...prev, [field]: true }));
-
-  const [pinNotice, setPinNotice] = useState(false);
 
   const missing = missingFields(draft);
   const missingCount = missing.length + (buildingType ? 0 : 1);
@@ -182,15 +181,14 @@ export default function HouseInputPage() {
           <button
             type="button"
             className={styles.link}
-            onClick={() => setPinNotice(true)}
+            onClick={() =>
+              navigate(CHECK_PATH.PIN, {
+                state: { query: query.trim() } satisfies PinPageState,
+              })
+            }
           >
             주소를 모르면 지도에서 찍기 ›
           </button>
-          {pinNotice && (
-            <p className={styles.note}>
-              지도에서 찍기는 카카오 지도를 붙인 뒤 열려요.
-            </p>
-          )}
         </div>
 
         {/* 건물 종류 */}

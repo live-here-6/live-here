@@ -1,9 +1,9 @@
 import { mockDelay } from './mock.ts';
 
-// 집 위치 검색 결과 (B1). 기준점 좌표 한 점과, 저장할 때 쓰는 지번 주소, 법정동 이름
+// 집 위치 (B1 검색 결과나 B1P 지도에서 찍은 핀). 기준점 좌표 한 점과, 저장할 때 쓰는 지번 주소, 법정동 이름
 export interface HouseLocation {
   id: string;
-  source: 'ADDRESS' | 'BUILDING';
+  source: 'ADDRESS' | 'BUILDING' | 'PIN';
   // 목록 제목 (예: 봉천동 123-45, 관악 푸르지오)
   name: string;
   // 목록 설명 (예: 서울 관악구 봉천로 123)
