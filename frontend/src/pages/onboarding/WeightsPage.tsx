@@ -1,8 +1,6 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { CSSProperties } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router';
+import { Link, Navigate } from 'react-router';
 import { ApiError } from '../../api/client.ts';
-import { saveCriteria } from '../../api/criteria.ts';
 import { LockIcon } from '../../components/icons.tsx';
 import type { Preset, ScoreItem } from '../../constants/score.ts';
 import {
@@ -16,8 +14,9 @@ import {
 import styles from './Onboarding.module.css';
 import {
   firstMissingStep,
-  ONBOARDING_PATH,
   useOnboarding,
+  useSaveCriteria,
+  type StepPaths,
 } from './onboardingState.ts';
 import OnboardingScreen from './OnboardingScreen.tsx';
 
@@ -34,40 +33,30 @@ const ITEM_LABEL: Record<ScoreItem, string> = {
   amenity: '생활 시설',
 };
 
-// 기준을 저장한 뒤 갈 곳: B1 집 확인하기 (PRD 9.2)
-const AFTER_SAVE_PATH = '/check';
-
 // 저장 입력 오류(400 INVALID_INPUT)의 필드 경로를 고칠 수 있는 앞 단계로 잇는다.
 // weights 오류는 이 화면에서 고친다
-function fixStep(error: unknown): { path: string; label: string } | null {
+function fixStep(
+  error: unknown,
+  paths: StepPaths,
+): { path: string; label: string } | null {
   if (!(error instanceof ApiError)) return null;
   const fields = error.errors.map((e) => e.field);
   if (fields.some((f) => f.startsWith('workplace')))
     return {
-      path: ONBOARDING_PATH.WORKPLACE,
+      path: paths.WORKPLACE,
       label: '회사 위치 다시 고르기 ›',
     };
   if (fields.includes('amenities'))
-    return { path: ONBOARDING_PATH.AMENITIES, label: '시설 다시 고르기 ›' };
+    return { path: paths.AMENITIES, label: '시설 다시 고르기 ›' };
   return null;
 }
 
 // A4 중요도 설정 (+ A4S 시설 건너뜀)
 export default function WeightsPage() {
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const { draft, update } = useOnboarding();
-  const save = useMutation({
-    mutationFn: saveCriteria,
-    onSuccess: async () => {
-      // 기준이 생겼으니 홈이 "기준 있음"으로 바뀌고 B1이 새 건물 종류를 쓰도록 다시 받는다
-      await queryClient.invalidateQueries({ queryKey: ['me'] });
-      await queryClient.invalidateQueries({ queryKey: ['criteria'] });
-      navigate(AFTER_SAVE_PATH, { replace: true });
-    },
-  });
+  const { draft, update, edit, paths } = useOnboarding();
+  const { save, saveDraft } = useSaveCriteria();
 
-  const missing = firstMissingStep(draft);
+  const missing = firstMissingStep(draft, paths);
   if (missing) return <Navigate to={missing} replace />;
 
   const hasAmenities = draft.amenities.length > 0;
@@ -86,25 +75,18 @@ export default function WeightsPage() {
       ? `${100 - total}% 더 나눠 주세요`
       : `${total - 100}% 줄여 주세요`;
 
-  const fix = fixStep(save.error);
-
-  const handleSave = () => {
-    if (!draft.workplace || !draft.buildingType) return;
-    save.mutate({
-      workplace: draft.workplace,
-      buildingType: draft.buildingType,
-      amenities: draft.amenities,
-      preset: draft.preset,
-      weights,
-    });
-  };
+  const fix = fixStep(save.error, paths);
 
   return (
     <OnboardingScreen
       step={4}
       gap={26}
       title="무엇을 더 중요하게 볼까요?"
-      description="추천 기준을 내 생활에 맞춰 조절해요."
+      description={
+        edit
+          ? '바꾼 기준은 다음 확인부터 적용돼요. 저장한 집은 그대로예요.'
+          : '추천 기준을 내 생활에 맞춰 조절해요.'
+      }
       footer={
         <>
           {save.isError && (
@@ -126,9 +108,13 @@ export default function WeightsPage() {
             type="button"
             className={styles.primaryButton}
             disabled={!canSave}
-            onClick={handleSave}
+            onClick={() => saveDraft()}
           >
-            {save.isPending ? '저장하는 중…' : '이 기준으로 시작하기'}
+            {save.isPending
+              ? '저장하는 중…'
+              : edit
+                ? '저장'
+                : '이 기준으로 시작하기'}
           </button>
         </>
       }
@@ -189,7 +175,7 @@ export default function WeightsPage() {
         )}
 
         {!hasAmenities && (
-          <Link to={ONBOARDING_PATH.AMENITIES} className={styles.link}>
+          <Link to={paths.AMENITIES} className={styles.link}>
             시설 고르러 가기 ›
           </Link>
         )}

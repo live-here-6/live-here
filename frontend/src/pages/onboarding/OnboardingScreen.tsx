@@ -2,6 +2,11 @@ import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { ChevronLeftIcon } from '../../components/icons.tsx';
 import styles from './Onboarding.module.css';
+import {
+  useOnboarding,
+  useSaveCriteria,
+  type OnboardingDraft,
+} from './onboardingState.ts';
 
 const TOTAL_STEPS = 4;
 
@@ -25,6 +30,7 @@ export default function OnboardingScreen({
   footer,
 }: Props) {
   const navigate = useNavigate();
+  const { edit } = useOnboarding();
 
   return (
     <div className={styles.screen}>
@@ -37,7 +43,9 @@ export default function OnboardingScreen({
         >
           <ChevronLeftIcon width={22} height={22} />
         </button>
-        <span className={styles.navTitle}>나의 기준</span>
+        <span className={styles.navTitle}>
+          {edit ? '나의 기준 수정' : '나의 기준'}
+        </span>
         <span className={styles.stepCount}>
           {step} / {TOTAL_STEPS}
         </span>
@@ -65,5 +73,34 @@ export default function OnboardingScreen({
 
       <footer className={styles.footer}>{footer}</footer>
     </div>
+  );
+}
+
+// 수정 화면(M1E1~M1E3)에서 남은 단계를 건너뛰고 지금까지 바꾼 기준을 저장한다
+export function SaveExitButton({
+  patch,
+  disabled,
+}: {
+  // 아직 draft에 넣지 않은 이 화면의 입력
+  patch?: Partial<OnboardingDraft>;
+  disabled?: boolean;
+}) {
+  const { save, saveDraft } = useSaveCriteria();
+  return (
+    <>
+      {save.isError && (
+        <p className={styles.error} role="alert">
+          저장하지 못했어요. 잠시 후 다시 시도해 주세요.
+        </p>
+      )}
+      <button
+        type="button"
+        className={styles.textButton}
+        disabled={disabled || save.isPending}
+        onClick={() => saveDraft(patch)}
+      >
+        {save.isPending ? '저장하는 중…' : '저장하고 나가기'}
+      </button>
+    </>
   );
 }

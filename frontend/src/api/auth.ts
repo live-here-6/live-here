@@ -66,3 +66,16 @@ export function getMe(): Promise<Me> {
   }
   return request<Me>('/api/me');
 }
+
+// 회원 탈퇴 (API 명세 DELETE /api/me). 나의 기준과 저장한 집을 바로 지우고 되돌릴 수 없다.
+// 성공하면 로그인 상태를 지운다. 실패하면 로그인은 그대로 둔다
+export async function withdraw(): Promise<void> {
+  if (USE_MOCK) {
+    await mockDelay(undefined);
+    // mock 기준, 로그인 기록을 모두 지운다
+    sessionStorage.clear();
+  } else {
+    await request<void>('/api/me', { method: 'DELETE' });
+  }
+  clearSession();
+}
