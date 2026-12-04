@@ -7,13 +7,13 @@ import { POLICY_PATH } from './policyPaths.ts';
 export function TermsPage() {
   return (
     <PolicyPage title="이용약관">
-      <p>버전: v0.2 초안</p>
+      <p>버전: v1.0</p>
 
       <h2>1. 여기살각은 이런 서비스예요</h2>
       <p>
         여기살각은 집을 계약하기 전에 가격, 출퇴근, 주변 생활 시설을 사용자의
         기준으로 비교하고, 점수와 &ldquo;살각, 고민각, 패스각&rdquo; 판정을 보여
-        주는 참고용 서비스예요. 운영자는 [운영 주체명]이에요.
+        주는 참고용 서비스예요. 운영자는 여기살각 팀이에요.
       </p>
       <p>
         매물을 소개하거나 판매하지 않고, 중개, 계약 체결, 결제를 대신하지
@@ -176,9 +176,9 @@ export function TermsPage() {
 
       <h2>10. 문의</h2>
       <ul>
-        <li>운영 주체: [운영 주체명]</li>
+        <li>운영 주체: 여기살각 팀</li>
         <li>서비스, 약관, 탈퇴 문의: 마이페이지의 문의하기</li>
-        <li>시행일: [시행일]</li>
+        <li>시행일: 2026년 12월 14일</li>
       </ul>
     </PolicyPage>
   );
@@ -187,7 +187,7 @@ export function TermsPage() {
 export function PrivacyPage() {
   return (
     <PolicyPage title="개인정보 처리방침">
-      <p>버전: v0.2 초안</p>
+      <p>버전: v1.0</p>
       <p>
         여기살각(이하 &ldquo;서비스&rdquo;)은 집을 계약하기 전에 가격, 출퇴근,
         생활 시설을 확인하도록 돕는 서비스예요. 이 확인에 꼭 필요한 정보만 받고,
@@ -211,11 +211,6 @@ export function PrivacyPage() {
             <td>
               화면에 표시. 제공되지 않으면 서비스에서 기본 닉네임을 만들어요
             </td>
-          </tr>
-          <tr>
-            <td>이메일 (제공되는 경우)</td>
-            <td>소셜 로그인 제공자</td>
-            <td>[필요 목적 확인 후 확정]</td>
           </tr>
           <tr>
             <td>로그인 제공자와 제공자 사용자 식별자</td>
@@ -286,7 +281,7 @@ export function PrivacyPage() {
       <h3>받지 않는 정보</h3>
       <p>
         전화번호, 생년월일, 집의 상세 동, 호수는 입력하도록 요구하지 않아요.
-        프로필 사진은 저장하지 않아요.
+        소셜 로그인 계정의 이메일과 프로필 사진은 받지 않아요.
       </p>
 
       <h2>2. 어디에 쓰나요</h2>
@@ -297,6 +292,11 @@ export function PrivacyPage() {
         <li>문의에 답하기</li>
       </ul>
       <p>광고, 마케팅, 다른 회사에 판매하는 데는 쓰지 않아요.</p>
+      <p>
+        회원 관리와 사용자가 요청한 평가, 저장에 필요한 정보는 서비스 이용
+        계약을 이행하려고 처리해요 (개인정보 보호법 제15조 제1항 제4호). 문의할
+        때 남기는 이메일만 따로 동의를 받아요.
+      </p>
 
       <h2>3. 얼마나 보관하나요</h2>
       <table>
@@ -339,6 +339,10 @@ export function PrivacyPage() {
         탈퇴나 삭제 요청으로 보유 목적이 끝난 정보는 바로 파기해요. 법령에 따라
         따로 보존해야 한다면 해당 항목, 근거, 기간을 밝히고 분리해 보관해요.
       </p>
+      <ul>
+        <li>운영 DB 백업은 7일이 지나면 지워요.</li>
+        <li>1년 동안 로그인하지 않은 계정은 미리 알린 뒤 지워요.</li>
+      </ul>
 
       <h2>4. 다른 곳에 주거나 맡기나요</h2>
       <p>
@@ -357,7 +361,7 @@ export function PrivacyPage() {
           <tr>
             <td>카카오, 구글</td>
             <td>소셜 로그인</td>
-            <td>제공자 사용자 식별자, 닉네임, 이메일 (제공되는 경우)</td>
+            <td>제공자 사용자 식별자, 닉네임</td>
           </tr>
           <tr>
             <td>행정안전부 주소 검색 API</td>
@@ -373,7 +377,7 @@ export function PrivacyPage() {
             </td>
           </tr>
           <tr>
-            <td>서버 호스팅 [AWS 예정]</td>
+            <td>Amazon Web Services (서울 리전)</td>
             <td>서비스 운영, 데이터 보관</td>
             <td>운영 DB 정보</td>
           </tr>
@@ -385,8 +389,12 @@ export function PrivacyPage() {
         </tbody>
       </table>
       <p>
-        주소 검색과 평가 API에는 회원 ID, 닉네임, 이메일 같은 회원 정보를 함께
-        보내지 않아요.
+        문의 내용은 Google Forms(미국 Google LLC)에 저장돼요. 문의할 때 이 점을
+        함께 안내하고 동의를 받아요.
+      </p>
+      <p>
+        주소 검색과 평가 API에는 회원 ID, 닉네임 같은 회원 정보를 함께 보내지
+        않아요.
       </p>
 
       <h2>5. 내 권리</h2>
@@ -425,13 +433,13 @@ export function PrivacyPage() {
       <h2>8. 문의와 책임자</h2>
       <ul>
         <li>개인정보 관련 문의: 마이페이지의 &ldquo;문의하기&rdquo;</li>
-        <li>개인정보 보호 책임자: [책임자 이름] ([연락 이메일])</li>
+        <li>개인정보 보호 책임자: 김남일 (naam9282@gmail.com)</li>
       </ul>
 
       <h2>9. 바뀌는 경우</h2>
       <p>이 방침이 바뀌면 서비스 안에서 미리 알려 드려요.</p>
       <ul>
-        <li>시행일: [시행일]</li>
+        <li>시행일: 2026년 12월 14일</li>
       </ul>
     </PolicyPage>
   );
@@ -475,6 +483,10 @@ export function DataSourcesPage() {
         <li>
           실거래는 계약 후 신고까지 시차가 있어서, 아주 최근 거래는 아직 없을 수
           있어요.
+        </li>
+        <li>
+          실거래 데이터는 운영자가 직접 새로 받아요. 마지막으로 받은 때에 따라
+          최근 거래가 빠져 있을 수 있어요.
         </li>
       </ul>
 
@@ -547,6 +559,7 @@ export function DataSourcesPage() {
           실제와 조금 다를 수 있어요.
         </li>
       </ul>
+      <p>지도와 장소 정보: Kakao</p>
     </PolicyPage>
   );
 }
