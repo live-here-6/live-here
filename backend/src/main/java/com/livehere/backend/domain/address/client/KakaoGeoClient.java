@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
-/** 카카오 로컬 좌표 → 주소 변환. 결과는 행안부 검색어와 필지 비교에만 쓰고 저장하지 않는다 (카카오 정책) */
+/** 카카오 로컬 좌표 ↔ 주소 변환. 결과는 그 요청 안에서만 쓰고 저장하지 않는다 (카카오 정책) */
 @Component
 public class KakaoGeoClient {
 
@@ -43,6 +43,30 @@ public class KakaoGeoClient {
                 "Y".equals(jibun.mountainYn()), toInt(jibun.mainAddressNo()), toInt(jibun.subAddressNo()));
         return Optional.of(new Addresses(jibun.addressName(),
                 doc.roadAddress() == null ? null : doc.roadAddress().addressName(), parcel));
+    }
+
+    /**
+     * 주소 → 좌표 (출퇴근 직장 좌표가 내비DB에 없을 때). 메모리에서만 쓰고 저장하지 않는다.
+     * 결과가 없으면 empty, 본문이나 documents가 빠진 비정상 응답은 예외
+     */
+    public Optional<LatLng> addressToCoord(String address) {
+        CoordResponse response = restClient.get()
+                .uri(uri -> uri.path("/v2/local/search/address.json").queryParam("query", address).build())
+                .retrieve().body(CoordResponse.class);
+        if (response == null || response.documents() == null) {
+            throw new IllegalStateException("카카오 주소 검색 응답 형식 오류");
+        }
+        return response.documents().stream().findFirst().map(d -> new LatLng(d.y(), d.x()));
+    }
+
+    public record LatLng(double lat, double lng) {
+    }
+
+    record CoordResponse(List<CoordDocument> documents) {
+    }
+
+    /** x = 경도, y = 위도 (문자열로 온다) */
+    record CoordDocument(double x, double y) {
     }
 
     // 부번이 없으면 카카오는 빈 문자열을 준다
