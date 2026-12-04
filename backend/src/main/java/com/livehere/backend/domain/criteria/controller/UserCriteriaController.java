@@ -3,12 +3,15 @@ package com.livehere.backend.domain.criteria.controller;
 import com.livehere.backend.domain.auth.resolver.LoginUser;
 import com.livehere.backend.domain.criteria.dto.CriteriaRequest;
 import com.livehere.backend.domain.criteria.dto.CriteriaResponse;
+import com.livehere.backend.domain.criteria.dto.CriteriaRequestValidator;
 import com.livehere.backend.domain.criteria.service.UserCriteriaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -23,6 +26,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class UserCriteriaController {
 
     private final UserCriteriaService criteriaService;
+    private final CriteriaRequestValidator criteriaRequestValidator;
+
+    @InitBinder
+    void initBinder(WebDataBinder binder) {
+        binder.addValidators(criteriaRequestValidator);
+    }
 
     @GetMapping
     @Operation(summary = "내 기준 조회", description = "로그인한 사용자의 현재 기준. 등록 전이면 404 CRITERIA_NOT_FOUND.")

@@ -32,7 +32,8 @@ V5 다음 V6로 적용한다. 기존 migration이나 개발 DB/볼륨을 초기�
 - `GET /api/me/criteria`: 200과 아래 JSON. 기준 미등록이면 404 `CRITERIA_NOT_FOUND`.
 - `PUT /api/me/criteria`: 아래 JSON으로 최초 등록 또는 전체 교체. 성공은 **204, 응답 본문 없음**.
 - 미인증 또는 탈퇴한 사용자의 토큰은 401 `UNAUTHORIZED`.
-- 잘못된 입력은 400 `INVALID_INPUT`. 개별 필드 검증 오류는 기존 공통 형식의 `errors`로 표시한다.
+- 잘못된 입력은 400 `INVALID_INPUT`. 요청 전용 Validator가 복합 규칙도 검사해 기존 공통 형식의 `errors`에 필드 경로를 표시한다. 엔티티 검증은 내부 호출의 방어선으로 유지한다.
+- 비중 합 오류는 `weights`, 5의 배수 오류는 `weights.price`/`weights.commute`/`weights.amenity`, 시설 중복은 `amenities`, 시설 미선택 시 생활 비중 오류는 `weights.amenity`다. `reason`은 공통 안전 문구를 사용한다.
 - PUT은 사용자 행을 잠가 같은 사용자의 동시 최초 등록도 직렬화한다. 다른 사용자의 기준에는 영향을 주지 않는다.
 
 ```json

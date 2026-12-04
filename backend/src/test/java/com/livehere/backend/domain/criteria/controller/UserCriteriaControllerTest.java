@@ -184,6 +184,32 @@ class UserCriteriaControllerTest {
                 .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
     }
 
+    @ParameterizedTest
+    @MethodSource("fieldErrorRequests")
+    void complexValidationIncludesFieldName(String request, String field) throws Exception {
+        mockMvc.perform(put(PATH).header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content(request))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_INPUT"))
+                .andExpect(jsonPath("$.errors[*].field", org.hamcrest.Matchers.hasItem(field)));
+        assertThat(criteriaRepository.existsById(userId)).isFalse();
+    }
+
+    static Stream<org.junit.jupiter.params.provider.Arguments> fieldErrorRequests() {
+        return Stream.of(
+                org.junit.jupiter.params.provider.Arguments.of(
+                        REQUEST.replace("\"price\": 40", "\"price\": 35"), "weights"),
+                org.junit.jupiter.params.provider.Arguments.of(
+                        REQUEST.replace("\"price\": 40", "\"price\": 41"), "weights.price"),
+                org.junit.jupiter.params.provider.Arguments.of(
+                        REQUEST.replace("\"commute\": 35", "\"commute\": 36"), "weights.commute"),
+                org.junit.jupiter.params.provider.Arguments.of(
+                        REQUEST.replace("\"amenity\": 25", "\"amenity\": 24"), "weights.amenity"),
+                org.junit.jupiter.params.provider.Arguments.of(
+                        REQUEST.replace("[\"MART\", \"SUBWAY\"]", "[\"MART\", \"MART\"]"), "amenities"),
+                org.junit.jupiter.params.provider.Arguments.of(
+                        REQUEST.replace("[\"MART\", \"SUBWAY\"]", "[]"), "weights.amenity"));
+    }
+
     private void save(String request) throws Exception {
         mockMvc.perform(put(PATH).header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content(request))
                 .andExpect(status().isNoContent()).andExpect(content().string(""));
