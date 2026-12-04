@@ -110,7 +110,7 @@ describe('B1 집 확인하기', () => {
 
     fireEvent.click(button('내 기준으로 확인하기'));
     expect(
-      screen.getByRole('heading', { name: '봉천동 123-45 조건을 살펴볼게요' }),
+      screen.getByRole('heading', { name: '집의 조건을 살펴보고 있어요' }),
     ).toBeInTheDocument();
   });
 });
@@ -138,7 +138,7 @@ describe('B1 금액 입력 검사 (리뷰 반영 회귀 테스트)', () => {
     expect(button('내 기준으로 확인하기')).toBeEnabled();
     fireEvent.click(button('내 기준으로 확인하기'));
     expect(
-      screen.getByRole('heading', { name: '봉천동 123-45 조건을 살펴볼게요' }),
+      screen.getByRole('heading', { name: '집의 조건을 살펴보고 있어요' }),
     ).toBeInTheDocument();
   });
 

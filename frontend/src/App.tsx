@@ -3,7 +3,7 @@ import RequireAuth from './components/RequireAuth.tsx';
 import SessionExpiredListener from './components/SessionExpiredListener.tsx';
 import AuthCallbackPage from './pages/AuthCallbackPage.tsx';
 import CheckLayout from './pages/check/CheckLayout.tsx';
-import CheckLoadingPage from './pages/check/CheckLoadingPage.tsx';
+import CheckResultPage from './pages/check/CheckResultPage.tsx';
 import HouseInputPage from './pages/check/HouseInputPage.tsx';
 import HomePage from './pages/HomePage.tsx';
 import NotFoundPage from './pages/NotFoundPage.tsx';
@@ -27,7 +27,7 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="check" element={<CheckLayout />}>
             <Route index element={<HouseInputPage />} />
-            <Route path="loading" element={<CheckLoadingPage />} />
+            <Route path="result" element={<CheckResultPage />} />
           </Route>
           <Route path="onboarding" element={<OnboardingLayout />}>
             <Route index element={<Navigate to="workplace" replace />} />
