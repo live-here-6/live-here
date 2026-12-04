@@ -1,0 +1,169 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { deleteSavedEvaluations, SAVED_LIMIT } from '../../api/evaluation.ts';
+import resultStyles from '../check/Result.module.css';
+import styles from './Saved.module.css';
+import { SAVED_QUERY_KEY, toggled, useSavedList } from './savedList.ts';
+import { MoreButton, SavedNav, SavedRows } from './SavedRows.tsx';
+
+// H2 저장한 집, H2E 기록 없음, H2S 선택 삭제
+export default function SavedListPage() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { query, items, total } = useSavedList();
+  // null이면 보기, Set이면 고르는 중 (H2S)
+  const [selected, setSelected] = useState<Set<string> | null>(null);
+
+  const remove = useMutation({
+    mutationFn: deleteSavedEvaluations,
+    onSuccess: () => setSelected(null),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: SAVED_QUERY_KEY }),
+  });
+
+  const goHome = () => navigate('/');
+
+  if (query.isPending) {
+    return (
+      <div className={resultStyles.screen}>
+        <SavedNav title="저장한 집" backLabel="홈으로" onBack={goHome} />
+        <p className={styles.center} role="status">
+          불러오는 중이에요
+        </p>
+      </div>
+    );
+  }
+
+  if (query.isError) {
+    return (
+      <div className={resultStyles.screen}>
+        <SavedNav title="저장한 집" backLabel="홈으로" onBack={goHome} />
+        <div className={styles.center}>
+          <p role="alert">저장한 집을 불러오지 못했어요.</p>
+          <button
+            type="button"
+            className={resultStyles.secondary}
+            onClick={() => void query.refetch()}
+          >
+            다시 시도
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className={resultStyles.screen}>
+        <SavedNav title="저장한 집" backLabel="홈으로" onBack={goHome} />
+        <div className={styles.center}>
+          <h1 className={styles.emptyTitle}>아직 저장한 집이 없어요</h1>
+          <p className={styles.emptyText}>
+            집을 확인하고 "결과 저장"을 누르면 여기에 모여요.
+          </p>
+          <button
+            type="button"
+            className={`${resultStyles.primary} ${styles.emptyButton}`}
+            onClick={() => navigate('/check')}
+          >
+            집 확인하기
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (selected) {
+    const allSelected = items.every((item) => selected.has(item.id));
+    return (
+      <div className={resultStyles.screen}>
+        <SavedNav
+          title={`${selected.size}개 선택`}
+          right={
+            <button
+              type="button"
+              className={resultStyles.exit}
+              onClick={() => setSelected(null)}
+            >
+              취소
+            </button>
+          }
+        />
+        <main className={styles.body}>
+          <div className={styles.listHead}>
+            <h1 className={styles.listTitle}>지울 기록을 골라 주세요</h1>
+            <button
+              type="button"
+              className={styles.textButton}
+              onClick={() =>
+                setSelected(
+                  new Set(allSelected ? [] : items.map((item) => item.id)),
+                )
+              }
+            >
+              {allSelected ? '선택 해제' : '전체 선택'}
+            </button>
+          </div>
+          <SavedRows
+            items={items}
+            selected={selected}
+            onToggle={(id) => setSelected(toggled(selected, id))}
+          />
+          <MoreButton query={query} />
+        </main>
+        <footer className={resultStyles.footer}>
+          {remove.isError && (
+            <p className={resultStyles.saveError} role="alert">
+              지우지 못했어요. 잠시 후 다시 시도해 주세요.
+            </p>
+          )}
+          <button
+            type="button"
+            className={styles.dark}
+            disabled={selected.size === 0 || remove.isPending}
+            onClick={() => remove.mutate([...selected])}
+          >
+            {remove.isPending ? '지우는 중…' : `${selected.size}개 지우기`}
+          </button>
+        </footer>
+      </div>
+    );
+  }
+
+  return (
+    <div className={resultStyles.screen}>
+      <SavedNav
+        title="저장한 집"
+        backLabel="홈으로"
+        onBack={goHome}
+        right={
+          <button
+            type="button"
+            className={resultStyles.exit}
+            onClick={() => {
+              remove.reset();
+              setSelected(new Set());
+            }}
+          >
+            편집
+          </button>
+        }
+      />
+      <main className={styles.body}>
+        <div className={styles.listHead}>
+          <h1 className={styles.listTitle}>저장한 집</h1>
+          <span className={styles.count}>
+            {total} / {SAVED_LIMIT}
+          </span>
+        </div>
+        <SavedRows items={items} />
+        <MoreButton query={query} />
+        <p className={styles.note}>
+          {SAVED_LIMIT}개까지 저장할 수 있고, 자동으로 지우지 않아요.{'\n'}다
+          차면 오래된 기록을 지운 뒤에 저장해 주세요.
+        </p>
+      </main>
+    </div>
+  );
+}

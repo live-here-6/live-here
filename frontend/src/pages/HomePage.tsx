@@ -14,7 +14,8 @@ export default function HomePage() {
       {me.hasCriteria ? (
         <>
           <p>{me.nickname}님, 오늘 볼 집이 있나요?</p>
-          <Link to="/check">집 확인하기</Link>
+          <Link to="/check">집 확인하기</Link>{' '}
+          <Link to="/saved">저장한 집</Link>
         </>
       ) : (
         <>

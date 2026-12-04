@@ -13,7 +13,7 @@ import {
   curveScore,
   divideRoundHalfUp,
 } from '../utils/score.ts';
-import { getCriteria } from './criteria.ts';
+import { getCriteria, type Workplace } from './criteria.ts';
 import { ApiError, request } from './client.ts';
 import { mockDelay, USE_MOCK } from './mock.ts';
 
@@ -160,6 +160,90 @@ export function saveEvaluation(body: SaveEvaluationRequest): Promise<unknown> {
   return request<unknown>('/api/me/evaluations', { method: 'POST', body });
 }
 
+// 저장한 집 (#105). 저장한 입력과 저장 당시 기준 사본만 있다. 점수와 판정은 없다 (카카오 정책)
+export interface SavedHouse {
+  address: string;
+  buildingName: string | null;
+  bdMgtSn: string;
+  buildingType: BuildingType;
+  deposit: number;
+  monthlyRent: number;
+  exclusiveArea: number | null;
+  areaBand: AreaBand | null;
+}
+
+export interface SavedSummary {
+  id: string;
+  // 서울 시각, 시간대 없는 LocalDateTime (2026-12-04T16:20:00)
+  createdAt: string;
+  house: SavedHouse;
+}
+
+export interface SavedEvaluation extends SavedSummary {
+  criteria: {
+    workplace: Workplace;
+    preset: Preset;
+    weights: Weights;
+    amenities: AmenityType[];
+  };
+}
+
+export interface SavedPage {
+  items: SavedSummary[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
+// 저장한 집은 100개까지 (EVALUATION_LIMIT_EXCEEDED)
+export const SAVED_LIMIT = 100;
+export const SAVED_PAGE_SIZE = 10;
+
+// 최신 저장순. page는 0부터
+export function getSavedEvaluations(page: number): Promise<SavedPage> {
+  if (USE_MOCK) return mockDelay(mockSavedPage(page));
+  return request<SavedPage>(
+    `/api/me/evaluations?page=${page}&size=${SAVED_PAGE_SIZE}`,
+  );
+}
+
+// 외부 API를 부르지 않아 재평가가 안 될 때도 입력을 보여 줄 수 있다. 없으면 404 EVALUATION_NOT_FOUND
+export function getSavedEvaluation(id: string): Promise<SavedEvaluation> {
+  if (USE_MOCK) {
+    const saved = MOCK_SAVED.get(id);
+    return saved ? mockDelay(saved) : Promise.reject(mockNotFound());
+  }
+  return request<SavedEvaluation>(`/api/me/evaluations/${id}`);
+}
+
+// 선택 삭제. 하나라도 없으면 404이고 전부 취소된다
+export function deleteSavedEvaluations(ids: string[]): Promise<unknown> {
+  if (USE_MOCK) {
+    if (ids.some((id) => !MOCK_SAVED.has(id))) {
+      return Promise.reject(mockNotFound());
+    }
+    for (const id of ids) MOCK_SAVED.delete(id);
+    return mockDelay(null);
+  }
+  return request<unknown>(`/api/me/evaluations?ids=${ids.join(',')}`, {
+    method: 'DELETE',
+  });
+}
+
+// 저장 당시 회사, 시설, 중요도와 지금 자료로 다시 평가한다. 결과는 저장하지 않는다 (#108).
+// 422 REEVALUATION_ADDRESS_NOT_FOUND: 주소 다시 검색, 503 REEVALUATION_UNAVAILABLE: 잠시 뒤 다시 시도
+export function reevaluateSaved(id: string): Promise<TotalEvaluation> {
+  if (USE_MOCK) {
+    const saved = MOCK_SAVED.get(id);
+    if (!saved) return Promise.reject(mockNotFound());
+    return mockDelay(mockReevaluation(saved), 900);
+  }
+  return request<TotalEvaluation>(`/api/me/evaluations/${id}/reevaluate`, {
+    method: 'POST',
+  });
+}
+
 // ---- mock: 백엔드 없이 화면을 확인한다 (코드 컨벤션 9번) ----
 
 // 서버처럼 저장된 나의 기준으로 평가한다
@@ -288,21 +372,110 @@ function mockAmenities(types: AmenityType[]): Amenities {
 }
 
 // 같은 요청을 다시 저장하면 409, 100개가 넘으면 409 (서버 규칙 흉내)
-const MOCK_SAVED = new Set<string>();
-const MOCK_SAVE_LIMIT = 100;
+const MOCK_SAVED = new Map<string, SavedEvaluation>();
 
-function mockSave(body: SaveEvaluationRequest): Promise<unknown> {
+function mockNotFound() {
+  return new ApiError(
+    404,
+    'EVALUATION_NOT_FOUND',
+    '저장한 집을 찾을 수 없습니다.',
+  );
+}
+
+async function mockSave(body: SaveEvaluationRequest): Promise<unknown> {
+  const { appliedWeights, appliedPreset, ...house } = body;
   const key = JSON.stringify(body);
-  if (MOCK_SAVED.has(key)) {
-    return Promise.reject(
-      new ApiError(409, 'EVALUATION_ALREADY_EXISTS', '이미 저장한 집입니다.'),
+  const same = [...MOCK_SAVED.values()].some(
+    (saved) =>
+      JSON.stringify({
+        ...saved.house,
+        appliedWeights: saved.criteria.weights,
+        appliedPreset: saved.criteria.preset,
+      }) === key,
+  );
+  if (same) {
+    throw new ApiError(
+      409,
+      'EVALUATION_ALREADY_EXISTS',
+      '이미 저장한 집입니다.',
     );
   }
-  if (MOCK_SAVED.size >= MOCK_SAVE_LIMIT) {
-    return Promise.reject(
-      new ApiError(409, 'EVALUATION_LIMIT_EXCEEDED', '저장 개수를 넘었습니다.'),
+  if (MOCK_SAVED.size >= SAVED_LIMIT) {
+    throw new ApiError(
+      409,
+      'EVALUATION_LIMIT_EXCEEDED',
+      '저장 개수를 넘었습니다.',
     );
   }
-  MOCK_SAVED.add(key);
+  const criteria = await getCriteria();
+  const id = crypto.randomUUID();
+  MOCK_SAVED.set(id, {
+    id,
+    createdAt: new Date().toISOString().slice(0, 19),
+    house,
+    criteria: {
+      workplace: criteria!.workplace,
+      preset: appliedPreset,
+      weights: appliedWeights,
+      amenities: criteria!.amenities,
+    },
+  });
   return mockDelay({}, 400);
+}
+
+function mockSavedPage(page: number): SavedPage {
+  // Map은 넣은 순서라 뒤집으면 최신순
+  const all = [...MOCK_SAVED.values()].reverse();
+  const items = all
+    .slice(page * SAVED_PAGE_SIZE, (page + 1) * SAVED_PAGE_SIZE)
+    .map(({ id, createdAt, house }) => ({ id, createdAt, house }));
+  return {
+    items,
+    page,
+    size: SAVED_PAGE_SIZE,
+    totalElements: all.length,
+    totalPages: Math.ceil(all.length / SAVED_PAGE_SIZE),
+  };
+}
+
+// 저장 당시 기준으로 평가한다. 신림로 59는 자료 부족(E2) 그대로
+function mockReevaluation({
+  house,
+  criteria,
+}: SavedEvaluation): TotalEvaluation {
+  const price = mockPriceEvaluation({
+    lat: 0,
+    lng: 0,
+    bdMgtSn: house.bdMgtSn,
+    locationSource: 'ADDRESS',
+    placeName: house.address,
+    dongName: '',
+    buildingType: house.buildingType,
+    deposit: house.deposit,
+    monthlyRent: house.monthlyRent,
+    exclusiveArea: house.exclusiveArea,
+    areaBand: house.areaBand,
+  });
+  const commute = mockCommute();
+  const amenity: AmenityResponse =
+    criteria.amenities.length > 0
+      ? mockAmenities(criteria.amenities)
+      : { amenityScore: null, satisfiedCount: 0, totalCount: 0, items: [] };
+  const result = calculateScore(
+    {
+      price: price.priceScore,
+      commute: commute.commuteScore,
+      amenity: amenity.amenityScore,
+    },
+    criteria.weights,
+  );
+  return {
+    totalScore: result?.totalScore ?? null,
+    displayScore: result?.displayScore ?? null,
+    verdict: result?.verdict ?? null,
+    price,
+    commute,
+    amenity,
+    weights: criteria.weights,
+  };
 }

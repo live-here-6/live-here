@@ -257,7 +257,7 @@ function weightsLine(
   return text;
 }
 
-function VerdictWord({ verdict }: { verdict: Verdict }) {
+export function VerdictWord({ verdict }: { verdict: Verdict }) {
   return (
     <span className={styles.verdictWord} data-verdict={verdict}>
       <span className={styles.verdictDot} aria-hidden="true" />
@@ -318,7 +318,7 @@ interface CardProps {
   onInfo?: () => void;
 }
 
-function Card({ tag, title, lines, score, onInfo }: CardProps) {
+export function Card({ tag, title, lines, score, onInfo }: CardProps) {
   return (
     <article className={styles.card} aria-label={tag}>
       <div className={styles.cardTag}>

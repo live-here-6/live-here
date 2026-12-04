@@ -462,6 +462,13 @@
   white-space: pre-line;
 }
 
+.toastLink {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
 .saveError {
   margin: 0;
   font-size: 13px;

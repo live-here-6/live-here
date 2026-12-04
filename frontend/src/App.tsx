@@ -13,6 +13,8 @@ import BuildingTypePage from './pages/onboarding/BuildingTypePage.tsx';
 import OnboardingLayout from './pages/onboarding/OnboardingLayout.tsx';
 import WeightsPage from './pages/onboarding/WeightsPage.tsx';
 import WorkplacePage from './pages/onboarding/WorkplacePage.tsx';
+import SavedDetailPage from './pages/saved/SavedDetailPage.tsx';
+import SavedListPage from './pages/saved/SavedListPage.tsx';
 import StartPage from './pages/StartPage.tsx';
 
 export default function App() {
@@ -31,6 +33,8 @@ export default function App() {
             <Route path="pin" element={<PinPage />} />
             <Route path="result" element={<CheckResultPage />} />
           </Route>
+          <Route path="saved" element={<SavedListPage />} />
+          <Route path="saved/:id" element={<SavedDetailPage />} />
           <Route path="onboarding" element={<OnboardingLayout />}>
             <Route index element={<Navigate to="workplace" replace />} />
             <Route path="workplace" element={<WorkplacePage />} />
