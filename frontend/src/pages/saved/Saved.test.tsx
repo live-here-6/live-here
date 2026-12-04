@@ -163,6 +163,29 @@ describe('H3 저장한 집 상세', () => {
     expect(screen.getByText('강남역까지 38분')).toBeInTheDocument();
   });
 
+  it('다시 확인한 뒤 중요도를 바꿔 보면 API 없이 다시 계산하고, 주변 거래 지도를 열 수 있다', async () => {
+    await openDetail();
+    fireEvent.click(button('지금 시세로 다시 확인하기'));
+    await screen.findByText('71점', {}, { timeout: 3000 });
+
+    fireEvent.click(button('중요도 바꿔 보기 ›'));
+    const sheet = screen.getByRole('dialog', { name: '중요도 바꿔 보기' });
+    fireEvent.click(within(sheet).getByRole('tab', { name: '가성비' }));
+    fireEvent.click(
+      within(sheet).getByRole('button', { name: '이 중요도로 보기' }),
+    );
+    // 56 × 60% + 79 × 25% + 83 × 15% = 65.8 → 66점
+    expect(screen.getByText('66점')).toBeInTheDocument();
+    expect(
+      screen.getByText('가격 60%, 출퇴근 25%, 생활 15%'),
+    ).toBeInTheDocument();
+
+    fireEvent.click(button('주변 거래 지도 보기'));
+    expect(
+      await screen.findByRole('button', { name: '저장한 집으로 돌아가기' }),
+    ).toBeInTheDocument();
+  });
+
   it('503이면 입력을 그대로 두고 다시 시도할 수 있다', async () => {
     fail.reevaluate = new ApiError(503, 'REEVALUATION_UNAVAILABLE', '');
     await openDetail();

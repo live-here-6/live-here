@@ -1,4 +1,5 @@
 import {
+  AMENITY_LABEL,
   AMENITY_RANK_WEIGHTS,
   type AmenityType,
 } from '../constants/amenity.ts';
@@ -69,6 +70,11 @@ export interface AmenityItem {
   status: AmenityStatus;
   countWithin500m: number;
   score: number;
+  // 가장 가까운 시설. 1.5km 안에 없으면 셋 다 null.
+  // 카카오 장소 검색 값이라 화면에 보여 주기만 하고 저장하거나 다른 곳으로 보내지 않는다
+  placeName: string | null;
+  lat: number | null;
+  lng: number | null;
 }
 
 // 생활 시설 평가
@@ -502,6 +508,12 @@ function amenityStatus(minutes: number | null): AmenityStatus {
   return minutes > 10 ? 'A_BIT_FAR' : 'SATISFIED';
 }
 
+const MOCK_PLACE_OFFSET = [
+  [0.0025, 0.002],
+  [0.001, -0.004],
+  [-0.004, 0.003],
+];
+
 function mockAmenities(types: AmenityType[]): Amenities {
   const rankWeights = AMENITY_RANK_WEIGHTS[types.length] ?? [];
   const items = types.map((type, index): AmenityItem => {
@@ -513,6 +525,14 @@ function mockAmenities(types: AmenityType[]): Amenities {
       status: amenityStatus(minutes),
       countWithin500m: minutes !== null && minutes <= 6 ? 2 : 0,
       score: minutes === null ? 0 : curveScore(SCORE_CURVE.facility, minutes),
+      // 봉천동 예시 주소 근처. 다른 주소에서는 지도 밖에 찍힌다
+      ...(minutes === null
+        ? { placeName: null, lat: null, lng: null }
+        : {
+            placeName: `${AMENITY_LABEL[type]} 예시`,
+            lat: 37.4836 + MOCK_PLACE_OFFSET[index][0],
+            lng: 126.9475 + MOCK_PLACE_OFFSET[index][1],
+          }),
     };
   });
   const weighted = items.reduce(

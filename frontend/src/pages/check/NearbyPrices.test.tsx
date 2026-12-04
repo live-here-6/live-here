@@ -171,6 +171,23 @@ describe('C1 주변 가격', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('내 1~3순위 시설까지 도보 시간과 회사까지 출퇴근 시간을 보여 준다', async () => {
+    await openResult();
+    fireEvent.click(button('주변 거래 지도 보기'));
+
+    // mock 시설: 지하철역 4분, 마트 7분, 공원 13분 / 강남역까지 38분
+    expect(
+      await screen.findByLabelText('1순위 지하철역 예시, 걸어서 4분'),
+    ).toHaveTextContent('1지하철역 4분');
+    expect(
+      screen.getByLabelText('3순위 공원 예시, 걸어서 13분'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('회사 강남역, 38분 →')).toBeInTheDocument();
+    expect(
+      screen.getByText(/숫자는 내 1~3순위 시설까지 도보 시간이에요/),
+    ).toBeInTheDocument();
+  });
+
   it('가격표를 누르면 C2 거래 상세를 열고, 같은 지번 거래를 최근 계약부터 보여 준다', async () => {
     await openResult();
     fireEvent.click(button('주변 거래 지도 보기'));

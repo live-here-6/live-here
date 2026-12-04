@@ -495,6 +495,12 @@
   flex: none;
 }
 
+/* D4 저장하고 나가기: 남은 폭을 채운다 */
+.dialog .primary {
+  flex: 1;
+  height: 48px;
+}
+
 .secondaryRow {
   display: flex;
   gap: 8px;

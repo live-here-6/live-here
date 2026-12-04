@@ -54,6 +54,9 @@ const item = (
   status,
   countWithin500m: 0,
   score: 0,
+  placeName: null,
+  lat: null,
+  lng: null,
 });
 
 describe('결과 제목과 근거 (시안 B3, B3A, B3R)', () => {

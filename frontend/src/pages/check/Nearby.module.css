@@ -121,6 +121,49 @@
     0 0 3px #fff;
 }
 
+/* 내 1~3순위 시설 중 가장 가까운 곳 */
+.place {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 2px;
+  border-radius: 11px;
+  background: rgb(255 255 255 / 92%);
+  color: var(--color-text-primary);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgb(31 41 51 / 20%);
+}
+
+.placeRank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 10px;
+}
+
+/* 회사까지 출퇴근 (지도 오른쪽 위) */
+.commute {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: var(--color-text-primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 /* 아래 정보 (C1) */
 .info {
   display: flex;

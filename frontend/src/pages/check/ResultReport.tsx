@@ -69,6 +69,7 @@ interface Props extends ResultData {
 export default function ResultReport(props: Props) {
   const { check, price, scores, weights, onBack, onExit } = props;
   const [sheet, setSheet] = useState<SheetKind | null>(null);
+  const [exiting, setExiting] = useState(false);
   const result = props.customWeights
     ? calculateScore(scores, weights)
     : props.serverResult;
@@ -78,7 +79,11 @@ export default function ResultReport(props: Props) {
     criteria: props.criteria,
     weights,
     customWeights: props.customWeights,
+    exiting,
+    onCancelExit: () => setExiting(false),
+    onExit,
   };
+  const askExit = () => setExiting(true);
 
   const sheets = (
     <ResultSheets
@@ -104,7 +109,7 @@ export default function ResultReport(props: Props) {
         : lastName;
     return (
       <div className={styles.screen}>
-        <ResultNav title="자료 부족" onBack={onBack} onExit={onExit} />
+        <ResultNav title="자료 부족" onBack={onBack} onExit={askExit} />
         <main className={styles.message}>
           <div className={styles.heading}>
             <h1 className={styles.title}>
@@ -163,7 +168,7 @@ export default function ResultReport(props: Props) {
 
   return (
     <div className={styles.screen}>
-      <ResultNav title="확인 결과" onBack={onBack} onExit={onExit} />
+      <ResultNav title="확인 결과" onBack={onBack} onExit={askExit} />
       <main className={styles.body}>
         <section className={styles.verdict} aria-label="판정">
           <h1 className={styles.place}>{placeTitle(check)}</h1>
