@@ -1,6 +1,7 @@
 package com.livehere.backend.domain.address.client;
 
 import java.util.List;
+import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -12,6 +13,9 @@ import org.springframework.web.client.RestClient;
 public class JusoClient {
 
     private static final int PAGE_SIZE = 10;
+    // 검색어 탓인 오류(한 글자, 특수문자, 너무 김 등)는 결과 없음으로 본다. 키·서버 오류(E0001, E0014, -999)만 예외
+    private static final Set<String> KEYWORD_ERRORS = Set.of(
+            "E0005", "E0006", "E0008", "E0009", "E0010", "E0011", "E0012", "E0013", "E0015");
 
     private final RestClient restClient;
     private final String apiKey;
@@ -36,6 +40,9 @@ public class JusoClient {
             throw new IllegalStateException("주소검색 응답 형식 오류");
         }
         Common common = response.results().common();
+        if (KEYWORD_ERRORS.contains(common.errorCode())) {
+            return List.of();
+        }
         if (!"0".equals(common.errorCode())) {
             throw new IllegalStateException("주소검색 오류: " + common.errorCode() + " " + common.errorMessage());
         }

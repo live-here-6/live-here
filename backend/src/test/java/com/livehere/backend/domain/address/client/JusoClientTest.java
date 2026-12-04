@@ -56,4 +56,13 @@ class JusoClientTest {
                 .hasMessageContaining("E0001")
                 .hasMessageNotContaining("test-key");
     }
+
+    @Test
+    void returnsEmptyOnKeywordError() {
+        server.expect(requestTo("https://business.juso.go.kr/addrlink/addrLinkApi.do")).andRespond(withSuccess("""
+                {"results": {"common": {"errorCode": "E0008", "errorMessage": "검색어는 두글자 이상 입력되어야 합니다."}, "juso": null}}
+                """, MediaType.APPLICATION_JSON));
+
+        assertThat(client.search("강")).isEmpty();
+    }
 }
