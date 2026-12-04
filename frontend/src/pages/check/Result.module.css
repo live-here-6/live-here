@@ -493,6 +493,7 @@
 
 .dialog .secondary {
   flex: none;
+  padding: 0 16px;
 }
 
 /* D4 저장하고 나가기: 남은 폭을 채운다 */
