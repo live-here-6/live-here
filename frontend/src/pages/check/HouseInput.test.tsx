@@ -1,5 +1,11 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
 import { locateHouse } from '../../api/address.ts';
@@ -121,6 +127,46 @@ describe('B1 집 확인하기', () => {
       screen.getByText('위치를 확인하지 못했어요. 잠시 후 다시 골라 주세요.'),
     ).toBeInTheDocument();
     expect(button('빈 칸 3개를 채워 주세요')).toBeDisabled();
+  });
+
+  it('좌표를 찾는 중에 입력을 지우면, 늦게 온 이전 좌표로 위치를 채우지 않는다', async () => {
+    let resolveLocate: (
+      value: Awaited<ReturnType<typeof locateHouse>>,
+    ) => void = () => {};
+    vi.mocked(locateHouse).mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveLocate = resolve;
+      }),
+    );
+    saveMockCriteria();
+    renderCheck();
+    await screen.findByRole('radio', { name: '오피스텔', checked: true });
+    const input = screen.getByPlaceholderText('주소나 건물명');
+    fireEvent.change(input, { target: { value: '봉천' } });
+    fireEvent.click(
+      await screen.findByRole('button', { name: /관악 푸르지오/ }),
+    );
+    fireEvent.change(input, { target: { value: '' } });
+
+    // 이전 선택의 응답이 늦게 도착한다
+    await act(async () =>
+      resolveLocate({
+        address: '서울특별시 관악구 봉천로 123 (봉천동)',
+        buildingName: '관악 푸르지오',
+        bdMgtSn: '1162010100117140000000001',
+        lat: 37.4836,
+        lng: 126.9472,
+        dongName: '봉천동',
+      }),
+    );
+    fireEvent.change(screen.getByLabelText('생각하는 보증금'), {
+      target: { value: '1000' },
+    });
+    fireEvent.change(screen.getByLabelText('생각하는 월세'), {
+      target: { value: '60' },
+    });
+    expect(button('빈 칸 1개를 채워 주세요')).toBeDisabled();
+    expect(input).toHaveValue('');
   });
 
   it('기준이 없으면 건물 종류도 빈 칸으로 센다', async () => {

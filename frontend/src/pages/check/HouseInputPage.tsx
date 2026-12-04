@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useId, useState, type CSSProperties } from 'react';
+import { useId, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
 import {
   houseName,
@@ -84,22 +84,26 @@ export default function HouseInputPage() {
   // 고른 주소를 좌표로 바꾸는 중이거나 실패했을 때의 안내
   const [locating, setLocating] = useState(false);
   const [locateError, setLocateError] = useState<string | null>(null);
+  // 가장 최근 선택의 번호. 입력이 바뀌거나 다시 고르면 늘려서, 늦게 온 이전 응답을 버린다
+  const latestLocate = useRef(0);
   const choose = async (house: HouseAddress) => {
+    const id = ++latestLocate.current;
     setQuery(houseName(house));
     setLocateError(null);
     setLocating(true);
     try {
       const location = await locateHouse(house);
+      if (id !== latestLocate.current) return;
       if (location) update({ location });
       else
         setLocateError(
           '이 주소의 위치를 찾지 못했어요. 다른 주소로 찾아 주세요.',
         );
     } catch {
+      if (id !== latestLocate.current) return;
       setLocateError('위치를 확인하지 못했어요. 잠시 후 다시 골라 주세요.');
-    } finally {
-      setLocating(false);
     }
+    setLocating(false);
   };
 
   const [touched, setTouched] = useState({
@@ -180,6 +184,8 @@ export default function HouseInputPage() {
                 placeholder="주소나 건물명"
                 onChange={(e) => {
                   setQuery(e.target.value);
+                  latestLocate.current += 1;
+                  setLocating(false);
                   setLocateError(null);
                   if (draft.location) update({ location: null });
                 }}
