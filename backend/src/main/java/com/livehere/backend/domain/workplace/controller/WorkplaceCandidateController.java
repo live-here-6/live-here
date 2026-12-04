@@ -3,6 +3,13 @@ package com.livehere.backend.domain.workplace.controller;
 import com.livehere.backend.domain.workplace.dto.WorkplaceCandidate;
 import com.livehere.backend.domain.workplace.service.WorkplaceCandidateService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import com.livehere.backend.global.exception.ErrorResponseDto;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +18,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+@SecurityRequirement(name = "bearerAuth")
+@ApiResponses({
+    @ApiResponse(responseCode = "200", description = "검색 결과. 검색어 오류 또는 결과 없음은 빈 배열", content = @Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = WorkplaceCandidate.class)))),
+    @ApiResponse(responseCode = "400", description = "INVALID_INPUT: 빈 검색어", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
+    @ApiResponse(responseCode = "401", description = "UNAUTHORIZED / TOKEN_EXPIRED", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
+    @ApiResponse(responseCode = "500", description = "INTERNAL_ERROR: 행안부 키·서버 오류", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
+})
 @RestController
 @RequestMapping("/api/workplace-candidates")
 @RequiredArgsConstructor

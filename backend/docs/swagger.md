@@ -33,3 +33,7 @@ Swagger UI의 Authorize에서 Access Token 값만 입력하면 해당 API 요청
 `LocalSwaggerTests`는 로컬 OpenAPI 문서, Bearer 스키마, Health 설명, UI 리다이렉트·페이지 및 Health 응답을 검증한다. `DeployedSwaggerTests`는 local이 아닌 프로필에서 문서와 UI가 404이고 Health는 정상 응답하는지 검증한다. 전체 빌드에는 기존 PostgreSQL 테스트가 있으므로 개인 데이터와 분리된 테스트 DB를 사용한다.
 
 기준: [코드 컨벤션](https://app.notion.com/p/ee2827ee3708838d949e81ecf1475305), [백엔드 기능 분배](https://app.notion.com/p/42a827ee3708817a88f3dd384bf7c9eb).
+
+## 프론트 연동 문서
+
+현재 구현된 경로, 요청값, 응답 필드, null·오류 처리와 예정 API 구분은 [프론트 API 연결 안내](frontend-api-guide.md)를 따른다. 인증·응답 명세는 생성된 /v3/api-docs를 테스트로 검증한다. 실제 응답 데이터는 이 문서나 OpenAPI에 저장하지 않는다.

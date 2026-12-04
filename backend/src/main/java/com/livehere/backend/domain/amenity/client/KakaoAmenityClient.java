@@ -22,7 +22,7 @@ public class KakaoAmenityClient {
                 .defaultHeader("Authorization", "KakaoAK " + restApiKey).build();
     }
 
-    // #87? ???? ?? ??? ???? ???? ??? ??? ?? 500?? ????.
+    // #87과 동일하게 한도 초과만 미평가, 나머지 오류는 공통 500으로 전달한다.
     public Optional<Nearby> find(double lat, double lng, AmenityType type) {
         try {
             return Optional.of(lookup(lat, lng, type));

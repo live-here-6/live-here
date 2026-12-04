@@ -2,10 +2,18 @@ package com.livehere.backend.domain.amenity.dto;
 
 import com.livehere.backend.global.common.enums.AmenityType;
 import java.util.List;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-public record AmenityResponse(Integer amenityScore, Integer satisfiedCount, Integer totalCount, List<Item> items) {
+@Schema(description = "429이면 네 필드 모두 null. 미선택은 점수 null, 개수 0, items 빈 배열. 정상 시설 없음은 0점")
+public record AmenityResponse(
+        @Schema(description = "선택 순위 비중을 반영한 생활 점수", nullable = true) Integer amenityScore,
+        @Schema(description = "도보 추정 10분 이내인 선택 시설 종류 수", nullable = true) Integer satisfiedCount,
+        @Schema(description = "선택한 시설 종류 수(0~3)", nullable = true) Integer totalCount,
+        @Schema(description = "선택 순위순 시설 결과", nullable = true) List<Item> items) {
     public record Item(int rank, AmenityType type, Integer nearestWalkMinutes,
-            Status status, int countWithin500m, int score) {
+            Status status,
+            @Schema(description = "500m 내 개수. 참고용이며 점수에 미반영") int countWithin500m,
+            @Schema(description = "시설 점수. 1.5km 내 시설이 없으면 0") int score) {
     }
 
     public enum Status {

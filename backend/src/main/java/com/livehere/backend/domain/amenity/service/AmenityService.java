@@ -30,7 +30,7 @@ public class AmenityService {
         for (AmenityType type : types) {
             var lookup = client.find(lat, lng, type);
             if (lookup.isEmpty()) {
-                // ?? ????? ????? ?? ?? ?? ??? ????? ????.
+                // 일부 시설만으로 재계산하지 않고 생활 항목 전체를 총평가에서 제외한다.
                 return new AmenityResponse(null, null, null, null);
             }
             KakaoAmenityClient.Nearby nearby = lookup.orElseThrow();
