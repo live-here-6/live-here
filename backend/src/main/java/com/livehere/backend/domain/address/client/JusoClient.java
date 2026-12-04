@@ -42,8 +42,12 @@ public class JusoClient {
         return response.results().juso() == null ? List.of() : response.results().juso();
     }
 
-    /** 응답 필드 중 쓰는 것만. bdNm은 건물명이 없으면 빈 문자열 */
-    public record Juso(String roadAddr, String jibunAddr, String bdNm, String bdMgtSn) {
+    /**
+     * 응답 필드 중 쓰는 것만. bdNm은 건물명이 없으면 빈 문자열.
+     * 지번: sggNm 시군구, emdNm 법정동, mtYn 산 여부("0"/"1"), lnbrMnnm 본번, lnbrSlno 부번(없으면 "0")
+     */
+    public record Juso(String roadAddr, String jibunAddr, String bdNm, String bdMgtSn,
+            String sggNm, String emdNm, String mtYn, String lnbrMnnm, String lnbrSlno) {
     }
 
     record Response(Results results) {

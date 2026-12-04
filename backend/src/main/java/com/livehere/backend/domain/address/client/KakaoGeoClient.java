@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
-/** 카카오 로컬 좌표 → 주소 변환. 결과는 행안부 검색어로만 쓰고 저장하지 않는다 (카카오 정책) */
+/** 카카오 로컬 좌표 → 주소 변환. 결과는 행안부 검색어와 필지 비교에만 쓰고 저장하지 않는다 (카카오 정책) */
 @Component
 public class KakaoGeoClient {
 
@@ -19,21 +19,43 @@ public class KakaoGeoClient {
                 .defaultHeader("Authorization", "KakaoAK " + restApiKey).build();
     }
 
-    /** 좌표의 지번 주소와 도로명 주소. 도로명은 없을 수 있다. 바다처럼 주소가 없으면 empty */
+    /**
+     * 좌표가 놓인 필지와 그 주소. 정상 응답의 documents가 비었을 때(강, 바다 등)만 empty.
+     * 본문이나 필드가 빠진 비정상 응답은 "주소 없음"으로 숨기지 않고 예외로 올린다
+     */
     public Optional<Addresses> coordToAddress(double lat, double lng) {
         Response response = restClient.get()
                 .uri(uri -> uri.path("/v2/local/geo/coord2address.json")
                         .queryParam("x", lng).queryParam("y", lat).build())
                 .retrieve().body(Response.class);
-        if (response == null || response.documents() == null || response.documents().isEmpty()) {
+        if (response == null || response.documents() == null) {
+            throw new IllegalStateException("카카오 좌표 변환 응답 형식 오류");
+        }
+        if (response.documents().isEmpty()) {
             return Optional.empty();
         }
         Document doc = response.documents().getFirst();
-        return Optional.of(new Addresses(doc.address() == null ? null : doc.address().addressName(),
-                doc.roadAddress() == null ? null : doc.roadAddress().addressName()));
+        Address jibun = doc.address();
+        if (jibun == null || jibun.addressName() == null || jibun.mainAddressNo() == null) {
+            throw new IllegalStateException("카카오 좌표 변환 응답에 지번 주소 없음");
+        }
+        Parcel parcel = new Parcel(jibun.region2depthName(), jibun.region3depthName(),
+                "Y".equals(jibun.mountainYn()), toInt(jibun.mainAddressNo()), toInt(jibun.subAddressNo()));
+        return Optional.of(new Addresses(jibun.addressName(),
+                doc.roadAddress() == null ? null : doc.roadAddress().addressName(), parcel));
     }
 
-    public record Addresses(String jibunAddress, String roadAddress) {
+    // 부번이 없으면 카카오는 빈 문자열을 준다
+    private static int toInt(String value) {
+        return value == null || value.isBlank() ? 0 : Integer.parseInt(value);
+    }
+
+    /** 도로명 주소는 없을 수 있다 */
+    public record Addresses(String jibunAddress, String roadAddress, Parcel parcel) {
+    }
+
+    /** 필지: 시군구, 법정동, 산 여부, 본번, 부번 */
+    public record Parcel(String sggName, String dongName, boolean mountain, int mainNo, int subNo) {
     }
 
     record Response(List<Document> documents) {
@@ -42,6 +64,11 @@ public class KakaoGeoClient {
     record Document(Address address, @JsonProperty("road_address") Address roadAddress) {
     }
 
-    record Address(@JsonProperty("address_name") String addressName) {
+    record Address(@JsonProperty("address_name") String addressName,
+            @JsonProperty("region_2depth_name") String region2depthName,
+            @JsonProperty("region_3depth_name") String region3depthName,
+            @JsonProperty("mountain_yn") String mountainYn,
+            @JsonProperty("main_address_no") String mainAddressNo,
+            @JsonProperty("sub_address_no") String subAddressNo) {
     }
 }

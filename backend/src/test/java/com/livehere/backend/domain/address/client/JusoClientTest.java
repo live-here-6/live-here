@@ -36,12 +36,13 @@ class JusoClientTest {
                         {"results": {"common": {"errorCode": "0", "errorMessage": "정상", "totalCount": "1"},
                           "juso": [{"roadAddr": "서울특별시 관악구 장군봉3길 33 (봉천동)",
                             "jibunAddr": "서울특별시 관악구 봉천동 1522-22", "bdNm": "",
-                            "bdMgtSn": "1162010100115220022028589", "zipNo": "08784"}]}}
+                            "bdMgtSn": "1162010100115220022028589", "zipNo": "08784",
+                            "sggNm": "관악구", "emdNm": "봉천동", "mtYn": "0", "lnbrMnnm": "1522", "lnbrSlno": "22"}]}}
                         """, MediaType.APPLICATION_JSON));
 
         assertThat(client.search("서울 관악구 봉천동 1522-22")).containsExactly(new JusoClient.Juso(
                 "서울특별시 관악구 장군봉3길 33 (봉천동)", "서울특별시 관악구 봉천동 1522-22", "",
-                "1162010100115220022028589"));
+                "1162010100115220022028589", "관악구", "봉천동", "0", "1522", "22"));
     }
 
     @Test

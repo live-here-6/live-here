@@ -41,10 +41,11 @@ class AddressCandidateControllerTest {
     @Test
     void returnsCandidatesWithoutCoordinates() throws Exception {
         when(kakaoGeoClient.coordToAddress(37.4812, 126.9416))
-                .thenReturn(Optional.of(new KakaoGeoClient.Addresses("서울 관악구 봉천동 1522-22", null)));
+                .thenReturn(Optional.of(new KakaoGeoClient.Addresses("서울 관악구 봉천동 1522-22", null,
+                        new KakaoGeoClient.Parcel("관악구", "봉천동", false, 1522, 22))));
         when(jusoClient.search("서울 관악구 봉천동 1522-22")).thenReturn(List.of(new JusoClient.Juso(
                 "서울특별시 관악구 장군봉3길 33 (봉천동)", "서울특별시 관악구 봉천동 1522-22", "",
-                "1162010100115220022028589")));
+                "1162010100115220022028589", "관악구", "봉천동", "0", "1522", "22")));
 
         mockMvc.perform(get("/api/address-candidates?lat=37.4812&lng=126.9416").header("Authorization", token()))
                 .andExpect(status().isOk())
