@@ -55,3 +55,22 @@ export function isValidWeights(
     (hasAmenities || weights.amenity === 0)
   );
 }
+
+const PRESETS = ['BALANCED', 'VALUE', 'COMMUTE', 'LIFE'] as const;
+
+// 결과에 적용한 프리셋. 중요도를 안 바꿨으면 나의 기준 프리셋,
+// 바꿨으면 같은 값의 프리셋, 없으면 직접 조정 (API 명세: 직접 조절하면 CUSTOM)
+export function appliedPreset(
+  weights: Weights,
+  customWeights: boolean,
+  criteria: { preset: Preset; amenities: unknown[] },
+): Preset {
+  if (!customWeights) return criteria.preset;
+  const hasAmenities = criteria.amenities.length > 0;
+  return (
+    PRESETS.find((preset) => {
+      const target = presetWeights(preset, hasAmenities);
+      return SCORE_ITEMS.every((item) => target[item] === weights[item]);
+    }) ?? 'CUSTOM'
+  );
+}

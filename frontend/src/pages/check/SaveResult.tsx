@@ -1,0 +1,234 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useState, type ReactNode } from 'react';
+import {
+  candidateAddress,
+  getAddressCandidates,
+  type HouseAddress,
+} from '../../api/address.ts';
+import { ApiError } from '../../api/client.ts';
+import type { Criteria } from '../../api/criteria.ts';
+import { saveEvaluation } from '../../api/evaluation.ts';
+import { CircleCheckIcon } from '../../components/icons.tsx';
+import type { Weights } from '../../constants/score.ts';
+import { appliedPreset } from '../../utils/weights.ts';
+import { useCheck, type CheckRequest } from './checkState.ts';
+import houseStyles from './House.module.css';
+import styles from './Result.module.css';
+import { BottomSheet } from './ResultSheets.tsx';
+
+// S1 저장 완료 안내. 이미 저장한 집도 같은 자리에 알린다
+const SAVED_TOAST = {
+  saved: '저장했어요.\n저장한 집에서 다시 볼 수 있어요.',
+  duplicate: '이미 저장한 집이에요.\n저장한 집에서 다시 볼 수 있어요.',
+} as const;
+const TOAST_MS = 3000;
+
+type SaveError = 'duplicate' | 'full' | 'failed';
+
+function saveError(error: unknown): SaveError {
+  if (error instanceof ApiError && error.status === 409) {
+    if (error.code === 'EVALUATION_ALREADY_EXISTS') return 'duplicate';
+    if (error.code === 'EVALUATION_LIMIT_EXCEEDED') return 'full';
+  }
+  return 'failed';
+}
+
+interface Props {
+  check: CheckRequest;
+  criteria: Criteria;
+  weights: Weights;
+  customWeights: boolean;
+  // 결과 저장 옆에 놓을 버튼
+  children: ReactNode;
+}
+
+// "결과 저장" (FR-HI-01). 주소로 고른 집은 바로 저장하고,
+// 지도 핀으로 고른 집은 행안부 주소 후보를 골라야 저장한다 (핀 좌표는 저장하지 않는다)
+export default function SaveResult({
+  check,
+  criteria,
+  weights,
+  customWeights,
+  children,
+}: Props) {
+  const { draft } = useCheck();
+  const location = draft.location;
+  const [picking, setPicking] = useState(false);
+  const [toast, setToast] = useState<keyof typeof SAVED_TOAST | null>(null);
+  const [fullOpen, setFullOpen] = useState(false);
+  const showToast = (kind: keyof typeof SAVED_TOAST) => {
+    setToast(kind);
+    setTimeout(() => setToast(null), TOAST_MS);
+  };
+  const save = useMutation({
+    mutationFn: (house: HouseAddress) =>
+      saveEvaluation({
+        address: house.address,
+        buildingName: house.buildingName,
+        bdMgtSn: house.bdMgtSn,
+        buildingType: check.buildingType,
+        deposit: check.deposit,
+        monthlyRent: check.monthlyRent,
+        exclusiveArea: check.exclusiveArea,
+        areaBand: check.areaBand,
+        appliedWeights: weights,
+        appliedPreset: appliedPreset(weights, customWeights, criteria),
+      }),
+    onSuccess: () => showToast('saved'),
+    onError: (error) => {
+      const kind = saveError(error);
+      if (kind === 'duplicate') showToast('duplicate');
+      if (kind === 'full') setFullOpen(true);
+    },
+    onSettled: () => setPicking(false),
+  });
+
+  const error = save.isError ? saveError(save.error) : null;
+  // 저장했거나 이미 있으면 다시 누를 필요가 없다
+  const done = save.isSuccess || error === 'duplicate';
+
+  const onSave = () => {
+    if (!location) return;
+    const { address, buildingName, bdMgtSn } = location;
+    if (bdMgtSn === null) setPicking(true);
+    else save.mutate({ address, buildingName, bdMgtSn });
+  };
+
+  return (
+    <>
+      {toast && (
+        <div className={styles.toast} role="status">
+          <CircleCheckIcon width={16} height={16} />
+          <p>{SAVED_TOAST[toast]}</p>
+        </div>
+      )}
+      {error === 'failed' && (
+        <p className={styles.saveError} role="alert">
+          저장하지 못했어요. 잠시 후 다시 시도해 주세요.
+        </p>
+      )}
+      <div className={styles.secondaryRow}>
+        <button
+          type="button"
+          className={styles.secondary}
+          disabled={!location || done || save.isPending}
+          onClick={onSave}
+        >
+          {done ? '저장됨 ✓' : save.isPending ? '저장하는 중…' : '결과 저장'}
+        </button>
+        {children}
+      </div>
+      {/* S2 저장 공간 꽉 참. "기록 정리하기"(S2S)는 저장한 집 목록이 생기면 잇는다 */}
+      {fullOpen && (
+        <div className={styles.sheetLayer}>
+          <div className={styles.dim} aria-hidden="true" />
+          <div
+            className={styles.dialog}
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="save-full-title"
+          >
+            <h2 id="save-full-title" className={styles.sheetTitle}>
+              저장 공간이 다 찼어요
+            </h2>
+            <p className={styles.lead}>
+              기록은 100개까지 저장할 수 있어요.{'\n'}오래된 기록을 지우면 다시
+              저장할 수 있어요.{'\n'}보던 결과는 그대로 남아요.
+            </p>
+            <button
+              type="button"
+              className={styles.secondary}
+              onClick={() => setFullOpen(false)}
+            >
+              닫기
+            </button>
+          </div>
+        </div>
+      )}
+      {picking && location && (
+        <AddressPicker
+          lat={location.lat}
+          lng={location.lng}
+          saving={save.isPending}
+          onPick={(house) => save.mutate(house)}
+          onClose={() => setPicking(false)}
+        />
+      )}
+    </>
+  );
+}
+
+// 핀 근처 행안부 주소 중 이 집의 주소를 고른다
+function AddressPicker({
+  lat,
+  lng,
+  saving,
+  onPick,
+  onClose,
+}: {
+  lat: number;
+  lng: number;
+  saving: boolean;
+  onPick: (house: HouseAddress) => void;
+  onClose: () => void;
+}) {
+  const candidates = useQuery({
+    queryKey: ['address-candidates', lat, lng],
+    queryFn: () => getAddressCandidates(lat, lng),
+  });
+
+  return (
+    <BottomSheet title="저장할 주소 고르기" onClose={onClose}>
+      <p className={styles.lead}>
+        지도에서 찍은 위치 근처의 주소예요.{'\n'}이 집의 주소를 골라 주세요.
+        찍은 위치는 저장하지 않아요.
+      </p>
+      {candidates.isPending && (
+        <p className={styles.hint}>주소를 찾고 있어요</p>
+      )}
+      {candidates.isError && (
+        <p className={styles.saveError} role="alert">
+          주소를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.
+        </p>
+      )}
+      {candidates.data?.length === 0 && (
+        <p className={styles.lead} role="status">
+          근처에서 저장할 수 있는 주소를 찾지 못했어요.{'\n'}주소로 검색해서
+          다시 확인하면 저장할 수 있어요.
+        </p>
+      )}
+      {!!candidates.data?.length && (
+        <ul className={houseStyles.suggestions} aria-label="주소 후보">
+          {candidates.data.map((candidate) => {
+            const address = candidateAddress(candidate);
+            return (
+              <li key={candidate.bdMgtSn}>
+                <button
+                  type="button"
+                  className={houseStyles.suggestion}
+                  disabled={saving}
+                  onClick={() =>
+                    onPick({
+                      address,
+                      buildingName: candidate.buildingName,
+                      bdMgtSn: candidate.bdMgtSn,
+                    })
+                  }
+                >
+                  <span className={houseStyles.suggestionName}>
+                    {candidate.buildingName ?? address}
+                  </span>
+                  {candidate.buildingName && (
+                    <span className={houseStyles.suggestionDetail}>
+                      {address}
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </BottomSheet>
+  );
+}

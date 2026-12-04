@@ -99,7 +99,7 @@ export default function ResultSheets({
 }
 
 // 바텀시트 틀: 어두운 배경을 누르거나 Esc를 누르면 닫힌다
-function BottomSheet({
+export function BottomSheet({
   title,
   head,
   handle = true,

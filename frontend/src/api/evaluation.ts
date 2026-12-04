@@ -2,7 +2,9 @@ import {
   AMENITY_RANK_WEIGHTS,
   type AmenityType,
 } from '../constants/amenity.ts';
-import { SCORE_CURVE, type Weights } from '../constants/score.ts';
+import type { AreaBand } from '../constants/area.ts';
+import type { BuildingType } from '../constants/building.ts';
+import { SCORE_CURVE, type Preset, type Weights } from '../constants/score.ts';
 import type { Verdict } from '../constants/verdict.ts';
 import type { CheckRequest } from '../pages/check/checkState.ts';
 import { convertedRent } from '../utils/house.ts';
@@ -12,7 +14,7 @@ import {
   divideRoundHalfUp,
 } from '../utils/score.ts';
 import { getCriteria } from './criteria.ts';
-import { request } from './client.ts';
+import { ApiError, request } from './client.ts';
 import { mockDelay, USE_MOCK } from './mock.ts';
 
 // 집 총평가 POST /api/evaluations (#90). 기준점 좌표 한 점과 집 조건을 보내면 서버가 나의 기준으로
@@ -132,6 +134,30 @@ export function evaluateHouse(check: CheckRequest): Promise<TotalEvaluation> {
         : { areaBand: check.areaBand }),
     },
   });
+}
+
+// 결과 저장 POST /api/me/evaluations (#105). 행안부 주소와 집 조건, 결과에 적용한 중요도만 보낸다.
+// 회사와 시설은 서버가 나의 기준에서 복사한다. 좌표, 점수, 판정은 보내지도 저장하지도 않는다 (카카오 정책)
+export interface SaveEvaluationRequest {
+  address: string;
+  buildingName: string | null;
+  bdMgtSn: string;
+  buildingType: BuildingType;
+  deposit: number;
+  monthlyRent: number;
+  // 둘 중 하나만 보낸다
+  exclusiveArea: number | null;
+  areaBand: AreaBand | null;
+  // 빠진 항목을 다시 나누기 전의 원래 중요도
+  appliedWeights: Weights;
+  appliedPreset: Preset;
+}
+
+// 409 EVALUATION_ALREADY_EXISTS: 같은 집과 같은 기준으로 이미 저장함
+// 409 EVALUATION_LIMIT_EXCEEDED: 저장한 집이 100개
+export function saveEvaluation(body: SaveEvaluationRequest): Promise<unknown> {
+  if (USE_MOCK) return mockSave(body);
+  return request<unknown>('/api/me/evaluations', { method: 'POST', body });
 }
 
 // ---- mock: 백엔드 없이 화면을 확인한다 (코드 컨벤션 9번) ----
@@ -259,4 +285,24 @@ function mockAmenities(types: AmenityType[]): Amenities {
     totalCount: items.length,
     items,
   };
+}
+
+// 같은 요청을 다시 저장하면 409, 100개가 넘으면 409 (서버 규칙 흉내)
+const MOCK_SAVED = new Set<string>();
+const MOCK_SAVE_LIMIT = 100;
+
+function mockSave(body: SaveEvaluationRequest): Promise<unknown> {
+  const key = JSON.stringify(body);
+  if (MOCK_SAVED.has(key)) {
+    return Promise.reject(
+      new ApiError(409, 'EVALUATION_ALREADY_EXISTS', '이미 저장한 집입니다.'),
+    );
+  }
+  if (MOCK_SAVED.size >= MOCK_SAVE_LIMIT) {
+    return Promise.reject(
+      new ApiError(409, 'EVALUATION_LIMIT_EXCEEDED', '저장 개수를 넘었습니다.'),
+    );
+  }
+  MOCK_SAVED.add(key);
+  return mockDelay({}, 400);
 }
