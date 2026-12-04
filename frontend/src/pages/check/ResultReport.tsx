@@ -35,6 +35,7 @@ import { CHECK_PATH, useCheck, type CheckRequest } from './checkState.ts';
 import ResultNav from './ResultNav.tsx';
 import styles from './Result.module.css';
 import ResultSheets, { type SheetKind } from './ResultSheets.tsx';
+import SaveResult from './SaveResult.tsx';
 
 // 판정에 필요한 최소 거래 수 (API 명세: 500m → 1km, 5건 이상이어야 보통 가격)
 const MIN_DEALS = 5;
@@ -72,6 +73,12 @@ export default function ResultReport(props: Props) {
     ? calculateScore(scores, weights)
     : props.serverResult;
   const used = usedWeights(scores, weights);
+  const saveProps = {
+    check,
+    criteria: props.criteria,
+    weights,
+    customWeights: props.customWeights,
+  };
 
   const sheets = (
     <ResultSheets
@@ -140,14 +147,11 @@ export default function ResultReport(props: Props) {
           )}
         </main>
         <footer className={styles.footer}>
-          <div className={styles.secondaryRow}>
-            <button type="button" className={styles.secondary} disabled>
-              결과 저장
-            </button>
+          <SaveResult {...saveProps}>
             <button type="button" className={styles.secondary} onClick={onBack}>
               위치, 조건 수정
             </button>
-          </div>
+          </SaveResult>
           <button type="button" className={styles.primary} disabled>
             주변 동네 살펴보기
           </button>
@@ -225,12 +229,9 @@ export default function ResultReport(props: Props) {
         </p>
       </main>
 
-      {/* 저장(S1), 더 나은 동네(C3)는 API가 준비되면 연결한다 */}
+      {/* 더 나은 동네(C3)는 API가 준비되면 연결한다 */}
       <footer className={styles.footer}>
-        <div className={styles.secondaryRow}>
-          <button type="button" className={styles.secondary} disabled>
-            결과 저장
-          </button>
+        <SaveResult {...saveProps}>
           <button
             type="button"
             className={styles.secondary}
@@ -238,7 +239,7 @@ export default function ResultReport(props: Props) {
           >
             주변 거래 지도 보기
           </button>
-        </div>
+        </SaveResult>
         <button type="button" className={styles.primary} disabled>
           더 나은 동네 보기
         </button>
@@ -262,7 +263,7 @@ function weightsLine(
   return text;
 }
 
-function VerdictWord({ verdict }: { verdict: Verdict }) {
+export function VerdictWord({ verdict }: { verdict: Verdict }) {
   return (
     <span className={styles.verdictWord} data-verdict={verdict}>
       <span className={styles.verdictDot} aria-hidden="true" />
@@ -323,7 +324,7 @@ interface CardProps {
   onInfo?: () => void;
 }
 
-function Card({ tag, title, lines, score, onInfo }: CardProps) {
+export function Card({ tag, title, lines, score, onInfo }: CardProps) {
   return (
     <article className={styles.card} aria-label={tag}>
       <div className={styles.cardTag}>

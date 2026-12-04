@@ -218,10 +218,12 @@ describe('C1 주변 가격', () => {
     await openResult('역삼', /역삼 오피스텔/);
     fireEvent.click(button('주변 거래 지도 보기'));
 
+    // 숨겨 둔 결과 화면에도 같은 안내가 있어 주변 가격 영역 안에서 찾는다
+    const info = await screen.findByRole('region', { name: /^비슷한 거래/ });
     expect(
-      await screen.findByText('비교 범위를 1km로 넓혔어요'),
+      within(info).getByText('비교 범위를 1km로 넓혔어요'),
     ).toBeInTheDocument();
-    expect(screen.getByText(/^반경 1km,/)).toBeInTheDocument();
+    expect(within(info).getByText(/^반경 1km,/)).toBeInTheDocument();
   });
 
   it('지도를 불러오지 못하면 다시 시도할 수 있다', async () => {

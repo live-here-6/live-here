@@ -1,9 +1,10 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
+import * as address from '../../api/address.ts';
 import * as evaluation from '../../api/evaluation.ts';
 import * as kakaoMap from '../../api/kakaoMap.ts';
 import { loadKakaoMaps, type KakaoMaps } from '../../api/kakaoMap.ts';
@@ -18,7 +19,20 @@ const loadMaps = vi.mocked(loadKakaoMaps);
 // 평가 요청에 무엇이 가는지 본다
 vi.mock('../../api/evaluation.ts', async (importActual) => {
   const actual = await importActual<typeof evaluation>();
-  return { ...actual, evaluateHouse: vi.fn(actual.evaluateHouse) };
+  return {
+    ...actual,
+    evaluateHouse: vi.fn(actual.evaluateHouse),
+    saveEvaluation: vi.fn(async () => ({})),
+  };
+});
+
+// 핀 근처 주소 후보 (빈 목록도 흉내 낸다)
+vi.mock('../../api/address.ts', async (importActual) => {
+  const actual = await importActual<typeof address>();
+  return {
+    ...actual,
+    getAddressCandidates: vi.fn(actual.getAddressCandidates),
+  };
 });
 
 // 가짜 지도의 이벤트. 테스트에서 지도가 움직이는 중(center_changed)과 멈춤(idle)을 따로 일으킨다
@@ -143,12 +157,35 @@ async function openPin() {
 beforeEach(() => {
   setAccessToken('test-token');
   loadMaps.mockReset();
+  vi.mocked(evaluation.saveEvaluation).mockClear();
 });
 
 afterEach(() => {
   resetSessionForTest();
   sessionStorage.clear();
 });
+
+// 핀으로 위치를 정하고 결과까지 본다
+async function pinAndCheck() {
+  await openPin();
+  const confirm = await screen.findByRole('button', {
+    name: '이 위치로 정하기',
+  });
+  await vi.waitFor(() => expect(confirm).toBeEnabled());
+  fireEvent.click(confirm);
+  fireEvent.change(screen.getByLabelText('생각하는 보증금'), {
+    target: { value: '1000' },
+  });
+  fireEvent.change(screen.getByLabelText('생각하는 월세'), {
+    target: { value: '61' },
+  });
+  fireEvent.click(button('내 기준으로 확인하기'));
+  await screen.findByText(
+    '찍은 위치 기준 (봉천동 일대)',
+    {},
+    { timeout: 3000 },
+  );
+}
 
 describe('B1P 위치 찍기', () => {
   it('B1에 적은 검색어로 지도를 옮기고, 동이면 핀이 필요하다고 알려 준다', async () => {
@@ -198,6 +235,41 @@ describe('B1P 위치 찍기', () => {
     expect(evaluation.evaluateHouse).toHaveBeenCalledWith(
       expect.objectContaining({ locationSource: 'PIN', bdMgtSn: null }),
     );
+  });
+
+  it('핀으로 평가한 집은 근처 행안부 주소를 골라야 저장된다', async () => {
+    loadMaps.mockResolvedValue(fakeMaps());
+    await pinAndCheck();
+
+    fireEvent.click(button('결과 저장'));
+    const sheet = await screen.findByRole('dialog', {
+      name: '저장할 주소 고르기',
+    });
+    fireEvent.click(
+      await within(sheet).findByRole('button', { name: /관악 푸르지오/ }),
+    );
+    expect(await screen.findByRole('status')).toHaveTextContent('저장했어요.');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    // 고른 행안부 주소만 보낸다. 핀 좌표와 카카오 지번은 보내지 않는다
+    const body = vi.mocked(evaluation.saveEvaluation).mock.calls.at(-1)![0];
+    expect(body).toMatchObject({
+      address: '서울특별시 관악구 봉천로 123 (봉천동)',
+      buildingName: '관악 푸르지오',
+      bdMgtSn: '1162010100117140000000001',
+    });
+    expect(body).not.toHaveProperty('lat');
+  });
+
+  it('핀 근처에 저장할 주소가 없으면 알려 준다', async () => {
+    loadMaps.mockResolvedValue(fakeMaps());
+    vi.mocked(address.getAddressCandidates).mockResolvedValueOnce([]);
+    await pinAndCheck();
+
+    fireEvent.click(button('결과 저장'));
+    expect(
+      await screen.findByText(/근처에서 저장할 수 있는 주소를 찾지 못했어요/),
+    ).toBeInTheDocument();
+    expect(evaluation.saveEvaluation).not.toHaveBeenCalled();
   });
 
   it('지도가 움직이는 동안에는 위치를 정할 수 없고, 멈추면 다시 찾는다', async () => {

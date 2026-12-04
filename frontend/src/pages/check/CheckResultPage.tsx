@@ -91,43 +91,47 @@ export default function CheckResultPage() {
   };
   const { totalScore, displayScore, verdict } = evaluation.data;
 
-  if (searchParams.get(VIEW_PARAM) === NEARBY_VIEW) {
-    return (
-      <NearbyPrices
-        check={check}
-        price={price}
-        onBack={() => {
-          // 주변 가격 주소로 바로 들어왔으면 결과 화면으로 바꾼다
-          if (routerLocation.key !== 'default') navigate(-1);
-          else setSearchParams({}, { replace: true });
-        }}
-      />
-    );
-  }
+  const nearby = searchParams.get(VIEW_PARAM) === NEARBY_VIEW;
 
+  // 주변 가격을 여는 동안 결과 화면은 숨기기만 한다. 저장 상태와 스크롤 위치가 그대로 남는다
   return (
-    <ResultReport
-      check={check}
-      criteria={criteria.data}
-      price={price}
-      commute={commute}
-      amenities={amenities}
-      // 시설을 골랐는데 찾지 못함 (카카오 조회 제한)
-      amenityFailed={hasAmenities && !amenities}
-      scores={scores}
-      // 중요도를 바꾸기 전에는 서버가 계산한 총점과 판정을 쓴다
-      serverResult={
-        totalScore !== null && displayScore !== null && verdict !== null
-          ? { totalScore, displayScore, verdict }
-          : null
-      }
-      customWeights={weights !== null}
-      weights={weights ?? evaluation.data.weights}
-      onChangeWeights={setWeights}
-      onBack={backToInput}
-      onExit={() => navigate(HOME_PATH)}
-      onOpenNearby={() => setSearchParams({ [VIEW_PARAM]: NEARBY_VIEW })}
-    />
+    <>
+      <div hidden={nearby}>
+        <ResultReport
+          check={check}
+          criteria={criteria.data}
+          price={price}
+          commute={commute}
+          amenities={amenities}
+          // 시설을 골랐는데 찾지 못함 (카카오 조회 제한)
+          amenityFailed={hasAmenities && !amenities}
+          scores={scores}
+          // 중요도를 바꾸기 전에는 서버가 계산한 총점과 판정을 쓴다
+          serverResult={
+            totalScore !== null && displayScore !== null && verdict !== null
+              ? { totalScore, displayScore, verdict }
+              : null
+          }
+          customWeights={weights !== null}
+          weights={weights ?? evaluation.data.weights}
+          onChangeWeights={setWeights}
+          onBack={backToInput}
+          onExit={() => navigate(HOME_PATH)}
+          onOpenNearby={() => setSearchParams({ [VIEW_PARAM]: NEARBY_VIEW })}
+        />
+      </div>
+      {nearby && (
+        <NearbyPrices
+          check={check}
+          price={price}
+          onBack={() => {
+            // 주변 가격 주소로 바로 들어왔으면 결과 화면으로 바꾼다
+            if (routerLocation.key !== 'default') navigate(-1);
+            else setSearchParams({}, { replace: true });
+          }}
+        />
+      )}
+    </>
   );
 }
 

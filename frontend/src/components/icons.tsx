@@ -93,6 +93,15 @@ export function CircleAlertIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function CircleCheckIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="m9 12 2 2 4-4" />
+    </Icon>
+  );
+}
+
 export function HourglassIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon {...props}>

@@ -433,6 +433,68 @@
   background: var(--color-bg);
 }
 
+/* S1 저장 완료: 버튼 묶음 바로 위에 잠깐 뜬다 (시작 화면 안내와 같은 모양) */
+.toast {
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--color-text-primary);
+  color: var(--color-primary);
+}
+
+.toast svg {
+  flex-shrink: 0;
+}
+
+.toast p {
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #fff;
+  white-space: pre-line;
+}
+
+.toastLink {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.saveError {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-negative);
+}
+
+/* S2 저장 공간 꽉 참: 가운데 확인 창 */
+.dialog {
+  position: absolute;
+  top: 50%;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 20px 20px;
+  border-radius: 16px;
+  background: var(--color-bg);
+  transform: translateY(-50%);
+}
+
+.dialog .secondary {
+  flex: none;
+}
+
 .secondaryRow {
   display: flex;
   gap: 8px;

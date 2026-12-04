@@ -1,0 +1,273 @@
+import { QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import App from '../../App.tsx';
+import { ApiError } from '../../api/client.ts';
+import * as evaluation from '../../api/evaluation.ts';
+import { createQueryClient } from '../../api/queryClient.ts';
+import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
+
+// 재평가 실패를 흉내 낸다. 나머지는 mock API를 그대로 쓴다
+const fail = { reevaluate: null as ApiError | null };
+vi.mock('../../api/evaluation.ts', async (importActual) => {
+  const actual = await importActual<typeof evaluation>();
+  return {
+    ...actual,
+    reevaluateSaved: (id: string) =>
+      fail.reevaluate
+        ? Promise.reject(fail.reevaluate)
+        : actual.reevaluateSaved(id),
+  };
+});
+
+const BONGCHEON = {
+  address: '서울특별시 관악구 봉천로 123 (봉천동)',
+  buildingName: '관악 푸르지오',
+  bdMgtSn: '1162010100117140000000001',
+  buildingType: 'VILLA',
+  deposit: 1000,
+  monthlyRent: 61,
+  exclusiveArea: 24,
+  areaBand: null,
+  appliedWeights: { price: 40, commute: 35, amenity: 25 },
+  appliedPreset: 'BALANCED',
+} satisfies evaluation.SaveEvaluationRequest;
+
+function saveMockCriteria() {
+  sessionStorage.setItem(
+    'livehere:mock-criteria',
+    JSON.stringify({
+      workplace: {
+        address: '서울특별시 강남구 강남대로 지하 396',
+        buildingName: '강남역',
+        bdMgtSn: '1168010100100000001000001',
+      },
+      buildingType: 'VILLA',
+      amenities: ['SUBWAY', 'MART', 'PARK'],
+      preset: 'BALANCED',
+      weights: BONGCHEON.appliedWeights,
+    }),
+  );
+}
+
+// 보증금만 바꿔 서로 다른 집으로 저장한다
+async function seed(count: number) {
+  await Promise.all(
+    Array.from({ length: count }, (_, index) =>
+      evaluation.saveEvaluation({ ...BONGCHEON, deposit: 1000 + index }),
+    ),
+  );
+}
+
+function renderAt(path: string) {
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+const button = (name: string | RegExp) => screen.getByRole('button', { name });
+
+beforeEach(() => {
+  setAccessToken('test-token');
+  saveMockCriteria();
+  fail.reevaluate = null;
+});
+
+afterEach(async () => {
+  for (;;) {
+    const { items } = await evaluation.getSavedEvaluations(0);
+    if (items.length === 0) break;
+    await evaluation.deleteSavedEvaluations(items.map((item) => item.id));
+  }
+  resetSessionForTest();
+  sessionStorage.clear();
+});
+
+describe('H2 저장한 집', () => {
+  it('저장한 집이 없으면 집 확인하기로 안내한다 (H2E)', async () => {
+    renderAt('/saved');
+    expect(
+      await screen.findByRole('heading', { name: '아직 저장한 집이 없어요' }),
+    ).toBeInTheDocument();
+    expect(button('집 확인하기')).toBeInTheDocument();
+  });
+
+  it('점수 없이 조건만 보여 주고, 10개씩 더 본다', async () => {
+    await seed(12);
+    renderAt('/saved');
+    expect(await screen.findByText('12 / 100')).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('link', { name: /봉천동 빌라 24㎡/ }),
+    ).toHaveLength(10);
+    expect(
+      screen.getByText('보증금 1,011 / 월세 61 / 오늘'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/\d+점/)).not.toBeInTheDocument();
+
+    fireEvent.click(button('10개 더 보기'));
+    expect(
+      await screen.findByText('보증금 1,000 / 월세 61 / 오늘'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '10개 더 보기' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('편집에서 고른 기록만 지운다 (H2S)', async () => {
+    await seed(3);
+    renderAt('/saved');
+    fireEvent.click(await screen.findByRole('button', { name: '편집' }));
+    expect(button('0개 지우기')).toBeDisabled();
+
+    const boxes = screen.getAllByRole('checkbox');
+    fireEvent.click(boxes[0]!);
+    fireEvent.click(boxes[2]!);
+    fireEvent.click(button('2개 지우기'));
+
+    expect(await screen.findByText('1 / 100')).toBeInTheDocument();
+    expect(
+      screen.getByText('보증금 1,001 / 월세 61 / 오늘'),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('H3 저장한 집 상세', () => {
+  async function openDetail() {
+    await seed(1);
+    renderAt('/saved');
+    fireEvent.click(
+      await screen.findByRole('link', { name: /봉천동 빌라 24㎡/ }),
+    );
+    await screen.findByRole('heading', { name: '봉천동 빌라 24㎡' });
+  }
+
+  it('저장한 조건을 먼저 보여 주고, 다시 확인하면 점수를 받는다', async () => {
+    await openDetail();
+    const inputs = screen.getByRole('region', { name: '저장한 조건' });
+    expect(within(inputs).getByText('강남역')).toBeInTheDocument();
+    expect(
+      within(inputs).getByText('가격 40%, 출퇴근 35%, 생활 25%'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/\d+점$/)).not.toBeInTheDocument();
+
+    fireEvent.click(button('지금 시세로 다시 확인하기'));
+    // 공통 예시: 56 × 40% + 79 × 35% + 83 × 25% = 70.8 → 71점, 고민각
+    expect(
+      await screen.findByText('71점', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('고민각')).toBeInTheDocument();
+    expect(screen.getByText('강남역까지 38분')).toBeInTheDocument();
+  });
+
+  it('503이면 입력을 그대로 두고 다시 시도할 수 있다', async () => {
+    fail.reevaluate = new ApiError(503, 'REEVALUATION_UNAVAILABLE', '');
+    await openDetail();
+    fireEvent.click(button('지금 시세로 다시 확인하기'));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '집 위치 조회가 잠시 막혔어요.',
+    );
+    expect(
+      screen.getByRole('region', { name: '저장한 조건' }),
+    ).toBeInTheDocument();
+
+    fail.reevaluate = null;
+    fireEvent.click(button('다시 시도'));
+    expect(
+      await screen.findByText('71점', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+  });
+
+  it('422면 같은 주소로 다시 하지 않고 주소 검색으로 보낸다', async () => {
+    fail.reevaluate = new ApiError(422, 'REEVALUATION_ADDRESS_NOT_FOUND', '');
+    await openDetail();
+    fireEvent.click(button('지금 시세로 다시 확인하기'));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '주소를 다시 검색해서 확인해 주세요.',
+    );
+    expect(
+      screen.queryByRole('button', { name: '다시 시도' }),
+    ).not.toBeInTheDocument();
+    expect(button('주소 다시 검색하기')).toBeInTheDocument();
+  });
+
+  it('지우기 전에 한 번 묻고, 지우면 목록으로 간다 (D3)', async () => {
+    await openDetail();
+    fireEvent.click(button('삭제'));
+    const dialog = screen.getByRole('alertdialog', {
+      name: '이 기록을 지울까요?',
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: '지우기' }));
+    expect(
+      await screen.findByRole('heading', { name: '아직 저장한 집이 없어요' }),
+    ).toBeInTheDocument();
+  });
+
+  it('없는 기록이면 목록으로 안내한다', async () => {
+    renderAt('/saved/00000000-0000-0000-0000-000000000000');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '이미 지웠거나 찾을 수 없는 기록이에요.',
+    );
+  });
+});
+
+describe('S2S 기록 정리', () => {
+  it('100개가 차면 지울 기록을 골라 지우고 보던 결과를 바로 저장한다', async () => {
+    await seed(100);
+    renderAt('/check');
+    await screen.findByRole('radio', {
+      name: '빌라, 원룸 건물',
+      checked: true,
+    });
+    fireEvent.change(screen.getByPlaceholderText('주소나 건물명'), {
+      target: { value: '신림' },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: /신림로 59/ }));
+    fireEvent.change(screen.getByLabelText('생각하는 보증금'), {
+      target: { value: '500' },
+    });
+    fireEvent.change(screen.getByLabelText('생각하는 월세'), {
+      target: { value: '50' },
+    });
+    fireEvent.click(
+      await screen.findByRole('button', { name: '내 기준으로 확인하기' }),
+    );
+    fireEvent.click(
+      await screen.findByRole(
+        'button',
+        { name: '결과 저장' },
+        { timeout: 3000 },
+      ),
+    );
+
+    const full = await screen.findByRole('alertdialog', {
+      name: '저장 공간이 다 찼어요',
+    });
+    fireEvent.click(
+      within(full).getByRole('button', { name: '기록 정리하기' }),
+    );
+    const sheet = await screen.findByRole('dialog', {
+      name: '지울 기록을 골라 주세요',
+    });
+    expect(await within(sheet).findByText(/100 \/ 100/)).toBeInTheDocument();
+    expect(within(sheet).queryByText(/\d+점/)).not.toBeInTheDocument();
+
+    fireEvent.click(within(sheet).getAllByRole('checkbox')[0]!);
+    fireEvent.click(
+      within(sheet).getByRole('button', {
+        name: '1개 지우고 이 결과 저장하기',
+      }),
+    );
+    expect(
+      await screen.findByText(/^저장했어요\./, {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '보기' })).toHaveAttribute(
+      'href',
+      '/saved',
+    );
+    expect((await evaluation.getSavedEvaluations(0)).totalElements).toBe(100);
+  });
+});

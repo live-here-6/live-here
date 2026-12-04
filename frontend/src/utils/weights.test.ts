@@ -1,4 +1,5 @@
 import {
+  appliedPreset,
   isValidWeights,
   presetWeights,
   setWeight,
@@ -88,6 +89,29 @@ describe('isValidWeights', () => {
     );
     expect(isValidWeights({ price: 40, commute: 35, amenity: 25 }, false)).toBe(
       false,
+    );
+  });
+});
+
+describe('appliedPreset', () => {
+  const criteria = { preset: 'COMMUTE' as const, amenities: ['SUBWAY'] };
+  it('중요도를 안 바꿨으면 나의 기준 프리셋', () => {
+    expect(
+      appliedPreset({ price: 25, commute: 60, amenity: 15 }, false, criteria),
+    ).toBe('COMMUTE');
+  });
+  it('바꾼 값이 프리셋과 같으면 그 프리셋, 아니면 직접 조정', () => {
+    expect(
+      appliedPreset({ price: 40, commute: 35, amenity: 25 }, true, criteria),
+    ).toBe('BALANCED');
+    expect(
+      appliedPreset({ price: 50, commute: 30, amenity: 20 }, true, criteria),
+    ).toBe('CUSTOM');
+  });
+  it('시설이 없으면 시설 없는 프리셋 값과 비교한다', () => {
+    const none = { preset: 'VALUE' as const, amenities: [] };
+    expect(appliedPreset(presetWeights('VALUE', false), true, none)).toBe(
+      'VALUE',
     );
   });
 });
