@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import type { HouseLocation } from '../../api/address.ts';
+import { isPinned, type HouseLocation } from '../../api/address.ts';
 import { SearchIcon } from '../../components/icons.tsx';
 import {
   loadKakaoMaps,
   type KakaoMap,
   type KakaoMaps,
-} from '../../utils/kakaoMap.ts';
+} from '../../api/kakaoMap.ts';
 import { DEFAULT_CENTER, locatePin, searchMapTarget } from '../../utils/pin.ts';
 import { CHECK_PATH, useCheck } from './checkState.ts';
 import styles from './Pin.module.css';
@@ -44,7 +44,9 @@ export default function PinPage() {
   const [retryKey, setRetryKey] = useState(0);
   // 전에 찍은 핀이면 검색창에는 동 이름만 보여 준다
   const [query, setQuery] = useState(
-    draft.location?.source === 'PIN' ? draft.location.dongName : initialQuery,
+    draft.location && isPinned(draft.location)
+      ? draft.location.dongName
+      : initialQuery,
   );
   const [hint, setHint] = useState<SearchHint>(null);
   const [pin, setPin] = useState<HouseLocation | null>(null);

@@ -5,9 +5,10 @@ let status: 'OK' | 'ZERO_RESULT' | 'ERROR' = 'OK';
 
 beforeAll(() => {
   vi.stubEnv('VITE_KAKAO_MAP_APP_KEY', 'test-key');
+  // 주소 검색만 쓰므로 Geocoder.addressSearch만 흉내 낸다
   window.kakao = {
     maps: {
-      load: (callback) => callback(),
+      load: (callback: () => void) => callback(),
       services: {
         Geocoder: class {
           addressSearch(
@@ -31,7 +32,7 @@ beforeAll(() => {
         },
       },
     },
-  };
+  } as unknown as Window['kakao'];
   // 스크립트를 붙이면 바로 로드된 것으로 본다
   vi.spyOn(document.head, 'append').mockImplementation((node) => {
     (node as HTMLScriptElement).onload?.(new Event('load'));

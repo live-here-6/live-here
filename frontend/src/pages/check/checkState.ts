@@ -1,5 +1,5 @@
 import { useOutletContext } from 'react-router';
-import { houseName, type HouseLocation } from '../../api/address.ts';
+import { houseName, isPinned, type HouseLocation } from '../../api/address.ts';
 import type { AreaBand } from '../../constants/area.ts';
 import type { BuildingType } from '../../constants/building.ts';
 import {
@@ -130,7 +130,7 @@ export function toCheckRequest(
     lat: location.lat,
     lng: location.lng,
     bdMgtSn: location.bdMgtSn,
-    locationSource: 'ADDRESS',
+    locationSource: isPinned(location) ? 'PIN' : 'ADDRESS',
     placeName: houseName(location),
     dongName: location.dongName,
     buildingType,

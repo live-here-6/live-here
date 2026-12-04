@@ -4,10 +4,14 @@ import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
-import { loadKakaoMaps, type KakaoMaps } from '../../utils/kakaoMap.ts';
+import * as kakaoMap from '../../api/kakaoMap.ts';
+import { loadKakaoMaps, type KakaoMaps } from '../../api/kakaoMap.ts';
 
 // 테스트에서는 카카오 SDK를 불러오지 않고 가짜 지도를 쓴다
-vi.mock('../../utils/kakaoMap.ts', () => ({ loadKakaoMaps: vi.fn() }));
+vi.mock('../../api/kakaoMap.ts', async (importActual) => ({
+  ...(await importActual<typeof kakaoMap>()),
+  loadKakaoMaps: vi.fn(),
+}));
 const loadMaps = vi.mocked(loadKakaoMaps);
 
 // 가짜 지도의 이벤트. 테스트에서 지도가 움직이는 중(center_changed)과 멈춤(idle)을 따로 일으킨다
@@ -60,7 +64,6 @@ function fakeMaps(): KakaoMaps {
       },
     },
     services: {
-      Status: { OK: ok, ZERO_RESULT: 'ZERO_RESULT', ERROR: 'ERROR' },
       Geocoder: class {
         coord2RegionCode(
           _: number,

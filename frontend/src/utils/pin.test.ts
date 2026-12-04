@@ -1,4 +1,4 @@
-import type { KakaoMaps, KakaoRegion } from './kakaoMap.ts';
+import type { KakaoMaps, KakaoRegion } from '../api/kakaoMap.ts';
 import { searchMapTarget, toPinLocation } from './pin.ts';
 
 const regions: KakaoRegion[] = [
@@ -26,27 +26,22 @@ const jibun = (main: string, sub: string) => ({
 });
 
 describe('핀 좌표를 집 위치로 (B1P)', () => {
-  it('법정동과 지번으로 만든다 (행정동은 쓰지 않는다)', () => {
+  it('법정동과 지번 주소로 만든다. 행안부 주소가 없어 bdMgtSn은 null (행정동은 쓰지 않는다)', () => {
     expect(
       toPinLocation(37.4812, 126.9416, regions, jibun('123', '45')),
     ).toEqual({
-      id: 'pin-37.481200-126.941600',
-      source: 'PIN',
-      name: '봉천동 일대 (지도에서 찍음)',
-      detail: '서울특별시 관악구 봉천동',
-      placeName: '봉천동 123-45',
-      dongName: '봉천동',
+      address: '서울 관악구 봉천동 123-45',
+      buildingName: null,
+      bdMgtSn: null,
       lat: 37.4812,
       lng: 126.9416,
+      dongName: '봉천동',
     });
   });
 
-  it('부번이 없으면 본번만, 지번이 없으면 동 일대', () => {
-    expect(
-      toPinLocation(37.48, 126.94, regions, jibun('737', '0'))?.placeName,
-    ).toBe('봉천동 737');
-    expect(toPinLocation(37.48, 126.94, regions, null)?.placeName).toBe(
-      '봉천동 일대',
+  it('지번이 없으면 주소는 동까지만', () => {
+    expect(toPinLocation(37.48, 126.94, regions, null)?.address).toBe(
+      '서울특별시 관악구 봉천동',
     );
   });
 
@@ -56,14 +51,12 @@ describe('핀 좌표를 집 위치로 (B1P)', () => {
 });
 
 describe('지도 검색', () => {
-  const Status = { OK: 'OK', ZERO_RESULT: 'ZERO_RESULT', ERROR: 'ERROR' };
   const fakeMaps = (
     addresses: { address_type: string; x: string; y: string }[],
     places: { x: string; y: string }[],
   ) =>
     ({
       services: {
-        Status,
         Geocoder: class {
           addressSearch(_: string, done: (r: unknown[], s: string) => void) {
             done(addresses, addresses.length ? 'OK' : 'ZERO_RESULT');

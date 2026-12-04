@@ -1,11 +1,11 @@
 import type { HouseLocation } from '../api/address.ts';
 import type {
-  KakaoAddressResult,
+  GeocoderResult,
   KakaoJibun,
   KakaoMaps,
   KakaoPlaceResult,
   KakaoRegion,
-} from './kakaoMap.ts';
+} from '../api/kakaoMap.ts';
 
 // B1P 위치 찍기: 지도 검색과, 핀 좌표를 집 위치로 바꾸는 일
 
@@ -21,14 +21,12 @@ export interface MapTarget {
 
 // 콜백 API를 Promise로 바꾼다. 결과가 없으면 빈 목록, 오류면 reject
 function call<T>(
-  maps: KakaoMaps,
   run: (done: (result: T[], status: string) => void) => void,
 ): Promise<T[]> {
-  const { Status } = maps.services;
   return new Promise((resolve, reject) => {
     run((result, status) => {
-      if (status === Status.OK) resolve(result);
-      else if (status === Status.ZERO_RESULT) resolve([]);
+      if (status === 'OK') resolve(result);
+      else if (status === 'ZERO_RESULT') resolve([]);
       else reject(new Error('카카오 지도 검색에 실패했어요'));
     });
   });
@@ -42,7 +40,7 @@ export async function searchMapTarget(
   const keyword = query.trim();
   if (!keyword) return null;
   const geocoder = new maps.services.Geocoder();
-  const addresses = await call<KakaoAddressResult>(maps, (done) =>
+  const addresses = await call<GeocoderResult>((done) =>
     geocoder.addressSearch(keyword, done),
   );
   const address = addresses[0];
@@ -54,7 +52,7 @@ export async function searchMapTarget(
     };
   }
   const places = new maps.services.Places();
-  const [place] = await call<KakaoPlaceResult>(maps, (done) =>
+  const [place] = await call<KakaoPlaceResult>((done) =>
     places.keywordSearch(keyword, done),
   );
   return place
@@ -70,10 +68,8 @@ export async function locatePin(
 ): Promise<HouseLocation | null> {
   const geocoder = new maps.services.Geocoder();
   const [regions, jibuns] = await Promise.all([
-    call<KakaoRegion>(maps, (done) =>
-      geocoder.coord2RegionCode(lng, lat, done),
-    ),
-    call<KakaoJibun>(maps, (done) => geocoder.coord2Address(lng, lat, done)),
+    call<KakaoRegion>((done) => geocoder.coord2RegionCode(lng, lat, done)),
+    call<KakaoJibun>((done) => geocoder.coord2Address(lng, lat, done)),
   ]);
   return toPinLocation(lat, lng, regions, jibuns[0] ?? null);
 }
@@ -89,26 +85,17 @@ export function toPinLocation(
   const dongName = region?.region_3depth_name || region?.region_2depth_name;
   if (!region || !dongName) return null;
 
-  // 지번: 봉천동 123-45. 핀은 대략적인 위치라 화면에는 "봉천동 일대"로 보여 준다
-  const address = jibun?.address;
-  const number = address
-    ? [address.main_address_no, address.sub_address_no]
-        .filter((part) => part && part !== '0')
-        .join('-')
-    : '';
-  const placeName = number ? `${dongName} ${number}` : `${dongName} 일대`;
+  // 행안부 주소가 없으므로 bdMgtSn은 null. 주소는 카카오 지번 주소, 없으면 동까지만 적는다.
+  // 핀은 대략적인 위치라 화면에는 "봉천동 일대"로 보여 준다 (houseName)
   const area = [region.region_1depth_name, region.region_2depth_name, dongName]
     .filter(Boolean)
     .join(' ');
-
   return {
-    id: `pin-${lat.toFixed(6)}-${lng.toFixed(6)}`,
-    source: 'PIN',
-    name: `${dongName} 일대 (지도에서 찍음)`,
-    detail: area,
-    placeName,
-    dongName,
+    address: jibun?.address?.address_name ?? area,
+    buildingName: null,
+    bdMgtSn: null,
     lat,
     lng,
+    dongName,
   };
 }
