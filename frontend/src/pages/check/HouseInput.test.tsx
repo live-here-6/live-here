@@ -272,7 +272,7 @@ describe('B1 면적 범위 검사 (리뷰 반영 회귀 테스트)', () => {
     typeArea('1');
 
     expect(screen.getByRole('alert')).toHaveTextContent(
-      '1㎡는 너무 작아요. 전용면적은 10에서 150㎡ 사이로 넣어 주세요.',
+      '1㎡는 너무 작아요. 전용면적은 10에서 85㎡ 사이로 넣어 주세요.',
     );
     expect(
       screen.queryByRole('button', { name: '1평(3.3㎡)으로 바꾸기' }),
@@ -286,7 +286,7 @@ describe('B1 면적 범위 검사 (리뷰 반영 회귀 테스트)', () => {
     typeArea('1');
 
     expect(screen.getByRole('alert')).toHaveTextContent(
-      '전용면적은 10에서 150㎡ 사이로 넣어 주세요.',
+      '전용면적은 10에서 85㎡ 사이로 넣어 주세요.',
     );
     expect(button('면적을 다시 확인해 주세요')).toBeDisabled();
   });
@@ -303,12 +303,12 @@ describe('B1 면적 범위 검사 (리뷰 반영 회귀 테스트)', () => {
     expect(button('내 기준으로 확인하기')).toBeEnabled();
   });
 
-  it('150㎡를 넘게 넣으면 막고, 슬라이더로 범위 안 값을 고르면 다시 진행할 수 있다', async () => {
+  it('85㎡를 넘게 넣으면(86㎡) 막고, 슬라이더로 범위 안 값을 고르면 다시 진행할 수 있다', async () => {
     await renderFilled();
-    typeArea('200');
+    typeArea('86');
 
     expect(screen.getByRole('alert')).toHaveTextContent(
-      '전용면적은 10에서 150㎡ 사이로 넣어 주세요.',
+      '전용면적은 10에서 85㎡ 사이로 넣어 주세요.',
     );
     expect(button('면적을 다시 확인해 주세요')).toBeDisabled();
 
