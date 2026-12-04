@@ -10,8 +10,11 @@ import com.livehere.backend.global.exception.BusinessException;
 import com.livehere.backend.global.exception.ErrorCode;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 
 /**
  * 집에서 직장까지 대중교통 시간과 출퇴근 점수. 평가 API도 이 서비스를 쓴다. 결과는 저장하지 않는다.
@@ -41,9 +44,21 @@ public class CommuteService {
                 || Math.abs(fromLat) > 90 || Math.abs(fromLng) > 180) {
             throw new BusinessException(ErrorCode.INVALID_INPUT);
         }
-        return kakaoGeoClient.addressToCoord(workplaceAddress).flatMap(to -> kakaoTransitClient.fastest(fromLat, fromLng, to.lat(), to.lng()))
+        return workplace(workplaceAddress).flatMap(to -> kakaoTransitClient.fastest(fromLat, fromLng, to.lat(), to.lng()))
                 .map(CommuteService::toCommute)
                 .orElse(Commute.NOT_FOUND);
+    }
+
+    // 주소 검색도 하루 한도(429)를 넘으면 경로 조회 한도와 같이 출퇴근만 빼고 평가한다
+    private Optional<KakaoGeoClient.LatLng> workplace(String address) {
+        try {
+            return kakaoGeoClient.addressToCoord(address);
+        } catch (HttpClientErrorException e) {
+            if (e.getStatusCode().isSameCodeAs(HttpStatus.TOO_MANY_REQUESTS)) {
+                return Optional.empty();
+            }
+            throw e;
+        }
     }
 
     // totalTime은 걷기 포함 전체 시간. 걷는 거리 = 전체 거리 − 버스, 지하철 탄 거리 (출발, 도착 쪽 걷기는 step에 없다)

@@ -9,6 +9,8 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 
 import com.livehere.backend.domain.commute.client.KakaoTransitClient.Properties;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -42,12 +44,25 @@ class KakaoTransitClientTest {
         server.verify();
     }
 
-    @Test
-    void emptyWhenNoResults() {
+    @ParameterizedTest
+    @ValueSource(strings = {"NO_RESULTS", "EQUAL_POINTS", "STARTNODES_NULL", "ENDNODES_NULL"})
+    void emptyOnlyWhenNoRoute(String status) {
         server.expect(queryParam("start_x", "127.0")).andRespond(withSuccess(
-                "{\"status\": \"NO_RESULTS\", \"properties\": {\"total\": 0}}", MediaType.APPLICATION_JSON));
+                "{\"status\": \"" + status + "\", \"properties\": {\"total\": 0}}", MediaType.APPLICATION_JSON));
 
         assertThat(client.fastest(37.0, 127.0, 37.0001, 127.0)).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "{\"status\": \"INVALID_REQUEST\"}",
+        "{\"status\": \"UNKNOWN_NEW_STATUS\"}",
+        "{\"status\": \"OK\", \"properties\": {\"total\": 1}}",
+        "{\"status\": \"OK\", \"routes\": []}"})
+    void badRequestOrMalformedOkIsError(String body) {
+        server.expect(queryParam("start_x", "127.0")).andRespond(withSuccess(body, MediaType.APPLICATION_JSON));
+
+        assertThatThrownBy(() -> client.fastest(37.0, 127.0, 37.1, 127.1)).isInstanceOf(IllegalStateException.class);
     }
 
     @Test

@@ -26,8 +26,9 @@ HTTP: `GET /api/commutes?fromLat=37.5512&fromLng=127.1658` (로그인 필수, �
 
 - 직장 좌표: 저장된 직장 주소(행안부)를 카카오 주소 검색으로 그때만 좌표로 바꾼다.
   내비DB 건물중심점은 쓰지 않는다. 내비DB 좌표를 카카오(외부)로 보내지 않기 위해서다 (보안각서). 서울 밖 회사도 된다.
-- 직장 좌표를 못 찾거나, 경로가 없거나(`NO_RESULTS`, 너무 가까움 등), 하루 한도를 넘으면(HTTP 429)
-  네 값이 모두 null → 출퇴근 빼고 재가중.
+- 직장 좌표를 못 찾거나, 경로가 없거나(`NO_RESULTS`, `EQUAL_POINTS`, `STARTNODES_NULL`, `ENDNODES_NULL`),
+  주소 검색이나 경로 조회가 하루 한도를 넘으면(HTTP 429) 네 값이 모두 null → 출퇴근 빼고 재가중.
+- `INVALID_REQUEST`, 모르는 status, `OK`인데 `routes`가 없거나 빈 응답은 "경로 없음"으로 숨기지 않고 예외(500)로 올린다.
 - 좌표가 범위 밖이면 400 INVALID_INPUT, 나의 기준이 없으면 404 CRITERIA_NOT_FOUND. 그 밖의 카카오 오류는 500.
 
 ## 카카오맵 대중교통 경로 조회

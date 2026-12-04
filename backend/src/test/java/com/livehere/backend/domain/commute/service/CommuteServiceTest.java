@@ -20,6 +20,8 @@ import com.livehere.backend.global.exception.ErrorCode;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.client.HttpClientErrorException;
 
 class CommuteServiceTest {
 
@@ -59,6 +61,24 @@ class CommuteServiceTest {
 
         assertThat(service.evaluate(37.0, 127.0, WORK_ADDRESS)).isEqualTo(new Commute(null, null, null, null));
         verifyNoInteractions(transit);
+    }
+
+    @Test
+    void allNullWhenAddressSearchQuotaExceeded() {
+        when(geo.addressToCoord(WORK_ADDRESS)).thenThrow(
+                HttpClientErrorException.create(HttpStatus.TOO_MANY_REQUESTS, "", null, null, null));
+
+        assertThat(service.evaluate(37.0, 127.0, WORK_ADDRESS)).isEqualTo(new Commute(null, null, null, null));
+        verifyNoInteractions(transit);
+    }
+
+    @Test
+    void otherAddressSearchErrorsPropagate() {
+        when(geo.addressToCoord(WORK_ADDRESS)).thenThrow(
+                HttpClientErrorException.create(HttpStatus.UNAUTHORIZED, "", null, null, null));
+
+        assertThatThrownBy(() -> service.evaluate(37.0, 127.0, WORK_ADDRESS))
+                .isInstanceOf(HttpClientErrorException.class);
     }
 
     @Test
