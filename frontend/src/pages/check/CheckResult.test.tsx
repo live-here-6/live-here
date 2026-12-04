@@ -5,17 +5,25 @@ import App from '../../App.tsx';
 import * as evaluation from '../../api/evaluation.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
+import type { CheckRequest } from './checkState.ts';
 
-// 출퇴근 API 실패를 흉내 낼 때만 바꾼다
-let commuteFails = false;
+// 총평가 API를 몇 번 불렀는지 세고, 실패나 서버 응답을 흉내 낸다
+const api = {
+  calls: 0,
+  fails: false,
+  change: null as
+    ((result: evaluation.TotalEvaluation) => evaluation.TotalEvaluation) | null,
+};
 vi.mock('../../api/evaluation.ts', async (importActual) => {
   const actual = await importActual<typeof evaluation>();
   return {
     ...actual,
-    getCommute: (lat: number, lng: number) =>
-      commuteFails
-        ? Promise.reject(new Error('연결 실패'))
-        : actual.getCommute(lat, lng),
+    evaluateHouse: async (check: CheckRequest) => {
+      api.calls += 1;
+      if (api.fails) throw new Error('연결 실패');
+      const result = await actual.evaluateHouse(check);
+      return api.change ? api.change(result) : result;
+    },
   };
 });
 
@@ -23,7 +31,11 @@ function saveMockCriteria(amenities: string[]) {
   sessionStorage.setItem(
     'livehere:mock-criteria',
     JSON.stringify({
-      workplace: { name: '강남역', lat: 37.4979, lng: 127.0276 },
+      workplace: {
+        address: '서울특별시 강남구 강남대로 지하 396',
+        buildingName: '강남역',
+        bdMgtSn: '1168010100100000001000001',
+      },
       buildingType: 'VILLA',
       amenities,
       preset: 'BALANCED',
@@ -63,7 +75,7 @@ async function submitHouse(keyword = '봉천', name = /봉천동 123-45/) {
 
 beforeEach(() => {
   setAccessToken('test-token');
-  commuteFails = false;
+  Object.assign(api, { calls: 0, fails: false, change: null });
 });
 
 afterEach(() => {
@@ -142,6 +154,56 @@ describe('B3W 중요도 바꿔 보기', () => {
     expect(
       screen.getByText('가격 60%, 출퇴근 25%, 생활 15%'),
     ).toBeInTheDocument();
+  });
+
+  it('중요도를 바꾸면 API를 다시 부르지 않고, 입력값을 바꿔 다시 확인할 때만 부른다', async () => {
+    saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
+    await submitHouse();
+    await screen.findByText('71점', {}, { timeout: 3000 });
+    expect(api.calls).toBe(1);
+
+    fireEvent.click(button('중요도 바꿔 보기 ›'));
+    const sheet = screen.getByRole('dialog', { name: '중요도 바꿔 보기' });
+    fireEvent.click(within(sheet).getByRole('tab', { name: '가성비' }));
+    fireEvent.click(
+      within(sheet).getByRole('button', { name: '이 중요도로 보기' }),
+    );
+    expect(screen.getByText('66점')).toBeInTheDocument();
+    expect(api.calls).toBe(1);
+
+    // 월세 61 → 55: 월세로 치면 58.8만원, 보통 가격보다 2% 낮아 가격 점수가 오른다
+    fireEvent.click(button('입력 화면으로 돌아가기'));
+    fireEvent.change(screen.getByLabelText('생각하는 월세'), {
+      target: { value: '55' },
+    });
+    fireEvent.click(button('내 기준으로 확인하기'));
+    expect(
+      await screen.findByText('82점', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(api.calls).toBe(2);
+  });
+
+  it('처음에는 서버가 준 총점과 판정을 쓰고, 중요도를 바꾸면 다시 계산한다', async () => {
+    api.change = (result) => ({
+      ...result,
+      totalScore: 79.6,
+      displayScore: 80,
+      verdict: 'GOOD',
+    });
+    saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
+    await submitHouse();
+    expect(
+      await screen.findByText('80점', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('살각')).toBeInTheDocument();
+
+    fireEvent.click(button('중요도 바꿔 보기 ›'));
+    const sheet = screen.getByRole('dialog', { name: '중요도 바꿔 보기' });
+    fireEvent.click(within(sheet).getByRole('tab', { name: '가성비' }));
+    fireEvent.click(
+      within(sheet).getByRole('button', { name: '이 중요도로 보기' }),
+    );
+    expect(screen.getByText('66점')).toBeInTheDocument();
   });
 
   it('합계가 100%가 아니면 적용할 수 없다', async () => {
@@ -230,6 +292,38 @@ describe('결과 상태별 화면', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('생활 시설을 찾지 못하면(카카오 조회 제한) 생활 시설을 빼고 계산한다', async () => {
+    // 서버는 네 값을 모두 null로 주고, 가격 56과 출퇴근 79만으로 다시 나눈다
+    api.change = (result) => ({
+      ...result,
+      totalScore: 66.73,
+      displayScore: 67,
+      verdict: 'MAYBE',
+      amenity: {
+        amenityScore: null,
+        satisfiedCount: null,
+        totalCount: null,
+        items: null,
+      },
+    });
+    saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
+    await submitHouse();
+    expect(
+      await screen.findByText('67점', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('article', { name: '생활 시설' }),
+    ).toHaveTextContent('생활 시설 정보를 찾지 못했어요');
+    expect(
+      screen.getByText(
+        '생활 시설 정보를 찾지 못해 가격 53%, 출퇴근 47%로 계산',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '생활 시설 점수 안내' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('B3R: 1km로 넓혔으면 알려 준다', async () => {
     saveMockCriteria(['SUBWAY']);
     await submitHouse('역삼', /역삼 오피스텔/);
@@ -269,19 +363,19 @@ describe('결과 상태별 화면', () => {
   });
 
   it('E3: 받아 오지 못하면 점수를 만들지 않고 다시 시도할 수 있다', async () => {
-    commuteFails = true;
+    api.fails = true;
     saveMockCriteria(['SUBWAY']);
     await submitHouse();
     expect(
       await screen.findByText(
-        '출퇴근 경로 정보를 받아 오지 못했어요.',
+        '집 평가 정보를 받아 오지 못했어요.',
         {},
         { timeout: 4000 },
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/^\d+점$/)).not.toBeInTheDocument();
 
-    commuteFails = false;
+    api.fails = false;
     fireEvent.click(button('다시 시도'));
     expect(
       await screen.findByText(/^\d+점$/, {}, { timeout: 3000 }),

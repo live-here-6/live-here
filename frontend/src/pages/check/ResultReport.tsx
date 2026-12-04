@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import type { Criteria } from '../../api/criteria.ts';
+import { workplaceName, type Criteria } from '../../api/criteria.ts';
 import type {
   Amenities,
   Commute,
@@ -30,7 +30,7 @@ import {
   weightsText,
   withAnd,
 } from '../../utils/result.ts';
-import { calculateScore } from '../../utils/score.ts';
+import { calculateScore, type ScoreResult } from '../../utils/score.ts';
 import { CHECK_PATH, useCheck, type CheckRequest } from './checkState.ts';
 import ResultNav from './ResultNav.tsx';
 import styles from './Result.module.css';
@@ -44,12 +44,18 @@ export interface ResultData {
   criteria: Criteria;
   price: PriceEvaluation;
   commute: Commute;
-  // 시설을 고르지 않았으면 null (B3N)
+  // 시설을 고르지 않았거나(B3N) 찾지 못했으면 null
   amenities: Amenities | null;
+  // 시설을 골랐는데 찾지 못함. 생활 시설을 빼고 계산한다
+  amenityFailed: boolean;
   scores: ItemScores;
 }
 
 interface Props extends ResultData {
+  // 서버가 나의 기준 비중으로 계산한 총점과 판정. 계산할 항목이 없으면 null
+  serverResult: ScoreResult | null;
+  // 결과 화면에서 중요도를 바꿨으면 true. 그때는 받은 항목 점수로 다시 계산한다
+  customWeights: boolean;
   weights: Weights;
   onChangeWeights: (weights: Weights) => void;
   onBack: () => void;
@@ -60,7 +66,9 @@ interface Props extends ResultData {
 export default function ResultReport(props: Props) {
   const { check, price, scores, weights, onBack, onExit } = props;
   const [sheet, setSheet] = useState<SheetKind | null>(null);
-  const result = calculateScore(scores, weights);
+  const result = props.customWeights
+    ? calculateScore(scores, weights)
+    : props.serverResult;
   const used = usedWeights(scores, weights);
 
   const sheets = (
@@ -198,6 +206,13 @@ export default function ResultReport(props: Props) {
               amenities={props.amenities}
               onInfo={() => setSheet('amenity')}
             />
+          ) : props.amenityFailed ? (
+            <Card
+              tag="생활 시설"
+              title="생활 시설 정보를 찾지 못했어요"
+              lines="생활 시설은 빼고 계산했어요"
+              score={null}
+            />
           ) : (
             <p className={styles.noAmenity}>생활 시설은 고르지 않았어요.</p>
           )}
@@ -229,10 +244,11 @@ export default function ResultReport(props: Props) {
 
 // 가격 40%, 출퇴근 35%, 생활 25%. 빠진 항목이 있으면 남은 비중으로 다시 나눈 값과 이유
 function weightsLine(
-  { amenities, commute }: Props,
+  { amenities, amenityFailed, commute }: Props,
   used: ReturnType<typeof usedWeights>,
 ): string {
   const text = weightsText(used);
+  if (amenityFailed) return `생활 시설 정보를 찾지 못해 ${text}로 계산`;
   if (!amenities) return `생활 시설을 고르지 않아 ${text}로 계산`;
   if (commute.commuteScore === null) {
     return `출퇴근 경로를 찾지 못해 ${text}로 계산`;
@@ -297,7 +313,8 @@ interface CardProps {
   title: string;
   lines: string;
   score: number | null;
-  onInfo: () => void;
+  // 없으면 안내 버튼을 숨긴다
+  onInfo?: () => void;
 }
 
 function Card({ tag, title, lines, score, onInfo }: CardProps) {
@@ -305,14 +322,16 @@ function Card({ tag, title, lines, score, onInfo }: CardProps) {
     <article className={styles.card} aria-label={tag}>
       <div className={styles.cardTag}>
         {tag}
-        <button
-          type="button"
-          className={styles.infoButton}
-          aria-label={`${tag} 점수 안내`}
-          onClick={onInfo}
-        >
-          <InfoIcon width={14} height={14} />
-        </button>
+        {onInfo && (
+          <button
+            type="button"
+            className={styles.infoButton}
+            aria-label={`${tag} 점수 안내`}
+            onClick={onInfo}
+          >
+            <InfoIcon width={14} height={14} />
+          </button>
+        )}
       </div>
       <h2 className={styles.cardTitle}>{title}</h2>
       <div className={styles.cardBottom}>
@@ -362,7 +381,7 @@ function CommuteCard({
   return (
     <Card
       tag="출퇴근"
-      title={`${criteria.workplace.name}까지 ${totalMinutes}분`}
+      title={`${workplaceName(criteria.workplace)}까지 ${totalMinutes}분`}
       lines={`도보 ${walkMinutes ?? 0}분, ${transferText(transferCount ?? 0)}, 대중교통 기준`}
       score={commuteScore}
       onInfo={onInfo}

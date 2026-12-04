@@ -1,13 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import {
-  PLACE_TAB_LABEL,
-  PLACE_TABS,
-  searchPlaces,
-  type Place,
-  type PlaceTab,
-} from '../../api/places.ts';
+import type { Workplace } from '../../api/criteria.ts';
+import { searchPlaces } from '../../api/places.ts';
 import { SearchIcon, SearchXIcon } from '../../components/icons.tsx';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.ts';
 import styles from './Onboarding.module.css';
@@ -19,28 +14,27 @@ export default function WorkplacePage() {
   const navigate = useNavigate();
   const { draft, update } = useOnboarding();
   const [query, setQuery] = useState('');
-  const [tab, setTab] = useState<PlaceTab>('ALL');
-  const [selected, setSelected] = useState<Place | null>(null);
+  const [selected, setSelected] = useState<Workplace | null>(null);
   const keyword = useDebouncedValue(query.trim());
 
-  const { data: places = [], isFetching } = useQuery({
-    queryKey: ['places', keyword, tab],
-    queryFn: () => searchPlaces(keyword, tab),
+  const {
+    data: places = [],
+    isFetching,
+    isError,
+  } = useQuery({
+    queryKey: ['places', keyword],
+    queryFn: () => searchPlaces(keyword),
     enabled: keyword.length > 0,
   });
 
-  const selectedLabel = selected?.label ?? draft.workplace?.name;
-  const noResults = keyword.length > 0 && !isFetching && places.length === 0;
+  const current = selected ?? draft.workplace;
+  const selectedLabel = current && (current.buildingName ?? current.address);
+  const noResults =
+    keyword.length > 0 && !isFetching && !isError && places.length === 0;
 
   const handleNext = () => {
     if (selected) {
-      update({
-        workplace: {
-          name: selected.label,
-          lat: selected.lat,
-          lng: selected.lng,
-        },
-      });
+      update({ workplace: selected });
     }
     navigate(ONBOARDING_PATH.BUILDING_TYPE);
   };
@@ -50,7 +44,7 @@ export default function WorkplacePage() {
       step={1}
       gap={22}
       title="주로 어디로 출근하나요?"
-      description="회사 이름이나 가까운 역을 검색해 주세요."
+      description="회사 건물명이나 도로명 주소로 검색해 주세요."
       footer={
         <button
           type="button"
@@ -68,49 +62,45 @@ export default function WorkplacePage() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="회사, 역 이름, 주소"
+          placeholder="예: 강남파이낸스센터, 테헤란로 152"
           aria-label="회사 위치 검색"
         />
       </label>
 
-      <div className={styles.tabs} role="tablist">
-        {PLACE_TABS.map((t) => (
-          <button
-            key={t}
-            type="button"
-            role="tab"
-            aria-selected={tab === t}
-            className={styles.tab}
-            onClick={() => setTab(t)}
-          >
-            {PLACE_TAB_LABEL[t]}
-          </button>
-        ))}
-      </div>
-
-      {noResults ? (
+      {isError && !isFetching ? (
+        <div className={styles.empty} role="alert">
+          <SearchXIcon width={28} height={28} />
+          <p className={styles.emptyTitle}>검색하지 못했어요</p>
+          <p className={styles.emptyText}>잠시 후 다시 시도해 주세요.</p>
+        </div>
+      ) : noResults ? (
         <div className={styles.empty}>
           <SearchXIcon width={28} height={28} />
           <p className={styles.emptyTitle}>
             &apos;{keyword}&apos; 검색 결과가 없어요
           </p>
           <p className={styles.emptyText}>
-            회사 이름, 역 이름, 도로명 주소로 다시 찾아보세요.
+            건물명이나 도로명 주소로 다시 찾아보세요. 회사 이름으로는 아직 찾을
+            수 없어요.
           </p>
         </div>
       ) : (
         <ul className={styles.results}>
           {places.map((place) => (
-            <li key={place.id}>
+            <li key={place.bdMgtSn}>
               <button
                 type="button"
                 className={styles.result}
-                aria-pressed={selected?.id === place.id}
+                aria-pressed={selected?.bdMgtSn === place.bdMgtSn}
                 onClick={() => setSelected(place)}
               >
                 <span className={styles.resultTexts}>
-                  <span className={styles.resultName}>{place.name}</span>
-                  <span className={styles.resultDetail}>{place.detail}</span>
+                  <span className={styles.resultName}>
+                    {place.buildingName ?? place.address}
+                  </span>
+                  {place.buildingName && (
+                    <span className={styles.resultDetail}>{place.address}</span>
+                  )}
                 </span>
                 <span className={styles.resultAction}>선택</span>
               </button>
