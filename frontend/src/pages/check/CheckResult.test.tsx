@@ -1,0 +1,387 @@
+import { QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import App from '../../App.tsx';
+import * as evaluation from '../../api/evaluation.ts';
+import { createQueryClient } from '../../api/queryClient.ts';
+import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
+import type { CheckRequest } from './checkState.ts';
+
+// 총평가 API를 몇 번 불렀는지 세고, 실패나 서버 응답을 흉내 낸다
+const api = {
+  calls: 0,
+  fails: false,
+  change: null as
+    ((result: evaluation.TotalEvaluation) => evaluation.TotalEvaluation) | null,
+};
+vi.mock('../../api/evaluation.ts', async (importActual) => {
+  const actual = await importActual<typeof evaluation>();
+  return {
+    ...actual,
+    evaluateHouse: async (check: CheckRequest) => {
+      api.calls += 1;
+      if (api.fails) throw new Error('연결 실패');
+      const result = await actual.evaluateHouse(check);
+      return api.change ? api.change(result) : result;
+    },
+  };
+});
+
+function saveMockCriteria(amenities: string[]) {
+  sessionStorage.setItem(
+    'livehere:mock-criteria',
+    JSON.stringify({
+      workplace: {
+        address: '서울특별시 강남구 강남대로 지하 396',
+        buildingName: '강남역',
+        bdMgtSn: '1168010100100000001000001',
+      },
+      buildingType: 'VILLA',
+      amenities,
+      preset: 'BALANCED',
+      weights:
+        amenities.length > 0
+          ? { price: 40, commute: 35, amenity: 25 }
+          : { price: 55, commute: 45, amenity: 0 },
+    }),
+  );
+}
+
+const button = (name: string | RegExp) => screen.getByRole('button', { name });
+
+// B1에서 위치, 보증금 1,000, 월세 61을 넣고 확인하기를 누른다.
+// 빌라 전환율 4.6%라 월세로 치면 64.8만원, mock 보통 가격 60만원보다 8.1% 높아 가격 56점
+async function submitHouse(keyword = '봉천', name = /관악 푸르지오/) {
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <MemoryRouter initialEntries={['/check']}>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  await screen.findByRole('radio', { name: '빌라, 원룸 건물', checked: true });
+  fireEvent.change(screen.getByPlaceholderText('주소나 건물명'), {
+    target: { value: keyword },
+  });
+  fireEvent.click(await screen.findByRole('button', { name }));
+  fireEvent.change(screen.getByLabelText('생각하는 보증금'), {
+    target: { value: '1000' },
+  });
+  fireEvent.change(screen.getByLabelText('생각하는 월세'), {
+    target: { value: '61' },
+  });
+  // 고른 주소를 좌표로 바꾼 뒤에 버튼이 켜진다
+  fireEvent.click(
+    await screen.findByRole('button', { name: '내 기준으로 확인하기' }),
+  );
+}
+
+beforeEach(() => {
+  setAccessToken('test-token');
+  Object.assign(api, { calls: 0, fails: false, change: null });
+});
+
+afterEach(() => {
+  resetSessionForTest();
+  sessionStorage.clear();
+});
+
+describe('B2 살펴보는 중 → B3 확인 결과', () => {
+  it('세 항목을 확인하는 동안 B2를 보여 주고, 다 받으면 판정과 카드를 보여 준다', async () => {
+    saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
+    await submitHouse();
+
+    expect(
+      screen.getByRole('heading', { name: '집의 조건을 살펴보고 있어요' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('강남역까지 대중교통 경로')).toBeInTheDocument();
+
+    // 공통 예시: 56 × 40% + 79 × 35% + 83 × 25% = 70.8 → 71점, 고민각
+    expect(
+      await screen.findByText('71점', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('고민각')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: '봉천동 빌라 24㎡' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('생활은 편리하지만 가격은 고민돼요'),
+    ).toBeInTheDocument();
+
+    const priceCard = screen.getByRole('article', { name: '가격' });
+    expect(
+      within(priceCard).getByText('주변보다 8% 높아요'),
+    ).toBeInTheDocument();
+    expect(priceCard).toHaveTextContent(
+      '월세로 치면 64.8만원, 보통 가격 60만원 최근 1년, 반경 500m, 전용 19~29㎡ 빌라 14건',
+    );
+    expect(priceCard).toHaveTextContent('56점');
+    expect(screen.getByRole('article', { name: '출퇴근' })).toHaveTextContent(
+      '강남역까지 38분',
+    );
+    expect(
+      screen.getByRole('article', { name: '생활 시설' }),
+    ).toHaveTextContent('역과 마트가 가까워요');
+  });
+
+  it('‹를 누르면 값이 채워진 B1로 돌아간다', async () => {
+    saveMockCriteria(['SUBWAY']);
+    await submitHouse();
+    await screen.findByText(/^\d+점$/, {}, { timeout: 3000 });
+
+    fireEvent.click(button('입력 화면으로 돌아가기'));
+    expect(screen.getByPlaceholderText('주소나 건물명')).toHaveValue(
+      '관악 푸르지오',
+    );
+    expect(screen.getByLabelText('생각하는 월세')).toHaveValue('61');
+  });
+});
+
+describe('B3W 중요도 바꿔 보기', () => {
+  it('프리셋을 고르면 점수가 바로 바뀌고, 적용하면 이 결과에만 반영된다', async () => {
+    saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
+    await submitHouse();
+    await screen.findByText('71점', {}, { timeout: 3000 });
+
+    fireEvent.click(button('중요도 바꿔 보기 ›'));
+    const sheet = screen.getByRole('dialog', { name: '중요도 바꿔 보기' });
+    fireEvent.click(within(sheet).getByRole('tab', { name: '가성비' }));
+    // 56 × 60% + 79 × 25% + 83 × 15% = 65.8 → 66점
+    expect(within(sheet).getByText('66점')).toBeInTheDocument();
+
+    fireEvent.click(
+      within(sheet).getByRole('button', { name: '이 중요도로 보기' }),
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText('66점')).toBeInTheDocument();
+    expect(
+      screen.getByText('가격 60%, 출퇴근 25%, 생활 15%'),
+    ).toBeInTheDocument();
+  });
+
+  it('중요도를 바꾸면 API를 다시 부르지 않고, 입력값을 바꿔 다시 확인할 때만 부른다', async () => {
+    saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
+    await submitHouse();
+    await screen.findByText('71점', {}, { timeout: 3000 });
+    expect(api.calls).toBe(1);
+
+    fireEvent.click(button('중요도 바꿔 보기 ›'));
+    const sheet = screen.getByRole('dialog', { name: '중요도 바꿔 보기' });
+    fireEvent.click(within(sheet).getByRole('tab', { name: '가성비' }));
+    fireEvent.click(
+      within(sheet).getByRole('button', { name: '이 중요도로 보기' }),
+    );
+    expect(screen.getByText('66점')).toBeInTheDocument();
+    expect(api.calls).toBe(1);
+
+    // 월세 61 → 55: 월세로 치면 58.8만원, 보통 가격보다 2% 낮아 가격 점수가 오른다
+    fireEvent.click(button('입력 화면으로 돌아가기'));
+    fireEvent.change(screen.getByLabelText('생각하는 월세'), {
+      target: { value: '55' },
+    });
+    fireEvent.click(button('내 기준으로 확인하기'));
+    expect(
+      await screen.findByText('82점', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(api.calls).toBe(2);
+  });
+
+  it('처음에는 서버가 준 총점과 판정을 쓰고, 중요도를 바꾸면 다시 계산한다', async () => {
+    api.change = (result) => ({
+      ...result,
+      totalScore: 79.6,
+      displayScore: 80,
+      verdict: 'GOOD',
+    });
+    saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
+    await submitHouse();
+    expect(
+      await screen.findByText('80점', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('살각')).toBeInTheDocument();
+
+    fireEvent.click(button('중요도 바꿔 보기 ›'));
+    const sheet = screen.getByRole('dialog', { name: '중요도 바꿔 보기' });
+    fireEvent.click(within(sheet).getByRole('tab', { name: '가성비' }));
+    fireEvent.click(
+      within(sheet).getByRole('button', { name: '이 중요도로 보기' }),
+    );
+    expect(screen.getByText('66점')).toBeInTheDocument();
+  });
+
+  it('합계가 100%가 아니면 적용할 수 없다', async () => {
+    saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
+    await submitHouse();
+    await screen.findByText('71점', {}, { timeout: 3000 });
+
+    fireEvent.click(button('중요도 바꿔 보기 ›'));
+    const sheet = screen.getByRole('dialog', { name: '중요도 바꿔 보기' });
+    fireEvent.change(within(sheet).getByLabelText('가격'), {
+      target: { value: '50' },
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      '합계 110%, 100%로 맞춰 주세요',
+    );
+    expect(button('이 중요도로 보기')).toBeDisabled();
+  });
+});
+
+describe('점수 안내 (B3I1부터 B3I4)', () => {
+  it('가격 ⓘ는 이 집의 값으로 설명한다', async () => {
+    saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
+    await submitHouse();
+    await screen.findByText('71점', {}, { timeout: 3000 });
+
+    fireEvent.click(button('가격 점수 안내'));
+    const sheet = screen.getByRole('dialog', {
+      name: '가격 점수는 이렇게 매겨요',
+    });
+    expect(sheet).toHaveTextContent(
+      '월세로 치면 64.8만원이에요. 주변 보통 가격 60만원보다 8% 높아서 56점이에요.',
+    );
+    expect(sheet).toHaveTextContent(
+      '비교한 집: 반경 500m, 같은 빌라, 전용 19~29㎡, 최근 1년 실거래 14건',
+    );
+    fireEvent.click(within(sheet).getByRole('button', { name: '닫기' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('판정 안내는 계산식과 이 집 판정을 보여 준다', async () => {
+    saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
+    await submitHouse();
+    await screen.findByText('71점', {}, { timeout: 3000 });
+
+    fireEvent.click(button('판정 안내'));
+    const sheet = screen.getByRole('dialog', { name: '판정은 이렇게 정해요' });
+    expect(sheet).toHaveTextContent(
+      '가격 56 × 40% + 출퇴근 79 × 35% + 생활 83 × 25% = 71점',
+    );
+    expect(within(sheet).getByText('이 집')).toBeInTheDocument();
+  });
+
+  it('생활 시설 안내는 시설마다 걸어서 몇 분, 점수, 반영 비율', async () => {
+    saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
+    await submitHouse();
+    await screen.findByText('71점', {}, { timeout: 3000 });
+
+    fireEvent.click(button('생활 시설 점수 안내'));
+    const sheet = screen.getByRole('dialog', {
+      name: '생활 시설 점수는 이렇게 매겨요',
+    });
+    const rows = within(sheet).getAllByRole('row');
+    expect(rows[1]).toHaveTextContent('1지하철역4분9650%');
+    expect(rows[3]).toHaveTextContent('3공원13분5220%');
+    expect(sheet).toHaveTextContent(
+      '세 점수를 반영 비율대로 합쳐서 83점이에요.',
+    );
+    expect(sheet).toHaveTextContent('그래서 이 집은 2 / 3 충족이에요.');
+  });
+});
+
+describe('결과 상태별 화면', () => {
+  it('B3N: 시설을 고르지 않았으면 가격과 출퇴근으로만 계산한다', async () => {
+    saveMockCriteria([]);
+    await submitHouse();
+    // (56 × 55 + 79 × 45) ÷ 100 = 66.35 → 66점
+    await screen.findByText('66점', {}, { timeout: 3000 });
+    expect(
+      screen.getByText('생활 시설을 고르지 않아 가격 55%, 출퇴근 45%로 계산'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('생활 시설은 고르지 않았어요.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('article', { name: '생활 시설' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('생활 시설을 찾지 못하면(카카오 조회 제한) 생활 시설을 빼고 계산한다', async () => {
+    // 서버는 네 값을 모두 null로 주고, 가격 56과 출퇴근 79만으로 다시 나눈다
+    api.change = (result) => ({
+      ...result,
+      totalScore: 66.73,
+      displayScore: 67,
+      verdict: 'MAYBE',
+      amenity: {
+        amenityScore: null,
+        satisfiedCount: null,
+        totalCount: null,
+        items: null,
+      },
+    });
+    saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
+    await submitHouse();
+    expect(
+      await screen.findByText('67점', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('article', { name: '생활 시설' }),
+    ).toHaveTextContent('생활 시설 정보를 찾지 못했어요');
+    expect(
+      screen.getByText(
+        '생활 시설 정보를 찾지 못해 가격 53%, 출퇴근 47%로 계산',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '생활 시설 점수 안내' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('B3R: 1km로 넓혔으면 알려 준다', async () => {
+    saveMockCriteria(['SUBWAY']);
+    await submitHouse('역삼', /역삼 오피스텔/);
+    expect(
+      await screen.findByText(
+        '비교 범위를 1km로 넓혔어요',
+        {},
+        { timeout: 3000 },
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('article', { name: '가격' })).toHaveTextContent(
+      '반경 1km',
+    );
+  });
+
+  it('E2: 거래가 5건보다 적으면 가격을 빼고 남은 항목으로 판정한다', async () => {
+    saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
+    await submitHouse('신림', /신림로 59/);
+    // API 명세 예시: (79 × 35 + 83 × 25) ÷ 60 = 80.67 → 81점, 살각
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: /가격을 판단할 만큼의 자료가/ },
+        { timeout: 3000 },
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText('81점')).toBeInTheDocument();
+    expect(screen.getByText('살각')).toBeInTheDocument();
+    expect(
+      screen.getByText('반경 1km 3건 (최소 5건 필요)'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        '출퇴근과 생활 시설만으로 계산했어요. 중요도는 출퇴근 58%, 생활 42%로 다시 맞췄어요.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('E3: 받아 오지 못하면 점수를 만들지 않고 다시 시도할 수 있다', async () => {
+    api.fails = true;
+    saveMockCriteria(['SUBWAY']);
+    await submitHouse();
+    expect(
+      await screen.findByText(
+        '집 평가 정보를 받아 오지 못했어요.',
+        {},
+        { timeout: 4000 },
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/^\d+점$/)).not.toBeInTheDocument();
+
+    api.fails = false;
+    fireEvent.click(button('다시 시도'));
+    expect(
+      await screen.findByText(/^\d+점$/, {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+  });
+});

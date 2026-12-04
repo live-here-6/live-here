@@ -49,7 +49,8 @@ export const INITIAL_CHECK_DRAFT: CheckDraft = {
 
 export const CHECK_PATH = {
   INPUT: '/check',
-  LOADING: '/check/loading',
+  // B2 살펴보는 중과 B3 결과(오류 E2, E3 포함)를 같은 주소에서 보여 준다
+  RESULT: '/check/result',
 } as const;
 
 export function useCheck() {
@@ -64,6 +65,7 @@ export interface CheckRequest {
   bdMgtSn: string | null;
   locationSource: 'ADDRESS' | 'BUILDING' | 'PIN';
   placeName: string;
+  dongName: string;
   buildingType: BuildingType;
   deposit: number;
   monthlyRent: number;
@@ -128,10 +130,18 @@ export function toCheckRequest(
     bdMgtSn: location.bdMgtSn,
     locationSource: 'ADDRESS',
     placeName: houseName(location),
+    dongName: location.dongName,
     buildingType,
     deposit,
     monthlyRent,
     exclusiveArea: draft.areaMode === 'EXACT' ? draft.exclusiveArea : null,
     areaBand: draft.areaMode === 'BAND' ? draft.areaBand : null,
   };
+}
+
+// 결과 화면에 들어올 수 있는 입력인지 확인하고 API 요청 값으로 바꾼다.
+// 건물 종류는 B1에서 확인하기를 누를 때 정해 둔다
+export function draftToRequest(draft: CheckDraft): CheckRequest | null {
+  if (!draft.buildingType || missingFields(draft).length > 0) return null;
+  return toCheckRequest(draft, draft.buildingType);
 }

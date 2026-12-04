@@ -13,6 +13,11 @@ export interface Workplace {
   bdMgtSn: string;
 }
 
+// 화면에 보여 줄 회사 이름. 건물 이름이 없으면 주소
+export function workplaceName(workplace: Workplace): string {
+  return workplace.buildingName ?? workplace.address;
+}
+
 // 나의 기준 (API 명세 GET, PUT /api/me/criteria)
 export interface Criteria {
   workplace: Workplace;

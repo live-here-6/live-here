@@ -10,6 +10,8 @@ export type HouseAddress = Workplace;
 export interface HouseLocation extends HouseAddress {
   lat: number;
   lng: number;
+  // 법정동 이름 (결과 제목 "봉천동 빌라 24㎡")
+  dongName: string;
 }
 
 const MOCK_LOCATIONS: HouseLocation[] = [
@@ -19,6 +21,7 @@ const MOCK_LOCATIONS: HouseLocation[] = [
     bdMgtSn: '1162010100117140000000001',
     lat: 37.4836,
     lng: 126.9472,
+    dongName: '봉천동',
   },
   {
     address: '서울특별시 관악구 신림로 59 (신림동)',
@@ -26,6 +29,7 @@ const MOCK_LOCATIONS: HouseLocation[] = [
     bdMgtSn: '1162010200114200003000001',
     lat: 37.4697,
     lng: 126.9364,
+    dongName: '신림동',
   },
   {
     address: '서울특별시 강남구 테헤란로 152 (역삼동)',
@@ -33,6 +37,7 @@ const MOCK_LOCATIONS: HouseLocation[] = [
     bdMgtSn: '1168010100107370000000001',
     lat: 37.5003,
     lng: 127.0364,
+    dongName: '역삼동',
   },
   {
     address: '서울특별시 마포구 와우산로 94 (서교동)',
@@ -40,6 +45,7 @@ const MOCK_LOCATIONS: HouseLocation[] = [
     bdMgtSn: '1144012000103950010000001',
     lat: 37.5519,
     lng: 126.9227,
+    dongName: '서교동',
   },
 ];
 
@@ -71,7 +77,9 @@ export async function locateHouse(
   if (USE_MOCK) {
     const found = MOCK_LOCATIONS.find((l) => l.bdMgtSn === house.bdMgtSn);
     return mockDelay(
-      found ? { ...house, lat: found.lat, lng: found.lng } : null,
+      found
+        ? { ...house, lat: found.lat, lng: found.lng, dongName: found.dongName }
+        : null,
       100,
     );
   }

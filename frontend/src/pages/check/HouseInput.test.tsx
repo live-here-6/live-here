@@ -153,7 +153,7 @@ describe('B1 집 확인하기', () => {
 
     fireEvent.click(button('내 기준으로 확인하기'));
     expect(
-      screen.getByRole('heading', { name: '관악 푸르지오 조건을 살펴볼게요' }),
+      screen.getByRole('heading', { name: '집의 조건을 살펴보고 있어요' }),
     ).toBeInTheDocument();
   });
 });
@@ -181,7 +181,7 @@ describe('B1 금액 입력 검사 (리뷰 반영 회귀 테스트)', () => {
     expect(button('내 기준으로 확인하기')).toBeEnabled();
     fireEvent.click(button('내 기준으로 확인하기'));
     expect(
-      screen.getByRole('heading', { name: '관악 푸르지오 조건을 살펴볼게요' }),
+      screen.getByRole('heading', { name: '집의 조건을 살펴보고 있어요' }),
     ).toBeInTheDocument();
   });
 
@@ -375,6 +375,7 @@ describe('넘기는 값 (평가 API 요청)', () => {
     bdMgtSn: '1162010100115220022028589',
     lat: 37.4812,
     lng: 126.9416,
+    dongName: '봉천동',
   };
 
   it('빈 칸을 센다', () => {
@@ -398,6 +399,7 @@ describe('넘기는 값 (평가 API 요청)', () => {
       bdMgtSn: '1162010100115220022028589',
       locationSource: 'ADDRESS',
       placeName: '서울특별시 관악구 장군봉3길 33 (봉천동)',
+      dongName: '봉천동',
       buildingType: 'VILLA',
       deposit: 1000,
       monthlyRent: 60,

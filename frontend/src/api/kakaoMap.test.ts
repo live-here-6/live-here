@@ -1,4 +1,4 @@
-import { addressToCoord } from './kakaoMap.ts';
+import { addressToCoord, type GeocoderResult } from './kakaoMap.ts';
 
 // SDK는 한 번만 불러오므로 가짜 카카오 하나를 두고 응답 상태만 바꾼다
 let status: 'OK' | 'ZERO_RESULT' | 'ERROR' = 'OK';
@@ -12,10 +12,19 @@ beforeAll(() => {
         Geocoder: class {
           addressSearch(
             _address: string,
-            callback: (r: { x: string; y: string }[], s: typeof status) => void,
+            callback: (r: GeocoderResult[], s: typeof status) => void,
           ) {
             callback(
-              status === 'OK' ? [{ x: '127.0364', y: '37.5003' }] : [],
+              status === 'OK'
+                ? [
+                    {
+                      x: '127.0364',
+                      y: '37.5003',
+                      address: { region_3depth_name: '역삼동' },
+                      road_address: null,
+                    },
+                  ]
+                : [],
               status,
             );
           }
@@ -35,11 +44,12 @@ afterAll(() => {
 });
 
 describe('addressToCoord', () => {
-  it('찾으면 위도, 경도를 숫자로 돌려준다', async () => {
+  it('찾으면 위도, 경도를 숫자로, 법정동 이름과 함께 돌려준다', async () => {
     status = 'OK';
     await expect(addressToCoord('테헤란로 152')).resolves.toEqual({
       lat: 37.5003,
       lng: 127.0364,
+      dongName: '역삼동',
     });
   });
 

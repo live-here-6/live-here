@@ -3,16 +3,21 @@
 
 type GeocoderStatus = 'OK' | 'ZERO_RESULT' | 'ERROR';
 
+// 지번(address)과 도로명(road_address) 중 없는 쪽은 null. region_3depth_name은 법정동
+export interface GeocoderResult {
+  x: string;
+  y: string;
+  address: { region_3depth_name: string } | null;
+  road_address: { region_3depth_name: string } | null;
+}
+
 interface KakaoMaps {
   load: (callback: () => void) => void;
   services: {
     Geocoder: new () => {
       addressSearch: (
         address: string,
-        callback: (
-          result: { x: string; y: string }[],
-          status: GeocoderStatus,
-        ) => void,
+        callback: (result: GeocoderResult[], status: GeocoderStatus) => void,
       ) => void;
     };
   };
@@ -24,9 +29,11 @@ declare global {
   }
 }
 
-export interface LatLng {
+export interface Geocoded {
   lat: number;
   lng: number;
+  // 결과 제목에 쓰는 법정동 이름 (예: 봉천동). 모르면 빈 문자열
+  dongName: string;
 }
 
 let loading: Promise<KakaoMaps> | null = null;
@@ -60,13 +67,23 @@ export function loadKakaoMaps(): Promise<KakaoMaps> {
   return loading;
 }
 
-// 주소 → 좌표. 맞는 주소가 없으면 null, SDK나 카카오 오류는 예외 (결과 없음으로 숨기지 않는다)
-export async function addressToCoord(address: string): Promise<LatLng | null> {
+// 주소 → 좌표와 법정동. 맞는 주소가 없으면 null, SDK나 카카오 오류는 예외 (결과 없음으로 숨기지 않는다)
+export async function addressToCoord(
+  address: string,
+): Promise<Geocoded | null> {
   const maps = await loadKakaoMaps();
   return new Promise((resolve, reject) => {
     new maps.services.Geocoder().addressSearch(address, (result, status) => {
       if (status === 'OK' && result.length > 0) {
-        resolve({ lat: Number(result[0].y), lng: Number(result[0].x) });
+        const [first] = result;
+        resolve({
+          lat: Number(first.y),
+          lng: Number(first.x),
+          dongName:
+            first.address?.region_3depth_name ??
+            first.road_address?.region_3depth_name ??
+            '',
+        });
       } else if (status === 'ZERO_RESULT') {
         resolve(null);
       } else {
