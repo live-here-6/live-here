@@ -1,0 +1,78 @@
+import type { KakaoMaps, KakaoRegion } from '../api/kakaoMap.ts';
+import { searchMapTarget, toPinLocation } from './pin.ts';
+
+const regions: KakaoRegion[] = [
+  {
+    region_type: 'H',
+    region_1depth_name: '서울특별시',
+    region_2depth_name: '관악구',
+    region_3depth_name: '성현동',
+  },
+  {
+    region_type: 'B',
+    region_1depth_name: '서울특별시',
+    region_2depth_name: '관악구',
+    region_3depth_name: '봉천동',
+  },
+];
+
+describe('핀 좌표를 집 위치로 (B1P)', () => {
+  it('법정동으로 만든다. 행안부 주소가 없어 bdMgtSn은 null, 주소는 동까지만 (행정동은 쓰지 않는다)', () => {
+    expect(toPinLocation(37.4812, 126.9416, regions)).toEqual({
+      address: '서울특별시 관악구 봉천동',
+      buildingName: null,
+      bdMgtSn: null,
+      lat: 37.4812,
+      lng: 126.9416,
+      dongName: '봉천동',
+    });
+  });
+
+  it('법정동을 못 찾으면(바다 등) 쓸 수 없다', () => {
+    expect(toPinLocation(37.4, 126.5, [])).toBeNull();
+  });
+});
+
+describe('지도 검색', () => {
+  const fakeMaps = (
+    addresses: { address_type: string; x: string; y: string }[],
+    places: { x: string; y: string }[],
+  ) =>
+    ({
+      services: {
+        Geocoder: class {
+          addressSearch(_: string, done: (r: unknown[], s: string) => void) {
+            done(addresses, addresses.length ? 'OK' : 'ZERO_RESULT');
+          }
+        },
+        Places: class {
+          keywordSearch(_: string, done: (r: unknown[], s: string) => void) {
+            done(places, places.length ? 'OK' : 'ZERO_RESULT');
+          }
+        },
+      },
+    }) as unknown as KakaoMaps;
+
+  it('동 이름이면 넓은 지역으로 알려 준다', async () => {
+    const maps = fakeMaps(
+      [{ address_type: 'REGION', x: '126.95', y: '37.48' }],
+      [],
+    );
+    expect(await searchMapTarget(maps, '봉천동')).toEqual({
+      lat: 37.48,
+      lng: 126.95,
+      isRegion: true,
+    });
+  });
+
+  it('주소가 없으면 장소 이름으로 찾고, 둘 다 없으면 null', async () => {
+    expect(
+      await searchMapTarget(
+        fakeMaps([], [{ x: '126.95', y: '37.48' }]),
+        '서울대입구역',
+      ),
+    ).toEqual({ lat: 37.48, lng: 126.95, isRegion: false });
+    expect(await searchMapTarget(fakeMaps([], []), '없는곳')).toBeNull();
+    expect(await searchMapTarget(fakeMaps([], []), '  ')).toBeNull();
+  });
+});

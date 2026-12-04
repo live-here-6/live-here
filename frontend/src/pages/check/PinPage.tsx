@@ -1,0 +1,261 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useLocation, useNavigate } from 'react-router';
+import { isPinned, type HouseLocation } from '../../api/address.ts';
+import { SearchIcon } from '../../components/icons.tsx';
+import {
+  loadKakaoMaps,
+  type KakaoMap,
+  type KakaoMaps,
+} from '../../api/kakaoMap.ts';
+import { DEFAULT_CENTER, locatePin, searchMapTarget } from '../../utils/pin.ts';
+import { CHECK_PATH, useCheck } from './checkState.ts';
+import styles from './Pin.module.css';
+import ResultNav from './ResultNav.tsx';
+
+// B1에서 넘겨주는 값: 위치 칸에 적어 둔 검색어
+export interface PinPageState {
+  query?: string;
+}
+
+// 가격을 비교하는 기본 반경 (API 명세 rent-comparisons)
+const COMPARE_RADIUS_METERS = 500;
+// 반경 500m 원이 화면 가운데에 다 보이는 정도
+const MAP_LEVEL = 5;
+
+type MapStatus = 'loading' | 'ready' | 'error';
+type SearchHint = 'region' | 'notFound' | null;
+
+// B1P 위치 찍기: 지도를 움직여 가운데 핀을 매물 위치에 맞춘다.
+// 핀 좌표가 가격, 출퇴근, 생활 시설 계산의 기준점이 된다 (FR-IN-11)
+export default function PinPage() {
+  const navigate = useNavigate();
+  const routerLocation = useLocation();
+  const { draft, update } = useCheck();
+  const initialQuery =
+    (routerLocation.state as PinPageState | null)?.query?.trim() ?? '';
+
+  const mapElement = useRef<HTMLDivElement>(null);
+  const mapsRef = useRef<KakaoMaps | null>(null);
+  const mapRef = useRef<KakaoMap | null>(null);
+  // 지도를 계속 움직이면 마지막 위치의 결과만 쓴다
+  const locateCount = useRef(0);
+
+  const [status, setStatus] = useState<MapStatus>('loading');
+  const [retryKey, setRetryKey] = useState(0);
+  // 전에 찍은 핀이면 검색창에는 동 이름만 보여 준다
+  const [query, setQuery] = useState(
+    draft.location && isPinned(draft.location)
+      ? draft.location.dongName
+      : initialQuery,
+  );
+  const [hint, setHint] = useState<SearchHint>(null);
+  const [pin, setPin] = useState<HouseLocation | null>(null);
+  const [locating, setLocating] = useState(false);
+
+  const moveTo = async (maps: KakaoMaps, keyword: string) => {
+    const target = await searchMapTarget(maps, keyword).catch(() => null);
+    if (!target) {
+      setHint('notFound');
+      return;
+    }
+    setHint(target.isRegion ? 'region' : null);
+    mapRef.current?.setCenter(new maps.LatLng(target.lat, target.lng));
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    const element = mapElement.current;
+
+    const locate = (maps: KakaoMaps, map: KakaoMap) => {
+      const center = map.getCenter();
+      const count = ++locateCount.current;
+      setLocating(true);
+      locatePin(maps, center.getLat(), center.getLng())
+        .catch(() => null)
+        .then((location) => {
+          if (cancelled || count !== locateCount.current) return;
+          setPin(location);
+          setLocating(false);
+        });
+    };
+
+    loadKakaoMaps()
+      .then((maps) => {
+        if (cancelled || !element) return;
+        // B1에서 고른 위치(전에 찍은 핀 포함)가 있으면 거기서 시작한다
+        const start = draft.location ?? DEFAULT_CENTER;
+        const map = new maps.Map(element, {
+          center: new maps.LatLng(start.lat, start.lng),
+          level: MAP_LEVEL,
+        });
+        const circle = new maps.Circle({
+          center: map.getCenter(),
+          radius: COMPARE_RADIUS_METERS,
+          strokeWeight: 1.5,
+          strokeColor: '#00C89D',
+          strokeOpacity: 1,
+          strokeStyle: 'dash',
+          fillColor: '#00C89D',
+          fillOpacity: 0.1,
+        });
+        circle.setMap(map);
+        // 움직이는 동안에는 전에 찾은 위치로 정하지 못하게 한다. 멈추면(idle) 다시 찾는다
+        maps.event.addListener(map, 'center_changed', () => {
+          circle.setPosition(map.getCenter());
+          locateCount.current += 1;
+          setLocating(true);
+        });
+        maps.event.addListener(map, 'idle', () => locate(maps, map));
+
+        mapsRef.current = maps;
+        mapRef.current = map;
+        setStatus('ready');
+        locate(maps, map);
+        if (initialQuery && !draft.location) {
+          void moveTo(maps, initialQuery);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setStatus('error');
+      });
+
+    return () => {
+      cancelled = true;
+      mapRef.current = null;
+      mapsRef.current = null;
+      element?.replaceChildren();
+    };
+    // 지도는 처음과 "다시 시도"에만 만든다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [retryKey]);
+
+  const handleSearch = (event: FormEvent) => {
+    event.preventDefault();
+    const maps = mapsRef.current;
+    if (maps && query.trim()) void moveTo(maps, query);
+  };
+
+  // B1에서 열었으면 B1로 돌아가고, 주소로 바로 들어왔으면 B1을 연다
+  const backToInput = () => {
+    if (routerLocation.key !== 'default') navigate(-1);
+    else navigate(CHECK_PATH.INPUT, { replace: true });
+  };
+
+  const handleConfirm = () => {
+    if (!pin || locating) return;
+    update({ location: pin });
+    backToInput();
+  };
+
+  const notice = (() => {
+    if (status === 'error') return null;
+    if (locating || status === 'loading') return '핀 위치를 확인하고 있어요';
+    if (!pin) return '이 위치는 동을 찾지 못했어요. 핀을 옮겨 주세요.';
+    return null;
+  })();
+
+  return (
+    <div className={styles.screen}>
+      <ResultNav title="위치 찍기" onBack={backToInput} />
+
+      <div className={styles.mapArea}>
+        <div ref={mapElement} className={styles.map} />
+
+        {status === 'ready' && (
+          <>
+            <form
+              className={styles.search}
+              role="search"
+              onSubmit={handleSearch}
+            >
+              <SearchIcon width={16} height={16} aria-hidden="true" />
+              <input
+                className={styles.searchInput}
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setHint(null);
+                }}
+                placeholder="동, 역, 건물 이름"
+                aria-label="지도에서 찾을 곳"
+                enterKeyHint="search"
+              />
+              {hint && (
+                <span className={styles.searchHint}>
+                  {hint === 'region'
+                    ? '동은 넓어서 핀이 필요해요'
+                    : '찾는 곳이 없어요'}
+                </span>
+              )}
+            </form>
+            <PinMark />
+          </>
+        )}
+
+        {status === 'loading' && (
+          <p className={styles.mapMessage}>지도를 불러오고 있어요</p>
+        )}
+        {status === 'error' && (
+          <div className={styles.mapMessage} role="alert">
+            <p>지도를 불러오지 못했어요.</p>
+            <button
+              type="button"
+              className={styles.retry}
+              onClick={() => {
+                setStatus('loading');
+                setRetryKey((key) => key + 1);
+              }}
+            >
+              다시 시도
+            </button>
+          </div>
+        )}
+      </div>
+
+      <section className={styles.sheet} aria-labelledby="pin-title">
+        <h1 id="pin-title" className={styles.title}>
+          매물이 있는 곳에 핀을 놓아 주세요
+        </h1>
+        <p className={styles.body}>
+          매물 앱 지도에 나온 대략적인 위치를 보고 맞추면 돼요.
+        </p>
+        <p className={styles.basis}>
+          이 핀이 가격, 출퇴근, 생활 시설 계산의 기준점이에요.
+        </p>
+        <button
+          type="button"
+          className={styles.primary}
+          disabled={!pin || locating || status !== 'ready'}
+          onClick={handleConfirm}
+        >
+          이 위치로 정하기
+        </button>
+        <p className={styles.notice} aria-live="polite">
+          {notice}
+        </p>
+      </section>
+    </div>
+  );
+}
+
+// 지도 가운데에 고정한 핀. 핀 끝이 지도 중심을 가리킨다
+function PinMark() {
+  return (
+    <svg
+      className={styles.pin}
+      width="32"
+      height="44"
+      viewBox="0 0 32 44"
+      aria-hidden="true"
+    >
+      <ellipse cx="16" cy="40.5" rx="7" ry="2.5" fill="#1F2933" opacity="0.2" />
+      <path
+        d="M16 1C7.7 1 1 7.6 1 15.8 1 26.6 16 39 16 39s15-12.4 15-23.2C31 7.6 24.3 1 16 1Z"
+        fill="#00C89D"
+        stroke="#fff"
+        strokeWidth="2"
+      />
+      <circle cx="16" cy="16" r="6" fill="#fff" />
+    </svg>
+  );
+}

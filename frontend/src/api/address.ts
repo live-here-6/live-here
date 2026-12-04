@@ -6,15 +6,19 @@ import { mockDelay, USE_MOCK } from './mock.ts';
 // 행안부에서 고른 집 주소 (회사 위치 검색과 같은 모양)
 export type HouseAddress = Workplace;
 
-// B1에서 고른 집. 좌표는 카카오로 그때만 바꾼 값이라 화면과 평가 요청에만 쓰고 저장하지 않는다
-export interface HouseLocation extends HouseAddress {
+// B1에서 고른 집. 좌표는 카카오로 그때만 바꾼 값이라 화면과 평가 요청에만 쓰고 저장하지 않는다.
+// B1P 지도에서 찍은 핀이면 행안부 주소가 없어 bdMgtSn이 null이다
+export interface HouseLocation extends Omit<HouseAddress, 'bdMgtSn'> {
+  bdMgtSn: string | null;
   lat: number;
   lng: number;
   // 법정동 이름 (결과 제목 "봉천동 빌라 24㎡")
   dongName: string;
 }
 
-const MOCK_LOCATIONS: HouseLocation[] = [
+// mock 주소는 모두 행안부 주소라 bdMgtSn이 있다
+const MOCK_LOCATIONS: (HouseAddress &
+  Pick<HouseLocation, 'lat' | 'lng' | 'dongName'>)[] = [
   {
     address: '서울특별시 관악구 봉천로 123 (봉천동)',
     buildingName: '관악 푸르지오',
@@ -87,6 +91,11 @@ export async function locateHouse(
   return coord && { ...house, ...coord };
 }
 
-// 목록과 입력 칸에 보이는 이름
-export const houseName = (house: HouseAddress) =>
-  house.buildingName ?? house.address;
+// 지도에서 찍은 핀인지 (행안부 주소 없이 좌표와 법정동만 있다)
+export const isPinned = (location: HouseLocation) => location.bdMgtSn === null;
+
+// 목록과 입력 칸에 보이는 이름. 핀은 대략적인 위치라 동 일대로 보여 준다
+export const houseName = (house: HouseAddress | HouseLocation) =>
+  'dongName' in house && house.bdMgtSn === null
+    ? `${house.dongName} 일대 (지도에서 찍음)`
+    : (house.buildingName ?? house.address);

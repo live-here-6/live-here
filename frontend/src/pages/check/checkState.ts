@@ -1,5 +1,5 @@
 import { useOutletContext } from 'react-router';
-import { houseName, type HouseLocation } from '../../api/address.ts';
+import { houseName, isPinned, type HouseLocation } from '../../api/address.ts';
 import type { AreaBand } from '../../constants/area.ts';
 import type { BuildingType } from '../../constants/building.ts';
 import {
@@ -49,6 +49,8 @@ export const INITIAL_CHECK_DRAFT: CheckDraft = {
 
 export const CHECK_PATH = {
   INPUT: '/check',
+  // B1P 지도에서 위치 찍기
+  PIN: '/check/pin',
   // B2 살펴보는 중과 B3 결과(오류 E2, E3 포함)를 같은 주소에서 보여 준다
   RESULT: '/check/result',
 } as const;
@@ -128,7 +130,7 @@ export function toCheckRequest(
     lat: location.lat,
     lng: location.lng,
     bdMgtSn: location.bdMgtSn,
-    locationSource: 'ADDRESS',
+    locationSource: isPinned(location) ? 'PIN' : 'ADDRESS',
     placeName: houseName(location),
     dongName: location.dongName,
     buildingType,

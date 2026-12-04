@@ -5,6 +5,7 @@ import AuthCallbackPage from './pages/AuthCallbackPage.tsx';
 import CheckLayout from './pages/check/CheckLayout.tsx';
 import CheckResultPage from './pages/check/CheckResultPage.tsx';
 import HouseInputPage from './pages/check/HouseInputPage.tsx';
+import PinPage from './pages/check/PinPage.tsx';
 import HomePage from './pages/HomePage.tsx';
 import NotFoundPage from './pages/NotFoundPage.tsx';
 import AmenitiesPage from './pages/onboarding/AmenitiesPage.tsx';
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="check" element={<CheckLayout />}>
             <Route index element={<HouseInputPage />} />
+            <Route path="pin" element={<PinPage />} />
             <Route path="result" element={<CheckResultPage />} />
           </Route>
           <Route path="onboarding" element={<OnboardingLayout />}>

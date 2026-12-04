@@ -1,23 +1,88 @@
-// 카카오 지도 JavaScript SDK (services 라이브러리). 키는 .env.local의 VITE_KAKAO_MAP_APP_KEY,
-// 카카오 개발자 콘솔에 등록한 웹 도메인에서만 동작한다. 결과는 화면에서만 쓰고 저장하지 않는다 (카카오 정책)
+// 카카오 지도 JavaScript SDK (지도와 services 라이브러리). 키는 .env.local의 VITE_KAKAO_MAP_APP_KEY,
+// 카카오 개발자 콘솔에 등록한 웹 도메인에서만 동작한다. 결과는 화면에서만 쓰고 저장하지 않는다 (카카오 정책).
+// B1 주소 → 좌표 변환과 B1P 지도에서 위치 찍기가 같은 SDK를 쓴다. 쓰는 기능만 타입으로 적는다
 
 type GeocoderStatus = 'OK' | 'ZERO_RESULT' | 'ERROR';
+type Callback<T> = (result: T[], status: GeocoderStatus) => void;
 
-// 지번(address)과 도로명(road_address) 중 없는 쪽은 null. region_3depth_name은 법정동
+// 주소 검색 결과. 지번(address)과 도로명(road_address) 중 없는 쪽은 null. region_3depth_name은 법정동.
+// address_type이 REGION이면 동처럼 넓은 지역이다 (B1P 검색 안내)
 export interface GeocoderResult {
   x: string;
   y: string;
+  address_type?: 'REGION' | 'ROAD' | 'REGION_ADDR' | 'ROAD_ADDR';
   address: { region_3depth_name: string } | null;
   road_address: { region_3depth_name: string } | null;
 }
 
-interface KakaoMaps {
+// 좌표 → 행정구역. region_type B가 법정동, H가 행정동
+export interface KakaoRegion {
+  region_type: 'B' | 'H';
+  region_1depth_name: string;
+  region_2depth_name: string;
+  region_3depth_name: string;
+}
+
+// 장소 이름(역, 건물) 검색 결과
+export interface KakaoPlaceResult {
+  place_name: string;
+  x: string;
+  y: string;
+}
+
+export interface KakaoLatLng {
+  getLat(): number;
+  getLng(): number;
+}
+
+export interface KakaoMap {
+  getCenter(): KakaoLatLng;
+  setCenter(latLng: KakaoLatLng): void;
+  setLevel(level: number): void;
+  relayout(): void;
+}
+
+export interface KakaoCircle {
+  setPosition(latLng: KakaoLatLng): void;
+  setMap(map: KakaoMap | null): void;
+}
+
+export interface KakaoMaps {
   load: (callback: () => void) => void;
+  LatLng: new (lat: number, lng: number) => KakaoLatLng;
+  Map: new (
+    container: HTMLElement,
+    options: { center: KakaoLatLng; level: number },
+  ) => KakaoMap;
+  Circle: new (options: {
+    center: KakaoLatLng;
+    radius: number;
+    strokeWeight: number;
+    strokeColor: string;
+    strokeOpacity: number;
+    strokeStyle: string;
+    fillColor: string;
+    fillOpacity: number;
+  }) => KakaoCircle;
+  event: {
+    addListener(target: KakaoMap, type: string, handler: () => void): void;
+  };
   services: {
     Geocoder: new () => {
       addressSearch: (
         address: string,
-        callback: (result: GeocoderResult[], status: GeocoderStatus) => void,
+        callback: Callback<GeocoderResult>,
+      ) => void;
+      coord2RegionCode: (
+        lng: number,
+        lat: number,
+        callback: Callback<KakaoRegion>,
+      ) => void;
+    };
+    Places: new () => {
+      keywordSearch: (
+        query: string,
+        callback: Callback<KakaoPlaceResult>,
       ) => void;
     };
   };

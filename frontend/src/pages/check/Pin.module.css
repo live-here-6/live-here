@@ -1,0 +1,157 @@
+/* B1P 위치 찍기 (시안 ClUeT) */
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  line-height: 1.45;
+}
+
+.mapArea {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #eff1ee;
+}
+
+/* 아래 시트가 16px 겹쳐 올라오므로 지도는 그만큼 짧게 둔다.
+   카카오 지도 로고(왼쪽 아래)가 시트에 가려지면 안 된다 */
+.map {
+  position: absolute;
+  inset: 0 0 16px;
+}
+
+/* 검색창: 지도 위에 띄운다 */
+.search {
+  position: absolute;
+  top: 14px;
+  left: 24px;
+  right: 24px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 16px 0 20px;
+  border-radius: 10px;
+  background: var(--color-bg);
+  box-shadow: 0 2px 8px rgb(31 41 51 / 10%);
+  color: var(--color-text-primary);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.searchInput::placeholder {
+  color: var(--color-text-tertiary);
+  font-weight: 400;
+}
+
+.searchHint {
+  flex-shrink: 0;
+  color: var(--color-text-tertiary);
+  font-size: 10px;
+}
+
+/* 핀 끝(아래 꼭짓점)이 지도 한가운데에 오도록 올린다. 지도가 16px 짧으니 가운데도 8px 위 */
+.pin {
+  position: absolute;
+  top: calc(50% - 8px);
+  left: 50%;
+  z-index: 2;
+  transform: translate(-50%, -39px);
+  pointer-events: none;
+}
+
+.mapMessage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.mapMessage p {
+  margin: 0;
+}
+
+.retry {
+  padding: 8px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* 아래 시트: 지도 위로 모서리만 살짝 올라온다 */
+.sheet {
+  position: relative;
+  z-index: 3;
+  flex-shrink: 0;
+  margin-top: -16px;
+  padding: 26px 24px 20px;
+  border-radius: 16px 16px 0 0;
+  background: var(--color-bg);
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.body {
+  margin: 12px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.basis {
+  margin: 12px 0 0;
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.primary {
+  width: 100%;
+  height: 52px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary:disabled {
+  background: var(--color-disabled);
+  cursor: not-allowed;
+}
+
+.notice {
+  min-height: 17px;
+  margin: 8px 0 0;
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  text-align: center;
+}
