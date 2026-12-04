@@ -21,6 +21,7 @@
 | --- | --- | --- | --- |
 | 상태 | GET /api/health | 없음, 공개 | 200 text/plain ok |
 | 내 정보 | GET /api/me | Bearer | 200 MeResponse |
+| 회원 탈퇴 | DELETE /api/me | Bearer | 204 본문 없음 + 만료 Set-Cookie |
 | 내 기준 조회 | GET /api/me/criteria | Bearer | 200 CriteriaResponse, 미등록 404 |
 | 내 기준 저장 | PUT /api/me/criteria | Bearer + JSON CriteriaRequest | 204 본문 없음 |
 | 총평가 | POST /api/evaluations | Bearer + JSON, 내 기준 사전 등록 | 200 TotalEvaluationResponse |
@@ -42,6 +43,9 @@ refresh/logout은 Bearer가 아니라 브라우저 쿠키를 사용한다. 기�
 ### 내 정보·내 기준
 MeResponse: id, nickname, email(nullable), provider(KAKAO/GOOGLE), hasCriteria.
 id는 응답 식별자이며 /api/me 호출에 userId를 보내지 않는다.
+DELETE /api/me: 사용자와 나의 기준·저장 기록·refresh 토큰을 바로 지우고(DB cascade) refresh 쿠키를 만료한다. 되돌릴 수 없다.
+이미 탈퇴한 사용자의 남은 access 토큰으로 다시 불러도 204. 프론트는 성공하면 access 토큰을 지우고 시작 화면으로 보낸다.
+카카오 연결 끊기는 하지 않으며, 같은 계정으로 다시 로그인하면 새 사용자로 만들어진다.
 
 PUT /api/me/criteria 예시:
 ```json
@@ -137,5 +141,5 @@ GET은 같은 구조로 반환. 회사 주소 필수 255자 이하, 건물명 �
 기존 OAuth 회원 식별·닉네임 저장은 지도/평가 결과 비저장 정책과 구분하며 인증 구현을 따른다.
 
 - /api/me/evaluations 저장·목록·상세·삭제와 재평가 연결은 예정.
-- DELETE /api/me 회원 탈퇴와 /api/recommendations도 현재 dev에 Controller 없음.
+- /api/recommendations도 현재 dev에 Controller 없음.
 - 예정 API는 노션 표에 있어도 호출 가능하다고 가정하지 않는다.
