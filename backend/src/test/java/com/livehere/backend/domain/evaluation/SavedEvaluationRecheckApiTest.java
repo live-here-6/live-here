@@ -147,18 +147,17 @@ class SavedEvaluationRecheckApiTest {
     }
 
     @Test
-    void missingKakaoCoordinatesNeverFallsBackToNaviAndRetryKeepsRecord() throws Exception {
+    void missingKakaoCoordinatesRequestsAddressSearchAndKeepsRecord() throws Exception {
         var before = databaseSnapshot();
         when(geo.addressToCoord(HOME)).thenReturn(Optional.empty());
         mvc.perform(post(url()).header("Authorization", token))
-                .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.code").value("REEVALUATION_UNAVAILABLE"));
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("REEVALUATION_ADDRESS_NOT_FOUND"))
+                .andExpect(jsonPath("$.message").value("집 주소의 위치를 찾을 수 없어요. 주소를 다시 검색해 주세요."))
+                .andExpect(jsonPath("$.errors").doesNotExist());
         verifyNoInteractions(comparison, commute, amenity);
         mvc.perform(get("/api/me/evaluations/" + saved.getPublicId()).header("Authorization", token))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.house.address").value(HOME));
-        assertThat(databaseSnapshot()).isEqualTo(before);
-        when(geo.addressToCoord(HOME)).thenReturn(Optional.of(new KakaoGeoClient.LatLng(KAKAO_LAT, KAKAO_LNG)));
-        mvc.perform(post(url()).header("Authorization", token)).andExpect(status().isOk());
         assertThat(databaseSnapshot()).isEqualTo(before);
     }
 
@@ -169,9 +168,15 @@ class SavedEvaluationRecheckApiTest {
         mvc.perform(post(url()).header("Authorization", token))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.code").value("REEVALUATION_UNAVAILABLE"))
+                .andExpect(jsonPath("$.message").value("집 위치 조회가 일시적으로 제한됐어요. 잠시 후 다시 시도해 주세요."))
+                .andExpect(jsonPath("$.errors").doesNotExist())
                 .andExpect(content().string(not(containsString("provider-secret"))));
         verifyNoInteractions(comparison, commute, amenity);
         assertThat(databaseSnapshot()).isEqualTo(before);
+        doReturn(Optional.of(new KakaoGeoClient.LatLng(KAKAO_LAT, KAKAO_LNG))).when(geo).addressToCoord(HOME);
+        mvc.perform(post(url()).header("Authorization", token)).andExpect(status().isOk());
+        assertThat(databaseSnapshot()).isEqualTo(before);
+
     }
 
     @ParameterizedTest

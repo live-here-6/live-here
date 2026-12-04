@@ -33,7 +33,7 @@ public class SavedEvaluationRecheckService {
     private KakaoGeoClient.LatLng houseCoordinates(String address) {
         try {
             var coords = kakaoGeoClient.addressToCoord(address)
-                    .orElseThrow(() -> new BusinessException(ErrorCode.REEVALUATION_UNAVAILABLE));
+                    .orElseThrow(() -> new BusinessException(ErrorCode.REEVALUATION_ADDRESS_NOT_FOUND));
             if (!Double.isFinite(coords.lat()) || !Double.isFinite(coords.lng())
                     || Math.abs(coords.lat()) > 90 || Math.abs(coords.lng()) > 180) {
                 throw new IllegalStateException("주소 변환 좌표 형식 오류");

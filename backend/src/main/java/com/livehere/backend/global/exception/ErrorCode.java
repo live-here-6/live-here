@@ -15,8 +15,10 @@ public enum ErrorCode {
     EVALUATION_ALREADY_EXISTS(HttpStatus.CONFLICT, "EVALUATION_ALREADY_EXISTS", "같은 입력과 기준으로 저장한 집이 있어요."),
     EVALUATION_LIMIT_EXCEEDED(HttpStatus.CONFLICT, "EVALUATION_LIMIT_EXCEEDED",
             "저장 공간이 다 찼어요. 오래된 기록을 지워 주세요"),
+    REEVALUATION_ADDRESS_NOT_FOUND(HttpStatus.UNPROCESSABLE_ENTITY, "REEVALUATION_ADDRESS_NOT_FOUND",
+            "집 주소의 위치를 찾을 수 없어요. 주소를 다시 검색해 주세요."),
     REEVALUATION_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "REEVALUATION_UNAVAILABLE",
-            "집 위치를 확인할 수 없어 재평가하지 못했어요. 잠시 후 다시 시도해 주세요."),
+            "집 위치 조회가 일시적으로 제한됐어요. 잠시 후 다시 시도해 주세요."),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR",
             "서버 오류가 발생했어요. 잠시 후 다시 시도해 주세요");
 

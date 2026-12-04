@@ -35,6 +35,8 @@ class SavedEvaluationSwaggerTest {
                 .andExpect(jsonPath("$.paths['/api/me/evaluations/{id}/reevaluate'].post.requestBody").doesNotExist())
                 .andExpect(jsonPath("$.paths['/api/me/evaluations/{id}/reevaluate'].post.responses['200'].content['application/json'].schema['$ref']")
                         .value("#/components/schemas/TotalEvaluationResponse"))
+                .andExpect(jsonPath("$.paths['/api/me/evaluations/{id}/reevaluate'].post.responses['422'].description",
+                        org.hamcrest.Matchers.containsString("REEVALUATION_ADDRESS_NOT_FOUND")))
                 .andExpect(jsonPath("$.paths['/api/me/evaluations/{id}/reevaluate'].post.responses['503'].description",
                         org.hamcrest.Matchers.containsString("REEVALUATION_UNAVAILABLE")))
                 .andExpect(jsonPath("$.paths['/api/me/evaluations/{id}/reevaluate'].post.responses['404']").exists());
