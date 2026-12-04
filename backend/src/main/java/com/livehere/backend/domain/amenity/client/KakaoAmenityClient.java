@@ -49,13 +49,18 @@ public class KakaoAmenityClient {
     private Place nearest(double lat, double lng, AmenityType type) {
         for (int page = 1; page <= 45; page++) {
             Response response = search(lat, lng, type, 1500, page);
+            // sort=distance여도 키워드 검색은 순서가 살짝 어긋날 때가 있어 페이지 안에서 가장 가까운 곳을 직접 고른다.
+            Place nearest = null;
             for (Place place : response.documents()) {
-                if (accept(type, place)) {
-                    if (place.placeName() == null || place.placeName().isBlank()) {
-                        throw malformed();
-                    }
-                    return place;
+                if (accept(type, place) && (nearest == null || distance(place, 1500) < distance(nearest, 1500))) {
+                    nearest = place;
                 }
+            }
+            if (nearest != null) {
+                if (nearest.placeName() == null || nearest.placeName().isBlank()) {
+                    throw malformed();
+                }
+                return nearest;
             }
             if (response.meta().isEnd()) {
                 requireComplete(response);
@@ -112,17 +117,12 @@ public class KakaoAmenityClient {
                 || response.documents().isEmpty() && (response.meta().totalCount() != 0 || !response.meta().isEnd())) {
             throw malformed();
         }
-        double previous = -1;
         for (Place place : response.documents()) {
             if (place == null || place.id() == null || place.id().isBlank()
                     || type == AmenityType.LIBRARY && place.categoryName() == null) {
                 throw malformed();
             }
-            double meters = distance(place, radius);
-            if (meters < previous) {
-                throw malformed();
-            }
-            previous = meters;
+            distance(place, radius);
         }
         if (response.meta().totalCount() < response.documents().size()) {
             throw malformed();

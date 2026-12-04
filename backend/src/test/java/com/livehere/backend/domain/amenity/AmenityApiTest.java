@@ -143,6 +143,19 @@ class AmenityApiTest {
         upstream.verify();
     }
 
+    @Test
+    void unsortedKeywordResultPicksClosestPlace() throws Exception {
+        upstream.expect(queryParam("radius", "1500")).andRespond(withSuccess(
+                response(place("far", 358, "공원") + "," + place("near", 334, "공원"), 2), MediaType.APPLICATION_JSON));
+        upstream.expect(queryParam("radius", "500")).andRespond(withSuccess(
+                response(place("far", 358, "공원") + "," + place("near", 334, "공원"), 2), MediaType.APPLICATION_JSON));
+        mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", "PARK"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].placeName").value("near 지점"))
+                .andExpect(jsonPath("$.items[0].nearestWalkMinutes").value(5))
+                .andExpect(jsonPath("$.items[0].countWithin500m").value(2));
+        upstream.verify();
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"", "{}", "{\"documents\":[]}", "{\"meta\":{},\"documents\":[]}",
             "{\"meta\":{\"total_count\":0,\"pageable_count\":0,\"is_end\":true},\"documents\":[null]}"})
