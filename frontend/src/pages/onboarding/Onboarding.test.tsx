@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
 import { ApiError } from '../../api/client.ts';
 import { saveCriteria } from '../../api/criteria.ts';
+import { searchPlaces } from '../../api/places.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
 
@@ -11,6 +12,12 @@ vi.mock('../../api/criteria.ts', () => ({
   saveCriteria: vi.fn(() => Promise.resolve()),
   getCriteria: vi.fn(() => Promise.resolve(null)),
 }));
+
+// 기본은 mock 검색, 실패 테스트에서만 바꾼다
+vi.mock('../../api/places.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/places.ts')>();
+  return { searchPlaces: vi.fn(actual.searchPlaces) };
+});
 
 function renderAt(path: string) {
   return render(
@@ -195,6 +202,21 @@ describe('온보딩', () => {
     expect(
       screen.getByRole('button', { name: '이 위치로 다음' }),
     ).toBeDisabled();
+  });
+
+  it('검색 API가 실패하면 결과 없음이 아니라 오류 안내를 보여 준다', async () => {
+    // 5xx는 한 번 다시 부르므로 두 번 실패시킨다
+    vi.mocked(searchPlaces)
+      .mockRejectedValueOnce(new Error('500'))
+      .mockRejectedValueOnce(new Error('500'));
+    renderAt('/onboarding/workplace');
+    fireEvent.change(screen.getByLabelText('회사 위치 검색'), {
+      target: { value: '테헤란로' },
+    });
+    expect(
+      await screen.findByText('검색하지 못했어요', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/검색 결과가 없어요/)).not.toBeInTheDocument();
   });
 
   it('앞 단계 입력 없이 들어오면 첫 단계로 돌려보낸다', () => {

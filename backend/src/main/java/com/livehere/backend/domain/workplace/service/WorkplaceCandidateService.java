@@ -1,6 +1,7 @@
 package com.livehere.backend.domain.workplace.service;
 
 import com.livehere.backend.domain.address.client.JusoClient;
+import com.livehere.backend.domain.workplace.dto.WorkplaceCandidate;
 import com.livehere.backend.global.exception.BusinessException;
 import com.livehere.backend.global.exception.ErrorCode;
 import java.util.List;

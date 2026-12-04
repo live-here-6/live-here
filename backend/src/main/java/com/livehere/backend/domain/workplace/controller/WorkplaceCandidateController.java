@@ -1,6 +1,6 @@
 package com.livehere.backend.domain.workplace.controller;
 
-import com.livehere.backend.domain.workplace.service.WorkplaceCandidate;
+import com.livehere.backend.domain.workplace.dto.WorkplaceCandidate;
 import com.livehere.backend.domain.workplace.service.WorkplaceCandidateService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

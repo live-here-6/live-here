@@ -17,7 +17,11 @@ export default function WorkplacePage() {
   const [selected, setSelected] = useState<Workplace | null>(null);
   const keyword = useDebouncedValue(query.trim());
 
-  const { data: places = [], isFetching } = useQuery({
+  const {
+    data: places = [],
+    isFetching,
+    isError,
+  } = useQuery({
     queryKey: ['places', keyword],
     queryFn: () => searchPlaces(keyword),
     enabled: keyword.length > 0,
@@ -25,7 +29,8 @@ export default function WorkplacePage() {
 
   const current = selected ?? draft.workplace;
   const selectedLabel = current && (current.buildingName ?? current.address);
-  const noResults = keyword.length > 0 && !isFetching && places.length === 0;
+  const noResults =
+    keyword.length > 0 && !isFetching && !isError && places.length === 0;
 
   const handleNext = () => {
     if (selected) {
@@ -62,7 +67,13 @@ export default function WorkplacePage() {
         />
       </label>
 
-      {noResults ? (
+      {isError && !isFetching ? (
+        <div className={styles.empty} role="alert">
+          <SearchXIcon width={28} height={28} />
+          <p className={styles.emptyTitle}>검색하지 못했어요</p>
+          <p className={styles.emptyText}>잠시 후 다시 시도해 주세요.</p>
+        </div>
+      ) : noResults ? (
         <div className={styles.empty}>
           <SearchXIcon width={28} height={28} />
           <p className={styles.emptyTitle}>
