@@ -2,11 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { getCriteria, workplaceName } from '../../api/criteria.ts';
-import {
-  getAmenities,
-  getCommute,
-  getPriceEvaluation,
-} from '../../api/evaluation.ts';
+import { evaluateHouse, scoredAmenities } from '../../api/evaluation.ts';
 import type { ItemScores, Weights } from '../../constants/score.ts';
 import { CHECK_PATH, draftToRequest, useCheck } from './checkState.ts';
 import ResultNav from './ResultNav.tsx';
@@ -16,39 +12,22 @@ import styles from './Result.module.css';
 // 홈(H1). 결과 화면의 "나가기"가 가는 곳 (PRD 9.2)
 const HOME_PATH = '/';
 
-type FailedItem = 'price' | 'commute' | 'amenity';
-
-const FAILED_MESSAGE: Record<FailedItem, string> = {
-  price: '가격 비교 정보를 받아 오지 못했어요.',
-  commute: '출퇴근 경로 정보를 받아 오지 못했어요.',
-  amenity: '생활 시설 정보를 받아 오지 못했어요.',
-};
-
 // B2 살펴보는 중 → B3 확인 결과 (B3A, B3R, B3N, E2 포함), 실패하면 E3 연결 오류.
-// 가격, 출퇴근, 생활 시설 API를 동시에 부르고, 셋 다 받으면 결과를 보여 준다 (FR-ST-01)
+// 총평가 API 한 번으로 가격, 출퇴근, 생활 시설을 받아 결과를 보여 준다 (FR-ST-01).
+// 입력값을 바꿔 다시 확인할 때만 API를 다시 부른다. 중요도는 이 화면에서 다시 계산만 한다
 export default function CheckResultPage() {
   const navigate = useNavigate();
   const { draft } = useCheck();
   const check = draftToRequest(draft);
 
   const criteria = useQuery({ queryKey: ['criteria'], queryFn: getCriteria });
-  const amenityTypes = criteria.data?.amenities ?? [];
-  const hasAmenities = amenityTypes.length > 0;
+  const hasAmenities = (criteria.data?.amenities.length ?? 0) > 0;
 
-  const price = useQuery({
-    queryKey: ['rent-comparison', check],
-    queryFn: () => getPriceEvaluation(check!),
-    enabled: check !== null,
-  });
-  const commute = useQuery({
-    queryKey: ['commute', check?.lat, check?.lng],
-    queryFn: () => getCommute(check!.lat, check!.lng),
-    enabled: check !== null,
-  });
-  const amenities = useQuery({
-    queryKey: ['amenities', check?.lat, check?.lng, amenityTypes],
-    queryFn: () => getAmenities(check!.lat, check!.lng, amenityTypes),
-    enabled: check !== null && hasAmenities,
+  // 서버가 나의 기준으로 평가하므로 기준이 바뀌면 다시 부른다
+  const evaluation = useQuery({
+    queryKey: ['evaluation', check, criteria.data],
+    queryFn: () => evaluateHouse(check!),
+    enabled: check !== null && !!criteria.data,
   });
 
   // 중요도는 이 결과에만 적용한다 (B3W). 나의 기준은 바꾸지 않는다
@@ -61,22 +40,16 @@ export default function CheckResultPage() {
 
   const backToInput = () => navigate(CHECK_PATH.INPUT);
 
-  const failed: FailedItem | undefined = (
-    [
-      ['price', price],
-      ['commute', commute],
-      ['amenity', amenities],
-    ] as const
-  )
-    // 다시 시도하는 동안에는 B2를 보여 준다
-    .find(([, query]) => query.isError && !query.isFetching)?.[0];
-  if ((criteria.isError && !criteria.isFetching) || failed) {
+  // 다시 시도하는 동안에는 B2를 보여 준다
+  const failed = [criteria, evaluation].some(
+    (query) => query.isError && !query.isFetching,
+  );
+  if (failed) {
     return (
       <ConnectionError
-        message={FAILED_MESSAGE[failed ?? 'price']}
         onBack={backToInput}
         onRetry={() => {
-          for (const query of [criteria, price, commute, amenities]) {
+          for (const query of [criteria, evaluation]) {
             if (query.isError) void query.refetch();
           }
         }}
@@ -84,12 +57,7 @@ export default function CheckResultPage() {
     );
   }
 
-  if (
-    !criteria.data ||
-    !price.data ||
-    !commute.data ||
-    (hasAmenities && !amenities.data)
-  ) {
+  if (!criteria.data || !evaluation.data) {
     return (
       <Checking
         workplace={
@@ -101,21 +69,33 @@ export default function CheckResultPage() {
     );
   }
 
+  const { price, commute, amenity } = evaluation.data;
+  const amenities = scoredAmenities(amenity);
   const scores: ItemScores = {
-    price: price.data.priceScore,
-    commute: commute.data.commuteScore,
-    amenity: hasAmenities ? (amenities.data?.amenityScore ?? null) : null,
+    price: price.priceScore,
+    commute: commute.commuteScore,
+    amenity: amenities?.amenityScore ?? null,
   };
+  const { totalScore, displayScore, verdict } = evaluation.data;
 
   return (
     <ResultReport
       check={check}
       criteria={criteria.data}
-      price={price.data}
-      commute={commute.data}
-      amenities={hasAmenities ? (amenities.data ?? null) : null}
+      price={price}
+      commute={commute}
+      amenities={amenities}
+      // 시설을 골랐는데 찾지 못함 (카카오 조회 제한)
+      amenityFailed={hasAmenities && !amenities}
       scores={scores}
-      weights={weights ?? criteria.data.weights}
+      // 중요도를 바꾸기 전에는 서버가 계산한 총점과 판정을 쓴다
+      serverResult={
+        totalScore !== null && displayScore !== null && verdict !== null
+          ? { totalScore, displayScore, verdict }
+          : null
+      }
+      customWeights={weights !== null}
+      weights={weights ?? evaluation.data.weights}
       onChangeWeights={setWeights}
       onBack={backToInput}
       onExit={() => navigate(HOME_PATH)}
@@ -169,11 +149,9 @@ function Checking({
 
 // E3 연결 오류: 입력값은 그대로 두고, 임의의 점수나 판정을 만들지 않는다 (FR-ST-07)
 function ConnectionError({
-  message,
   onBack,
   onRetry,
 }: {
-  message: string;
   onBack: () => void;
   onRetry: () => void;
 }) {
@@ -184,7 +162,7 @@ function ConnectionError({
         <div className={styles.heading}>
           <h1 className={styles.title}>잠시 연결이{'\n'}불안정해요</h1>
           <p className={styles.subtitle} role="alert">
-            {message}
+            집 평가 정보를 받아 오지 못했어요.
           </p>
         </div>
         <p className={styles.infoBox}>

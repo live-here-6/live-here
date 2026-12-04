@@ -516,7 +516,8 @@ function WeightsSheet({
   onApply: (weights: Weights) => void;
 }) {
   const [draft, setDraft] = useState(weights);
-  const hasAmenities = data.amenities !== null;
+  // 찾지 못한 시설도 비중은 그대로 둔다 (점수만 빠진다)
+  const hasAmenities = data.amenities !== null || data.amenityFailed;
   const items = activeItems(hasAmenities);
   const tabs = hasAmenities
     ? PRESET_TABS
