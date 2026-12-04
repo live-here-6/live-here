@@ -1,5 +1,6 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
 import {
   candidateAddress,
   getAddressCandidates,
@@ -11,6 +12,8 @@ import { saveEvaluation } from '../../api/evaluation.ts';
 import { CircleCheckIcon } from '../../components/icons.tsx';
 import type { Weights } from '../../constants/score.ts';
 import { appliedPreset } from '../../utils/weights.ts';
+import CleanupSheet from '../saved/CleanupSheet.tsx';
+import { SAVED_PATH, SAVED_QUERY_KEY } from '../saved/savedList.ts';
 import { useCheck, type CheckRequest } from './checkState.ts';
 import houseStyles from './House.module.css';
 import styles from './Result.module.css';
@@ -55,7 +58,9 @@ export default function SaveResult({
   const location = draft.location;
   const [picking, setPicking] = useState(false);
   const [toast, setToast] = useState<keyof typeof SAVED_TOAST | null>(null);
-  const [fullOpen, setFullOpen] = useState(false);
+  const queryClient = useQueryClient();
+  // S2 저장 공간 꽉 참 → S2S 기록 정리
+  const [full, setFull] = useState<'dialog' | 'cleanup' | null>(null);
   const showToast = (kind: keyof typeof SAVED_TOAST) => {
     setToast(kind);
     setTimeout(() => setToast(null), TOAST_MS);
@@ -74,11 +79,14 @@ export default function SaveResult({
         appliedWeights: weights,
         appliedPreset: appliedPreset(weights, customWeights, criteria),
       }),
-    onSuccess: () => showToast('saved'),
+    onSuccess: () => {
+      showToast('saved');
+      void queryClient.invalidateQueries({ queryKey: SAVED_QUERY_KEY });
+    },
     onError: (error) => {
       const kind = saveError(error);
       if (kind === 'duplicate') showToast('duplicate');
-      if (kind === 'full') setFullOpen(true);
+      if (kind === 'full') setFull('dialog');
     },
     onSettled: () => setPicking(false),
   });
@@ -100,6 +108,9 @@ export default function SaveResult({
         <div className={styles.toast} role="status">
           <CircleCheckIcon width={16} height={16} />
           <p>{SAVED_TOAST[toast]}</p>
+          <Link to={SAVED_PATH} className={styles.toastLink}>
+            보기
+          </Link>
         </div>
       )}
       {error === 'failed' && (
@@ -118,8 +129,8 @@ export default function SaveResult({
         </button>
         {children}
       </div>
-      {/* S2 저장 공간 꽉 참. "기록 정리하기"(S2S)는 저장한 집 목록이 생기면 잇는다 */}
-      {fullOpen && (
+      {/* S2 저장 공간 꽉 참 */}
+      {full === 'dialog' && (
         <div className={styles.sheetLayer}>
           <div className={styles.dim} aria-hidden="true" />
           <div
@@ -135,15 +146,33 @@ export default function SaveResult({
               기록은 100개까지 저장할 수 있어요.{'\n'}오래된 기록을 지우면 다시
               저장할 수 있어요.{'\n'}보던 결과는 그대로 남아요.
             </p>
-            <button
-              type="button"
-              className={styles.secondary}
-              onClick={() => setFullOpen(false)}
-            >
-              닫기
-            </button>
+            <div className={styles.secondaryRow}>
+              <button
+                type="button"
+                className={styles.secondary}
+                onClick={() => setFull(null)}
+              >
+                닫기
+              </button>
+              <button
+                type="button"
+                className={styles.secondary}
+                onClick={() => setFull('cleanup')}
+              >
+                기록 정리하기
+              </button>
+            </div>
           </div>
         </div>
+      )}
+      {full === 'cleanup' && save.variables && (
+        <CleanupSheet
+          onClose={() => setFull(null)}
+          onDeleted={() => {
+            setFull(null);
+            save.mutate(save.variables!);
+          }}
+        />
       )}
       {picking && location && (
         <AddressPicker
