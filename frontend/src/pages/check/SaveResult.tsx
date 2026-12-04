@@ -41,7 +41,7 @@ interface Props {
   criteria: Criteria;
   weights: Weights;
   customWeights: boolean;
-  // 결과 저장 옆에 놓을 버튼
+  // 결과 저장 위에 놓을 보조 버튼
   children: ReactNode;
   // "나가기"를 눌렀으면 true. 아직 저장하지 않았으면 D4로 한 번 묻는다
   exiting: boolean;
@@ -130,17 +130,16 @@ export default function SaveResult({
           저장하지 못했어요. 잠시 후 다시 시도해 주세요.
         </p>
       )}
-      <div className={styles.secondaryRow}>
-        <button
-          type="button"
-          className={styles.secondary}
-          disabled={!location || done || save.isPending}
-          onClick={onSave}
-        >
-          {done ? '저장됨 ✓' : save.isPending ? '저장하는 중…' : '결과 저장'}
-        </button>
-        {children}
-      </div>
+      {children}
+      {/* 결과 화면의 주 버튼은 결과 저장이다 (C3 더 나은 동네는 이번 범위에서 뺌, 12/4) */}
+      <button
+        type="button"
+        className={styles.primary}
+        disabled={!location || done || save.isPending}
+        onClick={onSave}
+      >
+        {done ? '저장됨 ✓' : save.isPending ? '저장하는 중…' : '결과 저장'}
+      </button>
       {/* D4 저장 안 하고 나가기 확인. 주소 고르기나 S2가 열려 있으면 그쪽을 먼저 보여 준다 */}
       {exiting && !done && !picking && !save.isPending && full === null && (
         <div className={styles.sheetLayer}>
