@@ -11,7 +11,6 @@ export default function HomePage() {
   return (
     <main className="page">
       <h1>여기살각</h1>
-      <Link to="/mypage">마이페이지</Link>
       {me.hasCriteria ? (
         <>
           <p>{me.nickname}님, 오늘 볼 집이 있나요?</p>
