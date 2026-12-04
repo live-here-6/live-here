@@ -1,5 +1,5 @@
 import { useOutletContext } from 'react-router';
-import type { HouseLocation } from '../../api/address.ts';
+import { houseName, type HouseLocation } from '../../api/address.ts';
 import type { AreaBand } from '../../constants/area.ts';
 import type { BuildingType } from '../../constants/building.ts';
 import {
@@ -59,10 +59,12 @@ export function useCheck() {
   return useOutletContext<CheckContext>();
 }
 
-// 가격 비교 API(GET /api/rent-comparisons)에 넘길 값 (API 명세)
+// 평가 API에 넘길 값 (API 명세 POST /api/evaluations). placeName은 화면 표시용
 export interface CheckRequest {
   lat: number;
   lng: number;
+  // 행안부 건물관리번호. 지도 핀으로 정했으면 null
+  bdMgtSn: string | null;
   locationSource: 'ADDRESS' | 'BUILDING' | 'PIN';
   placeName: string;
   dongName: string;
@@ -127,8 +129,9 @@ export function toCheckRequest(
   return {
     lat: location.lat,
     lng: location.lng,
-    locationSource: location.source,
-    placeName: location.placeName,
+    bdMgtSn: location.bdMgtSn,
+    locationSource: 'ADDRESS',
+    placeName: houseName(location),
     dongName: location.dongName,
     buildingType,
     deposit,

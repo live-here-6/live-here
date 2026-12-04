@@ -23,4 +23,14 @@ public class UserService {
                 .map(user -> MeResponse.of(user, userCriteriaRepository.existsById(userId)))
                 .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
     }
+
+    /**
+     * 회원 탈퇴. 나의 기준, 저장한 기록, refresh 토큰은 DB FK ON DELETE CASCADE로 함께 지워진다.
+     * 이미 없는 사용자면 아무것도 하지 않는다 (다시 눌러도 204).
+     * shortcut: 카카오 연결 끊기(unlink)는 안 한다. 다시 로그인하면 새 사용자로 만들어진다
+     */
+    @Transactional
+    public void withdraw(Long userId) {
+        userRepository.deleteById(userId);
+    }
 }
