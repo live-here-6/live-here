@@ -17,6 +17,7 @@ import { BUILDING_TYPE_LABEL } from '../../constants/building.ts';
 import { PRESET_LABEL, SCORE_ITEM_LABEL } from '../../constants/score.ts';
 import { activeItems } from '../../utils/weights.ts';
 import { CRITERIA_EDIT_PATH } from '../onboarding/onboardingState.ts';
+import { CONTACT_FORM_URL, POLICY_PATH } from '../policy/policyPaths.ts';
 import { useSavedList } from '../saved/savedList.ts';
 import { SavedNav } from '../saved/SavedRows.tsx';
 import type { StartNotice } from '../StartPage.tsx';
@@ -83,6 +84,33 @@ export default function MyPage() {
                 나의 기준 만들기
               </Link>
             </div>
+          )}
+        </section>
+
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>안내</h2>
+          <Link to={POLICY_PATH.PRIVACY} className={styles.row}>
+            개인정보 처리방침
+          </Link>
+          <Link to={POLICY_PATH.TERMS} className={styles.row}>
+            이용약관
+          </Link>
+          <Link to={POLICY_PATH.DATA_SOURCES} className={styles.row}>
+            데이터 출처
+          </Link>
+          {CONTACT_FORM_URL ? (
+            <a
+              href={CONTACT_FORM_URL}
+              target="_blank"
+              rel="noreferrer"
+              className={styles.row}
+            >
+              문의하기
+            </a>
+          ) : (
+            <button type="button" className={styles.row} disabled>
+              문의하기 <span className={styles.note}>준비 중이에요</span>
+            </button>
           )}
         </section>
 

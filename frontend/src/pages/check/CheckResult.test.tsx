@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
 import { ApiError } from '../../api/client.ts';
 import * as evaluation from '../../api/evaluation.ts';
+import { MOCK_TERMS_AGREED_KEY } from '../../api/mock.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
 import type { CheckRequest } from './checkState.ts';
@@ -79,6 +80,7 @@ async function submitHouse(keyword = '봉천', name = /관악 푸르지오/) {
 }
 
 beforeEach(() => {
+  sessionStorage.setItem(MOCK_TERMS_AGREED_KEY, '1');
   setAccessToken('test-token');
   Object.assign(api, { calls: 0, fails: false, change: null });
 });

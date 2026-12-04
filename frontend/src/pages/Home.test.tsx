@@ -3,7 +3,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from '../App.tsx';
 import * as evaluation from '../api/evaluation.ts';
-import { MOCK_HAS_CRITERIA_KEY } from '../api/mock.ts';
+import { MOCK_HAS_CRITERIA_KEY, MOCK_TERMS_AGREED_KEY } from '../api/mock.ts';
 import { createQueryClient } from '../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../api/session.ts';
 
@@ -51,6 +51,7 @@ function renderHome() {
 const link = (name: string | RegExp) => screen.getByRole('link', { name });
 
 beforeEach(() => {
+  sessionStorage.setItem(MOCK_TERMS_AGREED_KEY, '1');
   setAccessToken('test-token');
   fail.list = false;
 });

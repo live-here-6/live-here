@@ -1,5 +1,10 @@
 import { request } from './client.ts';
-import { MOCK_HAS_CRITERIA_KEY, mockDelay, USE_MOCK } from './mock.ts';
+import {
+  MOCK_HAS_CRITERIA_KEY,
+  MOCK_TERMS_AGREED_KEY,
+  mockDelay,
+  USE_MOCK,
+} from './mock.ts';
 import { clearSession, startMockSession } from './session.ts';
 
 const BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? '';
@@ -50,6 +55,8 @@ export interface Me {
   email: string | null;
   provider: LoginProvider;
   hasCriteria: boolean;
+  // 이용약관과 개인정보 처리방침에 동의했는지. false면 홈 대신 약관 동의 화면(/terms)으로 보낸다
+  termsAgreed: boolean;
 }
 
 // 백엔드에 /api/me가 아직 없어서 mock 모드에서는 가짜 내 정보를 준다.
@@ -62,9 +69,20 @@ export function getMe(): Promise<Me> {
       email: null,
       provider: getLastLoginProvider() ?? 'KAKAO',
       hasCriteria: sessionStorage.getItem(MOCK_HAS_CRITERIA_KEY) === '1',
+      termsAgreed: sessionStorage.getItem(MOCK_TERMS_AGREED_KEY) === '1',
     });
   }
   return request<Me>('/api/me');
+}
+
+// 이용약관, 개인정보 처리방침 동의 (POST /api/me/terms-agreement). 서버가 동의 시각을 기록한다
+export async function agreeTerms(): Promise<void> {
+  if (USE_MOCK) {
+    await mockDelay(undefined);
+    sessionStorage.setItem(MOCK_TERMS_AGREED_KEY, '1');
+    return;
+  }
+  await request<void>('/api/me/terms-agreement', { method: 'POST' });
 }
 
 // 회원 탈퇴 (API 명세 DELETE /api/me). 나의 기준과 저장한 집을 바로 지우고 되돌릴 수 없다.

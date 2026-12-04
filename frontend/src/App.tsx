@@ -18,6 +18,12 @@ import WeightsPage from './pages/onboarding/WeightsPage.tsx';
 import WorkplacePage from './pages/onboarding/WorkplacePage.tsx';
 import SavedDetailPage from './pages/saved/SavedDetailPage.tsx';
 import SavedListPage from './pages/saved/SavedListPage.tsx';
+import {
+  DataSourcesPage,
+  PrivacyPage,
+  TermsPage,
+} from './pages/policy/policyDocs.tsx';
+import TermsAgreementPage from './pages/policy/TermsAgreementPage.tsx';
 import StartPage from './pages/StartPage.tsx';
 
 export default function App() {
@@ -27,10 +33,15 @@ export default function App() {
       <Routes>
         <Route path="start" element={<StartPage />} />
         <Route path="auth/callback" element={<AuthCallbackPage />} />
+        {/* 정책 문서는 로그인 전에도 볼 수 있다 */}
+        <Route path="policies/terms" element={<TermsPage />} />
+        <Route path="policies/privacy" element={<PrivacyPage />} />
+        <Route path="policies/data-sources" element={<DataSourcesPage />} />
 
         {/* 로그인 필수 (게스트 없음) */}
         <Route element={<RequireAuth />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="terms" element={<TermsAgreementPage />} />
           <Route path="check" element={<CheckLayout />}>
             <Route index element={<HouseInputPage />} />
             <Route path="pin" element={<PinPage />} />
