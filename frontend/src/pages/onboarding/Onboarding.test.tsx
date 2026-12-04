@@ -2,6 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
+import { ApiError } from '../../api/client.ts';
 import { saveCriteria } from '../../api/criteria.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
@@ -78,7 +79,11 @@ describe('온보딩', () => {
 
     await waitFor(() => expect(saveCriteria).toHaveBeenCalledTimes(1));
     expect(vi.mocked(saveCriteria).mock.calls[0][0]).toEqual({
-      workplace: { name: '강남구청역 7호선', lat: 37.5172, lng: 127.0413 },
+      workplace: {
+        address: '서울특별시 강남구 학동로 지하 346',
+        buildingName: '강남구청역(7호선)',
+        bdMgtSn: '1168010500100000003000001',
+      },
       buildingType: 'OFFICETEL',
       amenities: ['SUBWAY', 'MART'],
       preset: 'VALUE',
@@ -139,6 +144,25 @@ describe('온보딩', () => {
       preset: 'CUSTOM',
       weights: { price: 70, commute: 30, amenity: 0 },
     });
+  });
+
+  it('회사 주소 입력 오류로 저장이 거절되면 A1로 돌아가는 길을 보여 준다', async () => {
+    vi.mocked(saveCriteria).mockRejectedValueOnce(
+      new ApiError(400, 'INVALID_INPUT', '입력값을 확인해 주세요.', [
+        { field: 'workplace.bdMgtSn', reason: '올바르지 않은 값이에요.' },
+      ]),
+    );
+    await goToAmenities();
+    click('건너뛰기 (생활 시설 없이 평가)');
+    click('이 기준으로 시작하기');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '입력값을 확인해 주세요.',
+    );
+    fireEvent.click(
+      screen.getByRole('link', { name: /회사 위치 다시 고르기/ }),
+    );
+    expect(screen.getByLabelText('회사 위치 검색')).toBeInTheDocument();
   });
 
   it('생활형을 골랐다가 시설을 건너뛰면 균형형으로 돌아간다', async () => {
