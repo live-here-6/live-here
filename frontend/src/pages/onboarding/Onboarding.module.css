@@ -128,7 +128,7 @@
   text-align: center;
 }
 
-/* 탭 (A1 검색 탭, A4 프리셋) */
+/* 탭 (A4 프리셋) */
 .tabs {
   display: flex;
   gap: 42px;

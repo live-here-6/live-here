@@ -25,15 +25,17 @@ function renderAt(path: string) {
 const click = (name: string | RegExp) =>
   fireEvent.click(screen.getByRole('button', { name }));
 
-// A1에서 강남구청역을 고르고 A2에서 오피스텔을 골라 A3까지 간다
+// A1에서 강남파이낸스센터를 고르고 A2에서 오피스텔을 골라 A3까지 간다
 async function goToAmenities() {
   renderAt('/onboarding');
   fireEvent.change(screen.getByLabelText('회사 위치 검색'), {
-    target: { value: '강남구청' },
+    target: { value: '테헤란로 152' },
   });
-  fireEvent.click(await screen.findByRole('button', { name: /강남구청역/ }));
+  fireEvent.click(
+    await screen.findByRole('button', { name: /강남파이낸스센터/ }),
+  );
   expect(screen.getByText('선택한 위치')).toBeInTheDocument();
-  expect(screen.getByText('강남구청역 7호선')).toBeInTheDocument();
+  expect(screen.getAllByText('강남파이낸스센터')).toHaveLength(2);
   click('이 위치로 다음');
 
   expect(screen.getByRole('button', { name: '다음' })).toBeDisabled();
@@ -80,9 +82,9 @@ describe('온보딩', () => {
     await waitFor(() => expect(saveCriteria).toHaveBeenCalledTimes(1));
     expect(vi.mocked(saveCriteria).mock.calls[0][0]).toEqual({
       workplace: {
-        address: '서울특별시 강남구 학동로 지하 346',
-        buildingName: '강남구청역(7호선)',
-        bdMgtSn: '1168010500100000003000001',
+        address: '서울특별시 강남구 테헤란로 152 (역삼동)',
+        buildingName: '강남파이낸스센터',
+        bdMgtSn: '1168010100107370000000001',
       },
       buildingType: 'OFFICETEL',
       amenities: ['SUBWAY', 'MART'],
