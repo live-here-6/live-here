@@ -54,3 +54,6 @@ app:
     # 기본값 없음: JWT_SECRET(32바이트 이상)이 없으면 앱이 시작되지 않는다. 개발용 키는 local 프로필에만 있다
     jwt-secret: ${JWT_SECRET}
     cookie-secure: ${AUTH_COOKIE_SECURE:true}
+  juso:
+    # 행안부 도로명주소 검색 API 승인키
+    api-key: ${JUSO_API_KEY:}
