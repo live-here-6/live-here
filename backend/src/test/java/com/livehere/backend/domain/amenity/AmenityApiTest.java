@@ -43,8 +43,13 @@ class AmenityApiTest {
     }
 
     private String place(String id, int distance, String category) {
+        return place(id, distance, category, "127.001", "37.002");
+    }
+
+    private String place(String id, int distance, String category, String x, String y) {
         return "{\"id\":\"" + id + "\",\"distance\":\"" + distance
-                + "\",\"category_name\":\"" + category + "\"}";
+                + "\",\"category_name\":\"" + category + "\",\"place_name\":\"" + id + " 지점\""
+                + ",\"x\":\"" + x + "\",\"y\":\"" + y + "\"}";
     }
 
     @Test
@@ -97,6 +102,10 @@ class AmenityApiTest {
                 .andRespond(withSuccess(response(place("1", 200, "시설"), 120), MediaType.APPLICATION_JSON));
         mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", type))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].countWithin500m").value(120))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.items[0].placeName").value("1 지점"))
+                .andExpect(jsonPath("$.items[0].lat").value(37.002))
+                .andExpect(jsonPath("$.items[0].lng").value(127.001))
                 .andExpect(jsonPath("$.items[0].nearestWalkMinutes").value(3))
                 .andExpect(jsonPath("$.amenityScore").value(100));
         upstream.verify();
@@ -110,6 +119,8 @@ class AmenityApiTest {
         mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", type))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.amenityScore").value(0))
                 .andExpect(jsonPath("$.items[0].nearestWalkMinutes").isEmpty())
+                .andExpect(jsonPath("$.items[0].placeName").isEmpty())
+                .andExpect(jsonPath("$.items[0].lat").isEmpty()).andExpect(jsonPath("$.items[0].lng").isEmpty())
                 .andExpect(jsonPath("$.items[0].status").value("FAR"));
         upstream.verify();
     }
@@ -127,6 +138,7 @@ class AmenityApiTest {
                 response(place("lib2", 500, "도서관"), 3), MediaType.APPLICATION_JSON));
         mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", "LIBRARY"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].nearestWalkMinutes").value(8))
+                .andExpect(jsonPath("$.items[0].placeName").value("lib 지점"))
                 .andExpect(jsonPath("$.items[0].countWithin500m").value(2));
         upstream.verify();
     }
@@ -136,6 +148,14 @@ class AmenityApiTest {
             "{\"meta\":{\"total_count\":0,\"pageable_count\":0,\"is_end\":true},\"documents\":[null]}"})
     void malformedResponsesAreNotZeroScores(String body) throws Exception {
         upstream.expect(queryParam("radius", "1500")).andRespond(withSuccess(body, MediaType.APPLICATION_JSON));
+        assertProviderFailure(500, "INTERNAL_ERROR");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"abc,37", "127,NaN", "181,37", "127,91"})
+    void malformedNearestCoordinateIsFailure(String x, String y) throws Exception {
+        upstream.expect(queryParam("radius", "1500")).andRespond(withSuccess(
+                response(place("1", 200, "시설", x, y), 1), MediaType.APPLICATION_JSON));
         assertProviderFailure(500, "INTERNAL_ERROR");
     }
 

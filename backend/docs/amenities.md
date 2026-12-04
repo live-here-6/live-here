@@ -14,11 +14,14 @@ lat/lng는 유한한 위경도(-90~90, -180~180). 입력 오류는 400 INVALID_I
 - ScoreCalculator 재사용. 도보 추정 분 = 직선거리 × 1.3 ÷ 80 반올림.
 - 실제 길찾기 시간이 아님. 10분 이하 SATISFIED, 15분 이하 A_BIT_FAR, 그 밖 FAR.
 - 시설 개수는 참고용이고 점수 계산에는 사용하지 않는다.
+- items에 최근접 시설의 placeName, lat, lng를 지도 표시용으로 싣는다. 1.5km 내 없으면 셋 다 null.
+- 이 값은 카카오 응답 그대로이며 DB·로그·다른 외부 API로 보내지 않는다. 응답은 `Cache-Control: no-store`.
+- 최근접 시설의 이름이 비었거나 좌표가 비정상이면 500. 내비DB 건물 좌표는 사용·노출하지 않는다.
 
 ## #87과 맞춘 처리 계약
 | 상황 | 응답 |
 | --- | --- |
-| 정상 조회, 반경 내 시설 없음 | 200, 해당 시설 score=0, nearestWalkMinutes=null, countWithin500m=0, status=FAR |
+| 정상 조회, 반경 내 시설 없음 | 200, 해당 시설 score=0, nearestWalkMinutes=null, placeName/lat/lng=null, countWithin500m=0, status=FAR |
 | 시설 미선택 | 200, amenityScore=null, satisfiedCount=0, totalCount=0, items=[] |
 | 카카오 HTTP 429 (최근접/개수 조회 어느 단계든) | 200, 네 최상위 필드 모두 null. 생활 항목 전체 미평가 |
 | 비정상 응답·불완전 페이지·타임아웃·그 밖의 카카오 오류 | 500 INTERNAL_ERROR |
