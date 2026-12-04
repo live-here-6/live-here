@@ -5,16 +5,15 @@ import {
   BUILDING_TYPES,
 } from '../../constants/building.ts';
 import styles from './Onboarding.module.css';
-import { ONBOARDING_PATH, useOnboarding } from './onboardingState.ts';
-import OnboardingScreen from './OnboardingScreen.tsx';
+import { useOnboarding } from './onboardingState.ts';
+import OnboardingScreen, { SaveExitButton } from './OnboardingScreen.tsx';
 
 // A2 집 종류
 export default function BuildingTypePage() {
   const navigate = useNavigate();
-  const { draft, update } = useOnboarding();
+  const { draft, update, edit, paths } = useOnboarding();
 
-  if (!draft.workplace)
-    return <Navigate to={ONBOARDING_PATH.WORKPLACE} replace />;
+  if (!draft.workplace) return <Navigate to={paths.WORKPLACE} replace />;
 
   const selected = draft.buildingType;
 
@@ -25,14 +24,17 @@ export default function BuildingTypePage() {
       title="어떤 집을 찾고 있나요?"
       description="비슷한 집끼리 가격을 비교할게요."
       footer={
-        <button
-          type="button"
-          className={styles.primaryButton}
-          disabled={!selected}
-          onClick={() => navigate(ONBOARDING_PATH.AMENITIES)}
-        >
-          다음
-        </button>
+        <>
+          <button
+            type="button"
+            className={styles.primaryButton}
+            disabled={!selected}
+            onClick={() => navigate(paths.AMENITIES)}
+          >
+            다음
+          </button>
+          {edit && <SaveExitButton />}
+        </>
       }
     >
       <div className={styles.field}>

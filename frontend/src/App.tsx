@@ -10,7 +10,10 @@ import HomePage from './pages/HomePage.tsx';
 import NotFoundPage from './pages/NotFoundPage.tsx';
 import AmenitiesPage from './pages/onboarding/AmenitiesPage.tsx';
 import BuildingTypePage from './pages/onboarding/BuildingTypePage.tsx';
-import OnboardingLayout from './pages/onboarding/OnboardingLayout.tsx';
+import MyPage from './pages/mypage/MyPage.tsx';
+import OnboardingLayout, {
+  CriteriaEditLayout,
+} from './pages/onboarding/OnboardingLayout.tsx';
 import WeightsPage from './pages/onboarding/WeightsPage.tsx';
 import WorkplacePage from './pages/onboarding/WorkplacePage.tsx';
 import SavedDetailPage from './pages/saved/SavedDetailPage.tsx';
@@ -36,6 +39,15 @@ export default function App() {
           <Route path="saved" element={<SavedListPage />} />
           <Route path="saved/:id" element={<SavedDetailPage />} />
           <Route path="onboarding" element={<OnboardingLayout />}>
+            <Route index element={<Navigate to="workplace" replace />} />
+            <Route path="workplace" element={<WorkplacePage />} />
+            <Route path="building-type" element={<BuildingTypePage />} />
+            <Route path="amenities" element={<AmenitiesPage />} />
+            <Route path="weights" element={<WeightsPage />} />
+          </Route>
+          <Route path="mypage" element={<MyPage />} />
+          {/* 나의 기준 수정 (M1E1~M1E4): 온보딩 화면을 수정 모드로 쓴다 */}
+          <Route path="mypage/criteria" element={<CriteriaEditLayout />}>
             <Route index element={<Navigate to="workplace" replace />} />
             <Route path="workplace" element={<WorkplacePage />} />
             <Route path="building-type" element={<BuildingTypePage />} />

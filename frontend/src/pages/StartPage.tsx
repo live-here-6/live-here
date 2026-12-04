@@ -8,6 +8,7 @@ import {
 import { refreshAccessToken } from '../api/session.ts';
 import {
   CircleAlertIcon,
+  CircleCheckIcon,
   HourglassIcon,
   LogoMark,
   MessageCircleIcon,
@@ -15,12 +16,16 @@ import {
 import { useSessionStatus } from '../hooks/useSession.ts';
 import styles from './StartPage.module.css';
 
-// 시작 화면으로 올 때 함께 넘기는 안내 (S0F 로그인 실패, S0X 세션 만료)
+// 시작 화면으로 올 때 함께 넘기는 안내 (S0F 로그인 실패, S0X 세션 만료, S0W 탈퇴 완료)
 export type StartNotice =
   | { notice: 'loginFailed'; provider: LoginProvider | null }
-  | { notice: 'sessionExpired' };
+  | { notice: 'sessionExpired' }
+  | { notice: 'withdrawn' };
 
 function noticeText(state: StartNotice) {
+  if (state.notice === 'withdrawn') {
+    return '탈퇴했어요.\n나의 기준과 저장한 집을 모두 지웠어요.';
+  }
   if (state.notice === 'sessionExpired') {
     return '로그인이 만료됐어요.\n다시 로그인하면 이어서 쓸 수 있어요.';
   }
@@ -28,7 +33,7 @@ function noticeText(state: StartNotice) {
   return `${provider} 로그인을 마치지 못했어요.\n다시 시도해 주세요.`;
 }
 
-// S0 시작 (+ S0F 로그인 실패, S0X 세션 만료 안내)
+// S0 시작 (+ S0F 로그인 실패, S0X 세션 만료, S0W 탈퇴 완료 안내)
 export default function StartPage() {
   const status = useSessionStatus();
   const state = useLocation().state as StartNotice | null;
@@ -55,7 +60,9 @@ export default function StartPage() {
       <footer className={styles.footer}>
         {state?.notice && (
           <div className={styles.toast} role="status">
-            {state.notice === 'sessionExpired' ? (
+            {state.notice === 'withdrawn' ? (
+              <CircleCheckIcon width={16} height={16} />
+            ) : state.notice === 'sessionExpired' ? (
               <HourglassIcon width={16} height={16} />
             ) : (
               <CircleAlertIcon width={16} height={16} />

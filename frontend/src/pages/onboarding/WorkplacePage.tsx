@@ -6,13 +6,13 @@ import { searchPlaces } from '../../api/places.ts';
 import { SearchIcon, SearchXIcon } from '../../components/icons.tsx';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.ts';
 import styles from './Onboarding.module.css';
-import { ONBOARDING_PATH, useOnboarding } from './onboardingState.ts';
-import OnboardingScreen from './OnboardingScreen.tsx';
+import { useOnboarding } from './onboardingState.ts';
+import OnboardingScreen, { SaveExitButton } from './OnboardingScreen.tsx';
 
 // A1 회사 위치 (+ A1E 검색 결과 없음)
 export default function WorkplacePage() {
   const navigate = useNavigate();
-  const { draft, update } = useOnboarding();
+  const { draft, update, edit, paths } = useOnboarding();
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<Workplace | null>(null);
   const keyword = useDebouncedValue(query.trim());
@@ -36,7 +36,7 @@ export default function WorkplacePage() {
     if (selected) {
       update({ workplace: selected });
     }
-    navigate(ONBOARDING_PATH.BUILDING_TYPE);
+    navigate(paths.BUILDING_TYPE);
   };
 
   return (
@@ -46,14 +46,19 @@ export default function WorkplacePage() {
       title="주로 어디로 출근하나요?"
       description="회사 건물명이나 도로명 주소로 검색해 주세요."
       footer={
-        <button
-          type="button"
-          className={styles.primaryButton}
-          disabled={!selectedLabel}
-          onClick={handleNext}
-        >
-          이 위치로 다음
-        </button>
+        <>
+          <button
+            type="button"
+            className={styles.primaryButton}
+            disabled={!selectedLabel}
+            onClick={handleNext}
+          >
+            이 위치로 다음
+          </button>
+          {edit && (
+            <SaveExitButton patch={selected ? { workplace: selected } : {}} />
+          )}
+        </>
       }
     >
       <label className={styles.search}>

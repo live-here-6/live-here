@@ -1,9 +1,16 @@
-import { useOutletContext } from 'react-router';
-import type { Workplace } from '../../api/criteria.ts';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useNavigate, useOutletContext } from 'react-router';
+import {
+  saveCriteria,
+  type Criteria,
+  type Workplace,
+} from '../../api/criteria.ts';
 import type { AmenityType } from '../../constants/amenity.ts';
 import type { BuildingType } from '../../constants/building.ts';
 import type { Preset, Weights } from '../../constants/score.ts';
 import { presetWeights } from '../../utils/weights.ts';
+
+export const MYPAGE_PATH = '/mypage';
 
 // 온보딩 중 입력은 프론트 메모리에만 두고, 마지막(A4)에 한 번 저장한다 (백엔드 기능 분배)
 export interface OnboardingDraft {
@@ -19,6 +26,9 @@ export interface OnboardingDraft {
 export interface OnboardingContext {
   draft: OnboardingDraft;
   update: (patch: Partial<OnboardingDraft>) => void;
+  // 마이페이지 나의 기준 수정(M1E1~M1E4)이면 true. 같은 화면을 쓰고 주소, 문구, 저장 뒤 갈 곳만 다르다
+  edit: boolean;
+  paths: StepPaths;
 }
 
 export const INITIAL_DRAFT: OnboardingDraft = {
@@ -30,21 +40,60 @@ export const INITIAL_DRAFT: OnboardingDraft = {
   weights: presetWeights('BALANCED', true),
 };
 
-export const ONBOARDING_PATH = {
-  WORKPLACE: '/onboarding/workplace',
-  BUILDING_TYPE: '/onboarding/building-type',
-  AMENITIES: '/onboarding/amenities',
-  WEIGHTS: '/onboarding/weights',
-} as const;
+const stepPaths = (base: string) => ({
+  WORKPLACE: `${base}/workplace`,
+  BUILDING_TYPE: `${base}/building-type`,
+  AMENITIES: `${base}/amenities`,
+  WEIGHTS: `${base}/weights`,
+});
+
+export type StepPaths = ReturnType<typeof stepPaths>;
+
+export const ONBOARDING_PATH = stepPaths('/onboarding');
+export const CRITERIA_EDIT_PATH = stepPaths('/mypage/criteria');
 
 export function useOnboarding() {
   return useOutletContext<OnboardingContext>();
 }
 
 // 앞 단계 입력이 없으면(새로고침 등) 그 단계로 돌려보낼 주소
-export function firstMissingStep(draft: OnboardingDraft): string | null {
-  if (!draft.workplace) return ONBOARDING_PATH.WORKPLACE;
-  if (!draft.buildingType) return ONBOARDING_PATH.BUILDING_TYPE;
-  if (!draft.amenitiesDone) return ONBOARDING_PATH.AMENITIES;
+export function firstMissingStep(
+  draft: OnboardingDraft,
+  paths: StepPaths,
+): string | null {
+  if (!draft.workplace) return paths.WORKPLACE;
+  if (!draft.buildingType) return paths.BUILDING_TYPE;
+  if (!draft.amenitiesDone) return paths.AMENITIES;
   return null;
+}
+
+// 저장한 기준을 수정 화면의 처음 입력값으로
+export function draftFromCriteria(criteria: Criteria): OnboardingDraft {
+  return { ...criteria, amenitiesDone: true };
+}
+
+// 기준을 통째로 저장한다. 온보딩은 B1 집 확인하기(PRD 9.2), 수정은 마이페이지로 간다
+export function useSaveCriteria() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { draft, edit } = useOnboarding();
+  const save = useMutation({
+    mutationFn: saveCriteria,
+    onSuccess: async () => {
+      // 홈이 "기준 있음"으로 바뀌고 B1, 마이페이지가 새 기준을 쓰도록 다시 받는다
+      await queryClient.invalidateQueries({ queryKey: ['me'] });
+      await queryClient.invalidateQueries({ queryKey: ['criteria'] });
+      navigate(edit ? MYPAGE_PATH : '/check', { replace: true });
+    },
+  });
+  // patch: 아직 draft에 넣지 않은 이 화면의 입력
+  const saveDraft = (patch: Partial<OnboardingDraft> = {}) => {
+    const { workplace, buildingType, amenities, preset, weights } = {
+      ...draft,
+      ...patch,
+    };
+    if (!workplace || !buildingType) return;
+    save.mutate({ workplace, buildingType, amenities, preset, weights });
+  };
+  return { save, saveDraft };
 }

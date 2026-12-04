@@ -1,0 +1,129 @@
+import { QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import App from '../../App.tsx';
+import { getCriteria, saveCriteria } from '../../api/criteria.ts';
+import { createQueryClient } from '../../api/queryClient.ts';
+import {
+  getSessionStatus,
+  resetSessionForTest,
+  setAccessToken,
+} from '../../api/session.ts';
+
+// mock API를 그대로 쓴다 (기준은 sessionStorage에 저장)
+function renderAt(path: string) {
+  return render(
+    <QueryClientProvider client={createQueryClient()}>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+const click = (name: string | RegExp) =>
+  fireEvent.click(screen.getByRole('button', { name }));
+
+const CRITERIA = {
+  workplace: {
+    address: '서울특별시 강남구 강남대로 지하 396',
+    buildingName: '강남역',
+    bdMgtSn: '1168010100100000001000001',
+  },
+  buildingType: 'VILLA',
+  amenities: ['SUBWAY', 'MART'],
+  preset: 'BALANCED',
+  weights: { price: 40, commute: 35, amenity: 25 },
+} satisfies Parameters<typeof saveCriteria>[0];
+
+beforeEach(async () => {
+  sessionStorage.clear();
+  setAccessToken('test-token');
+  await saveCriteria(CRITERIA);
+});
+
+afterEach(() => {
+  resetSessionForTest();
+});
+
+describe('마이페이지', () => {
+  it('나의 기준을 보여 준다 (M1)', async () => {
+    renderAt('/mypage');
+    expect(await screen.findByText('강남역')).toBeInTheDocument();
+    expect(screen.getByText('중요도: 균형형')).toBeInTheDocument();
+    expect(screen.getByText('가격 40%')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: '나의 기준 수정' }),
+    ).toBeInTheDocument();
+  });
+
+  it('기준이 없으면 만들기로 안내한다 (M1N)', async () => {
+    sessionStorage.clear();
+    renderAt('/mypage');
+    expect(
+      await screen.findByText('아직 나의 기준이 없어요'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: '나의 기준 만들기' }),
+    ).toHaveAttribute('href', '/onboarding');
+  });
+
+  it('수정 화면은 저장한 기준으로 시작하고, 중간에 저장하고 나가면 마이페이지로 돌아온다', async () => {
+    renderAt('/mypage/criteria');
+    expect(await screen.findByText('나의 기준 수정')).toBeInTheDocument();
+    expect(screen.getByText('선택한 위치').nextSibling).toHaveTextContent(
+      '강남역',
+    );
+    click('이 위치로 다음');
+    fireEvent.click(screen.getByRole('radio', { name: '오피스텔' }));
+    click('저장하고 나가기');
+
+    expect(await screen.findByText('중요도: 균형형')).toBeInTheDocument();
+    expect(await getCriteria()).toMatchObject({
+      ...CRITERIA,
+      buildingType: 'OFFICETEL',
+    });
+  });
+
+  it('마지막 단계에서 저장하면 마이페이지로 돌아온다 (M1E4)', async () => {
+    renderAt('/mypage/criteria/weights');
+    expect(
+      await screen.findByText(
+        '바꾼 기준은 다음 확인부터 적용돼요. 저장한 집은 그대로예요.',
+      ),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: '출퇴근' }));
+    click('저장');
+
+    expect(await screen.findByText('중요도: 출퇴근형')).toBeInTheDocument();
+  });
+
+  it('로그아웃을 한 번 묻고, 하면 시작 화면으로 간다 (D1)', async () => {
+    renderAt('/mypage');
+    click('로그아웃');
+    expect(screen.getByRole('alertdialog')).toHaveTextContent(
+      '로그아웃할까요?',
+    );
+    click('취소');
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+
+    click('로그아웃');
+    fireEvent.click(
+      screen.getAllByRole('button', { name: '로그아웃' }).at(-1)!,
+    );
+    expect(await screen.findByText('카카오로 시작하기')).toBeInTheDocument();
+  });
+
+  it('탈퇴하면 로그인을 지우고 시작 화면에서 탈퇴했다고 알린다 (D2, S0W)', async () => {
+    renderAt('/mypage');
+    click('회원 탈퇴');
+    expect(screen.getByRole('alertdialog')).toHaveTextContent(
+      '지운 뒤에는 되돌릴 수 없어요.',
+    );
+    click('탈퇴하기');
+
+    expect(await screen.findByText(/탈퇴했어요/)).toBeInTheDocument();
+    await waitFor(() => expect(getSessionStatus()).toBe('anonymous'));
+    expect(await getCriteria()).toBeNull();
+  });
+});

@@ -9,25 +9,23 @@ import {
 import { toggleAmenity } from '../../utils/amenity.ts';
 import { presetWeights } from '../../utils/weights.ts';
 import styles from './Onboarding.module.css';
-import { ONBOARDING_PATH, useOnboarding } from './onboardingState.ts';
-import OnboardingScreen from './OnboardingScreen.tsx';
+import { useOnboarding, type OnboardingDraft } from './onboardingState.ts';
+import OnboardingScreen, { SaveExitButton } from './OnboardingScreen.tsx';
 
 // A3 시설 우선순위
 export default function AmenitiesPage() {
   const navigate = useNavigate();
-  const { draft, update } = useOnboarding();
+  const { draft, update, edit, paths } = useOnboarding();
 
-  if (!draft.workplace)
-    return <Navigate to={ONBOARDING_PATH.WORKPLACE} replace />;
-  if (!draft.buildingType)
-    return <Navigate to={ONBOARDING_PATH.BUILDING_TYPE} replace />;
+  if (!draft.workplace) return <Navigate to={paths.WORKPLACE} replace />;
+  if (!draft.buildingType) return <Navigate to={paths.BUILDING_TYPE} replace />;
 
   const selected = draft.amenities;
   const rankWeights = AMENITY_RANK_WEIGHTS[selected.length] ?? [];
   const isFull = selected.length >= MAX_AMENITIES;
 
   // 시설이 있다가 없어지거나 없다가 생기면 비중을 지금 프리셋으로 다시 맞춘다
-  const finish = (amenities: AmenityType[]) => {
+  const patchFor = (amenities: AmenityType[]): Partial<OnboardingDraft> => {
     const hasAmenities = amenities.length > 0;
     const hadAmenities = draft.weights.amenity > 0;
     // 직접 조정했거나, 시설을 건너뛰는데 생활형이었으면(시설 없이는 고를 수 없음) 균형형으로
@@ -35,15 +33,18 @@ export default function AmenitiesPage() {
       draft.preset === 'CUSTOM' || (!hasAmenities && draft.preset === 'LIFE')
         ? 'BALANCED'
         : draft.preset;
-    update({
+    return {
       amenities,
       amenitiesDone: true,
       ...(hasAmenities !== hadAmenities && {
         preset,
         weights: presetWeights(preset, hasAmenities),
       }),
-    });
-    navigate(ONBOARDING_PATH.WEIGHTS);
+    };
+  };
+  const finish = (amenities: AmenityType[]) => {
+    update(patchFor(amenities));
+    navigate(paths.WEIGHTS);
   };
 
   return (
@@ -69,6 +70,7 @@ export default function AmenitiesPage() {
           >
             선택 완료
           </button>
+          {edit && <SaveExitButton patch={patchFor(selected)} />}
         </>
       }
     >
