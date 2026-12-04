@@ -1,0 +1,125 @@
+/* 약관 동의, 정책 문서: 시안 없음. 온보딩, 마이페이지 화면 치수를 따른다 (390px, 좌우 24px) */
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  line-height: 1.6;
+}
+
+.doc {
+  padding: 12px 24px 40px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.doc h2 {
+  margin: 28px 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.doc h3 {
+  margin: 18px 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.doc p {
+  margin: 0 0 8px;
+}
+
+.doc ul {
+  margin: 0 0 8px;
+  padding-left: 18px;
+}
+
+.doc a {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.doc table {
+  width: 100%;
+  margin: 4px 0 10px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.doc th,
+.doc td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.doc th {
+  color: var(--color-text-primary);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 약관 동의 */
+.agreement {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.allRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--color-surface);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 48px;
+  padding: 0 16px;
+}
+
+.itemLabel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.required {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.checkbox {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.view {
+  flex-shrink: 0;
+  padding: 4px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  text-decoration: underline;
+}

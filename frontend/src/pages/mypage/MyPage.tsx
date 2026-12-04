@@ -17,6 +17,7 @@ import { BUILDING_TYPE_LABEL } from '../../constants/building.ts';
 import { PRESET_LABEL, SCORE_ITEM_LABEL } from '../../constants/score.ts';
 import { activeItems } from '../../utils/weights.ts';
 import { CRITERIA_EDIT_PATH } from '../onboarding/onboardingState.ts';
+import { CONTACT_FORM_URL, POLICY_PATH } from '../policy/policyPaths.ts';
 import { useSavedList } from '../saved/savedList.ts';
 import { SavedNav } from '../saved/SavedRows.tsx';
 import type { StartNotice } from '../StartPage.tsx';
@@ -84,6 +85,27 @@ export default function MyPage() {
               </Link>
             </div>
           )}
+        </section>
+
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>안내</h2>
+          <Link to={POLICY_PATH.PRIVACY} className={styles.row}>
+            개인정보 처리방침
+          </Link>
+          <Link to={POLICY_PATH.TERMS} className={styles.row}>
+            이용약관
+          </Link>
+          <Link to={POLICY_PATH.DATA_SOURCES} className={styles.row}>
+            데이터 출처
+          </Link>
+          <a
+            href={CONTACT_FORM_URL}
+            target="_blank"
+            rel="noreferrer"
+            className={styles.row}
+          >
+            문의하기
+          </a>
         </section>
 
         <section className={styles.section}>

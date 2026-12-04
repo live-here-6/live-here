@@ -41,4 +41,4 @@ public CriteriaResponse get(@LoginUser Long userId) { ... }
 | `FRONTEND_URL` | 로그인 후 보낼 프론트 주소 | `http://localhost:5173` |
 | `AUTH_COOKIE_SECURE` | refresh 쿠키 Secure | `true` (local 프로필은 `false`) |
 
-카카오, 구글 콘솔의 Redirect URI에 `http://localhost:5173/login/oauth2/code/kakao`, `.../google`을 등록한다(8080 아님). 프론트 Vite 프록시(`frontend/vite.config.ts`)가 `/oauth2`, `/login/oauth2` 요청도 백엔드로 넘겨야 하고, 넘길 때 Host 헤더(`localhost:5173`)를 그대로 두기 때문에 서버가 이 주소로 redirect URI를 만든다. 그래서 프록시 설정에 `changeOrigin: true`를 쓰면 안 된다. 쓰면 Host가 `localhost:8080`으로 바뀌어 redirect URI가 어긋나고 로그인이 실패한다. 카카오는 동의 항목 `profile_nickname`만 요청한다(이메일은 비즈 앱 심사가 필요해 받지 않음, users.email은 null).
+카카오, 구글 콘솔의 Redirect URI에 `http://localhost:5173/login/oauth2/code/kakao`, `.../google`을 등록한다(8080 아님). 프론트 Vite 프록시(`frontend/vite.config.ts`)가 `/oauth2`, `/login/oauth2` 요청도 백엔드로 넘겨야 하고, 넘길 때 Host 헤더(`localhost:5173`)를 그대로 두기 때문에 서버가 이 주소로 redirect URI를 만든다. 그래서 프록시 설정에 `changeOrigin: true`를 쓰면 안 된다. 쓰면 Host가 `localhost:8080`으로 바뀌어 redirect URI가 어긋나고 로그인이 실패한다. 카카오는 동의 항목 `profile_nickname`만 요청한다(이메일은 받지 않음). 구글도 `openid,profile`만 요청하고 이메일은 저장하지 않는다(#123에서 users.email 삭제).

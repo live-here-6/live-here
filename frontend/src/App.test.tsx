@@ -2,6 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from './App.tsx';
+import { MOCK_TERMS_AGREED_KEY } from './api/mock.ts';
 import { createQueryClient } from './api/queryClient.ts';
 import {
   clearSession,
@@ -19,6 +20,11 @@ function renderAt(path: string | { pathname: string; state?: unknown }) {
     </QueryClientProvider>,
   );
 }
+
+// 약관 동의 화면은 policy 테스트에서 본다
+beforeEach(() => {
+  sessionStorage.setItem(MOCK_TERMS_AGREED_KEY, '1');
+});
 
 afterEach(() => {
   resetSessionForTest();

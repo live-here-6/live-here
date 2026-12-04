@@ -42,7 +42,7 @@ class RefreshConcurrencyTest {
 
     @Test
     void sameRefreshTokenSucceedsOnlyOnceUnderConcurrentRequests() throws Exception {
-        String token = authService.login(Provider.KAKAO, PROVIDER_USER_ID, "동시요청", null);
+        String token = authService.login(Provider.KAKAO, PROVIDER_USER_ID, "동시요청");
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService pool = Executors.newFixedThreadPool(THREADS);
         List<Future<ErrorCode>> results = new ArrayList<>();

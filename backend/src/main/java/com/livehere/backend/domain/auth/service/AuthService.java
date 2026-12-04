@@ -37,7 +37,7 @@ public class AuthService {
 
     /** 소셜 로그인 성공 시 사용자를 찾거나 만들고 refresh 토큰 원문을 돌려준다. */
     @Transactional
-    public String login(Provider provider, String providerUserId, String nickname, String email) {
+    public String login(Provider provider, String providerUserId, String nickname) {
         LocalDateTime now = now();
         User user = userRepository.findByProviderAndProviderUserId(provider, providerUserId)
                 .map(found -> {
@@ -46,7 +46,6 @@ public class AuthService {
                 })
                 .orElseGet(() -> userRepository.save(User.builder()
                         .nickname(nicknameOrDefault(nickname))
-                        .email(email)
                         .provider(provider)
                         .providerUserId(providerUserId)
                         .build()));

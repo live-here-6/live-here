@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router';
+import { Link, Navigate } from 'react-router';
 import { getMe } from '../api/auth.ts';
 import {
   ArrowRightIcon,
@@ -7,6 +7,7 @@ import {
   UserRoundIcon,
 } from '../components/icons.tsx';
 import { CHECK_PATH } from './check/checkState.ts';
+import { TERMS_AGREEMENT_PATH } from './policy/policyPaths.ts';
 import styles from './Home.module.css';
 import { SAVED_PATH, useSavedList } from './saved/savedList.ts';
 import { SavedRows } from './saved/SavedRows.tsx';
@@ -28,6 +29,8 @@ export default function HomePage() {
   const { data: me } = useQuery({ queryKey: ['me'], queryFn: getMe });
 
   if (!me) return null;
+  // 첫 로그인이면 약관 동의부터 받는다 (로그인 콜백도 홈으로 온다)
+  if (!me.termsAgreed) return <Navigate to={TERMS_AGREEMENT_PATH} replace />;
 
   return (
     <div className={styles.screen}>

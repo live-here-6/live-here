@@ -3,8 +3,10 @@ package com.livehere.backend.domain.user.service;
 import com.livehere.backend.domain.criteria.repository.UserCriteriaRepository;
 import com.livehere.backend.domain.user.dto.MeResponse;
 import com.livehere.backend.domain.user.repository.UserRepository;
+import com.livehere.backend.global.common.SeoulDateTimeConverter;
 import com.livehere.backend.global.exception.BusinessException;
 import com.livehere.backend.global.exception.ErrorCode;
+import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +24,14 @@ public class UserService {
         return userRepository.findById(userId)
                 .map(user -> MeResponse.of(user, userCriteriaRepository.existsById(userId)))
                 .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
+    }
+
+    // 이용약관, 개인정보 처리방침 동의. 이미 동의했으면 처음 시각을 그대로 둔다
+    @Transactional
+    public void agreeTerms(Long userId) {
+        userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED))
+                .agreeTerms(LocalDateTime.now(SeoulDateTimeConverter.SEOUL_ZONE));
     }
 
     /**

@@ -117,7 +117,7 @@ class AuthIntegrationTest {
 
     @Test
     void refreshRotatesTokenAndOldTokenStopsWorking() throws Exception {
-        String oldToken = authService.login(Provider.KAKAO, "kakao-1", "집구하는중", null);
+        String oldToken = authService.login(Provider.KAKAO, "kakao-1", "집구하는중");
 
         String newCookie = mockMvc.perform(post("/api/auth/refresh").cookie(refreshCookie(oldToken)))
                 .andExpect(status().isOk())
@@ -138,7 +138,7 @@ class AuthIntegrationTest {
 
     @Test
     void expiredRefreshTokenIsUnauthorizedAndDeleted() throws Exception {
-        String token = authService.login(Provider.KAKAO, "kakao-4", "만료", null);
+        String token = authService.login(Provider.KAKAO, "kakao-4", "만료");
         jdbcTemplate.update("UPDATE refresh_tokens SET expires_at = now() - interval '1 minute'");
         entityManager.clear(); // 테스트 트랜잭션에 남은 엔티티 대신 DB 값을 읽게 한다
 
@@ -157,7 +157,7 @@ class AuthIntegrationTest {
 
     @Test
     void logoutDeletesTokenAndExpiresCookie() throws Exception {
-        String token = authService.login(Provider.GOOGLE, "google-1", "구글러", "a@example.com");
+        String token = authService.login(Provider.GOOGLE, "google-1", "구글러");
 
         mockMvc.perform(post("/api/auth/logout").cookie(refreshCookie(token)))
                 .andExpect(status().isNoContent())
@@ -168,8 +168,8 @@ class AuthIntegrationTest {
 
     @Test
     void loginReusesUserAndFillsDefaultNickname() {
-        authService.login(Provider.KAKAO, "kakao-2", null, null);
-        authService.login(Provider.KAKAO, "kakao-2", "바뀐이름", null);
+        authService.login(Provider.KAKAO, "kakao-2", null);
+        authService.login(Provider.KAKAO, "kakao-2", "바뀐이름");
 
         User user = userRepository.findByProviderAndProviderUserId(Provider.KAKAO, "kakao-2").orElseThrow();
         assertThat(userRepository.count()).isEqualTo(1);
@@ -179,7 +179,7 @@ class AuthIntegrationTest {
 
     @Test
     void deletingUserDeletesRefreshTokens() {
-        authService.login(Provider.KAKAO, "kakao-3", "탈퇴할사람", null);
+        authService.login(Provider.KAKAO, "kakao-3", "탈퇴할사람");
         Long userId = userRepository.findByProviderAndProviderUserId(Provider.KAKAO, "kakao-3").orElseThrow().getId();
 
         jdbcTemplate.update("DELETE FROM users WHERE id = ?", userId);

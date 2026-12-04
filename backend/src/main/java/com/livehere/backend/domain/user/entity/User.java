@@ -33,8 +33,6 @@ public class User extends BaseCreatedEntity {
     @Column(nullable = false, length = 30)
     private String nickname;
 
-    private String email;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     private Provider provider;
@@ -47,10 +45,14 @@ public class User extends BaseCreatedEntity {
     @Column(nullable = false)
     private LocalDateTime lastLoginAt;
 
+    // 이용약관, 개인정보 처리방침에 동의한 시각. null이면 아직 동의 전
+    @Convert(converter = SeoulDateTimeConverter.class)
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_WITH_TIMEZONE)
+    private LocalDateTime termsAgreedAt;
+
     @Builder
-    private User(String nickname, String email, Provider provider, String providerUserId) {
+    private User(String nickname, Provider provider, String providerUserId) {
         this.nickname = nickname;
-        this.email = email;
         this.provider = provider;
         this.providerUserId = providerUserId;
         // 가입이 곧 첫 로그인
@@ -59,5 +61,12 @@ public class User extends BaseCreatedEntity {
 
     public void recordLogin(LocalDateTime loginAt) {
         this.lastLoginAt = loginAt;
+    }
+
+    // 다시 눌러도 처음 동의한 시각을 남긴다
+    public void agreeTerms(LocalDateTime agreedAt) {
+        if (termsAgreedAt == null) {
+            this.termsAgreedAt = agreedAt;
+        }
     }
 }

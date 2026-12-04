@@ -22,7 +22,7 @@ spring:
           google:
             client-id: ${GOOGLE_CLIENT_ID:set-google-client-id}
             client-secret: ${GOOGLE_CLIENT_SECRET:set-google-client-secret}
-            scope: openid,profile,email
+            scope: openid,profile
         provider:
           kakao:
             authorization-uri: https://kauth.kakao.com/oauth/authorize

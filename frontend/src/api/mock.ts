@@ -6,6 +6,9 @@ export const USE_MOCK =
 // mock 모드에서 기준을 저장했는지 (GET /api/me의 hasCriteria 흉내)
 export const MOCK_HAS_CRITERIA_KEY = 'livehere:mock-has-criteria';
 
+// mock 모드에서 약관에 동의했는지 (GET /api/me의 termsAgreed 흉내)
+export const MOCK_TERMS_AGREED_KEY = 'livehere:mock-terms-agreed';
+
 export function mockDelay<T>(value: T, ms = 300): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(value), ms));
 }
