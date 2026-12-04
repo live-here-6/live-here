@@ -27,4 +27,18 @@ class SavedEvaluationSwaggerTest {
                 .andExpect(jsonPath("$.components.schemas.SavedEvaluationRequest.properties.lat").doesNotExist())
                 .andExpect(jsonPath("$.components.schemas.SavedEvaluationResponse.properties.totalScore").doesNotExist());
     }
+
+    @Test
+    void recheckContractUsesStoredIdAndSameTotalResponse() throws Exception {
+        mvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.paths['/api/me/evaluations/{id}/reevaluate'].post.security[0].bearerAuth").isArray())
+                .andExpect(jsonPath("$.paths['/api/me/evaluations/{id}/reevaluate'].post.requestBody").doesNotExist())
+                .andExpect(jsonPath("$.paths['/api/me/evaluations/{id}/reevaluate'].post.responses['200'].content['application/json'].schema['$ref']")
+                        .value("#/components/schemas/TotalEvaluationResponse"))
+                .andExpect(jsonPath("$.paths['/api/me/evaluations/{id}/reevaluate'].post.responses['422'].description",
+                        org.hamcrest.Matchers.containsString("REEVALUATION_ADDRESS_NOT_FOUND")))
+                .andExpect(jsonPath("$.paths['/api/me/evaluations/{id}/reevaluate'].post.responses['503'].description",
+                        org.hamcrest.Matchers.containsString("REEVALUATION_UNAVAILABLE")))
+                .andExpect(jsonPath("$.paths['/api/me/evaluations/{id}/reevaluate'].post.responses['404']").exists());
+    }
 }
