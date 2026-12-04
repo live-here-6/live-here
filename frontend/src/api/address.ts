@@ -99,3 +99,37 @@ export const houseName = (house: HouseAddress | HouseLocation) =>
   'dongName' in house && house.bdMgtSn === null
     ? `${house.dongName} 일대 (지도에서 찍음)`
     : (house.buildingName ?? house.address);
+
+// 핀으로 평가한 집을 저장할 때 고르는 행안부 주소 (GET /api/address-candidates, #79).
+// 서버가 핀이 놓인 필지의 건물을 찾아 준다. 카카오 좌표와 지번은 화면에 남기거나 저장하지 않는다
+export interface AddressCandidate {
+  roadAddress: string | null;
+  jibunAddress: string | null;
+  buildingName: string | null;
+  bdMgtSn: string;
+}
+
+// 저장할 주소는 도로명, 없으면 지번 (백엔드 AddressCandidate 설명)
+export const candidateAddress = (candidate: AddressCandidate) =>
+  candidate.roadAddress ?? candidate.jibunAddress ?? '';
+
+export function getAddressCandidates(
+  lat: number,
+  lng: number,
+): Promise<AddressCandidate[]> {
+  if (USE_MOCK) {
+    // 핀 근처 두 곳이 나온다고 가정한다
+    const results = MOCK_LOCATIONS.slice(0, 2).map(
+      ({ address, buildingName, bdMgtSn }) => ({
+        roadAddress: address,
+        jibunAddress: null,
+        buildingName,
+        bdMgtSn,
+      }),
+    );
+    return mockDelay(results, 300);
+  }
+  return request<AddressCandidate[]>(
+    `/api/address-candidates?lat=${lat}&lng=${lng}`,
+  );
+}

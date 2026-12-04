@@ -2,6 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
+import { ApiError } from '../../api/client.ts';
 import * as evaluation from '../../api/evaluation.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
@@ -24,6 +25,7 @@ vi.mock('../../api/evaluation.ts', async (importActual) => {
       const result = await actual.evaluateHouse(check);
       return api.change ? api.change(result) : result;
     },
+    saveEvaluation: vi.fn(async () => ({})),
   };
 });
 
@@ -223,6 +225,86 @@ describe('B3W 중요도 바꿔 보기', () => {
       '합계 110%, 100%로 맞춰 주세요',
     );
     expect(button('이 중요도로 보기')).toBeDisabled();
+  });
+});
+
+describe('S1 결과 저장', () => {
+  const save = vi.mocked(evaluation.saveEvaluation);
+  beforeEach(() => save.mockClear());
+
+  it('주소로 고른 집은 행안부 주소와 조건, 적용한 중요도만 저장한다', async () => {
+    saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
+    await submitHouse();
+    await screen.findByText('71점', {}, { timeout: 3000 });
+
+    // 결과에서 가성비로 바꿨으면 그 중요도와 프리셋을 저장한다
+    fireEvent.click(button('중요도 바꿔 보기 ›'));
+    const sheet = screen.getByRole('dialog', { name: '중요도 바꿔 보기' });
+    fireEvent.click(within(sheet).getByRole('tab', { name: '가성비' }));
+    fireEvent.click(
+      within(sheet).getByRole('button', { name: '이 중요도로 보기' }),
+    );
+
+    fireEvent.click(button('결과 저장'));
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      '저장했어요. 저장한 집에서 다시 볼 수 있어요.',
+    );
+    expect(button('저장됨 ✓')).toBeDisabled();
+    expect(save).toHaveBeenCalledTimes(1);
+    // 좌표, 점수, 판정은 보내지 않는다
+    expect(save.mock.calls[0][0]).toEqual({
+      address: '서울특별시 관악구 봉천로 123 (봉천동)',
+      buildingName: '관악 푸르지오',
+      bdMgtSn: '1162010100117140000000001',
+      buildingType: 'VILLA',
+      deposit: 1000,
+      monthlyRent: 61,
+      exclusiveArea: 24,
+      areaBand: null,
+      appliedWeights: { price: 60, commute: 25, amenity: 15 },
+      appliedPreset: 'VALUE',
+    });
+  });
+
+  it('100개가 차면 확인 창을 띄우고, 이미 저장한 집이면 저장됨으로 알려 준다', async () => {
+    saveMockCriteria(['SUBWAY']);
+    await submitHouse();
+    await screen.findByText(/^\d+점$/, {}, { timeout: 3000 });
+
+    save.mockRejectedValueOnce(
+      new ApiError(409, 'EVALUATION_LIMIT_EXCEEDED', '저장 개수 초과'),
+    );
+    fireEvent.click(button('결과 저장'));
+    const full = await screen.findByRole('alertdialog', {
+      name: '저장 공간이 다 찼어요',
+    });
+    fireEvent.click(within(full).getByRole('button', { name: '닫기' }));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(button('결과 저장')).toBeEnabled();
+
+    save.mockRejectedValueOnce(
+      new ApiError(409, 'EVALUATION_ALREADY_EXISTS', '중복'),
+    );
+    fireEvent.click(button('결과 저장'));
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      '이미 저장한 집이에요.',
+    );
+    expect(button('저장됨 ✓')).toBeDisabled();
+  });
+
+  it('E2 자료 부족 화면에서도 저장할 수 있다', async () => {
+    saveMockCriteria(['SUBWAY']);
+    await submitHouse('신림', /신림로 59/);
+    await screen.findByRole(
+      'heading',
+      { name: /가격을 판단할 만큼의 자료가/ },
+      { timeout: 3000 },
+    );
+    fireEvent.click(button('결과 저장'));
+    expect(await screen.findByRole('status')).toHaveTextContent('저장했어요.');
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({ bdMgtSn: '1162010200114200003000001' }),
+    );
   });
 });
 
