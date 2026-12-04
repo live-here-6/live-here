@@ -1,10 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router';
+import {
+  Navigate,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from 'react-router';
 import { getCriteria, workplaceName } from '../../api/criteria.ts';
 import { evaluateHouse, scoredAmenities } from '../../api/evaluation.ts';
 import type { ItemScores, Weights } from '../../constants/score.ts';
 import { CHECK_PATH, draftToRequest, useCheck } from './checkState.ts';
+import NearbyPrices from './NearbyPrices.tsx';
 import ResultNav from './ResultNav.tsx';
 import ResultReport from './ResultReport.tsx';
 import styles from './Result.module.css';
@@ -12,11 +18,18 @@ import styles from './Result.module.css';
 // 홈(H1). 결과 화면의 "나가기"가 가는 곳 (PRD 9.2)
 const HOME_PATH = '/';
 
+// C1 주변 가격은 결과 화면 주소에 ?view=nearby를 붙여 연다.
+// 같은 화면 안에서 바꾸므로 받은 평가와 바꾼 중요도가 그대로 남고, 브라우저 뒤로 가기로 결과에 돌아온다
+const VIEW_PARAM = 'view';
+const NEARBY_VIEW = 'nearby';
+
 // B2 살펴보는 중 → B3 확인 결과 (B3A, B3R, B3N, E2 포함), 실패하면 E3 연결 오류.
 // 총평가 API 한 번으로 가격, 출퇴근, 생활 시설을 받아 결과를 보여 준다 (FR-ST-01).
 // 입력값을 바꿔 다시 확인할 때만 API를 다시 부른다. 중요도는 이 화면에서 다시 계산만 한다
 export default function CheckResultPage() {
   const navigate = useNavigate();
+  const routerLocation = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { draft } = useCheck();
   const check = draftToRequest(draft);
 
@@ -78,28 +91,47 @@ export default function CheckResultPage() {
   };
   const { totalScore, displayScore, verdict } = evaluation.data;
 
+  const nearby = searchParams.get(VIEW_PARAM) === NEARBY_VIEW;
+
+  // 주변 가격을 여는 동안 결과 화면은 숨기기만 한다. 저장 상태와 스크롤 위치가 그대로 남는다
   return (
-    <ResultReport
-      check={check}
-      criteria={criteria.data}
-      price={price}
-      commute={commute}
-      amenities={amenities}
-      // 시설을 골랐는데 찾지 못함 (카카오 조회 제한)
-      amenityFailed={hasAmenities && !amenities}
-      scores={scores}
-      // 중요도를 바꾸기 전에는 서버가 계산한 총점과 판정을 쓴다
-      serverResult={
-        totalScore !== null && displayScore !== null && verdict !== null
-          ? { totalScore, displayScore, verdict }
-          : null
-      }
-      customWeights={weights !== null}
-      weights={weights ?? evaluation.data.weights}
-      onChangeWeights={setWeights}
-      onBack={backToInput}
-      onExit={() => navigate(HOME_PATH)}
-    />
+    <>
+      <div hidden={nearby}>
+        <ResultReport
+          check={check}
+          criteria={criteria.data}
+          price={price}
+          commute={commute}
+          amenities={amenities}
+          // 시설을 골랐는데 찾지 못함 (카카오 조회 제한)
+          amenityFailed={hasAmenities && !amenities}
+          scores={scores}
+          // 중요도를 바꾸기 전에는 서버가 계산한 총점과 판정을 쓴다
+          serverResult={
+            totalScore !== null && displayScore !== null && verdict !== null
+              ? { totalScore, displayScore, verdict }
+              : null
+          }
+          customWeights={weights !== null}
+          weights={weights ?? evaluation.data.weights}
+          onChangeWeights={setWeights}
+          onBack={backToInput}
+          onExit={() => navigate(HOME_PATH)}
+          onOpenNearby={() => setSearchParams({ [VIEW_PARAM]: NEARBY_VIEW })}
+        />
+      </div>
+      {nearby && (
+        <NearbyPrices
+          check={check}
+          price={price}
+          onBack={() => {
+            // 주변 가격 주소로 바로 들어왔으면 결과 화면으로 바꾼다
+            if (routerLocation.key !== 'default') navigate(-1);
+            else setSearchParams({}, { replace: true });
+          }}
+        />
+      )}
+    </>
   );
 }
 

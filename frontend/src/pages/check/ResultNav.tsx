@@ -7,16 +7,23 @@ interface Props {
   onBack: () => void;
   // 결과 화면(B3 계열, E2)에만 있는 "나가기": 홈(H1)으로
   onExit?: () => void;
+  // ‹가 입력 화면이 아닌 곳으로 갈 때 (C1에서 결과로)
+  backLabel?: string;
 }
 
-export default function ResultNav({ title, onBack, onExit }: Props) {
+export default function ResultNav({
+  title,
+  onBack,
+  onExit,
+  backLabel = '입력 화면으로 돌아가기',
+}: Props) {
   return (
     <header className={styles.nav}>
       <button
         type="button"
         className={styles.back}
         onClick={onBack}
-        aria-label="입력 화면으로 돌아가기"
+        aria-label={backLabel}
       >
         <ChevronLeftIcon width={22} height={22} />
       </button>

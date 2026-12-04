@@ -723,6 +723,10 @@
                     "kind": [
                       "cheap",
                       "expensive"
+                    ],
+                    "contract": [
+                      "new",
+                      "renewal"
                     ]
                   },
                   "gap": 16,
@@ -732,7 +736,8 @@
                       "id": "FSfh2",
                       "name": "Price Tag cheap",
                       "reusable": {
-                        "kind": "cheap"
+                        "kind": "cheap",
+                        "contract": "new"
                       },
                       "width": 76,
                       "height": 32,
@@ -758,7 +763,8 @@
                       "id": "E1e1gk",
                       "name": "Price Tag expensive",
                       "reusable": {
-                        "kind": "expensive"
+                        "kind": "expensive",
+                        "contract": "new"
                       },
                       "width": 76,
                       "height": 32,
@@ -773,6 +779,64 @@
                           "name": "Label",
                           "fill": "#FFFFFF",
                           "content": "비쌈 73",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "UYT7f",
+                      "name": "Price Tag cheap renewal",
+                      "reusable": {
+                        "kind": "cheap",
+                        "contract": "renewal"
+                      },
+                      "width": 76,
+                      "height": 32,
+                      "fill": "$bg",
+                      "cornerRadius": 3,
+                      "stroke": "$primary",
+                      "strokeWidth": 1.5,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "NkQXl",
+                          "name": "Label",
+                          "fill": "$primary",
+                          "content": "저렴 59",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "E07z5",
+                      "name": "Price Tag expensive renewal",
+                      "reusable": {
+                        "kind": "expensive",
+                        "contract": "renewal"
+                      },
+                      "width": 76,
+                      "height": 32,
+                      "fill": "$bg",
+                      "cornerRadius": 3,
+                      "stroke": "$text-tertiary",
+                      "strokeWidth": 1.5,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "QUdbN",
+                          "name": "Label",
+                          "fill": "$text-secondary",
+                          "content": "비쌈 74",
                           "fontFamily": "$font",
                           "fontSize": 12,
                           "fontWeight": "700"
@@ -5883,6 +5947,15 @@
               }
             },
             {
+              "id": "FZBl2",
+              "type": "ref",
+              "ref": "JWw1x",
+              "name": "Home",
+              "layoutPosition": "absolute",
+              "x": 136,
+              "y": 828
+            },
+            {
               "type": "frame",
               "id": "tR7FU",
               "name": "Body",
@@ -6159,7 +6232,8 @@
                       "type": "ref",
                       "ref": "erSge",
                       "variant": {
-                        "kind": "cheap"
+                        "kind": "cheap",
+                        "contract": "renewal"
                       },
                       "name": "Tag 저렴 59",
                       "x": 80,
@@ -6168,7 +6242,7 @@
                       "stroke": "$primary",
                       "strokeWidth": 1.5,
                       "descendants": {
-                        "iNQEE": {
+                        "NkQXl": {
                           "content": "저렴 59",
                           "fill": "$primary"
                         }
@@ -6521,15 +6595,6 @@
                   ]
                 }
               ]
-            },
-            {
-              "id": "FZBl2",
-              "type": "ref",
-              "ref": "JWw1x",
-              "name": "Home",
-              "layoutPosition": "absolute",
-              "x": 136,
-              "y": 828
             }
           ]
         },

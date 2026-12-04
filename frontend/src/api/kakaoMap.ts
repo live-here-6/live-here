@@ -1,6 +1,6 @@
 // 카카오 지도 JavaScript SDK (지도와 services 라이브러리). 키는 .env.local의 VITE_KAKAO_MAP_APP_KEY,
 // 카카오 개발자 콘솔에 등록한 웹 도메인에서만 동작한다. 결과는 화면에서만 쓰고 저장하지 않는다 (카카오 정책).
-// B1 주소 → 좌표 변환과 B1P 지도에서 위치 찍기가 같은 SDK를 쓴다. 쓰는 기능만 타입으로 적는다
+// B1 주소 → 좌표 변환, B1P 지도에서 위치 찍기, C1 주변 거래 지도가 같은 SDK를 쓴다. 쓰는 기능만 타입으로 적는다
 
 type GeocoderStatus = 'OK' | 'ZERO_RESULT' | 'ERROR';
 type Callback<T> = (result: T[], status: GeocoderStatus) => void;
@@ -38,6 +38,7 @@ export interface KakaoLatLng {
 export interface KakaoMap {
   getCenter(): KakaoLatLng;
   setCenter(latLng: KakaoLatLng): void;
+  panTo(latLng: KakaoLatLng): void;
   setLevel(level: number): void;
   relayout(): void;
 }
@@ -45,6 +46,12 @@ export interface KakaoMap {
 export interface KakaoCircle {
   setPosition(latLng: KakaoLatLng): void;
   setMap(map: KakaoMap | null): void;
+}
+
+// 지도 위에 띄우는 HTML (C1 가격표)
+export interface KakaoCustomOverlay {
+  setMap(map: KakaoMap | null): void;
+  setZIndex(zIndex: number): void;
 }
 
 export interface KakaoMaps {
@@ -64,6 +71,15 @@ export interface KakaoMaps {
     fillColor: string;
     fillOpacity: number;
   }) => KakaoCircle;
+  CustomOverlay: new (options: {
+    position: KakaoLatLng;
+    content: HTMLElement;
+    // 0이면 왼쪽(위), 1이면 오른쪽(아래)이 position에 온다
+    xAnchor?: number;
+    yAnchor?: number;
+    zIndex?: number;
+    clickable?: boolean;
+  }) => KakaoCustomOverlay;
   event: {
     addListener(target: KakaoMap, type: string, handler: () => void): void;
   };
