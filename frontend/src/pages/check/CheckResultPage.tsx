@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
-import { getCriteria } from '../../api/criteria.ts';
+import { getCriteria, workplaceName } from '../../api/criteria.ts';
 import {
   getAmenities,
   getCommute,
@@ -92,7 +92,9 @@ export default function CheckResultPage() {
   ) {
     return (
       <Checking
-        workplace={criteria.data?.workplace.name ?? '회사'}
+        workplace={
+          criteria.data ? workplaceName(criteria.data.workplace) : '회사'
+        }
         hasAmenities={hasAmenities}
         onBack={backToInput}
       />

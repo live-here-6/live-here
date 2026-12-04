@@ -5,6 +5,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
+import { workplaceName } from '../../api/criteria.ts';
 import { XIcon } from '../../components/icons.tsx';
 import {
   AMENITY_LABEL,
@@ -283,7 +284,7 @@ function CommuteInfo({
 }) {
   const { totalMinutes, walkMinutes, transferCount, commuteScore } =
     data.commute;
-  const workplace = data.criteria.workplace.name;
+  const workplace = workplaceName(data.criteria.workplace);
   return (
     <BottomSheet title="출퇴근 점수는 이렇게 매겨요" onClose={onClose}>
       <p className={styles.lead}>대중교통으로 회사까지 가는 시간을 봐요.</p>

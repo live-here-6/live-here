@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import type { Criteria } from '../../api/criteria.ts';
+import { workplaceName, type Criteria } from '../../api/criteria.ts';
 import type {
   Amenities,
   Commute,
@@ -362,7 +362,7 @@ function CommuteCard({
   return (
     <Card
       tag="출퇴근"
-      title={`${criteria.workplace.name}까지 ${totalMinutes}분`}
+      title={`${workplaceName(criteria.workplace)}까지 ${totalMinutes}분`}
       lines={`도보 ${walkMinutes ?? 0}분, ${transferText(transferCount ?? 0)}, 대중교통 기준`}
       score={commuteScore}
       onInfo={onInfo}
