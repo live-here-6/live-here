@@ -9,6 +9,7 @@ import {
 import { getCriteria, workplaceName } from '../../api/criteria.ts';
 import { evaluateHouse, scoredAmenities } from '../../api/evaluation.ts';
 import type { ItemScores, Weights } from '../../constants/score.ts';
+import { commuteLine } from '../../utils/result.ts';
 import { CHECK_PATH, draftToRequest, useCheck } from './checkState.ts';
 import NearbyPrices from './NearbyPrices.tsx';
 import ResultNav from './ResultNav.tsx';
@@ -124,6 +125,11 @@ export default function CheckResultPage() {
         <NearbyPrices
           check={check}
           price={price}
+          places={amenities?.items}
+          commuteLine={commuteLine(
+            workplaceName(criteria.data.workplace),
+            commute.totalMinutes,
+          )}
           onBack={() => {
             // 주변 가격 주소로 바로 들어왔으면 결과 화면으로 바꾼다
             if (routerLocation.key !== 'default') navigate(-1);

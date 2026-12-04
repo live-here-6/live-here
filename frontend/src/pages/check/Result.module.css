@@ -433,6 +433,11 @@
   background: var(--color-bg);
 }
 
+/* 세로로 쌓을 때는 flex: 1이 높이를 줄이므로 48px을 지킨다 */
+.footer > .secondary {
+  flex: none;
+}
+
 /* S1 저장 완료: 버튼 묶음 바로 위에 잠깐 뜬다 (시작 화면 안내와 같은 모양) */
 .toast {
   position: absolute;
@@ -493,6 +498,13 @@
 
 .dialog .secondary {
   flex: none;
+  padding: 0 16px;
+}
+
+/* D4 저장하고 나가기: 남은 폭을 채운다 */
+.dialog .primary {
+  flex: 1;
+  height: 48px;
 }
 
 .secondaryRow {

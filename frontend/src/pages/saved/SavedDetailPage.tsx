@@ -1,6 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router';
 import { ApiError } from '../../api/client.ts';
 import { workplaceName } from '../../api/criteria.ts';
 import {
@@ -11,13 +16,19 @@ import {
   type SavedEvaluation,
   type TotalEvaluation,
 } from '../../api/evaluation.ts';
+import { addressToCoord } from '../../api/kakaoMap.ts';
 import { AMENITY_LABEL } from '../../constants/amenity.ts';
 import { AREA_BAND_INFO } from '../../constants/area.ts';
 import { BUILDING_TYPE_LABEL } from '../../constants/building.ts';
-import { SCORE_ITEMS, SCORE_ITEM_SHORT } from '../../constants/score.ts';
+import {
+  SCORE_ITEMS,
+  SCORE_ITEM_SHORT,
+  type Weights,
+} from '../../constants/score.ts';
 import {
   amenityBasis,
   amenityTitle,
+  commuteLine,
   manwon,
   priceBasis,
   priceTitle,
@@ -28,11 +39,18 @@ import {
   weightsText,
 } from '../../utils/result.ts';
 import { savedDate, savedMoney, savedTitle } from '../../utils/saved.ts';
+import { calculateScore } from '../../utils/score.ts';
+import NearbyPrices from '../check/NearbyPrices.tsx';
 import resultStyles from '../check/Result.module.css';
+import ResultNav from '../check/ResultNav.tsx';
 import { Card, VerdictWord } from '../check/ResultReport.tsx';
+import { WeightsSheet } from '../check/ResultSheets.tsx';
 import styles from './Saved.module.css';
 import { SAVED_PATH, SAVED_QUERY_KEY } from './savedList.ts';
 import { SavedNav } from './SavedRows.tsx';
+
+// C1 주변 가격은 결과 화면처럼 ?view=nearby로 연다. 다시 확인한 결과가 그대로 남는다
+const NEARBY_PARAMS = { view: 'nearby' };
 
 const isNotFound = (error: unknown) =>
   error instanceof ApiError && error.status === 404;
@@ -66,8 +84,12 @@ function reevaluateError(error: unknown): {
 export default function SavedDetailPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
+  const routerLocation = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState(false);
+  // 중요도는 이 화면에서 다시 계산만 한다. 저장하지 않는다 (B3W)
+  const [weights, setWeights] = useState<Weights | null>(null);
   const toList = () => navigate(SAVED_PATH);
 
   const saved = useQuery({
@@ -156,101 +178,191 @@ export default function SavedDetailPage() {
 
   const { house } = saved.data;
   const failure = recheck.isError ? reevaluateError(recheck.error) : null;
+  const nearby =
+    searchParams.get('view') === NEARBY_PARAMS.view && !!recheck.data;
 
   return (
-    <div className={resultStyles.screen}>
-      {nav}
-      <main className={resultStyles.body}>
-        <p className={styles.dateBanner}>
-          {savedDate(saved.data.createdAt)}에 저장한 조건이에요. 그 사이 시세가
-          바뀌었을 수 있어요.
-        </p>
-        <section className={resultStyles.verdict} aria-label="저장한 집">
-          <h1 className={resultStyles.place}>{savedTitle(house)}</h1>
-          <p className={resultStyles.basis}>
-            {house.buildingName ?? house.address} 기준
-          </p>
-        </section>
-
-        {recheck.data ? (
-          <Recheck saved={saved.data} result={recheck.data} />
-        ) : (
-          <Inputs saved={saved.data} />
-        )}
-
-        {failure && (
-          <p className={styles.errorBox} role="alert">
-            {failure.text}
-          </p>
-        )}
-      </main>
-
-      <footer className={resultStyles.footer}>
-        {failure && !failure.retry ? (
-          <button
-            type="button"
-            className={resultStyles.primary}
-            onClick={() => navigate('/check')}
-          >
-            주소 다시 검색하기
-          </button>
-        ) : (
-          !recheck.data && (
-            <button
-              type="button"
-              className={resultStyles.primary}
-              disabled={recheck.isPending}
-              onClick={() => recheck.mutate()}
-            >
-              {recheck.isPending
-                ? '다시 확인하는 중…'
-                : failure
-                  ? '다시 시도'
-                  : '지금 시세로 다시 확인하기'}
-            </button>
-          )
-        )}
-      </footer>
-
-      {confirming && (
-        <div className={resultStyles.sheetLayer}>
-          <div className={resultStyles.dim} aria-hidden="true" />
-          <div
-            className={resultStyles.dialog}
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="delete-title"
-          >
-            <h2 id="delete-title" className={resultStyles.sheetTitle}>
-              이 기록을 지울까요?
-            </h2>
-            <p className={resultStyles.lead}>
-              {savedTitle(house)} ({savedDate(saved.data.createdAt)} 저장)
-              기록을 지워요.{'\n'}지운 뒤에는 되돌릴 수 없어요.
+    <>
+      {/* .screen의 display가 hidden을 덮으므로 한 겹 감싼다 */}
+      <div hidden={nearby}>
+        <div className={resultStyles.screen}>
+          {nav}
+          <main className={resultStyles.body}>
+            <p className={styles.dateBanner}>
+              {savedDate(saved.data.createdAt)}에 저장한 조건이에요. 그 사이
+              시세가 바뀌었을 수 있어요.
             </p>
-            {remove.isError && (
-              <p className={resultStyles.saveError} role="alert">
-                지우지 못했어요. 잠시 후 다시 시도해 주세요.
+            <section className={resultStyles.verdict} aria-label="저장한 집">
+              <h1 className={resultStyles.place}>{savedTitle(house)}</h1>
+              <p className={resultStyles.basis}>
+                {house.buildingName ?? house.address} 기준
+              </p>
+            </section>
+
+            {recheck.data ? (
+              <Recheck
+                saved={saved.data}
+                result={recheck.data}
+                weights={weights}
+                onChangeWeights={setWeights}
+              />
+            ) : (
+              <Inputs saved={saved.data} />
+            )}
+
+            {failure && (
+              <p className={styles.errorBox} role="alert">
+                {failure.text}
               </p>
             )}
-            <div className={resultStyles.secondaryRow}>
+          </main>
+
+          <footer className={resultStyles.footer}>
+            {failure && !failure.retry ? (
+              <button
+                type="button"
+                className={resultStyles.primary}
+                onClick={() => navigate('/check')}
+              >
+                주소 다시 검색하기
+              </button>
+            ) : recheck.data ? (
               <button
                 type="button"
                 className={resultStyles.secondary}
-                onClick={() => setConfirming(false)}
+                onClick={() => setSearchParams(NEARBY_PARAMS)}
               >
-                취소
+                주변 거래 지도 보기
               </button>
+            ) : (
               <button
                 type="button"
-                className={styles.dark}
-                disabled={remove.isPending}
-                onClick={() => remove.mutate()}
+                className={resultStyles.primary}
+                disabled={recheck.isPending}
+                onClick={() => recheck.mutate()}
               >
-                지우기
+                {recheck.isPending
+                  ? '다시 확인하는 중…'
+                  : failure
+                    ? '다시 시도'
+                    : '지금 시세로 다시 확인하기'}
               </button>
+            )}
+          </footer>
+
+          {confirming && (
+            <div className={resultStyles.sheetLayer}>
+              <div className={resultStyles.dim} aria-hidden="true" />
+              <div
+                className={resultStyles.dialog}
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="delete-title"
+              >
+                <h2 id="delete-title" className={resultStyles.sheetTitle}>
+                  이 기록을 지울까요?
+                </h2>
+                <p className={resultStyles.lead}>
+                  {savedTitle(house)} ({savedDate(saved.data.createdAt)} 저장)
+                  기록을 지워요.{'\n'}지운 뒤에는 되돌릴 수 없어요.
+                </p>
+                {remove.isError && (
+                  <p className={resultStyles.saveError} role="alert">
+                    지우지 못했어요. 잠시 후 다시 시도해 주세요.
+                  </p>
+                )}
+                <div className={resultStyles.secondaryRow}>
+                  <button
+                    type="button"
+                    className={resultStyles.secondary}
+                    onClick={() => setConfirming(false)}
+                  >
+                    취소
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.dark}
+                    disabled={remove.isPending}
+                    onClick={() => remove.mutate()}
+                  >
+                    지우기
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
+          )}
+        </div>
+      </div>
+      {nearby && (
+        <SavedNearby
+          address={house.address}
+          buildingType={house.buildingType}
+          workplace={workplaceName(saved.data.criteria.workplace)}
+          result={recheck.data!}
+          onBack={() => {
+            // 주변 가격 주소로 바로 들어왔으면 상세로 바꾼다
+            if (routerLocation.key !== 'default') navigate(-1);
+            else setSearchParams({}, { replace: true });
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+// 저장한 집의 C1. 거래 좌표처럼 집 주소도 카카오로 그때그때 좌표로 바꾼다. 바꾼 좌표는 저장하지 않는다 (카카오 정책)
+function SavedNearby({
+  address,
+  buildingType,
+  workplace,
+  result,
+  onBack,
+}: {
+  address: string;
+  workplace: string;
+  buildingType: SavedEvaluation['house']['buildingType'];
+  result: TotalEvaluation;
+  onBack: () => void;
+}) {
+  const coord = useQuery({
+    queryKey: ['saved-house-coord', address],
+    queryFn: () => addressToCoord(address),
+    staleTime: Infinity,
+  });
+  if (coord.data) {
+    return (
+      <NearbyPrices
+        check={{ ...coord.data, buildingType }}
+        price={result.price}
+        places={scoredAmenities(result.amenity)?.items}
+        commuteLine={commuteLine(workplace, result.commute.totalMinutes)}
+        onBack={onBack}
+      />
+    );
+  }
+  return (
+    <div className={resultStyles.screen}>
+      <ResultNav
+        title="주변 가격"
+        onBack={onBack}
+        backLabel="저장한 집으로 돌아가기"
+      />
+      {coord.isPending ? (
+        <p className={styles.center} role="status">
+          지도를 불러오고 있어요
+        </p>
+      ) : (
+        <div className={styles.center}>
+          <p role="alert">집 위치를 찾지 못해 지도를 열지 못했어요.</p>
+          {coord.isError && (
+            <button
+              type="button"
+              className={resultStyles.secondary}
+              onClick={() => void coord.refetch()}
+            >
+              다시 시도
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -302,10 +414,16 @@ function Inputs({ saved }: { saved: SavedEvaluation }) {
 function Recheck({
   saved,
   result,
+  weights,
+  onChangeWeights,
 }: {
   saved: SavedEvaluation;
   result: TotalEvaluation;
+  // 바꾼 중요도. null이면 서버가 저장한 중요도로 계산한 총점을 쓴다
+  weights: Weights | null;
+  onChangeWeights: (weights: Weights) => void;
 }) {
+  const [sheet, setSheet] = useState(false);
   const { price, commute } = result;
   const amenities = scoredAmenities(result.amenity);
   const scores = {
@@ -313,26 +431,56 @@ function Recheck({
     commute: commute.commuteScore,
     amenity: amenities?.amenityScore ?? null,
   };
-  const { displayScore, verdict } = result;
+  const scored =
+    weights !== null
+      ? calculateScore(scores, weights)
+      : result.displayScore !== null && result.verdict !== null
+        ? { displayScore: result.displayScore, verdict: result.verdict }
+        : null;
+  const shownWeights = weights ?? result.weights;
   return (
     <>
       <section className={resultStyles.verdict} aria-label="판정">
-        {displayScore !== null && verdict !== null && (
+        {scored && (
           <div className={resultStyles.scoreRow}>
-            <VerdictWord verdict={verdict} />
+            <VerdictWord verdict={scored.verdict} />
             <strong
               className={resultStyles.totalScore}
-              data-tone={scoreTone(displayScore)}
+              data-tone={scoreTone(scored.displayScore)}
             >
-              {displayScore}점
+              {scored.displayScore}점
             </strong>
           </div>
         )}
         <p className={resultStyles.reason}>{reasonLine(scores)}</p>
-        <span className={resultStyles.weightsText}>
-          {weightsText(usedWeights(scores, result.weights))}
-        </span>
+        <div className={resultStyles.weightsRow}>
+          <span className={resultStyles.weightsText}>
+            {weightsText(usedWeights(scores, shownWeights))}
+          </span>
+          <button
+            type="button"
+            className={resultStyles.weightsLink}
+            onClick={() => setSheet(true)}
+          >
+            중요도 바꿔 보기 ›
+          </button>
+        </div>
       </section>
+      {sheet && (
+        <WeightsSheet
+          data={{
+            amenities,
+            amenityFailed: !amenities && saved.criteria.amenities.length > 0,
+            scores,
+          }}
+          weights={shownWeights}
+          onClose={() => setSheet(false)}
+          onApply={(next) => {
+            onChangeWeights(next);
+            setSheet(false);
+          }}
+        />
+      )}
       <div className={resultStyles.cards}>
         {price.diffRate !== null && price.medianConvertedRent !== null ? (
           <Card

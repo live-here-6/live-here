@@ -503,14 +503,15 @@ const PRESET_TABS: { preset: Exclude<Preset, 'CUSTOM'>; label: string }[] = [
   { preset: 'LIFE', label: '생활형' },
 ];
 
-// B3W 중요도 바꿔 보기: 항목 점수는 그대로 두고 비중만 바꾼다. 이 결과에만 적용 (FR-RE-07)
-function WeightsSheet({
+// B3W 중요도 바꿔 보기: 항목 점수는 그대로 두고 비중만 바꾼다. 이 결과에만 적용 (FR-RE-07).
+// H3 저장한 집 상세에서도 쓴다
+export function WeightsSheet({
   data,
   weights,
   onClose,
   onApply,
 }: {
-  data: ResultData;
+  data: Pick<ResultData, 'amenities' | 'amenityFailed' | 'scores'>;
   weights: Weights;
   onClose: () => void;
   onApply: (weights: Weights) => void;

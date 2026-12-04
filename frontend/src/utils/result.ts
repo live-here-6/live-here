@@ -39,6 +39,14 @@ export function scoreTone(score: number): ScoreTone {
   return score >= 60 ? 'mid' : 'low';
 }
 
+// C1 지도 오른쪽 위: "회사 강남역, 38분". 경로가 없으면 null
+export function commuteLine(
+  workplace: string,
+  totalMinutes: number | null,
+): string | null {
+  return totalMinutes === null ? null : `회사 ${workplace}, ${totalMinutes}분`;
+}
+
 // 500 → 500m, 1000 → 1km
 export function formatRadius(meters: number): string {
   return meters >= 1000 ? `${meters / 1000}km` : `${meters}m`;

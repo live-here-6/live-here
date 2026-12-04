@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import {
   candidateAddress,
@@ -43,6 +43,10 @@ interface Props {
   customWeights: boolean;
   // 결과 저장 옆에 놓을 버튼
   children: ReactNode;
+  // "나가기"를 눌렀으면 true. 아직 저장하지 않았으면 D4로 한 번 묻는다
+  exiting: boolean;
+  onCancelExit: () => void;
+  onExit: () => void;
 }
 
 // "결과 저장" (FR-HI-01). 주소로 고른 집은 바로 저장하고,
@@ -53,6 +57,9 @@ export default function SaveResult({
   weights,
   customWeights,
   children,
+  exiting,
+  onCancelExit,
+  onExit,
 }: Props) {
   const { draft } = useCheck();
   const location = draft.location;
@@ -95,6 +102,11 @@ export default function SaveResult({
   // 저장했거나 이미 있으면 다시 누를 필요가 없다
   const done = save.isSuccess || error === 'duplicate';
 
+  // 저장했거나 이미 있는 집이면 묻지 않고 나간다. "저장하고 나가기"도 저장이 끝나면 여기서 나간다
+  useEffect(() => {
+    if (exiting && done) onExit();
+  }, [exiting, done, onExit]);
+
   const onSave = () => {
     if (!location) return;
     const { address, buildingName, bdMgtSn } = location;
@@ -129,6 +141,51 @@ export default function SaveResult({
         </button>
         {children}
       </div>
+      {/* D4 저장 안 하고 나가기 확인. 주소 고르기나 S2가 열려 있으면 그쪽을 먼저 보여 준다 */}
+      {exiting && !done && !picking && !save.isPending && full === null && (
+        <div className={styles.sheetLayer}>
+          <div
+            className={styles.dim}
+            onClick={onCancelExit}
+            aria-hidden="true"
+          />
+          <div
+            className={styles.dialog}
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="exit-title"
+          >
+            <h2 id="exit-title" className={styles.sheetTitle}>
+              저장하지 않은 결과는 사라져요
+            </h2>
+            <p className={styles.lead}>
+              나가기 전에 저장하면 저장한 집에서 다시 볼 수 있어요.
+            </p>
+            {error === 'failed' && (
+              <p className={styles.saveError} role="alert">
+                저장하지 못했어요. 잠시 후 다시 시도해 주세요.
+              </p>
+            )}
+            <div className={styles.secondaryRow}>
+              <button
+                type="button"
+                className={styles.secondary}
+                onClick={onExit}
+              >
+                그냥 나가기
+              </button>
+              <button
+                type="button"
+                className={styles.primary}
+                disabled={!location}
+                onClick={onSave}
+              >
+                저장하고 나가기
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {/* S2 저장 공간 꽉 참 */}
       {full === 'dialog' && (
         <div className={styles.sheetLayer}>

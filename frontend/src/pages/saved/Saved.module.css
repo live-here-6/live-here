@@ -21,6 +21,12 @@
   text-align: center;
 }
 
+/* 안내 아래 버튼: 높이가 줄지 않게 하고 글자 양옆에 여백 */
+.center > button {
+  flex: none;
+  padding: 0 20px;
+}
+
 .emptyTitle {
   margin: 0;
   font-size: 16px;

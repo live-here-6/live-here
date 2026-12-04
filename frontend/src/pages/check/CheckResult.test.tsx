@@ -292,6 +292,42 @@ describe('S1 결과 저장', () => {
     expect(button('저장됨 ✓')).toBeDisabled();
   });
 
+  it('저장하지 않고 나가면 D4로 묻고, 저장하고 나가기를 누르면 저장한 뒤 홈으로 간다', async () => {
+    saveMockCriteria(['SUBWAY']);
+    await submitHouse();
+    await screen.findByText('확인 결과', {}, { timeout: 3000 });
+
+    fireEvent.click(button('나가기'));
+    const dialog = screen.getByRole('alertdialog', {
+      name: '저장하지 않은 결과는 사라져요',
+    });
+    expect(
+      within(dialog).getByRole('button', { name: '그냥 나가기' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: '저장하고 나가기' }),
+    );
+    expect(
+      await screen.findByRole('link', { name: /마이페이지/ }),
+    ).toBeInTheDocument();
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it('이미 저장했으면 묻지 않고 나간다', async () => {
+    saveMockCriteria(['SUBWAY']);
+    await submitHouse();
+    await screen.findByText('확인 결과', {}, { timeout: 3000 });
+    fireEvent.click(button('결과 저장'));
+    await screen.findByRole('button', { name: '저장됨 ✓' });
+
+    fireEvent.click(button('나가기'));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(
+      await screen.findByRole('link', { name: '마이페이지' }),
+    ).toBeInTheDocument();
+  });
+
   it('E2 자료 부족 화면에서도 저장할 수 있다', async () => {
     saveMockCriteria(['SUBWAY']);
     await submitHouse('신림', /신림로 59/);

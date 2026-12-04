@@ -1,7 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { ComparedDeal, PriceEvaluation } from '../../api/evaluation.ts';
+import type {
+  AmenityItem,
+  ComparedDeal,
+  PriceEvaluation,
+} from '../../api/evaluation.ts';
 import {
   addressToCoord,
   loadKakaoMaps,
@@ -10,6 +14,7 @@ import {
   type KakaoMap,
   type KakaoMaps,
 } from '../../api/kakaoMap.ts';
+import { AMENITY_LABEL } from '../../constants/amenity.ts';
 import { BUILDING_TYPE_SHORT } from '../../constants/building.ts';
 import {
   dealCompare,
@@ -34,14 +39,26 @@ const GEOCODE_CONCURRENCY = 4;
 type MapStatus = 'loading' | 'ready' | 'error';
 
 interface Props {
-  check: CheckRequest;
+  // 지도 가운데(내 집)와 집 종류. H3에서는 저장한 주소를 그때그때 좌표로 바꿔 넘긴다
+  check: Pick<CheckRequest, 'lat' | 'lng' | 'buildingType'>;
   price: PriceEvaluation;
+  // 내 1~3순위 시설 중 가장 가까운 곳. 좌표가 없으면 지도에 찍지 않는다
+  places?: AmenityItem[];
+  // "회사 강남역, 38분". 경로가 없으면 숨긴다
+  commuteLine?: string | null;
   onBack: () => void;
 }
 
 // C1 주변 가격: 가격 비교에 쓴 실거래를 지도에 가격표로 보여 준다. 가격표를 누르면 C2 거래 상세.
 // 거래에는 좌표가 없어 지번 주소를 카카오로 그때그때 좌표로 바꾼다. 바꾼 좌표는 저장하지 않는다 (카카오 정책, 보안각서)
-export default function NearbyPrices({ check, price, onBack }: Props) {
+// 시설 위치와 이름은 총평가 응답(카카오 장소 검색)을 그대로 보여 주기만 한다. 저장하지 않는다
+export default function NearbyPrices({
+  check,
+  price,
+  places = [],
+  commuteLine,
+  onBack,
+}: Props) {
   const myRent = price.inputConvertedRent;
   const groups = useMemo(() => groupDeals(price.deals), [price.deals]);
   const addresses = groups.map((group) => group.address);
@@ -178,6 +195,40 @@ export default function NearbyPrices({ check, price, onBack }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, coords.data, anchors]);
 
+  // 시설 표시. 가격표(zIndex 2)보다 아래에 둔다
+  const placed = places.filter(
+    (item): item is AmenityItem & { lat: number; lng: number } =>
+      item.lat !== null && item.lng !== null,
+  );
+  useEffect(() => {
+    if (!map) return;
+    const created = placed.map((item) => {
+      const label = `${AMENITY_LABEL[item.type]} ${item.nearestWalkMinutes}분`;
+      const content = document.createElement('div');
+      content.className = styles.place;
+      content.setAttribute(
+        'aria-label',
+        `${item.rank}순위 ${item.placeName ?? AMENITY_LABEL[item.type]}, 걸어서 ${item.nearestWalkMinutes}분`,
+      );
+      const rank = document.createElement('span');
+      rank.className = styles.placeRank;
+      rank.textContent = String(item.rank);
+      content.append(rank, label);
+      const overlay = new map.maps.CustomOverlay({
+        position: new map.maps.LatLng(item.lat, item.lng),
+        content,
+        zIndex: 1,
+      });
+      overlay.setMap(map.map);
+      return overlay;
+    });
+    return () => {
+      for (const overlay of created) overlay.setMap(null);
+    };
+    // places는 받은 평가가 바뀔 때만 바뀐다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, places]);
+
   // 고른 가격표가 다른 가격표에 가리지 않게 올린다
   useEffect(() => {
     for (const [address, overlay] of overlays.current) {
@@ -215,6 +266,9 @@ export default function NearbyPrices({ check, price, onBack }: Props) {
 
       <div className={styles.mapArea}>
         <div ref={mapElement} className={styles.map} />
+        {status === 'ready' && commuteLine && (
+          <p className={styles.commute}>{commuteLine} →</p>
+        )}
 
         {status === 'loading' && (
           <p className={styles.mapMessage}>지도를 불러오고 있어요</p>
@@ -265,7 +319,12 @@ export default function NearbyPrices({ check, price, onBack }: Props) {
           onClose={closeDetail}
         />
       ) : (
-        <Info check={check} price={price} placedDeals={placedDeals} />
+        <Info
+          check={check}
+          price={price}
+          placedDeals={placedDeals}
+          hasPlaces={placed.length > 0}
+        />
       )}
     </div>
   );
@@ -303,10 +362,12 @@ function Info({
   check,
   price,
   placedDeals,
+  hasPlaces,
 }: {
-  check: CheckRequest;
+  check: Props['check'];
   price: PriceEvaluation;
   placedDeals: number | null;
+  hasPlaces: boolean;
 }) {
   const radius = formatRadius(price.radiusMeters);
   const total = price.deals.length;
@@ -333,6 +394,7 @@ function Info({
         {total > 0 && ' 가격표를 누르면 계약 조건을 볼 수 있어요.'}
         {missing > 0 &&
           `\n주소로 위치를 찾지 못한 거래 ${missing}건은 지도에 나오지 않아요.`}
+        {hasPlaces && '\n숫자는 내 1~3순위 시설까지 도보 시간이에요.'}
       </p>
       {total > 0 && (
         <ul className={styles.legend} aria-label="가격표 보는 법">
