@@ -122,6 +122,8 @@ export function evaluateHouse(check: CheckRequest): Promise<TotalEvaluation> {
     body: {
       lat: check.lat,
       lng: check.lng,
+      // 주소로 정했으면 건물관리번호로 내비DB 건물 좌표에서 시세를 비교한다
+      ...(check.bdMgtSn !== null && { bdMgtSn: check.bdMgtSn }),
       buildingType: check.buildingType,
       deposit: check.deposit,
       monthlyRent: check.monthlyRent,
@@ -164,12 +166,12 @@ async function mockEvaluation(check: CheckRequest): Promise<TotalEvaluation> {
 }
 
 // 위치별로 결과 상태를 바꿔 볼 수 있게 한다
-// - 신림동 1420-3: 자료 부족 (E2)
+// - 신림로 59: 자료 부족 (E2)
 // - 역삼 오피스텔: 1km로 넓힘 (B3R)
 const MOCK_MEDIAN = 60;
 const MOCK_PRICE_CASE: Record<string, { dealCount: number; radius: number }> = {
-  '신림동 1420-3': { dealCount: 3, radius: 1000 },
-  '역삼동 737': { dealCount: 9, radius: 1000 },
+  '서울특별시 관악구 신림로 59 (신림동)': { dealCount: 3, radius: 1000 },
+  '역삼 오피스텔': { dealCount: 9, radius: 1000 },
 };
 
 function mockPriceEvaluation(check: CheckRequest): PriceEvaluation {

@@ -51,7 +51,7 @@ const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
 // B1에서 위치, 보증금 1,000, 월세 61을 넣고 확인하기를 누른다.
 // 빌라 전환율 4.6%라 월세로 치면 64.8만원, mock 보통 가격 60만원보다 8.1% 높아 가격 56점
-async function submitHouse(keyword = '봉천', name = /봉천동 123-45/) {
+async function submitHouse(keyword = '봉천', name = /관악 푸르지오/) {
   render(
     <QueryClientProvider client={createQueryClient()}>
       <MemoryRouter initialEntries={['/check']}>
@@ -70,7 +70,10 @@ async function submitHouse(keyword = '봉천', name = /봉천동 123-45/) {
   fireEvent.change(screen.getByLabelText('생각하는 월세'), {
     target: { value: '61' },
   });
-  fireEvent.click(button('내 기준으로 확인하기'));
+  // 고른 주소를 좌표로 바꾼 뒤에 버튼이 켜진다
+  fireEvent.click(
+    await screen.findByRole('button', { name: '내 기준으로 확인하기' }),
+  );
 }
 
 beforeEach(() => {
@@ -128,7 +131,7 @@ describe('B2 살펴보는 중 → B3 확인 결과', () => {
 
     fireEvent.click(button('입력 화면으로 돌아가기'));
     expect(screen.getByPlaceholderText('주소나 건물명')).toHaveValue(
-      '봉천동 123-45',
+      '관악 푸르지오',
     );
     expect(screen.getByLabelText('생각하는 월세')).toHaveValue('61');
   });
@@ -341,7 +344,7 @@ describe('결과 상태별 화면', () => {
 
   it('E2: 거래가 5건보다 적으면 가격을 빼고 남은 항목으로 판정한다', async () => {
     saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
-    await submitHouse('신림', /신림동 1420-3/);
+    await submitHouse('신림', /신림로 59/);
     // API 명세 예시: (79 × 35 + 83 × 25) ÷ 60 = 80.67 → 81점, 살각
     expect(
       await screen.findByRole(

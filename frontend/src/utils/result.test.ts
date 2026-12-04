@@ -20,6 +20,7 @@ import {
 const check: CheckRequest = {
   lat: 37.4812,
   lng: 126.9416,
+  bdMgtSn: null,
   locationSource: 'ADDRESS',
   placeName: '봉천동 123-45',
   dongName: '봉천동',

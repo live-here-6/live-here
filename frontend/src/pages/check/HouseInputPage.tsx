@@ -1,7 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { useId, useState, type CSSProperties } from 'react';
+import { useId, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
-import { searchHouseLocations } from '../../api/address.ts';
+import {
+  houseName,
+  locateHouse,
+  searchHouseAddresses,
+  type HouseAddress,
+} from '../../api/address.ts';
 import { getCriteria } from '../../api/criteria.ts';
 import {
   ChevronLeftIcon,
@@ -59,14 +64,47 @@ export default function HouseInputPage() {
   // 건물 종류는 나의 기준 값으로 미리 고른다
   const buildingType = draft.buildingType ?? criteria?.buildingType ?? null;
 
-  const [query, setQuery] = useState(draft.location?.name ?? '');
+  const [query, setQuery] = useState(
+    draft.location ? houseName(draft.location) : '',
+  );
   const keyword = useDebouncedValue(query.trim());
   const searching = draft.location === null && keyword.length > 0;
-  const { data: suggestions = [] } = useQuery({
-    queryKey: ['house-locations', keyword],
-    queryFn: () => searchHouseLocations(keyword),
+  const {
+    data: suggestions = [],
+    isFetching,
+    isError: searchFailed,
+  } = useQuery({
+    queryKey: ['house-addresses', keyword],
+    queryFn: () => searchHouseAddresses(keyword),
     enabled: searching,
   });
+  const noResults =
+    searching && !isFetching && !searchFailed && suggestions.length === 0;
+
+  // 고른 주소를 좌표로 바꾸는 중이거나 실패했을 때의 안내
+  const [locating, setLocating] = useState(false);
+  const [locateError, setLocateError] = useState<string | null>(null);
+  // 가장 최근 선택의 번호. 입력이 바뀌거나 다시 고르면 늘려서, 늦게 온 이전 응답을 버린다
+  const latestLocate = useRef(0);
+  const choose = async (house: HouseAddress) => {
+    const id = ++latestLocate.current;
+    setQuery(houseName(house));
+    setLocateError(null);
+    setLocating(true);
+    try {
+      const location = await locateHouse(house);
+      if (id !== latestLocate.current) return;
+      if (location) update({ location });
+      else
+        setLocateError(
+          '이 주소의 위치를 찾지 못했어요. 다른 주소로 찾아 주세요.',
+        );
+    } catch {
+      if (id !== latestLocate.current) return;
+      setLocateError('위치를 확인하지 못했어요. 잠시 후 다시 골라 주세요.');
+    }
+    setLocating(false);
+  };
 
   const [touched, setTouched] = useState({
     location: false,
@@ -146,37 +184,56 @@ export default function HouseInputPage() {
                 placeholder="주소나 건물명"
                 onChange={(e) => {
                   setQuery(e.target.value);
+                  latestLocate.current += 1;
+                  setLocating(false);
+                  setLocateError(null);
                   if (draft.location) update({ location: null });
                 }}
                 onBlur={() => touch('location')}
               />
             </span>
           </label>
-          {searching && suggestions.length > 0 && (
+          {searching && !locating && suggestions.length > 0 && (
             <ul className={styles.suggestions} aria-label="위치 검색 결과">
-              {suggestions.map((location) => (
-                <li key={location.id}>
+              {suggestions.map((house) => (
+                <li key={house.bdMgtSn}>
                   <button
                     type="button"
                     className={styles.suggestion}
                     onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => {
-                      update({ location });
-                      setQuery(location.name);
-                    }}
+                    onClick={() => void choose(house)}
                   >
                     <span className={styles.suggestionName}>
-                      {location.name}
+                      {houseName(house)}
                     </span>
-                    <span className={styles.suggestionDetail}>
-                      {location.detail}
-                    </span>
+                    {house.buildingName && (
+                      <span className={styles.suggestionDetail}>
+                        {house.address}
+                      </span>
+                    )}
                   </button>
                 </li>
               ))}
             </ul>
           )}
-          {showError('location') && (
+          {locating && <p className={styles.note}>위치를 확인하고 있어요</p>}
+          {locateError && (
+            <p className={styles.error} role="alert">
+              {locateError}
+            </p>
+          )}
+          {searching && searchFailed && !isFetching && (
+            <p className={styles.error} role="alert">
+              검색하지 못했어요. 잠시 후 다시 시도해 주세요.
+            </p>
+          )}
+          {noResults && (
+            <p className={styles.note}>
+              &apos;{keyword}&apos; 검색 결과가 없어요. 건물명이나 도로명 주소로
+              찾아 주세요.
+            </p>
+          )}
+          {showError('location') && !locateError && (
             <p className={styles.error}>주소나 건물명을 넣어 주세요</p>
           )}
           <button
