@@ -46,7 +46,7 @@ public class KakaoGeoClient {
     }
 
     /**
-     * 주소 → 좌표 (출퇴근 직장 좌표가 내비DB에 없을 때). 메모리에서만 쓰고 저장하지 않는다.
+     * 주소 → 좌표 (출퇴근 회사 주소·재평가 집 주소). 메모리에서만 쓰고 저장하지 않는다.
      * 결과가 없으면 empty, 본문이나 documents가 빠진 비정상 응답은 예외
      */
     public Optional<LatLng> addressToCoord(String address) {
