@@ -1,5 +1,5 @@
-import { PRESET_WEIGHTS } from '../constants/score.ts';
-import { calculateScore, decideVerdict } from './score.ts';
+import { PRESET_WEIGHTS, SCORE_CURVE } from '../constants/score.ts';
+import { calculateScore, curveScore, decideVerdict } from './score.ts';
 
 const BALANCED = PRESET_WEIGHTS.BALANCED;
 
@@ -128,5 +128,32 @@ describe('PRESET_WEIGHTS', () => {
       expect(values.reduce((sum, w) => sum + w, 0)).toBe(100);
       for (const w of values) expect(w % 5).toBe(0);
     }
+  });
+});
+
+describe('curveScore 꺾은선 점수 (서버 ScoreCalculator와 같은 값)', () => {
+  it('가격: diffRate -4.9 → 90, 8.1 → 56, 범위 밖은 양끝', () => {
+    expect(curveScore(SCORE_CURVE.price, -4.9)).toBe(90);
+    expect(curveScore(SCORE_CURVE.price, 8.1)).toBe(56);
+    expect(curveScore(SCORE_CURVE.price, -20)).toBe(100);
+    expect(curveScore(SCORE_CURVE.price, 45)).toBe(0);
+  });
+
+  it('출퇴근 38분 → 79, 시설 4분 → 96, 13분 → 52', () => {
+    expect(curveScore(SCORE_CURVE.commute, 38)).toBe(79);
+    expect(curveScore(SCORE_CURVE.facility, 4)).toBe(96);
+    expect(curveScore(SCORE_CURVE.facility, 7)).toBe(83);
+    expect(curveScore(SCORE_CURVE.facility, 13)).toBe(52);
+  });
+
+  it('0.5는 올린다 (51.5 → 52, 78.5 → 79)', () => {
+    // 가격 9.5% → 80 - 9.5 × 3 = 51.5 → 52
+    expect(curveScore(SCORE_CURVE.price, 9.5)).toBe(52);
+    // 출퇴근 52.5분 → 70 - 7.5 × 2 = 55
+    expect(curveScore(SCORE_CURVE.commute, 52.5)).toBe(55);
+    // 시설 11.5분 → 70 - 1.5 × 6 = 61
+    expect(curveScore(SCORE_CURVE.facility, 11.5)).toBe(61);
+    // 가격 0.5% → 80 - 1.5 = 78.5 → 79
+    expect(curveScore(SCORE_CURVE.price, 0.5)).toBe(79);
   });
 });

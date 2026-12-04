@@ -1,5 +1,6 @@
 package com.livehere.backend.domain.user.controller;
 
+import com.livehere.backend.domain.auth.controller.RefreshTokenCookie;
 import com.livehere.backend.domain.auth.resolver.LoginUser;
 import com.livehere.backend.domain.user.dto.MeResponse;
 import com.livehere.backend.domain.user.service.UserService;
@@ -13,6 +14,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -29,11 +33,23 @@ import org.springframework.web.bind.annotation.RestController;
 public class UserController {
 
     private final UserService userService;
+    private final RefreshTokenCookie refreshTokenCookie;
 
     @ApiResponse(responseCode = "200", content = @Content(mediaType = "application/json", schema = @Schema(implementation = MeResponse.class)))
     @GetMapping
     @Operation(summary = "내 정보", description = "로그인한 사용자의 정보와 기준 저장 여부를 돌려줍니다. 로그인하지 않았으면 401.")
     public MeResponse getMe(@Parameter(hidden = true) @LoginUser Long userId) {
         return userService.getMe(userId);
+    }
+
+    @ApiResponse(responseCode = "204", description = "탈퇴 완료. refresh 쿠키도 만료")
+    @DeleteMapping
+    @Operation(summary = "회원 탈퇴", description = "로그인한 사용자와 나의 기준, 저장한 기록, refresh 토큰을 바로 지웁니다. "
+            + "되돌릴 수 없습니다. 이미 탈퇴했으면 아무것도 하지 않고 204.")
+    public ResponseEntity<Void> withdraw(@Parameter(hidden = true) @LoginUser Long userId) {
+        userService.withdraw(userId);
+        return ResponseEntity.noContent()
+                .header(HttpHeaders.SET_COOKIE, refreshTokenCookie.expire())
+                .build();
     }
 }
