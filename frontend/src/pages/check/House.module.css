@@ -544,17 +544,3 @@
   background: var(--color-disabled);
   cursor: not-allowed;
 }
-
-/* 다음 단계 자리 (B2는 다음 작업) */
-.placeholder {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 26px 24px 0 25px;
-}
-
-.placeholder p {
-  margin: 0;
-  font-size: 13px;
-  color: var(--color-text-secondary);
-}

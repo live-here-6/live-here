@@ -1,0 +1,260 @@
+import {
+  AMENITY_RANK_WEIGHTS,
+  type AmenityType,
+} from '../constants/amenity.ts';
+import { SCORE_CURVE, type Weights } from '../constants/score.ts';
+import type { Verdict } from '../constants/verdict.ts';
+import type { CheckRequest } from '../pages/check/checkState.ts';
+import { convertedRent } from '../utils/house.ts';
+import {
+  calculateScore,
+  curveScore,
+  divideRoundHalfUp,
+} from '../utils/score.ts';
+import { getCriteria } from './criteria.ts';
+import { request } from './client.ts';
+import { mockDelay, USE_MOCK } from './mock.ts';
+
+// 집 총평가 POST /api/evaluations (#90). 기준점 좌표 한 점과 집 조건을 보내면 서버가 나의 기준으로
+// 가격, 출퇴근, 생활 시설을 한 번에 평가하고 총점과 판정까지 준다.
+// 결과 화면에서 중요도를 바꾸면 받은 항목 점수로 프론트가 다시 계산한다 (utils/score.ts). API는 다시 부르지 않는다
+
+// 가격 비교에 쓴 실거래 한 건. 좌표는 없고 지번 주소만 있다 (보안각서)
+export interface ComparedDeal {
+  address: string;
+  buildingName: string | null;
+  floor: number | null;
+  exclusiveArea: number;
+  contractType: 'NEW' | 'RENEWAL' | 'UNKNOWN';
+  deposit: number;
+  monthlyRent: number;
+  convertedRent: number;
+  contractDate: string;
+}
+
+// 가격 평가. 1km에서도 5건 미만이면 자료 부족이라 priceScore, medianConvertedRent,
+// diffRate가 null이다 (E2). 환산 금액은 반올림 전 값이라 화면에서 소수 한 자리로 보여 준다
+export interface PriceEvaluation {
+  priceScore: number | null;
+  medianConvertedRent: number | null;
+  inputConvertedRent: number;
+  diffRate: number | null;
+  dealCount: number;
+  radiusMeters: number;
+  areaMin: number;
+  // LARGE 구간이면 위로 제한이 없어 null
+  areaMax: number | null;
+  deals: ComparedDeal[];
+}
+
+// 출퇴근 평가. 회사 좌표는 서버가 나의 기준으로 찾는다.
+// 회사 좌표나 경로를 못 찾으면 네 값이 모두 null이라 출퇴근을 빼고 다시 계산한다
+export interface Commute {
+  totalMinutes: number | null;
+  walkMinutes: number | null;
+  transferCount: number | null;
+  commuteScore: number | null;
+}
+
+// SATISFIED: 10분 이내, A_BIT_FAR: 10분 초과 15분 이내, FAR: 15분 초과 또는 없음
+export type AmenityStatus = 'SATISFIED' | 'A_BIT_FAR' | 'FAR';
+
+export interface AmenityItem {
+  rank: number;
+  type: AmenityType;
+  // 반경 1.5km 안에 없으면 null (0점)
+  nearestWalkMinutes: number | null;
+  status: AmenityStatus;
+  countWithin500m: number;
+  score: number;
+}
+
+// 생활 시설 평가
+export interface Amenities {
+  amenityScore: number;
+  satisfiedCount: number;
+  totalCount: number;
+  items: AmenityItem[];
+}
+
+// 서버가 주는 생활 시설 평가. 시설을 고르지 않았으면 items가 빈 목록이고 점수가 null,
+// 카카오 조회 제한(429)이면 네 값이 모두 null이다. 둘 다 생활 시설을 빼고 계산한다
+export interface AmenityResponse {
+  amenityScore: number | null;
+  satisfiedCount: number | null;
+  totalCount: number | null;
+  items: AmenityItem[] | null;
+}
+
+// 점수가 있는 생활 시설 결과만 Amenities로 쓴다
+export function scoredAmenities(amenity: AmenityResponse): Amenities | null {
+  const { amenityScore, satisfiedCount, totalCount, items } = amenity;
+  if (
+    amenityScore === null ||
+    satisfiedCount === null ||
+    totalCount === null ||
+    items === null
+  ) {
+    return null;
+  }
+  return { amenityScore, satisfiedCount, totalCount, items };
+}
+
+export interface TotalEvaluation {
+  // 남은 비중으로 다시 나눈 총점. 계산할 항목이 없으면 셋 다 null
+  totalScore: number | null;
+  displayScore: number | null;
+  verdict: Verdict | null;
+  price: PriceEvaluation;
+  commute: Commute;
+  amenity: AmenityResponse;
+  // 나의 기준의 원래 비중 (다시 나누기 전)
+  weights: Weights;
+}
+
+// 전용면적과 크기 구간은 둘 중 하나만 보낸다
+export function evaluateHouse(check: CheckRequest): Promise<TotalEvaluation> {
+  if (USE_MOCK) {
+    return mockEvaluation(check).then((result) => mockDelay(result, 900));
+  }
+  return request<TotalEvaluation>('/api/evaluations', {
+    method: 'POST',
+    body: {
+      lat: check.lat,
+      lng: check.lng,
+      buildingType: check.buildingType,
+      deposit: check.deposit,
+      monthlyRent: check.monthlyRent,
+      ...(check.exclusiveArea !== null
+        ? { exclusiveArea: check.exclusiveArea }
+        : { areaBand: check.areaBand }),
+    },
+  });
+}
+
+// ---- mock: 백엔드 없이 화면을 확인한다 (코드 컨벤션 9번) ----
+
+// 서버처럼 저장된 나의 기준으로 평가한다
+async function mockEvaluation(check: CheckRequest): Promise<TotalEvaluation> {
+  const criteria = await getCriteria();
+  if (!criteria) throw new Error('나의 기준이 없어요');
+  const price = mockPriceEvaluation(check);
+  const commute = mockCommute();
+  const amenity: AmenityResponse =
+    criteria.amenities.length > 0
+      ? mockAmenities(criteria.amenities)
+      : { amenityScore: null, satisfiedCount: 0, totalCount: 0, items: [] };
+  const result = calculateScore(
+    {
+      price: price.priceScore,
+      commute: commute.commuteScore,
+      amenity: amenity.amenityScore,
+    },
+    criteria.weights,
+  );
+  return {
+    totalScore: result?.totalScore ?? null,
+    displayScore: result?.displayScore ?? null,
+    verdict: result?.verdict ?? null,
+    price,
+    commute,
+    amenity,
+    weights: criteria.weights,
+  };
+}
+
+// 위치별로 결과 상태를 바꿔 볼 수 있게 한다
+// - 신림동 1420-3: 자료 부족 (E2)
+// - 역삼 오피스텔: 1km로 넓힘 (B3R)
+const MOCK_MEDIAN = 60;
+const MOCK_PRICE_CASE: Record<string, { dealCount: number; radius: number }> = {
+  '신림동 1420-3': { dealCount: 3, radius: 1000 },
+  '역삼동 737': { dealCount: 9, radius: 1000 },
+};
+
+function mockPriceEvaluation(check: CheckRequest): PriceEvaluation {
+  const { dealCount, radius } = MOCK_PRICE_CASE[check.placeName] ?? {
+    dealCount: 14,
+    radius: 500,
+  };
+  const input = convertedRent(
+    check.deposit,
+    check.monthlyRent,
+    check.buildingType,
+  );
+  const [areaMin, areaMax] =
+    check.exclusiveArea !== null
+      ? [check.exclusiveArea * 0.8, check.exclusiveArea * 1.2]
+      : ({ SMALL: [0, 20], MEDIUM: [20, 33], LARGE: [33, null] } as const)[
+          check.areaBand ?? 'MEDIUM'
+        ];
+  const enough = dealCount >= 5;
+  const diffRate = enough
+    ? Math.round(((input - MOCK_MEDIAN) / MOCK_MEDIAN) * 1000) / 10
+    : null;
+  return {
+    priceScore:
+      diffRate === null ? null : curveScore(SCORE_CURVE.price, diffRate),
+    medianConvertedRent: enough ? MOCK_MEDIAN : null,
+    inputConvertedRent: input,
+    diffRate,
+    dealCount,
+    radiusMeters: radius,
+    areaMin,
+    areaMax,
+    deals: [],
+  };
+}
+
+function mockCommute(): Commute {
+  const totalMinutes = 38;
+  return {
+    totalMinutes,
+    walkMinutes: 9,
+    transferCount: 1,
+    commuteScore: curveScore(SCORE_CURVE.commute, totalMinutes),
+  };
+}
+
+// 가장 가까운 곳까지 걸어서 몇 분인지 (가짜 값). 도서관은 반경 안에 없는 경우
+const MOCK_WALK_MINUTES: Record<AmenityType, number | null> = {
+  SUBWAY: 4,
+  MART: 7,
+  PARK: 13,
+  CONVENIENCE_STORE: 2,
+  DAISO: 9,
+  HOSPITAL: 6,
+  PHARMACY: 5,
+  GYM: 11,
+  LIBRARY: null,
+};
+
+function amenityStatus(minutes: number | null): AmenityStatus {
+  if (minutes === null || minutes > 15) return 'FAR';
+  return minutes > 10 ? 'A_BIT_FAR' : 'SATISFIED';
+}
+
+function mockAmenities(types: AmenityType[]): Amenities {
+  const rankWeights = AMENITY_RANK_WEIGHTS[types.length] ?? [];
+  const items = types.map((type, index): AmenityItem => {
+    const minutes = MOCK_WALK_MINUTES[type];
+    return {
+      rank: index + 1,
+      type,
+      nearestWalkMinutes: minutes,
+      status: amenityStatus(minutes),
+      countWithin500m: minutes !== null && minutes <= 6 ? 2 : 0,
+      score: minutes === null ? 0 : curveScore(SCORE_CURVE.facility, minutes),
+    };
+  });
+  const weighted = items.reduce(
+    (sum, item, index) => sum + item.score * (rankWeights[index] ?? 0),
+    0,
+  );
+  return {
+    amenityScore: divideRoundHalfUp(weighted, 100),
+    satisfiedCount: items.filter((item) => item.status === 'SATISFIED').length,
+    totalCount: items.length,
+    items,
+  };
+}

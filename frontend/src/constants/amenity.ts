@@ -25,6 +25,12 @@ export const AMENITY_LABEL: Record<AmenityType, string> = {
   LIBRARY: '도서관',
 };
 
+// 결과 카드와 점수 안내 그래프에 쓰는 짧은 이름 (예: 역 4분, 마트 7분)
+export const AMENITY_SHORT_LABEL: Record<AmenityType, string> = {
+  ...AMENITY_LABEL,
+  SUBWAY: '역',
+};
+
 export const MAX_AMENITIES = 3;
 
 // 고른 개수별 순위 반영 비율 (%): 1개 100, 2개 60/40, 3개 50/30/20

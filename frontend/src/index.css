@@ -16,6 +16,9 @@
   --color-caution-50: #fff6dc;
   --color-negative: #b54a3f;
   --color-negative-50: #fceeee;
+  /* 점수 글자 (무채색): 60점 이상 80점 미만, 60점 미만 */
+  --color-score-mid: #4b5563;
+  --color-score-low: #8a919c;
 
   font-family:
     'Pretendard Variable',
