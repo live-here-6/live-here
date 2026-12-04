@@ -1,0 +1,245 @@
+import { QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import App from '../../App.tsx';
+import * as evaluation from '../../api/evaluation.ts';
+import * as kakaoMap from '../../api/kakaoMap.ts';
+import {
+  addressToCoord,
+  loadKakaoMaps,
+  type KakaoMaps,
+} from '../../api/kakaoMap.ts';
+import { createQueryClient } from '../../api/queryClient.ts';
+import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
+
+// 테스트에서는 카카오 SDK를 불러오지 않는다. 가짜 지도는 가격표를 지도 칸 안에 그대로 붙인다
+vi.mock('../../api/kakaoMap.ts', async (importActual) => ({
+  ...(await importActual<typeof kakaoMap>()),
+  loadKakaoMaps: vi.fn(),
+  addressToCoord: vi.fn(),
+}));
+const loadMaps = vi.mocked(loadKakaoMaps);
+const geocode = vi.mocked(addressToCoord);
+
+// 총평가 API를 몇 번 불렀는지 센다
+let apiCalls = 0;
+vi.mock('../../api/evaluation.ts', async (importActual) => {
+  const actual = await importActual<typeof evaluation>();
+  return {
+    ...actual,
+    evaluateHouse: (check: Parameters<typeof actual.evaluateHouse>[0]) => {
+      apiCalls += 1;
+      return actual.evaluateHouse(check);
+    },
+  };
+});
+
+function fakeMaps(): KakaoMaps {
+  let container: HTMLElement;
+  class LatLng {
+    private lat: number;
+    private lng: number;
+    constructor(lat: number, lng: number) {
+      this.lat = lat;
+      this.lng = lng;
+    }
+    getLat() {
+      return this.lat;
+    }
+    getLng() {
+      return this.lng;
+    }
+  }
+  return {
+    load: (done: () => void) => done(),
+    LatLng,
+    Map: class {
+      constructor(element: HTMLElement) {
+        container = element;
+      }
+      relayout() {}
+      setCenter() {}
+      panTo() {}
+    },
+    Circle: class {
+      setMap() {}
+    },
+    CustomOverlay: class {
+      private content: HTMLElement;
+      constructor(options: { content: HTMLElement }) {
+        this.content = options.content;
+      }
+      setMap(map: unknown) {
+        if (map) container.append(this.content);
+        else this.content.remove();
+      }
+      setZIndex() {}
+    },
+    event: { addListener() {} },
+  } as unknown as KakaoMaps;
+}
+
+beforeEach(() => {
+  setAccessToken('test-token');
+  apiCalls = 0;
+  sessionStorage.setItem(
+    'livehere:mock-criteria',
+    JSON.stringify({
+      workplace: {
+        address: '서울특별시 강남구 강남대로 지하 396',
+        buildingName: '강남역',
+        bdMgtSn: '1168010100100000001000001',
+      },
+      buildingType: 'VILLA',
+      amenities: ['SUBWAY', 'MART', 'PARK'],
+      preset: 'BALANCED',
+      weights: { price: 40, commute: 35, amenity: 25 },
+    }),
+  );
+  loadMaps.mockResolvedValue(fakeMaps());
+  // mock 거래 중 봉천동 900-6은 카카오가 찾지 못한다
+  geocode.mockImplementation(async (address) =>
+    address.endsWith('900-6')
+      ? null
+      : { lat: 37.48, lng: 126.94, dongName: '봉천동' },
+  );
+});
+
+afterEach(() => {
+  resetSessionForTest();
+  sessionStorage.clear();
+  vi.clearAllMocks();
+});
+
+const button = (name: string | RegExp) => screen.getByRole('button', { name });
+
+// 보증금 1,000, 월세 61: 월세로 치면 64.8만원 (빌라 전환율 4.6%)
+async function openResult(keyword = '봉천', name = /관악 푸르지오/) {
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <MemoryRouter initialEntries={['/check']}>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  await screen.findByRole('radio', { name: '빌라, 원룸 건물', checked: true });
+  fireEvent.change(screen.getByPlaceholderText('주소나 건물명'), {
+    target: { value: keyword },
+  });
+  fireEvent.click(await screen.findByRole('button', { name }));
+  fireEvent.change(screen.getByLabelText('생각하는 보증금'), {
+    target: { value: '1000' },
+  });
+  fireEvent.change(screen.getByLabelText('생각하는 월세'), {
+    target: { value: '61' },
+  });
+  fireEvent.click(
+    await screen.findByRole('button', { name: '내 기준으로 확인하기' }),
+  );
+  await screen.findByText(/^\d+점$/, {}, { timeout: 3000 });
+}
+
+describe('C1 주변 가격', () => {
+  it('결과 화면에서 열면 비교한 거래를 가격표로 보여 주고, 위치를 못 찾은 거래 수를 알려 준다', async () => {
+    await openResult();
+    fireEvent.click(button('주변 거래 지도 보기'));
+
+    expect(
+      await screen.findByRole('heading', {
+        name: '비슷한 거래 14건 (지도에 13건)',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/반경 500m, 전용 19~29㎡ 빌라, 최근 1년/),
+    ).toHaveTextContent(
+      '주소로 위치를 찾지 못한 거래 1건은 지도에 나오지 않아요.',
+    );
+    // 주소는 거래마다가 아니라 지번마다 한 번만 찾는다 (14건, 지번 13곳)
+    expect(geocode).toHaveBeenCalledTimes(13);
+
+    // 892-30의 최근 거래: 1,000/55 → 58.8만원, 내 집(64.8만원)보다 저렴. 같은 지번 거래가 1건 더 있다
+    const tag = button(/^저렴 59 \+1,/);
+    expect(tag).toHaveAttribute('data-contract', 'NEW');
+    // 875-3 갱신 1,500/63 → 68.75만원, 비쌈
+    expect(button(/^비쌈 69, 봉천동 875-3/)).toHaveAttribute(
+      'data-contract',
+      'RENEWAL',
+    );
+    // 찾지 못한 900-6은 가격표가 없다
+    expect(
+      screen.queryByRole('button', { name: /900-6/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('가격표를 누르면 C2 거래 상세를 열고, 같은 지번 거래를 최근 계약부터 보여 준다', async () => {
+    await openResult();
+    fireEvent.click(button('주변 거래 지도 보기'));
+    fireEvent.click(
+      await screen.findByRole('button', { name: /^저렴 59 \+1,/ }),
+    );
+
+    const detail = screen.getByRole('region', { name: '거래 상세' });
+    expect(within(detail).getByText('봉천동 892-30, 거래 2건')).toBeVisible();
+    const deals = within(detail).getAllByRole('listitem');
+    expect(deals[0]).toHaveTextContent('보증금 1,000 / 월세 55');
+    expect(deals[0]).toHaveTextContent('2026.08 계약, 신규, 3층, 전용 23.1㎡');
+    expect(deals[0]).toHaveTextContent(
+      '월세로 치면 58.8만원, 내 집보다 6만원 저렴',
+    );
+    expect(deals[1]).toHaveTextContent('2026.03 계약, 갱신, 2층');
+
+    fireEvent.click(
+      within(detail).getByRole('button', { name: '닫고 지도 보기' }),
+    );
+    expect(
+      screen.getByRole('heading', { name: /^비슷한 거래 14건/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('‹로 결과에 돌아오면 API를 다시 부르지 않고, 바꾼 중요도도 그대로다', async () => {
+    await openResult();
+    fireEvent.click(button('중요도 바꿔 보기 ›'));
+    const sheet = screen.getByRole('dialog', { name: '중요도 바꿔 보기' });
+    fireEvent.click(within(sheet).getByRole('tab', { name: '가성비' }));
+    fireEvent.click(
+      within(sheet).getByRole('button', { name: '이 중요도로 보기' }),
+    );
+    expect(screen.getByText('66점')).toBeInTheDocument();
+
+    fireEvent.click(button('주변 거래 지도 보기'));
+    await screen.findByRole('heading', { name: /^비슷한 거래/ });
+    fireEvent.click(button('결과 화면으로 돌아가기'));
+
+    expect(screen.getByText('66점')).toBeInTheDocument();
+    expect(apiCalls).toBe(1);
+  });
+
+  it('1km로 넓혔으면 안내를 보여 준다 (C1R)', async () => {
+    await openResult('역삼', /역삼 오피스텔/);
+    fireEvent.click(button('주변 거래 지도 보기'));
+
+    expect(
+      await screen.findByText('비교 범위를 1km로 넓혔어요'),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/^반경 1km,/)).toBeInTheDocument();
+  });
+
+  it('지도를 불러오지 못하면 다시 시도할 수 있다', async () => {
+    loadMaps.mockRejectedValueOnce(new Error('SDK 오류'));
+    await openResult();
+    fireEvent.click(button('주변 거래 지도 보기'));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '지도를 불러오지 못했어요.',
+    );
+    // 지도가 없어도 거래 수와 범위는 보여 준다
+    expect(
+      screen.getByRole('heading', { name: '비슷한 거래 14건' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(button('다시 시도'));
+    expect(
+      await screen.findByRole('button', { name: /^저렴 59 \+1,/ }),
+    ).toBeInTheDocument();
+  });
+});

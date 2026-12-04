@@ -1,0 +1,100 @@
+import type { ComparedDeal } from '../api/evaluation.ts';
+import { formatConvertedRent, formatNumber } from './house.ts';
+
+// C1 주변 가격 지도: 가격 비교에 쓴 실거래를 주소별로 묶어 가격표로 보여 준다
+
+// 같은 지번(같은 건물)의 거래는 지도에서 한 자리에 겹치므로 가격표 하나로 묶는다.
+// 최근 계약이 앞에 오고, 가격표에는 가장 최근 거래를 보여 준다
+export interface DealGroup {
+  address: string;
+  deals: ComparedDeal[];
+}
+
+export function groupDeals(deals: ComparedDeal[]): DealGroup[] {
+  const groups = new Map<string, ComparedDeal[]>();
+  for (const deal of deals) {
+    groups.set(deal.address, [...(groups.get(deal.address) ?? []), deal]);
+  }
+  return [...groups].map(([address, list]) => ({
+    address,
+    deals: list.toSorted((a, b) =>
+      b.contractDate.localeCompare(a.contractDate),
+    ),
+  }));
+}
+
+// 내 집과 비교: 거래가 더 싸면 저렴, 비싸면 비쌈. 만원 단위로 같으면 비슷
+export type DealTone = 'CHEAPER' | 'PRICIER' | 'SIMILAR';
+
+export function dealTone(deal: ComparedDeal, myRent: number): DealTone {
+  const diff = Math.round(deal.convertedRent) - Math.round(myRent);
+  if (diff === 0) return 'SIMILAR';
+  return diff < 0 ? 'CHEAPER' : 'PRICIER';
+}
+
+const TONE_WORD: Record<DealTone, string> = {
+  CHEAPER: '저렴',
+  PRICIER: '비쌈',
+  SIMILAR: '비슷',
+};
+
+// 가격표: 저렴 58 (월세로 친 금액, 만원). 묶인 거래가 더 있으면 +2
+export function tagLabel(group: DealGroup, myRent: number): string {
+  const [latest] = group.deals;
+  const base = `${TONE_WORD[dealTone(latest, myRent)]} ${Math.round(latest.convertedRent)}`;
+  return group.deals.length > 1 ? `${base} +${group.deals.length - 1}` : base;
+}
+
+// C2 거래 상세
+export function dealPrice(deal: ComparedDeal): string {
+  return deal.monthlyRent === 0
+    ? `전세 ${formatNumber(deal.deposit)}`
+    : `보증금 ${formatNumber(deal.deposit)} / 월세 ${formatNumber(deal.monthlyRent)}`;
+}
+
+const CONTRACT_WORD: Record<ComparedDeal['contractType'], string | null> = {
+  NEW: '신규',
+  RENEWAL: '갱신',
+  UNKNOWN: null,
+};
+
+// 2026.08 계약, 신규, 3층, 전용 23.1㎡ (모르는 값은 뺀다)
+export function dealMeta(deal: ComparedDeal): string {
+  const [year, month] = deal.contractDate.split('-');
+  return [
+    `${year}.${month} 계약`,
+    CONTRACT_WORD[deal.contractType],
+    deal.floor !== null && `${deal.floor}층`,
+    `전용 ${Math.round(deal.exclusiveArea * 10) / 10}㎡`,
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
+
+// 월세로 치면 60만원, 내 집보다 5만원 저렴
+export function dealCompare(deal: ComparedDeal, myRent: number): string {
+  const rent = `월세로 치면 ${formatConvertedRent(deal.convertedRent)}만원`;
+  const diff = Math.round(deal.convertedRent) - Math.round(myRent);
+  if (diff === 0) return `${rent}, 내 집과 비슷`;
+  return `${rent}, 내 집보다 ${Math.abs(diff)}만원 ${diff < 0 ? '저렴' : '비쌈'}`;
+}
+
+// 주소를 몇 개씩만 동시에 좌표로 바꾼다 (카카오 호출 수 제한)
+export async function mapLimit<T, R>(
+  items: T[],
+  limit: number,
+  task: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results: R[] = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const index = next++;
+      results[index] = await task(items[index]);
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, worker),
+  );
+  return results;
+}

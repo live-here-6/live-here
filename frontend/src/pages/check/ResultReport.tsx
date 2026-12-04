@@ -60,6 +60,8 @@ interface Props extends ResultData {
   onChangeWeights: (weights: Weights) => void;
   onBack: () => void;
   onExit: () => void;
+  // C1 주변 가격 지도
+  onOpenNearby: () => void;
 }
 
 // B3 확인 결과 (+ B3A 크기 구간, B3R 범위 넓힘, B3N 시설 미선택), 가격 자료가 부족하면 E2
@@ -223,13 +225,17 @@ export default function ResultReport(props: Props) {
         </p>
       </main>
 
-      {/* 저장(S1), 주변 거래 지도(C1), 더 나은 동네(C3)는 API와 지도가 준비되면 연결한다 (이슈 #85) */}
+      {/* 저장(S1), 더 나은 동네(C3)는 API가 준비되면 연결한다 */}
       <footer className={styles.footer}>
         <div className={styles.secondaryRow}>
           <button type="button" className={styles.secondary} disabled>
             결과 저장
           </button>
-          <button type="button" className={styles.secondary} disabled>
+          <button
+            type="button"
+            className={styles.secondary}
+            onClick={props.onOpenNearby}
+          >
             주변 거래 지도 보기
           </button>
         </div>
