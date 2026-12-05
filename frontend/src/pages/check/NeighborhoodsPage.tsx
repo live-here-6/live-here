@@ -220,7 +220,7 @@ function CandidateCard({
       </span>
       <span className={n.metrics}>
         <span className={n.metric}>
-          <span className={n.metricLabel}>보통 가격 (월세로 치면)</span>
+          <span className={n.metricLabel}>보통 가격 (월세)</span>
           <span className={n.metricValue}>
             {manwon(candidate.medianConvertedRent)}
           </span>
@@ -236,6 +236,15 @@ function CandidateCard({
           <span className={n.metricHint}>
             거래 {candidate.dealCount}건 기준
           </span>
+        </span>
+        <span className={n.metric}>
+          <span className={n.metricLabel}>생활 시설 (예상)</span>
+          <span className={n.metricValue}>
+            {candidate.amenityScore === null
+              ? '알 수 없음'
+              : `${candidate.amenityScore}점`}
+          </span>
+          <span className={n.metricHint}>동 중심 기준</span>
         </span>
       </span>
       <span className={n.link}>

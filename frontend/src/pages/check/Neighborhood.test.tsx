@@ -98,7 +98,7 @@ afterEach(() => {
 describe('C3 더 나은 동네', () => {
   it('고민각 결과에서 비교 중(C3L)을 거쳐 추천 두 곳을 보여 준다', async () => {
     await openResult('75');
-    fireEvent.click(button(/더 나은 동네 찾아보기/));
+    fireEvent.click(button('더 나은 동네 보기'));
 
     expect(
       screen.getByRole('heading', { name: '주변 동네를 비교하고 있어요' }),
@@ -117,13 +117,14 @@ describe('C3 더 나은 동네', () => {
     expect(first).toHaveTextContent('61.2만원');
     expect(first).toHaveTextContent('지금보다 9% 저렴');
     expect(first).toHaveTextContent('38분');
+    expect(first).toHaveTextContent('생활 시설 (예상)70점');
     expect(first).toHaveTextContent('현재 위치에서 1.2km');
     expect(button(/상도동/)).toHaveTextContent('+11점');
   });
 
   it('추천 카드를 누르면 같은 조건으로 그 동을 평가하고(C4), 저장 대신 B1로 보낸다', async () => {
     await openResult('75');
-    fireEvent.click(button(/더 나은 동네 찾아보기/));
+    fireEvent.click(button('더 나은 동네 보기'));
     fireEvent.click(
       await screen.findByRole('button', { name: /신림동/ }, { timeout: 3000 }),
     );
@@ -164,7 +165,7 @@ describe('C3 더 나은 동네', () => {
 
   it('조건에 맞는 동네가 없으면 C3N을 보여 준다', async () => {
     await openResult('61');
-    fireEvent.click(button(/더 나은 동네 찾아보기/));
+    fireEvent.click(button('더 나은 동네 보기'));
 
     expect(
       await screen.findByRole(

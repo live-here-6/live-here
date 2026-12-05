@@ -34,7 +34,6 @@ import { calculateScore, type ScoreResult } from '../../utils/score.ts';
 import { CHECK_PATH, useCheck, type CheckRequest } from './checkState.ts';
 import ResultNav from './ResultNav.tsx';
 import styles from './Result.module.css';
-import n from './Neighborhood.module.css';
 import ResultSheets, { type SheetKind } from './ResultSheets.tsx';
 import SaveResult from './SaveResult.tsx';
 
@@ -64,7 +63,7 @@ interface Props extends ResultData {
   onExit: () => void;
   // C1 주변 가격 지도. C4 대안 동네 리포트에는 없다
   onOpenNearby?: () => void;
-  // C3 더 나은 동네. 고민각, 패스각일 때만 버튼을 보여 준다 (PRD FR-RC-01)
+  // C3 더 나은 동네. 고민각, 패스각일 때만 주 버튼으로 보여 준다 (PRD FR-RC-01, 와이어프레임 B3)
   onOpenNeighborhoods?: () => void;
   // C4 대안 동네 리포트: 동 중심 기준이라 저장하지 않고 B1에서 실제 집 주소로 다시 확인하게 한다
   alternative?: { onFindHouse: () => void };
@@ -264,21 +263,6 @@ export default function ResultReport(props: Props) {
           )}
         </div>
 
-        {props.onOpenNeighborhoods && result && result.verdict !== 'GOOD' && (
-          <button
-            type="button"
-            className={n.betterButton}
-            onClick={props.onOpenNeighborhoods}
-          >
-            <span>
-              점수가 아쉽다면
-              <br />
-              <strong>더 나은 동네 찾아보기</strong>
-            </span>
-            ›
-          </button>
-        )}
-
         <p className={styles.source}>
           실거래 국토교통부, 출퇴근과 시설 카카오맵 기준.
         </p>
@@ -288,7 +272,22 @@ export default function ResultReport(props: Props) {
         {alternative ? (
           <FindHouseButton onClick={alternative.onFindHouse} />
         ) : (
-          <SaveResult {...saveProps}>
+          <SaveResult
+            {...saveProps}
+            primary={
+              props.onOpenNeighborhoods &&
+              result &&
+              result.verdict !== 'GOOD' && (
+                <button
+                  type="button"
+                  className={styles.primary}
+                  onClick={props.onOpenNeighborhoods}
+                >
+                  더 나은 동네 보기
+                </button>
+              )
+            }
+          >
             <button
               type="button"
               className={styles.secondary}
