@@ -43,4 +43,13 @@ public class UserService {
     public void withdraw(Long userId) {
         userRepository.deleteById(userId);
     }
+
+    /**
+     * 1년 넘게 로그인하지 않은 계정 삭제 (개인정보 처리방침의 휴면 계정 정책). 탈퇴와 같이 CASCADE로 관련 데이터도 지운다.
+     * shortcut: 탈퇴와 같이 카카오/구글 연결 끊기(unlink)는 안 한다
+     */
+    @Transactional
+    public int deleteInactiveUsers(LocalDateTime now) {
+        return userRepository.deleteByLastLoginAtBefore(now.minusYears(1));
+    }
 }
