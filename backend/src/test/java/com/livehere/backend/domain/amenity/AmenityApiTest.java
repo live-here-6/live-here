@@ -188,11 +188,18 @@ class AmenityApiTest {
 
     @Test
     void quotaOnSecondFacilityDiscardsPartialScores() throws Exception {
-        upstream.expect(queryParam("radius", "1500")).andRespond(withSuccess(
-                response(place("1", 200, "??"), 1), MediaType.APPLICATION_JSON));
-        upstream.expect(queryParam("radius", "500")).andRespond(withSuccess(
-                response(place("1", 200, "??"), 1), MediaType.APPLICATION_JSON));
+        // 시설 종류별 검색이 동시에 나가 도착 순서가 매번 달라서, 이 테스트만 순서 없이 종류로 구분한다
+        var builder = RestClient.builder();
+        upstream = MockRestServiceServer.bindTo(builder).ignoreExpectOrder(true).build();
+        mvc = MockMvcBuilders.standaloneSetup(new AmenityController(
+                new AmenityService(new KakaoAmenityClient(builder, "test-key")), new AmenityRequestValidator()))
+                .setControllerAdvice(new GlobalExceptionHandler()).build();
+        upstream.expect(queryParam("radius", "1500")).andExpect(queryParam("category_group_code", "MT1"))
+                .andRespond(withSuccess(response(place("1", 200, "??"), 1), MediaType.APPLICATION_JSON));
+        upstream.expect(queryParam("radius", "500")).andExpect(queryParam("category_group_code", "MT1"))
+                .andRespond(withSuccess(response(place("1", 200, "??"), 1), MediaType.APPLICATION_JSON));
         upstream.expect(queryParam("radius", "1500"))
+                .andExpect(queryParam("query", java.net.URLEncoder.encode("헬스장", java.nio.charset.StandardCharsets.UTF_8)))
                 .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
         mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", "MART,GYM"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.amenityScore").isEmpty())

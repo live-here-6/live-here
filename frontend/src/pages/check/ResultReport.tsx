@@ -157,9 +157,6 @@ export default function ResultReport(props: Props) {
               위치, 조건 수정
             </button>
           </SaveResult>
-          <button type="button" className={styles.primary} disabled>
-            주변 동네 살펴보기
-          </button>
         </footer>
         {sheets}
       </div>
@@ -234,7 +231,6 @@ export default function ResultReport(props: Props) {
         </p>
       </main>
 
-      {/* 더 나은 동네(C3)는 API가 준비되면 연결한다 */}
       <footer className={styles.footer}>
         <SaveResult {...saveProps}>
           <button
@@ -245,9 +241,6 @@ export default function ResultReport(props: Props) {
             주변 거래 지도 보기
           </button>
         </SaveResult>
-        <button type="button" className={styles.primary} disabled>
-          더 나은 동네 보기
-        </button>
       </footer>
       {sheets}
     </div>

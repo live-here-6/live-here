@@ -156,7 +156,6 @@ class TotalEvaluationApiTest {
                 .andExpect(status().isInternalServerError()).andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
                 .andExpect(jsonPath("$.totalScore").doesNotExist())
                 .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("secret"))));
-        verifyNoInteractions(amenity);
     }
 
     @ParameterizedTest

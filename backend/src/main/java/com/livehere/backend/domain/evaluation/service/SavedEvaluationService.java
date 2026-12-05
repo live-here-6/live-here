@@ -87,8 +87,11 @@ public class SavedEvaluationService {
         }
         lockUser(userId);
         // 전부 소유자 검증 후 삭제한다. 타인/없는 ID가 섞이면 아무것도 지우지 않는다.
-        var owned = ids.stream().map(id -> findOwned(userId, id)).toList();
-        repository.deleteAll(owned);
+        // 집마다 조회, 삭제하지 않고 개수 확인 1번 + 삭제 1번으로 끝낸다 (시설은 DB CASCADE)
+        if (repository.countByUserIdAndPublicIdIn(userId, ids) != ids.size()) {
+            throw new BusinessException(ErrorCode.EVALUATION_NOT_FOUND);
+        }
+        repository.deleteAllOwned(userId, ids);
     }
 
     private Evaluation findOwned(Long userId, UUID id) {

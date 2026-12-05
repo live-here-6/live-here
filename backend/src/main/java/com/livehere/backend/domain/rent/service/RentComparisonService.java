@@ -78,8 +78,8 @@ public class RentComparisonService {
                     d.monthly_rent + d.deposit * ? / 100.0 / 12 AS converted_rent
                 FROM parcel_coords p
                 JOIN rent_deals d ON d.parcel_coord_id = p.id
-                WHERE p.match_status = 'MATCHED'
-                  AND p.lat BETWEEN ? AND ? AND p.lng BETWEEN ? AND ?
+                WHERE p.lat IS NOT NULL
+                  AND point(p.lng, p.lat) <@ box(point(?, ?), point(?, ?))
                   AND 2 * 6371000 * asin(sqrt(power(sin(radians(p.lat - ?) / 2), 2)
                       + cos(radians(?)) * cos(radians(p.lat)) * power(sin(radians(p.lng - ?) / 2), 2))) <= ?
                   AND d.source_type = ?
@@ -94,7 +94,7 @@ public class RentComparisonService {
                         rs.getInt("deposit"), rs.getInt("monthly_rent"), rs.getDouble("converted_rent"),
                         rs.getDate("deal_date").toLocalDate()),
                 conversionRate(buildingType),
-                lat - dLat, lat + dLat, lng - dLng, lng + dLng,
+                lng - dLng, lat - dLat, lng + dLng, lat + dLat,
                 lat, lat, lng, radius,
                 sourceType(buildingType).name(), Date.valueOf(from),
                 areaRange[0], areaRange[1], areaRange[1]);
