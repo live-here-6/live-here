@@ -45,7 +45,7 @@ public class NeighborhoodRecommendationController {
             + "결과와 카카오 응답은 저장하지 않고 좌표는 응답에 없습니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "추천 완료. 조건에 맞는 동네가 없으면 candidates가 빈 배열",
-                    content = @Content(schema = @Schema(implementation = NeighborhoodRecommendationResponse.class))),
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = NeighborhoodRecommendationResponse.class))),
             @ApiResponse(responseCode = "400", description = "INVALID_INPUT: 입력값 오류",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
             @ApiResponse(responseCode = "401", description = "UNAUTHORIZED 또는 TOKEN_EXPIRED",

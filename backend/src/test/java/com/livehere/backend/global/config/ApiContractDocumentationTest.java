@@ -39,6 +39,11 @@ class ApiContractDocumentationTest {
                 .andExpect(jsonPath("$.components.schemas.ErrorResponseDto.properties.code").exists())
                 .andExpect(jsonPath("$.paths['/api/workplace-candidates'].get.security[0].bearerAuth").isArray())
                 .andExpect(jsonPath("$.paths['/api/workplace-candidates'].get.responses['200'].content['application/json'].schema.type").value("array"))
+                .andExpect(jsonPath("$.paths['/api/neighborhood-recommendations'].post.security[0].bearerAuth").isArray())
+                .andExpect(jsonPath("$.paths['/api/neighborhood-recommendations'].post.requestBody.content['application/json'].schema").exists())
+                .andExpect(jsonPath("$.paths['/api/neighborhood-recommendations'].post.responses['200'].content['application/json'].schema").exists())
+                .andExpect(jsonPath("$.paths['/api/neighborhood-recommendations'].post.responses['404']").exists())
+                .andExpect(jsonPath("$.components.schemas.NeighborhoodRecommendationResponse.properties.candidates").exists())
                 .andReturn();
         Files.writeString(Path.of("build", "openapi.json"), result.getResponse().getContentAsString(StandardCharsets.UTF_8));
     }
