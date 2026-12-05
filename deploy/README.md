@@ -7,6 +7,7 @@
 |------|---------|
 | `setup-server.sh` | 서버 첫 설정 (스왑, 패키지, DB, systemd, Nginx, HTTPS) |
 | `livehere.env.example` | 서버 `/etc/livehere.env` 원본. 진짜 키는 서버에만 |
+| `compose.yaml` | PostgreSQL 16 컨테이너 (`restart: always`, 127.0.0.1:5432만) |
 | `livehere.service` | 백엔드 systemd 서비스 |
 | `nginx-livehere.conf` | 프론트 파일 서빙 + `/api`, `/oauth2`, `/login/oauth2`를 8080으로 전달 |
 
@@ -41,6 +42,7 @@ GitHub 레포 → Settings → Secrets and variables → Actions:
 sudo journalctl -u livehere -f          # 백엔드 로그
 sudo systemctl restart livehere         # 키를 바꾼 뒤 재시작
 sudo docker exec -it livehere-db psql -U livehere livehere
+sudo docker compose --env-file /etc/livehere.env -f /opt/livehere/compose.yaml ps   # DB 상태
 ```
 
 ## 실거래가, 건물 좌표 적재 (맥에서 서버 DB로)

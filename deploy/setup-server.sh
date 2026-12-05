@@ -23,7 +23,7 @@ fi
 echo "== 2. 패키지 (Java 21, Nginx, Docker, certbot)"
 apt-get update -y
 DEBIAN_FRONTEND=noninteractive apt-get install -y \
-  openjdk-21-jre-headless nginx docker.io certbot python3-certbot-nginx openssl curl
+  openjdk-21-jre-headless nginx docker.io docker-compose-v2 certbot python3-certbot-nginx openssl curl
 timedatectl set-timezone Asia/Seoul
 
 echo "== 3. 앱 폴더"
@@ -41,18 +41,11 @@ if [ ! -f "$ENV_FILE" ]; then
   chown root:root "$ENV_FILE"
   chmod 600 "$ENV_FILE"
 fi
-DB_PASSWORD="$(grep '^SPRING_DATASOURCE_PASSWORD=' "$ENV_FILE" | cut -d= -f2-)"
 
 echo "== 5. PostgreSQL 16 (Docker, 서버 안에서만 접속: 127.0.0.1)"
 systemctl enable --now docker
-if ! docker container inspect livehere-db >/dev/null 2>&1; then
-  docker run -d --name livehere-db --restart unless-stopped \
-    -p 127.0.0.1:5432:5432 \
-    -e POSTGRES_DB=livehere -e POSTGRES_USER=livehere -e POSTGRES_PASSWORD="$DB_PASSWORD" \
-    -e TZ=Asia/Seoul \
-    -v livehere-pgdata:/var/lib/postgresql/data \
-    postgres:16
-fi
+cp "$HERE/compose.yaml" "$APP_DIR/compose.yaml"
+docker compose --env-file "$ENV_FILE" -f "$APP_DIR/compose.yaml" up -d
 
 echo "== 6. 백엔드 서비스 (systemd)"
 cp "$HERE/livehere.service" /etc/systemd/system/livehere.service
