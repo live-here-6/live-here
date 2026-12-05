@@ -56,10 +56,28 @@ ssh -i ~/.ssh/<키>.pem -N -L 15432:127.0.0.1:5432 ubuntu@<탄력적IP>
 ssh -i ~/.ssh/<키>.pem ubuntu@<탄력적IP> "sudo grep DATASOURCE_PASSWORD /etc/livehere.env"
 ```
 
-터미널 2에서 평소 적재 방법(`backend/docs/rent-load.md`)대로 돌리되 DB 주소만 바꾼다:
+터미널 2에서 `backend/docs/rent-load.md`의 명령에 DB 주소와 아래 두 줄만 더한다. 서버 앱이 한 번 떠서 Flyway(V1~V11)가 끝난 뒤에 돌린다.
 
 ```bash
+cd backend
+# SPRING_DOCKER_COMPOSE_ENABLED=false 필수: 빼먹으면 bootRun이 맥의 compose DB를 띄우고 그쪽에 적재한다
+SPRING_DOCKER_COMPOSE_ENABLED=false \
 SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:15432/livehere \
 SPRING_DATASOURCE_PASSWORD=<위에서 본 값> \
-...(기존 적재 환경변수)
+SPRING_PROFILES_ACTIVE=local,rent-load MOLIT_API_KEY=... NAVIDB_DIR=~/navidb NAVIDB_YM=202610 \
+./gradlew bootRun
+
+# 끝나면 같은 방식으로 건물 좌표 (프로필만 바꾸고 MOLIT 키는 필요 없음)
+SPRING_DOCKER_COMPOSE_ENABLED=false \
+SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:15432/livehere \
+SPRING_DATASOURCE_PASSWORD=<위에서 본 값> \
+SPRING_PROFILES_ACTIVE=local,building-load NAVIDB_DIR=~/navidb NAVIDB_YM=202610 \
+./gradlew bootRun
+```
+
+확인 (서버에서):
+
+```bash
+sudo docker exec livehere-db psql -U livehere livehere -c \
+  "select (select count(*) from rent_deals) deals, (select count(*) from parcel_coords) parcels, (select count(*) from building_centers) buildings;"
 ```
