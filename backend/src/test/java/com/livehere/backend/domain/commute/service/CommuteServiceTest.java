@@ -17,11 +17,14 @@ import com.livehere.backend.domain.commute.client.KakaoTransitClient.StepPropert
 import com.livehere.backend.domain.criteria.repository.UserCriteriaRepository;
 import com.livehere.backend.global.exception.BusinessException;
 import com.livehere.backend.global.exception.ErrorCode;
+import java.net.ConnectException;
+import java.net.http.HttpTimeoutException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.ResourceAccessException;
 
 class CommuteServiceTest {
 
@@ -87,6 +90,24 @@ class CommuteServiceTest {
         when(transit.fastest(anyDouble(), anyDouble(), anyDouble(), anyDouble())).thenReturn(Optional.empty());
 
         assertThat(service.evaluate(37.0, 127.0, WORK_ADDRESS)).isEqualTo(new Commute(null, null, null, null));
+    }
+
+    @Test
+    void allNullWhenKakaoTimesOut() {
+        when(geo.addressToCoord(WORK_ADDRESS)).thenReturn(Optional.of(new LatLng(37.1, 127.1)));
+        when(transit.fastest(anyDouble(), anyDouble(), anyDouble(), anyDouble())).thenThrow(
+                new ResourceAccessException("I/O error", new HttpTimeoutException("request timed out")));
+
+        assertThat(service.evaluate(37.0, 127.0, WORK_ADDRESS)).isEqualTo(new Commute(null, null, null, null));
+    }
+
+    @Test
+    void otherIoErrorsPropagate() {
+        when(geo.addressToCoord(WORK_ADDRESS)).thenThrow(
+                new ResourceAccessException("I/O error", new ConnectException("refused")));
+
+        assertThatThrownBy(() -> service.evaluate(37.0, 127.0, WORK_ADDRESS))
+                .isInstanceOf(ResourceAccessException.class);
     }
 
     @Test
