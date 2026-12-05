@@ -8,6 +8,7 @@ import com.livehere.backend.domain.user.repository.UserRepository;
 import com.livehere.backend.global.common.enums.*;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.hibernate.SessionFactory;
@@ -36,6 +37,7 @@ class SavedEvaluationQueryCountTest {
     @Autowired private EntityManagerFactory emf;
     private User user;
     private Statistics stats;
+    private List<UUID> savedIds;
 
     @BeforeEach
     void setup() {
@@ -45,8 +47,9 @@ class SavedEvaluationQueryCountTest {
                 .workplaceBuildingManagementNo("2".repeat(25)).buildingType(BuildingType.VILLA)
                 .preset(Preset.CUSTOM).weightPrice((short)40).weightCommute((short)35).weightAmenity((short)25)
                 .amenities(List.of(AmenityType.MART, AmenityType.PARK)).build());
+        savedIds = new ArrayList<>();
         for (int i = 0; i < SAVED; i++) {
-            service.save(user.getId(), SavedEvaluationApiTest.request(1000 + i));
+            savedIds.add(service.save(user.getId(), SavedEvaluationApiTest.request(1000 + i)).id());
         }
         em.flush();
         em.clear();
@@ -70,5 +73,15 @@ class SavedEvaluationQueryCountTest {
 
         assertThat(stats.getCollectionFetchCount()).isLessThanOrEqualTo(1);
         assertThat(stats.getPrepareStatementCount()).isLessThan(SAVED);
+    }
+
+    @Test
+    void deletingSelectedHomesDoesNotQueryPerHome() {
+        service.delete(user.getId(), savedIds);
+        em.flush();
+
+        // 소유 확인과 삭제를 집마다 따로 하지 않고 한 번에 한다 (선택 삭제 30건)
+        assertThat(stats.getPrepareStatementCount()).isLessThan(SAVED);
+        assertThat(service.list(user.getId(), 0, SAVED).totalElements()).isZero();
     }
 }
