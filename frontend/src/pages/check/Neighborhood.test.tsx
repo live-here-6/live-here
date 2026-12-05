@@ -1,0 +1,190 @@
+import { QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import App from '../../App.tsx';
+import * as evaluation from '../../api/evaluation.ts';
+import { MOCK_TERMS_AGREED_KEY } from '../../api/mock.ts';
+import * as neighborhood from '../../api/neighborhood.ts';
+import { createQueryClient } from '../../api/queryClient.ts';
+import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
+import type { CheckRequest } from './checkState.ts';
+
+const api = {
+  evaluated: [] as CheckRequest[],
+  recommendCalls: 0,
+  good: false,
+};
+vi.mock('../../api/evaluation.ts', async (importActual) => {
+  const actual = await importActual<typeof evaluation>();
+  return {
+    ...actual,
+    evaluateHouse: async (check: CheckRequest) => {
+      api.evaluated.push(check);
+      const result = await actual.evaluateHouse(check);
+      return api.good
+        ? { ...result, totalScore: 85, displayScore: 85, verdict: 'GOOD' }
+        : result;
+    },
+  };
+});
+vi.mock('../../api/neighborhood.ts', async (importActual) => {
+  const actual = await importActual<typeof neighborhood>();
+  return {
+    ...actual,
+    recommendNeighborhoods: (check: CheckRequest) => {
+      api.recommendCalls += 1;
+      return actual.recommendNeighborhoods(check);
+    },
+  };
+});
+
+function saveMockCriteria() {
+  sessionStorage.setItem(
+    'livehere:mock-criteria',
+    JSON.stringify({
+      workplace: {
+        address: '서울특별시 강남구 강남대로 지하 396',
+        buildingName: '강남역',
+        bdMgtSn: '1168010100100000001000001',
+      },
+      buildingType: 'VILLA',
+      amenities: ['SUBWAY', 'MART', 'PARK'],
+      preset: 'BALANCED',
+      weights: { price: 40, commute: 35, amenity: 25 },
+    }),
+  );
+}
+
+const button = (name: string | RegExp) => screen.getByRole('button', { name });
+
+// mock 추천은 월세 70 이상이면 두 곳, 아니면 추천 없음(C3N)
+async function openResult(monthlyRent: string) {
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <MemoryRouter initialEntries={['/check']}>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  await screen.findByRole('radio', { name: '빌라, 원룸 건물', checked: true });
+  fireEvent.change(screen.getByPlaceholderText('주소나 건물명'), {
+    target: { value: '봉천' },
+  });
+  fireEvent.click(await screen.findByRole('button', { name: /관악 푸르지오/ }));
+  fireEvent.change(screen.getByLabelText('생각하는 보증금'), {
+    target: { value: '1000' },
+  });
+  fireEvent.change(screen.getByLabelText('생각하는 월세'), {
+    target: { value: monthlyRent },
+  });
+  fireEvent.click(
+    await screen.findByRole('button', { name: '내 기준으로 확인하기' }),
+  );
+  await screen.findByText(/^\d+점$/, {}, { timeout: 3000 });
+}
+
+beforeEach(() => {
+  sessionStorage.setItem(MOCK_TERMS_AGREED_KEY, '1');
+  setAccessToken('test-token');
+  saveMockCriteria();
+  Object.assign(api, { evaluated: [], recommendCalls: 0, good: false });
+});
+
+afterEach(() => {
+  resetSessionForTest();
+  sessionStorage.clear();
+});
+
+describe('C3 더 나은 동네', () => {
+  it('고민각 결과에서 비교 중(C3L)을 거쳐 추천 두 곳을 보여 준다', async () => {
+    await openResult('75');
+    fireEvent.click(button(/더 나은 동네 찾아보기/));
+
+    expect(
+      screen.getByRole('heading', { name: '주변 동네를 비교하고 있어요' }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: /더 잘 맞는 동네가 있어요/ },
+        { timeout: 3000 },
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText('66점')).toBeInTheDocument();
+    const first = button(/신림동/);
+    expect(first).toHaveTextContent('+18점');
+    expect(first).toHaveTextContent('예상 84점');
+    expect(first).toHaveTextContent('61.2만원');
+    expect(first).toHaveTextContent('지금보다 9% 저렴');
+    expect(first).toHaveTextContent('38분');
+    expect(first).toHaveTextContent('현재 위치에서 1.2km');
+    expect(button(/상도동/)).toHaveTextContent('+11점');
+  });
+
+  it('추천 카드를 누르면 같은 조건으로 그 동을 평가하고(C4), 저장 대신 B1로 보낸다', async () => {
+    await openResult('75');
+    fireEvent.click(button(/더 나은 동네 찾아보기/));
+    fireEvent.click(
+      await screen.findByRole('button', { name: /신림동/ }, { timeout: 3000 }),
+    );
+
+    expect(
+      await screen.findByText('대안 동네 리포트', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    await screen.findByText(/^\d+점$/, {}, { timeout: 3000 });
+    const dongCheck = api.evaluated.at(-1)!;
+    expect(dongCheck).toMatchObject({
+      bdMgtSn: null,
+      locationSource: 'DONG',
+      dongName: '신림동',
+      monthlyRent: 75,
+      deposit: 1000,
+    });
+    expect(screen.getByText('관악구 신림동 중심 기준')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '결과 저장' })).toBeNull();
+
+    // ‹는 C3로 돌아가고, 목록은 다시 계산하지 않는다
+    fireEvent.click(button('더 나은 동네로 돌아가기'));
+    expect(
+      await screen.findByRole('heading', { name: /더 잘 맞는 동네가 있어요/ }),
+    ).toBeInTheDocument();
+    expect(api.recommendCalls).toBe(1);
+
+    fireEvent.click(button(/신림동/));
+    fireEvent.click(
+      await screen.findByRole(
+        'button',
+        { name: '이 동네에서 집 확인하기' },
+        { timeout: 3000 },
+      ),
+    );
+    expect(screen.getByPlaceholderText('주소나 건물명')).toHaveValue('');
+    expect(screen.getByLabelText('생각하는 월세')).toHaveValue('75');
+  });
+
+  it('조건에 맞는 동네가 없으면 C3N을 보여 준다', async () => {
+    await openResult('61');
+    fireEvent.click(button(/더 나은 동네 찾아보기/));
+
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: /더 나은 곳이 없어요/ },
+        { timeout: 3000 },
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('동네 9곳을 같은 기준으로 비교했어요.'),
+    ).toBeInTheDocument();
+    expect(button('다른 집 확인하기')).toBeInTheDocument();
+    expect(button('기준 바꾸기')).toBeInTheDocument();
+  });
+
+  it('살각이면 추천 버튼을 보여 주지 않는다', async () => {
+    api.good = true;
+    await openResult('61');
+
+    expect(screen.getByText('살각')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /더 나은 동네/ })).toBeNull();
+  });
+});

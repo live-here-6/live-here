@@ -119,6 +119,7 @@ export default function CheckResultPage() {
           onBack={backToInput}
           onExit={() => navigate(HOME_PATH)}
           onOpenNearby={() => setSearchParams({ [VIEW_PARAM]: NEARBY_VIEW })}
+          onOpenNeighborhoods={() => navigate(CHECK_PATH.NEIGHBORHOODS)}
         />
       </div>
       {nearby && (

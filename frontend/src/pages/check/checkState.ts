@@ -53,6 +53,8 @@ export const CHECK_PATH = {
   PIN: '/check/pin',
   // B2 살펴보는 중과 B3 결과(오류 E2, E3 포함)를 같은 주소에서 보여 준다
   RESULT: '/check/result',
+  // C3 더 나은 동네 (C3L 비교 중, C3N 추천 없음 포함)와 C4 대안 동네 리포트
+  NEIGHBORHOODS: '/check/neighborhoods',
 } as const;
 
 export function useCheck() {
@@ -65,7 +67,8 @@ export interface CheckRequest {
   lng: number;
   // 행안부 건물관리번호. 지도 핀으로 정했으면 null
   bdMgtSn: string | null;
-  locationSource: 'ADDRESS' | 'BUILDING' | 'PIN';
+  // DONG: 더 나은 동네 상세(C4). 동 주소의 카카오 좌표(동 중심 근처)로 평가한다
+  locationSource: 'ADDRESS' | 'BUILDING' | 'PIN' | 'DONG';
   placeName: string;
   dongName: string;
   buildingType: BuildingType;

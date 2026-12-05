@@ -50,10 +50,7 @@ public class RentComparisonService {
      */
     public RentComparison compare(double lat, double lng, BuildingType buildingType,
             BigDecimal area, AreaBand areaBand, LocalDate today) {
-        BigDecimal[] areaRange = area != null
-                ? new BigDecimal[] {area.multiply(BigDecimal.ONE.subtract(AREA_TOLERANCE)),
-                        area.multiply(BigDecimal.ONE.add(AREA_TOLERANCE))}
-                : bandRange(areaBand);
+        BigDecimal[] areaRange = areaRange(area, areaBand);
         RentComparison result = null;
         for (int radius : RADII_METERS) {
             List<ComparedDeal> deals = deals(lat, lng, radius, buildingType, areaRange, today.minusYears(1));
@@ -100,6 +97,11 @@ public class RentComparisonService {
                 areaRange[0], areaRange[1], areaRange[1]);
     }
 
+    /** 서울 구 이름. 서울 밖 코드면 null */
+    static String guName(String sggCode) {
+        return SEOUL_GU.get(sggCode);
+    }
+
     static String address(String sggCode, String umdName, String jibun) {
         String gu = SEOUL_GU.get(sggCode);
         return "서울특별시 " + (gu == null ? "" : gu + " ") + umdName + " " + jibun;
@@ -113,6 +115,14 @@ public class RentComparisonService {
         return "갱신".equals(raw) ? "RENEWAL" : "UNKNOWN";
     }
 
+    /** 전용면적 ±20%, 모르면 면적 구간 전체. [min, max], max가 null이면 위로 제한 없음 */
+    static BigDecimal[] areaRange(BigDecimal area, AreaBand areaBand) {
+        return area != null
+                ? new BigDecimal[] {area.multiply(BigDecimal.ONE.subtract(AREA_TOLERANCE)),
+                        area.multiply(BigDecimal.ONE.add(AREA_TOLERANCE))}
+                : bandRange(areaBand);
+    }
+
     // SMALL ~20 / MEDIUM 20~33 / LARGE 33~ (경계값 20, 33은 두 구간 모두에 들어감)
     static BigDecimal[] bandRange(AreaBand band) {
         return switch (band) {
@@ -123,7 +133,7 @@ public class RentComparisonService {
     }
 
     // 전월세전환율(%). 한국부동산원 서울 2026년 9월 (12/3 결정). 프론트 집 입력 미리보기와 같은 값이어야 한다
-    static double conversionRate(BuildingType buildingType) {
+    public static double conversionRate(BuildingType buildingType) {
         return switch (buildingType) {
             case APARTMENT -> 4.8;
             case VILLA -> 4.6;

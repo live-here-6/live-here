@@ -34,6 +34,7 @@ import { calculateScore, type ScoreResult } from '../../utils/score.ts';
 import { CHECK_PATH, useCheck, type CheckRequest } from './checkState.ts';
 import ResultNav from './ResultNav.tsx';
 import styles from './Result.module.css';
+import n from './Neighborhood.module.css';
 import ResultSheets, { type SheetKind } from './ResultSheets.tsx';
 import SaveResult from './SaveResult.tsx';
 
@@ -61,8 +62,12 @@ interface Props extends ResultData {
   onChangeWeights: (weights: Weights) => void;
   onBack: () => void;
   onExit: () => void;
-  // C1 주변 가격 지도
-  onOpenNearby: () => void;
+  // C1 주변 가격 지도. C4 대안 동네 리포트에는 없다
+  onOpenNearby?: () => void;
+  // C3 더 나은 동네. 고민각, 패스각일 때만 버튼을 보여 준다 (PRD FR-RC-01)
+  onOpenNeighborhoods?: () => void;
+  // C4 대안 동네 리포트: 동 중심 기준이라 저장하지 않고 B1에서 실제 집 주소로 다시 확인하게 한다
+  alternative?: { onFindHouse: () => void };
 }
 
 // B3 확인 결과 (+ B3A 크기 구간, B3R 범위 넓힘, B3N 시설 미선택), 가격 자료가 부족하면 E2
@@ -83,7 +88,11 @@ export default function ResultReport(props: Props) {
     onCancelExit: () => setExiting(false),
     onExit,
   };
-  const askExit = () => setExiting(true);
+  const { alternative } = props;
+  // C4는 저장할 결과가 없어 묻지 않고 나간다
+  const askExit = alternative ? onExit : () => setExiting(true);
+  const navTitle = alternative ? '대안 동네 리포트' : '확인 결과';
+  const backLabel = alternative ? '더 나은 동네로 돌아가기' : undefined;
 
   const sheets = (
     <ResultSheets
@@ -109,7 +118,12 @@ export default function ResultReport(props: Props) {
         : lastName;
     return (
       <div className={styles.screen}>
-        <ResultNav title="자료 부족" onBack={onBack} onExit={askExit} />
+        <ResultNav
+          title="자료 부족"
+          onBack={onBack}
+          onExit={askExit}
+          backLabel={backLabel}
+        />
         <main className={styles.message}>
           <div className={styles.heading}>
             <h1 className={styles.title}>
@@ -152,11 +166,19 @@ export default function ResultReport(props: Props) {
           )}
         </main>
         <footer className={styles.footer}>
-          <SaveResult {...saveProps}>
-            <button type="button" className={styles.secondary} onClick={onBack}>
-              위치, 조건 수정
-            </button>
-          </SaveResult>
+          {alternative ? (
+            <FindHouseButton onClick={alternative.onFindHouse} />
+          ) : (
+            <SaveResult {...saveProps}>
+              <button
+                type="button"
+                className={styles.secondary}
+                onClick={onBack}
+              >
+                위치, 조건 수정
+              </button>
+            </SaveResult>
+          )}
         </footer>
         {sheets}
       </div>
@@ -165,7 +187,12 @@ export default function ResultReport(props: Props) {
 
   return (
     <div className={styles.screen}>
-      <ResultNav title="확인 결과" onBack={onBack} onExit={askExit} />
+      <ResultNav
+        title={navTitle}
+        onBack={onBack}
+        onExit={askExit}
+        backLabel={backLabel}
+      />
       <main className={styles.body}>
         <section className={styles.verdict} aria-label="판정">
           <h1 className={styles.place}>{placeTitle(check)}</h1>
@@ -204,6 +231,17 @@ export default function ResultReport(props: Props) {
           </div>
         </section>
 
+        {alternative && (
+          <div className={styles.banner}>
+            <strong className={styles.bannerTitle}>
+              동 중심 기준으로 확인했어요
+            </strong>
+            <p className={styles.bannerText}>
+              같은 조건의 집이 이 동네에 있다고 보고 평가했어요. 실제 집은
+              위치에 따라 점수가 달라질 수 있어요.
+            </p>
+          </div>
+        )}
         <Banners {...props} />
 
         <div className={styles.cards}>
@@ -226,24 +264,52 @@ export default function ResultReport(props: Props) {
           )}
         </div>
 
+        {props.onOpenNeighborhoods && result && result.verdict !== 'GOOD' && (
+          <button
+            type="button"
+            className={n.betterButton}
+            onClick={props.onOpenNeighborhoods}
+          >
+            <span>
+              점수가 아쉽다면
+              <br />
+              <strong>더 나은 동네 찾아보기</strong>
+            </span>
+            ›
+          </button>
+        )}
+
         <p className={styles.source}>
           실거래 국토교통부, 출퇴근과 시설 카카오맵 기준.
         </p>
       </main>
 
       <footer className={styles.footer}>
-        <SaveResult {...saveProps}>
-          <button
-            type="button"
-            className={styles.secondary}
-            onClick={props.onOpenNearby}
-          >
-            주변 거래 지도 보기
-          </button>
-        </SaveResult>
+        {alternative ? (
+          <FindHouseButton onClick={alternative.onFindHouse} />
+        ) : (
+          <SaveResult {...saveProps}>
+            <button
+              type="button"
+              className={styles.secondary}
+              onClick={props.onOpenNearby}
+            >
+              주변 거래 지도 보기
+            </button>
+          </SaveResult>
+        )}
       </footer>
       {sheets}
     </div>
+  );
+}
+
+// C4: 동 중심 좌표는 실제 집이 아니라 저장 대신 B1로 보낸다
+function FindHouseButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" className={styles.primary} onClick={onClick}>
+      이 동네에서 집 확인하기
+    </button>
   );
 }
 

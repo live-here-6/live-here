@@ -131,7 +131,7 @@ export default function SaveResult({
         </p>
       )}
       {children}
-      {/* 결과 화면의 주 버튼은 결과 저장이다 (C3 더 나은 동네는 이번 범위에서 뺌, 12/4) */}
+      {/* 결과 화면의 주 버튼은 결과 저장이다. C3 더 나은 동네는 카드 아래 버튼으로 연다 (고민각, 패스각) */}
       <button
         type="button"
         className={styles.primary}
