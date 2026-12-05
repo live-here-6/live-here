@@ -225,6 +225,9 @@ function CandidateCard({
             {manwon(candidate.medianConvertedRent)}
           </span>
           <span className={n.metricHint}>{priceHint(candidate)}</span>
+          <span className={n.metricHint}>
+            거래 {candidate.dealCount}건 기준
+          </span>
         </span>
         <span className={n.metric}>
           <span className={n.metricLabel}>출퇴근 (예상)</span>
@@ -233,9 +236,7 @@ function CandidateCard({
               ? '알 수 없음'
               : `${candidate.commuteMinutes}분`}
           </span>
-          <span className={n.metricHint}>
-            거래 {candidate.dealCount}건 기준
-          </span>
+          <span className={n.metricHint}>지하철 기준</span>
         </span>
         <span className={n.metric}>
           <span className={n.metricLabel}>생활 시설 (예상)</span>

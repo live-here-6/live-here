@@ -118,6 +118,7 @@ describe('C3 더 나은 동네', () => {
     expect(first).toHaveTextContent('지금보다 9% 저렴');
     expect(first).toHaveTextContent('38분');
     expect(first).toHaveTextContent('생활 시설 (예상)70점');
+    expect(first).toHaveTextContent('지금보다 9% 저렴거래 38건 기준');
     expect(first).toHaveTextContent('현재 위치에서 1.2km');
     expect(button(/상도동/)).toHaveTextContent('+11점');
   });
