@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { useLocation } from 'react-router';
+import { useBack } from '../../hooks/useBack.ts';
 import { isPinned, type HouseLocation } from '../../api/address.ts';
 import { SearchIcon } from '../../components/icons.tsx';
 import {
@@ -28,8 +29,9 @@ type SearchHint = 'region' | 'notFound' | 'failed' | null;
 // B1P 위치 찍기: 지도를 움직여 가운데 핀을 매물 위치에 맞춘다.
 // 핀 좌표가 가격, 출퇴근, 생활 시설 계산의 기준점이 된다 (FR-IN-11)
 export default function PinPage() {
-  const navigate = useNavigate();
   const routerLocation = useLocation();
+  // B1에서 열었으면 B1로 돌아가고, 주소로 바로 들어왔으면 B1을 연다
+  const backToInput = useBack(CHECK_PATH.INPUT);
   const { draft, update } = useCheck();
   const initialQuery =
     (routerLocation.state as PinPageState | null)?.query?.trim() ?? '';
@@ -163,12 +165,6 @@ export default function PinPage() {
     event.preventDefault();
     const maps = mapsRef.current;
     if (maps && query.trim()) void moveTo(maps, query);
-  };
-
-  // B1에서 열었으면 B1로 돌아가고, 주소로 바로 들어왔으면 B1을 연다
-  const backToInput = () => {
-    if (routerLocation.key !== 'default') navigate(-1);
-    else navigate(CHECK_PATH.INPUT, { replace: true });
   };
 
   const handleConfirm = () => {

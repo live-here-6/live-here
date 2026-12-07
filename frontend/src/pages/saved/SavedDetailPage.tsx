@@ -94,6 +94,8 @@ export default function SavedDetailPage() {
   const [weights, setWeights] = useState<Weights | null>(null);
   // ‹와 삭제 뒤에는 연 화면(목록이나 홈)으로 돌아간다. 지운 기록이 뒤로 가기에 남지 않는다
   const back = useBack(SAVED_PATH);
+  // 주변 가격 주소로 바로 들어왔으면 상세로 바꾼다
+  const closeNearby = useBack(routerLocation.pathname);
   const toList = () => navigate(SAVED_PATH, { replace: true });
 
   const saved = useQuery({
@@ -306,11 +308,7 @@ export default function SavedDetailPage() {
           buildingType={house.buildingType}
           workplace={workplaceName(saved.data.criteria.workplace)}
           result={recheck.data!}
-          onBack={() => {
-            // 주변 가격 주소로 바로 들어왔으면 상세로 바꾼다
-            if (routerLocation.key !== 'default') navigate(-1);
-            else setSearchParams({}, { replace: true });
-          }}
+          onBack={closeNearby}
         />
       )}
     </>

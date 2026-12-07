@@ -19,19 +19,31 @@ let locationRef: Location | null = null;
 // 가드를 걷으려고 직접 뒤로 간 것은 사용자의 뒤로 가기로 치지 않는다
 let ignoreNextPop = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
-// 가드를 쌓거나 걷으려고 이동을 건 기록의 key. 라우터가 새 위치를 그리기 전에 다시 맞추면
-// 아직 옛 위치라 가드를 한 번 더 쌓거나 한 번 더 뒤로 간다. 위치가 바뀌면 비운다
-let movingFrom: string | null = null;
+// 가드를 쌓거나 걷으려고 건 이동. 방문 기록은 이미 바뀌었는데 라우터가 새 위치를 아직 안 그렸을 수 있다.
+// 그동안은 옛 위치 대신 이것으로 가드 위인지 판단한다 (안 그러면 가드를 두 번 쌓거나, ‹가 가드만 걷는다).
+// from: 이동을 건 기록의 key, guard: 이동 뒤 가드 위인지, base: 이동 뒤 baseKey. 위치가 바뀌면 비운다
+let pending: { from: string; guard: boolean; base: string } | null = null;
 
-export function isGuard(location: Location) {
+function pendingFor(location: Location) {
+  return pending?.from === location.key ? pending : null;
+}
+
+function stateGuard(location: Location) {
   const state = location.state as Record<string, unknown> | null;
   return state?.[KEY] === true;
 }
 
+// 지금 방문 기록 맨 위가 가드인지. 걸어 둔 가드 이동이 있으면 그 결과로 답한다
+export function isGuard(location: Location) {
+  return pendingFor(location)?.guard ?? stateGuard(location);
+}
+
 // 가드면 그 아래 기록의 key, 아니면 이 기록의 key
 export function baseKey(location: Location) {
+  const moving = pendingFor(location);
+  if (moving) return moving.base;
   const state = location.state as Record<string, unknown> | null;
-  return isGuard(location) ? String(state?.[BASE_KEY]) : location.key;
+  return stateGuard(location) ? String(state?.[BASE_KEY]) : location.key;
 }
 
 // 앱의 ‹처럼 가드를 넘어 한 화면 뒤로 갈 때 쓴다 (useBack)
@@ -52,17 +64,17 @@ function sync() {
   timer = setTimeout(() => {
     const navigate = navigateRef;
     const location = locationRef;
-    if (!navigate || !location || location.key === movingFrom) return;
-    const onGuard = isGuard(location);
+    if (!navigate || !location || pendingFor(location)) return;
+    const onGuard = stateGuard(location);
     if (handlers.length > 0 && !onGuard) {
       const state = (location.state ?? {}) as Record<string, unknown>;
-      movingFrom = location.key;
+      pending = { from: location.key, guard: true, base: location.key };
       navigate(location, {
         state: { ...state, [KEY]: true, [BASE_KEY]: location.key },
       });
     } else if (handlers.length === 0 && onGuard) {
       ignoreNextPop = true;
-      movingFrom = location.key;
+      pending = { from: location.key, guard: false, base: baseKey(location) };
       navigate(-1);
     }
   }, 0);
@@ -76,11 +88,12 @@ export function onLocationChange(
   type: NavigationType,
 ) {
   navigateRef = navigate;
-  if (location.key !== locationRef?.key) movingFrom = null;
+  if (location.key !== locationRef?.key) pending = null;
   locationRef = location;
   if (type === 'POP') {
     if (ignoreNextPop) ignoreNextPop = false;
-    else if (isGuard(was) && !isGuard(location)) handlers.at(-1)?.onBack();
+    else if (stateGuard(was) && !stateGuard(location))
+      handlers.at(-1)?.onBack();
   }
   sync();
 }

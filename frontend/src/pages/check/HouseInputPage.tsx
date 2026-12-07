@@ -18,6 +18,7 @@ import {
   BUILDING_TYPE_LABEL,
   BUILDING_TYPES,
 } from '../../constants/building.ts';
+import { useBack } from '../../hooks/useBack.ts';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.ts';
 import {
   AREA_MAX,
@@ -56,6 +57,7 @@ const sliderPercent = (sqm: number) =>
 // B1 집 확인하기 (+ B1S 크기 구간 선택, E1 입력 확인)
 export default function HouseInputPage() {
   const navigate = useNavigate();
+  const back = useBack('/');
   const { draft, update } = useCheck();
   const { data: criteria } = useQuery({
     queryKey: ['criteria'],
@@ -158,7 +160,7 @@ export default function HouseInputPage() {
         <button
           type="button"
           className={styles.back}
-          onClick={() => navigate(-1)}
+          onClick={back}
           aria-label="뒤로 가기"
         >
           <ChevronLeftIcon width={22} height={22} />

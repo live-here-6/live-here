@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useNavigate } from 'react-router';
+import { useBack } from '../../hooks/useBack.ts';
 import { SavedNav } from '../saved/SavedRows.tsx';
 import styles from './Policy.module.css';
 
@@ -11,14 +11,10 @@ export default function PolicyPage({
   title: string;
   children: ReactNode;
 }) {
-  const navigate = useNavigate();
+  const back = useBack('/');
   return (
     <div className={styles.screen}>
-      <SavedNav
-        title={title}
-        backLabel="뒤로 가기"
-        onBack={() => navigate(-1)}
-      />
+      <SavedNav title={title} backLabel="뒤로 가기" onBack={back} />
       <main className={styles.doc}>{children}</main>
     </div>
   );
