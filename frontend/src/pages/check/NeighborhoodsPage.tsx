@@ -33,6 +33,10 @@ export default function NeighborhoodsPage() {
 
   const backToResult = useBack(CHECK_PATH.RESULT);
   if (!check) return <Navigate to={CHECK_PATH.INPUT} replace />;
+  // 기준이 없으면 추천을 부를 수 없다 (결과 화면과 같이 기준 만들기로 보낸다)
+  if (criteria.isSuccess && criteria.data === null) {
+    return <Navigate to="/onboarding" replace />;
+  }
 
   // 기준 조회가 실패하면 추천 조회가 시작되지 않으므로 둘 다 본다
   const criteriaFailed = criteria.isError && !criteria.isFetching;

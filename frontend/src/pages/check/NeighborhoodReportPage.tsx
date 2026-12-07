@@ -75,6 +75,10 @@ export default function NeighborhoodReportPage() {
   if (candidate?.bjdCode !== bjdCode) {
     return <Navigate to={CHECK_PATH.NEIGHBORHOODS} replace />;
   }
+  // 기준이 없으면 평가를 부를 수 없다 (결과 화면과 같이 기준 만들기로 보낸다)
+  if (criteria.isSuccess && criteria.data === null) {
+    return <Navigate to="/onboarding" replace />;
+  }
 
   const failed =
     [criteria, point, evaluation].some((q) => q.isError && !q.isFetching) ||

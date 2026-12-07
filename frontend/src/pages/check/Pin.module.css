@@ -156,3 +156,13 @@
   font-size: 12px;
   text-align: center;
 }
+
+.noticeRetry {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

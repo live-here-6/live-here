@@ -41,6 +41,8 @@ let listeners: Record<string, () => void> = {};
 // deferSearch면 장소 검색 응답을 여기 쌓아 두고 테스트가 순서를 정해 돌려준다. centers는 지도를 옮긴 자리
 let pendingSearches: Record<string, () => void> = {};
 let centers: number[] = [];
+// 카카오 통신 오류를 흉내 낸다. region이면 핀 위치 조회, 검색어에 "오류"가 들어가면 장소 검색이 실패한다
+const kakaoError = { region: false };
 
 // 지도 가운데가 어디든 봉천동 1-1을 돌려준다. 검색은 "봉천"이 들어가면 동(REGION)
 function fakeMaps({ deferSearch = false } = {}): KakaoMaps {
@@ -98,6 +100,10 @@ function fakeMaps({ deferSearch = false } = {}): KakaoMaps {
           __: number,
           done: (r: unknown[], s: string) => void,
         ) {
+          if (kakaoError.region) {
+            done([], 'ERROR');
+            return;
+          }
           done(
             [
               {
@@ -123,6 +129,8 @@ function fakeMaps({ deferSearch = false } = {}): KakaoMaps {
                 [{ address_type: 'REGION', x: '126.9296', y: '37.4842' }],
                 ok,
               );
+            } else if (query.includes('오류')) {
+              done([], 'ERROR');
             } else done([], 'ZERO_RESULT');
           };
           if (deferSearch) pendingSearches[query] = reply;
@@ -177,6 +185,7 @@ async function openPin() {
 beforeEach(() => {
   setAccessToken('test-token');
   loadMaps.mockReset();
+  kakaoError.region = false;
   vi.mocked(evaluation.saveEvaluation).mockClear();
 });
 
@@ -413,5 +422,34 @@ describe('B1P 위치 찍기', () => {
     expect(
       await screen.findByLabelText('지도에서 찾을 곳'),
     ).toBeInTheDocument();
+  });
+
+  it('장소 검색이 실패하면 결과 없음이 아니라 다시 검색하라고 알려 준다', async () => {
+    loadMaps.mockResolvedValue(fakeMaps());
+    await openPin();
+    const input = await screen.findByLabelText('지도에서 찾을 곳');
+    fireEvent.change(input, { target: { value: '없는곳' } });
+    fireEvent.submit(input);
+    expect(await screen.findByText('찾는 곳이 없어요')).toBeInTheDocument();
+
+    fireEvent.change(input, { target: { value: '오류' } });
+    fireEvent.submit(input);
+    expect(
+      await screen.findByText('검색하지 못했어요. 다시 검색해 주세요'),
+    ).toBeInTheDocument();
+  });
+
+  it('핀 위치 조회가 실패하면 핀을 옮기라고 하지 않고 다시 시도를 보여 준다', async () => {
+    kakaoError.region = true;
+    loadMaps.mockResolvedValue(fakeMaps());
+    await openPin();
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('핀 위치를 확인하지 못했어요.');
+    expect(screen.queryByText(/핀을 옮겨 주세요/)).not.toBeInTheDocument();
+    expect(button('이 위치로 정하기')).toBeDisabled();
+
+    kakaoError.region = false;
+    fireEvent.click(within(alert).getByRole('button', { name: '다시 시도' }));
+    await vi.waitFor(() => expect(button('이 위치로 정하기')).toBeEnabled());
   });
 });
