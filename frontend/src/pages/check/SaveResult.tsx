@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import {
   candidateAddress,
@@ -121,8 +121,9 @@ export default function SaveResult({
   // 저장하기 전에는 휴대폰 뒤로 가기를 D4로 받는다. 그 위에 열린 창이 있으면 창이 먼저 받는다
   useBackGuard(!done && !hidden, onAskExit);
 
-  // 저장했거나 이미 있는 집이면 묻지 않고 나간다. "저장하고 나가기"도 저장이 끝나면 여기서 나간다
-  useEffect(() => {
+  // 저장했거나 이미 있는 집이면 묻지 않고 나간다. "저장하고 나가기"도 저장이 끝나면 여기서 나간다.
+  // 가드를 걷는 타이머보다 먼저 나가야 해서 layout effect로 부른다 (useBackGuard의 leaveGuard)
+  useLayoutEffect(() => {
     if (exiting && done) onExit();
   }, [exiting, done, onExit]);
 

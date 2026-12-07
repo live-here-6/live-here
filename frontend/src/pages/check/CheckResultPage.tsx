@@ -16,6 +16,7 @@ import ResultNav from './ResultNav.tsx';
 import ResultReport from './ResultReport.tsx';
 import styles from './Result.module.css';
 import { useBack } from '../../hooks/useBack.ts';
+import { leaveGuard } from '../../hooks/useBackGuard.ts';
 
 // 홈(H1). 결과 화면의 "나가기"가 가는 곳 (PRD 9.2)
 const HOME_PATH = '/';
@@ -118,7 +119,7 @@ export default function CheckResultPage() {
           weights={weights ?? evaluation.data.weights}
           onChangeWeights={setWeights}
           onBack={backToInput}
-          onExit={() => navigate(HOME_PATH)}
+          onExit={() => navigate(HOME_PATH, leaveGuard(routerLocation))}
           onOpenNearby={() => setSearchParams({ [VIEW_PARAM]: NEARBY_VIEW })}
           onOpenNeighborhoods={() => navigate(CHECK_PATH.NEIGHBORHOODS)}
         />

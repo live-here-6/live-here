@@ -28,6 +28,13 @@ export function skipGuard() {
   ignoreNextPop = true;
 }
 
+// 가드 위에서 다른 화면으로 떠날 때 쓴다 (결과에서 나가기). 기다리던 가드 걷기(뒤로 가기)를 취소하고,
+// 가드 기록을 떠날 화면으로 바꾸도록(replace) 알려 준다. 안 그러면 늦게 걷힌 가드가 떠난 화면에서 한 칸 뒤로 가 버린다
+export function leaveGuard(location: Location) {
+  clearTimeout(timer);
+  return { replace: isGuard(location) };
+}
+
 // 창이 열리고 닫히는 일이 한 번에 여러 개 일어나도 마지막 상태로 한 번만 맞춘다
 function sync() {
   clearTimeout(timer);

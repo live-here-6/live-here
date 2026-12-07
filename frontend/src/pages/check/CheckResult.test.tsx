@@ -357,6 +357,11 @@ describe('S1 결과 저장', () => {
       ),
     ).toBeInTheDocument();
     expect(save).toHaveBeenCalledTimes(1);
+    // 늦게 걷힌 휴대폰 뒤로 가기 가드가 홈에서 한 칸 뒤로 보내지 않는다
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(
+      screen.getByRole('link', { name: /마이페이지/ }),
+    ).toBeInTheDocument();
   });
 
   it('저장하기 전 휴대폰 뒤로 가기는 D4로 묻고, 한 번 더 누르면 D4만 닫는다', async () => {
