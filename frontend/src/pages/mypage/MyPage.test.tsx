@@ -89,7 +89,7 @@ describe('마이페이지', () => {
     expect(screen.getByText('선택한 위치').nextSibling).toHaveTextContent(
       '강남역',
     );
-    click('이 위치로 다음');
+    click('다음');
     fireEvent.click(screen.getByRole('radio', { name: '오피스텔' }));
     click('저장하고 나가기');
 

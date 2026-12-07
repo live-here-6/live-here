@@ -14,7 +14,6 @@ export default function WorkplacePage() {
   const navigate = useNavigate();
   const { draft, update, edit, paths } = useOnboarding();
   const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState<Workplace | null>(null);
   const keyword = useDebouncedValue(query.trim());
 
   const {
@@ -27,16 +26,17 @@ export default function WorkplacePage() {
     enabled: keyword.length > 0,
   });
 
-  const current = selected ?? draft.workplace;
+  const current = draft.workplace;
   const selectedLabel = current && (current.buildingName ?? current.address);
   const noResults =
     keyword.length > 0 && !isFetching && !isError && places.length === 0;
 
-  const handleNext = () => {
-    if (selected) {
-      update({ workplace: selected });
-    }
-    navigate(paths.BUILDING_TYPE);
+  const goNext = () => navigate(paths.BUILDING_TYPE);
+
+  // 목록에서 고르면 따로 '다음'을 누르지 않아도 바로 다음 단계로 넘어간다
+  const choose = (place: Workplace) => {
+    update({ workplace: place });
+    goNext();
   };
 
   return (
@@ -47,17 +47,17 @@ export default function WorkplacePage() {
       description="회사 건물명이나 도로명 주소로 검색해 주세요."
       footer={
         <>
-          <button
-            type="button"
-            className={styles.primaryButton}
-            disabled={!selectedLabel}
-            onClick={handleNext}
-          >
-            이 위치로 다음
-          </button>
-          {edit && (
-            <SaveExitButton patch={selected ? { workplace: selected } : {}} />
+          {/* 처음엔 목록에서 고르면 바로 넘어가므로, 이미 고른 곳이 있을 때만 그대로 넘어갈 버튼을 보인다 */}
+          {selectedLabel && (
+            <button
+              type="button"
+              className={styles.primaryButton}
+              onClick={goNext}
+            >
+              다음
+            </button>
           )}
+          {edit && <SaveExitButton />}
         </>
       }
     >
@@ -96,8 +96,7 @@ export default function WorkplacePage() {
               <button
                 type="button"
                 className={styles.result}
-                aria-pressed={selected?.bdMgtSn === place.bdMgtSn}
-                onClick={() => setSelected(place)}
+                onClick={() => choose(place)}
               >
                 <span className={styles.resultTexts}>
                   <span className={styles.resultName}>
