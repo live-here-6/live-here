@@ -48,6 +48,7 @@ import { WeightsSheet } from '../check/ResultSheets.tsx';
 import styles from './Saved.module.css';
 import { SAVED_PATH, SAVED_QUERY_KEY } from './savedList.ts';
 import { SavedNav } from './SavedRows.tsx';
+import ModalLayer from '../../components/ModalLayer.tsx';
 
 // C1 주변 가격은 결과 화면처럼 ?view=nearby로 연다. 다시 확인한 결과가 그대로 남는다
 const NEARBY_PARAMS = { view: 'nearby' };
@@ -251,7 +252,7 @@ export default function SavedDetailPage() {
           </footer>
 
           {confirming && (
-            <div className={resultStyles.sheetLayer}>
+            <ModalLayer className={resultStyles.sheetLayer}>
               <div className={resultStyles.dim} aria-hidden="true" />
               <div
                 className={resultStyles.dialog}
@@ -277,6 +278,7 @@ export default function SavedDetailPage() {
                     className={resultStyles.secondary}
                     disabled={remove.isPending}
                     onClick={() => setConfirming(false)}
+                    data-autofocus
                   >
                     취소
                   </button>
@@ -290,7 +292,7 @@ export default function SavedDetailPage() {
                   </button>
                 </div>
               </div>
-            </div>
+            </ModalLayer>
           )}
         </div>
       </div>

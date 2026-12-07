@@ -22,6 +22,7 @@ import { useSavedList } from '../saved/savedList.ts';
 import { SavedNav } from '../saved/SavedRows.tsx';
 import type { StartNotice } from '../StartPage.tsx';
 import styles from './MyPage.module.css';
+import { useModal } from '../../hooks/useModal.ts';
 
 // M1 마이페이지 (+ M1N 기준 없음, D1 로그아웃 확인, D2 회원 탈퇴 확인)
 export default function MyPage() {
@@ -249,8 +250,9 @@ function ConfirmDialog({
   onCancel: () => void;
   children: ReactNode;
 }) {
+  const layer = useModal<HTMLDivElement>();
   return (
-    <div className={styles.layer}>
+    <div ref={layer} className={styles.layer}>
       <div className={styles.dim} onClick={onCancel} aria-hidden="true" />
       <div
         className={styles.dialog}
@@ -273,7 +275,7 @@ function ConfirmDialog({
             className={styles.cancel}
             onClick={onCancel}
             disabled={pending}
-            autoFocus
+            data-autofocus
           >
             취소
           </button>

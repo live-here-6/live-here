@@ -48,6 +48,7 @@ import {
 } from '../../utils/weights.ts';
 import styles from './Result.module.css';
 import type { ResultData } from './ResultReport.tsx';
+import { useModal } from '../../hooks/useModal.ts';
 
 // verdict: B3I4 판정 안내, weights: B3W 중요도 바꿔 보기, 나머지: B3I1부터 B3I3 점수 안내
 export type SheetKind = 'price' | 'commute' | 'amenity' | 'verdict' | 'weights';
@@ -114,6 +115,7 @@ export function BottomSheet({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const layer = useModal<HTMLDivElement>();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.focus();
@@ -123,7 +125,7 @@ export function BottomSheet({
   }, [onClose]);
 
   return (
-    <div className={styles.sheetLayer}>
+    <div ref={layer} className={styles.sheetLayer}>
       <div className={styles.dim} onClick={onClose} aria-hidden="true" />
       <div
         ref={ref}

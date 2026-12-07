@@ -18,6 +18,7 @@ import { useCheck, type CheckRequest } from './checkState.ts';
 import houseStyles from './House.module.css';
 import styles from './Result.module.css';
 import { BottomSheet } from './ResultSheets.tsx';
+import ModalLayer from '../../components/ModalLayer.tsx';
 
 // S1 저장 완료 안내. 이미 저장한 집도 같은 자리에 알린다
 const SAVED_TOAST = {
@@ -175,7 +176,7 @@ export default function SaveResult({
       )}
       {/* D4 저장 안 하고 나가기 확인. 주소 고르기나 S2가 열려 있으면 그쪽을 먼저 보여 준다 */}
       {exiting && !done && !picking && !save.isPending && full === null && (
-        <div className={styles.sheetLayer}>
+        <ModalLayer className={styles.sheetLayer}>
           <div
             className={styles.dim}
             onClick={onCancelExit}
@@ -211,16 +212,17 @@ export default function SaveResult({
                 className={styles.primary}
                 disabled={!location}
                 onClick={onSave}
+                data-autofocus
               >
                 저장하고 나가기
               </button>
             </div>
           </div>
-        </div>
+        </ModalLayer>
       )}
       {/* S2 저장 공간 꽉 참 */}
       {full === 'dialog' && (
-        <div className={styles.sheetLayer}>
+        <ModalLayer className={styles.sheetLayer}>
           <div className={styles.dim} aria-hidden="true" />
           <div
             className={styles.dialog}
@@ -240,6 +242,7 @@ export default function SaveResult({
                 type="button"
                 className={styles.secondary}
                 onClick={() => setFull(null)}
+                data-autofocus
               >
                 닫기
               </button>
@@ -252,7 +255,7 @@ export default function SaveResult({
               </button>
             </div>
           </div>
-        </div>
+        </ModalLayer>
       )}
       {full === 'cleanup' && save.variables && (
         <CleanupSheet

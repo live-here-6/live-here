@@ -138,8 +138,12 @@ describe('H2 저장한 집', () => {
     const dialog = screen.getByRole('alertdialog', {
       name: '2개 기록을 지울까요?',
     });
+    // 키보드 포커스는 취소로 옮기고, 뒤 화면(고른 항목)은 건드리지 못한다
+    expect(within(dialog).getByRole('button', { name: '취소' })).toHaveFocus();
+    expect(boxes[0]!.closest('[inert]')).not.toBeNull();
     fireEvent.click(within(dialog).getByRole('button', { name: '취소' }));
     expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(boxes[0]!.closest('[inert]')).toBeNull();
     fireEvent.click(button('2개 지우기'));
     const confirm = screen.getByRole('alertdialog');
     fireEvent.click(within(confirm).getByRole('button', { name: '지우기' }));
@@ -245,6 +249,8 @@ describe('H3 저장한 집 상세', () => {
     const dialog = screen.getByRole('alertdialog', {
       name: '이 기록을 지울까요?',
     });
+    expect(within(dialog).getByRole('button', { name: '취소' })).toHaveFocus();
+    expect(button('삭제').closest('[inert]')).not.toBeNull();
     fireEvent.click(within(dialog).getByRole('button', { name: '지우기' }));
     await waitFor(() =>
       expect(
