@@ -100,6 +100,7 @@ export default function CheckResultPage() {
     <>
       <div hidden={nearby}>
         <ResultReport
+          hidden={nearby}
           check={check}
           criteria={criteria.data}
           price={price}

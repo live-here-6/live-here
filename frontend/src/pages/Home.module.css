@@ -138,7 +138,7 @@
 .footer {
   position: sticky;
   bottom: 0;
-  padding: 12px 24px 35px;
+  padding: 12px 24px var(--safe-bottom);
   background: var(--color-bg);
 }
 

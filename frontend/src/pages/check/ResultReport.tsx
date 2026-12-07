@@ -62,6 +62,8 @@ interface Props extends ResultData {
   onChangeWeights: (weights: Weights) => void;
   onBack: () => void;
   onExit: () => void;
+  // 주변 가격을 여는 동안 숨겨 둔다. 그동안 휴대폰 뒤로 가기는 주변 가격이 받는다
+  hidden?: boolean;
   // C1 주변 가격 지도. C4 대안 동네 리포트에는 없다
   onOpenNearby?: () => void;
   // C3 더 나은 동네. 고민각, 패스각일 때만 주 버튼으로 보여 준다 (PRD FR-RC-01, 와이어프레임 B3)
@@ -86,8 +88,10 @@ export default function ResultReport(props: Props) {
     weights,
     customWeights: props.customWeights,
     exiting,
+    onAskExit: () => setExiting(true),
     onCancelExit: () => setExiting(false),
     onExit,
+    hidden: props.hidden ?? false,
   };
   const { alternative } = props;
   // C4는 저장할 결과가 없어 묻지 않고 나간다

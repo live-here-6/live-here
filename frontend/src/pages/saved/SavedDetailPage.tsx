@@ -251,7 +251,12 @@ export default function SavedDetailPage() {
           </footer>
 
           {confirming && (
-            <ModalLayer className={resultStyles.sheetLayer}>
+            <ModalLayer
+              className={resultStyles.sheetLayer}
+              onClose={() => {
+                if (!remove.isPending) setConfirming(false);
+              }}
+            >
               <div className={resultStyles.dim} aria-hidden="true" />
               <div
                 className={resultStyles.dialog}

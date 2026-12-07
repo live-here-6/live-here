@@ -247,7 +247,9 @@ function ConfirmDialog({
   onCancel: () => void;
   children: ReactNode;
 }) {
-  const layer = useModal<HTMLDivElement>();
+  const layer = useModal<HTMLDivElement>(() => {
+    if (!pending) onCancel();
+  });
   return (
     <div ref={layer} className={styles.layer}>
       <div className={styles.dim} onClick={onCancel} aria-hidden="true" />

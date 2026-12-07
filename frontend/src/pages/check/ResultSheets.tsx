@@ -100,7 +100,7 @@ export default function ResultSheets({
   }
 }
 
-// 바텀시트 틀: 어두운 배경을 누르거나 Esc를 누르면 닫힌다
+// 바텀시트 틀: 어두운 배경, Esc, 휴대폰 뒤로 가기로 닫힌다
 export function BottomSheet({
   title,
   head,
@@ -115,7 +115,7 @@ export function BottomSheet({
   onClose: () => void;
   children: ReactNode;
 }) {
-  const layer = useModal<HTMLDivElement>();
+  const layer = useModal<HTMLDivElement>(onClose);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.focus();

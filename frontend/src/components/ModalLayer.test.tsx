@@ -13,7 +13,7 @@ function Page() {
         <input aria-label="뒤 입력" />
       </main>
       {open && (
-        <ModalLayer className="layer">
+        <ModalLayer className="layer" onClose={() => setOpen(false)}>
           <div data-testid="dim" onClick={() => setOpen(false)} />
           <div role="alertdialog" aria-label="확인">
             <button type="button" onClick={() => setOpen(false)} data-autofocus>

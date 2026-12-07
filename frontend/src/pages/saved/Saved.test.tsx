@@ -1,5 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -252,6 +253,20 @@ describe('H3 저장한 집 상세', () => {
       screen.queryByRole('button', { name: '다시 시도' }),
     ).not.toBeInTheDocument();
     expect(button('주소 다시 검색하기')).toBeInTheDocument();
+  });
+
+  it('삭제 확인 창은 휴대폰 뒤로 가기로 닫히고 상세에 남는다', async () => {
+    await openDetail();
+    fireEvent.click(button('삭제'));
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+    fireEvent.click(button('휴대폰 뒤로 가기'));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: '봉천동 빌라 24㎡' }),
+    ).toBeInTheDocument();
   });
 
   it('지우기 전에 한 번 묻고, 지우면 목록으로 간다 (D3)', async () => {
