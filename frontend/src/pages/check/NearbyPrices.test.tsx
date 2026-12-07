@@ -171,6 +171,38 @@ describe('C1 주변 가격', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('카카오 오류로 못 찾은 위치는 "다시 시도"로 다시 찾는다', async () => {
+    // 892-30만 처음 한 번 카카오 오류가 난다
+    let failed = false;
+    geocode.mockImplementation(async (address) => {
+      if (address.endsWith('900-6')) return null;
+      if (address.endsWith('892-30') && !failed) {
+        failed = true;
+        throw new Error('카카오 주소 변환 오류');
+      }
+      return { lat: 37.48, lng: 126.94, dongName: '봉천동' };
+    });
+    await openResult();
+    fireEvent.click(button('주변 거래 지도 보기'));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '일부 거래 위치를 불러오지 못했어요',
+    );
+    expect(
+      screen.queryByRole('button', { name: /^저렴 59 \+1,/ }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(button('다시 시도'));
+    expect(
+      await screen.findByRole('button', { name: /^저렴 59 \+1,/ }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    // 위치가 없는 900-6은 오류가 아니라 다시 찾아도 안 나온다
+    expect(
+      screen.getByRole('heading', { name: '비슷한 거래 14건 (지도에 13건)' }),
+    ).toBeInTheDocument();
+  });
+
   it('내 1~3순위 시설까지 도보 시간과 회사까지 출퇴근 시간을 보여 준다', async () => {
     await openResult();
     fireEvent.click(button('주변 거래 지도 보기'));

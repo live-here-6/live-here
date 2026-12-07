@@ -1,5 +1,11 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
 import { ApiError } from '../../api/client.ts';
@@ -266,6 +272,17 @@ describe('S1 결과 저장', () => {
       appliedWeights: { price: 60, commute: 25, amenity: 15 },
       appliedPreset: 'VALUE',
     });
+
+    // 저장한 뒤 중요도를 바꾸면 바꾼 중요도로 다시 저장할 수 있다
+    fireEvent.click(button('중요도 바꿔 보기 ›'));
+    const again = screen.getByRole('dialog', { name: '중요도 바꿔 보기' });
+    fireEvent.click(within(again).getByRole('tab', { name: '출퇴근' }));
+    fireEvent.click(
+      within(again).getByRole('button', { name: '이 중요도로 보기' }),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: '결과 저장' }));
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+    expect(save.mock.calls[1][0]).toMatchObject({ appliedPreset: 'COMMUTE' });
   });
 
   it('100개가 차면 확인 창을 띄우고, 이미 저장한 집이면 저장됨으로 알려 준다', async () => {

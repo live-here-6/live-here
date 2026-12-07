@@ -275,6 +275,7 @@ export default function SavedDetailPage() {
                   <button
                     type="button"
                     className={resultStyles.secondary}
+                    disabled={remove.isPending}
                     onClick={() => setConfirming(false)}
                   >
                     취소

@@ -82,16 +82,19 @@ export default function NearbyPrices({
   // 거래 상세를 열면 그 가격표를 지도 가운데에 둔다 (지도 높이가 바뀌어도)
   const focus = useRef<KakaoLatLng | null>(null);
 
-  // 못 찾은 주소나 카카오 오류는 지도에만 빠지고 목록 수에는 남는다
+  // 못 찾은 주소(null)나 카카오 오류(undefined)는 지도에만 빠지고 목록 수에는 남는다.
+  // 오류가 섞인 결과는 캐시로 계속 쓰지 않고, 다시 열거나 "다시 시도"하면 새로 찾는다
   const coords = useQuery({
     queryKey: ['deal-coords', addresses],
     queryFn: () =>
       mapLimit(addresses, GEOCODE_CONCURRENCY, (address) =>
-        addressToCoord(address).catch(() => null),
+        addressToCoord(address).catch(() => undefined),
       ),
     enabled: status === 'ready',
-    staleTime: Infinity,
+    staleTime: (query) =>
+      query.state.data?.includes(undefined) ? 0 : Infinity,
   });
+  const coordsFailed = coords.data?.includes(undefined) ?? false;
 
   // 지도, 반경 원, 내 집 표시
   useEffect(() => {
@@ -252,7 +255,7 @@ export default function NearbyPrices({
   };
   const placedDeals = coords.data
     ? groups
-        .filter((_, index) => coords.data[index] !== null)
+        .filter((_, index) => coords.data[index])
         .reduce((sum, group) => sum + group.deals.length, 0)
     : null;
 
@@ -291,6 +294,18 @@ export default function NearbyPrices({
         {status === 'ready' && coords.isPending && groups.length > 0 && (
           <p className={styles.mapNotice} role="status">
             거래 위치를 찾고 있어요
+          </p>
+        )}
+        {status === 'ready' && coordsFailed && !coords.isFetching && (
+          <p className={styles.mapNotice} role="alert">
+            일부 거래 위치를 불러오지 못했어요 ·{' '}
+            <button
+              type="button"
+              className={styles.noticeRetry}
+              onClick={() => void coords.refetch()}
+            >
+              다시 시도
+            </button>
           </p>
         )}
 

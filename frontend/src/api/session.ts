@@ -13,6 +13,8 @@ let status: SessionStatus = 'unknown';
 const listeners = new Set<() => void>();
 let expiredHandler: (() => void) | null = null;
 let refreshing: Promise<string | null> | null = null;
+// 로그아웃할 때마다 올린다. 그 전에 시작한 refresh 응답은 버린다
+let generation = 0;
 
 function notify() {
   for (const listener of listeners) listener();
@@ -40,6 +42,8 @@ export function setAccessToken(token: string) {
 export function clearSession() {
   accessToken = null;
   status = 'anonymous';
+  generation += 1;
+  refreshing = null;
   if (USE_MOCK) sessionStorage.removeItem(MOCK_SESSION_KEY);
   notify();
 }
@@ -79,18 +83,23 @@ async function requestRefresh(): Promise<string | null> {
 }
 
 // refresh는 동시에 여러 곳에서 불러도 한 번만 보내고 결과를 나눠 쓴다.
-// 실패하면 로그인 안 한 상태(anonymous)가 된다
+// 실패하면 로그인 안 한 상태(anonymous)가 된다.
+// 응답 전에 로그아웃했으면 늦게 온 토큰으로 다시 로그인되지 않게 버린다
 export function refreshAccessToken(): Promise<string | null> {
-  refreshing ??= requestRefresh()
+  if (refreshing) return refreshing;
+  const started = generation;
+  const current = requestRefresh()
     .then((token) => {
+      if (started !== generation) return null;
       if (token) setAccessToken(token);
       else clearSession();
       return token;
     })
     .finally(() => {
-      refreshing = null;
+      if (refreshing === current) refreshing = null;
     });
-  return refreshing;
+  refreshing = current;
+  return current;
 }
 
 // 테스트에서 상태를 처음으로 돌린다

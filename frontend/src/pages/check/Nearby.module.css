@@ -62,6 +62,16 @@
   white-space: nowrap;
 }
 
+.noticeRetry {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* 가격표: 신규 계약은 채우고 갱신 계약은 테두리만. 내 집보다 싸면 민트, 아니면 회색.
    실제 거래는 몇 블록 안에 몰려 있어 시안(76px)보다 좁게 그린다 */
 .tag {

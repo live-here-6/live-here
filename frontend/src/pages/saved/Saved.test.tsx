@@ -1,5 +1,11 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
 import { ApiError } from '../../api/client.ts';
@@ -135,10 +141,13 @@ describe('H2 저장한 집', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: '취소' }));
     expect(screen.queryByRole('alertdialog')).toBeNull();
     fireEvent.click(button('2개 지우기'));
-    fireEvent.click(
-      within(screen.getByRole('alertdialog')).getByRole('button', {
-        name: '지우기',
-      }),
+    const confirm = screen.getByRole('alertdialog');
+    fireEvent.click(within(confirm).getByRole('button', { name: '지우기' }));
+    // 지우는 중에는 취소해도 멈추지 않으니 누를 수 없다
+    await waitFor(() =>
+      expect(
+        within(confirm).getByRole('button', { name: '취소' }),
+      ).toBeDisabled(),
     );
 
     expect(await screen.findByText('1 / 100')).toBeInTheDocument();
@@ -237,6 +246,11 @@ describe('H3 저장한 집 상세', () => {
       name: '이 기록을 지울까요?',
     });
     fireEvent.click(within(dialog).getByRole('button', { name: '지우기' }));
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole('button', { name: '취소' }),
+      ).toBeDisabled(),
+    );
     expect(
       await screen.findByRole('heading', { name: '아직 저장한 집이 없어요' }),
     ).toBeInTheDocument();

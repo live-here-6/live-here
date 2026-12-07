@@ -101,6 +101,12 @@ export default function SaveResult({
     onSettled: () => setPicking(false),
   });
 
+  // 저장한 뒤 중요도를 바꾸면 다른 기록이라 다시 저장할 수 있게 한다
+  const { reset } = save;
+  useEffect(() => {
+    reset();
+  }, [reset, weights.price, weights.commute, weights.amenity]);
+
   const error = save.isError ? saveError(save.error) : null;
   // 저장했거나 이미 있으면 다시 누를 필요가 없다
   const done = save.isSuccess || error === 'duplicate';
