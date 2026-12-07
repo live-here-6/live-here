@@ -113,6 +113,22 @@ describe('마이페이지', () => {
     expect(await screen.findByText('중요도: 출퇴근형')).toBeInTheDocument();
   });
 
+  it('시설이 있고 생활 비중이 0%인 기준은 시설 화면에서 그대로 저장해도 중요도가 바뀌지 않는다', async () => {
+    const weights = { price: 100, commute: 0, amenity: 0 };
+    await saveCriteria({ ...CRITERIA, preset: 'CUSTOM', weights });
+    renderAt('/mypage/criteria/building-type');
+    fireEvent.click(await screen.findByRole('button', { name: '다음' }));
+    await screen.findByRole('button', { name: /지하철역/ });
+    click('저장하고 나가기');
+
+    expect(await screen.findByText(/^중요도:/)).toBeInTheDocument();
+    expect(await getCriteria()).toMatchObject({
+      amenities: CRITERIA.amenities,
+      preset: 'CUSTOM',
+      weights,
+    });
+  });
+
   it('생활 시설을 모두 해제하고 이전 단계에서 저장하면 생활 비중도 0으로 저장한다', async () => {
     renderAt('/mypage/criteria/building-type');
     fireEvent.click(await screen.findByRole('button', { name: '다음' }));
