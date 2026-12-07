@@ -47,14 +47,16 @@ export default function WorkplacePage() {
       description="회사 건물명이나 도로명 주소로 검색해 주세요."
       footer={
         <>
-          <button
-            type="button"
-            className={styles.primaryButton}
-            disabled={!selectedLabel}
-            onClick={goNext}
-          >
-            이 위치로 다음
-          </button>
+          {/* 처음엔 목록에서 고르면 바로 넘어가므로, 이미 고른 곳이 있을 때만 그대로 넘어갈 버튼을 보인다 */}
+          {selectedLabel && (
+            <button
+              type="button"
+              className={styles.primaryButton}
+              onClick={goNext}
+            >
+              다음
+            </button>
+          )}
           {edit && <SaveExitButton />}
         </>
       }

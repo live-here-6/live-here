@@ -197,9 +197,10 @@ describe('온보딩', () => {
     expect(
       await screen.findByText("'없는회사' 검색 결과가 없어요"),
     ).toBeInTheDocument();
+    // 고른 곳이 없으면 넘어갈 버튼도 없다
     expect(
-      screen.getByRole('button', { name: '이 위치로 다음' }),
-    ).toBeDisabled();
+      screen.queryByRole('button', { name: '다음' }),
+    ).not.toBeInTheDocument();
   });
 
   it('검색 API가 실패하면 결과 없음이 아니라 오류 안내를 보여 준다', async () => {

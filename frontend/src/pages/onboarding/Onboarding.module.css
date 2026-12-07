@@ -271,16 +271,18 @@
 
 .selectedHint {
   display: flex;
-  gap: 6px;
+  align-items: baseline;
+  gap: 8px;
   margin: 0;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--color-primary);
 }
 
-/* 고른 곳 이름은 회색으로 두어 "선택한 위치" 라벨과 구분한다 */
+/* 고른 곳 이름이 이 화면의 답이라 크게, 회색으로 두어 "선택한 위치" 라벨과 구분한다 */
 .selectedHint > span + span {
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
   color: var(--color-text-secondary);
 }
 
