@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
 import * as evaluation from '../../api/evaluation.ts';
@@ -33,6 +33,9 @@ vi.mock('../../api/evaluation.ts', async (importActual) => {
     },
   };
 });
+
+// 가짜 지도에서 빈 곳을 누른 것처럼 지도 click 이벤트를 부른다
+let tapMap = () => {};
 
 function fakeMaps(): KakaoMaps {
   let container: HTMLElement;
@@ -75,7 +78,11 @@ function fakeMaps(): KakaoMaps {
       }
       setZIndex() {}
     },
-    event: { addListener() {} },
+    event: {
+      addListener(_target: unknown, type: string, handler: () => void) {
+        if (type === 'click') tapMap = handler;
+      },
+    },
   } as unknown as KakaoMaps;
 }
 
@@ -237,9 +244,11 @@ describe('C1 주변 가격', () => {
     );
     expect(deals[1]).toHaveTextContent('2026.03 계약, 갱신, 2층');
 
-    fireEvent.click(
-      within(detail).getByRole('button', { name: '닫고 지도 보기' }),
-    );
+    // 따로 닫기 버튼 없이 지도 빈 곳을 누르면 상세가 닫힌다
+    expect(
+      within(detail).queryByRole('button', { name: /닫/ }),
+    ).not.toBeInTheDocument();
+    act(() => tapMap());
     expect(
       screen.getByRole('heading', { name: /^비슷한 거래 14건/ }),
     ).toBeInTheDocument();

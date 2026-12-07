@@ -145,6 +145,12 @@ export default function NearbyPrices({
           yAnchor: 0,
         }).setMap(kakaoMap);
 
+        // 거래 상세는 가격표 바깥(지도 빈 곳)을 누르면 닫는다. 가격표는 clickable이라 여기로 오지 않는다
+        maps.event.addListener(kakaoMap, 'click', () => {
+          focus.current = null;
+          setSelected(null);
+        });
+
         // 거래 상세를 열고 닫으면 지도 높이가 바뀐다
         if (typeof ResizeObserver !== 'undefined') {
           const observer = new ResizeObserver(() => {
@@ -328,11 +334,7 @@ export default function NearbyPrices({
       </div>
 
       {selectedGroup ? (
-        <DealDetail
-          group={selectedGroup}
-          myRent={myRent}
-          onClose={closeDetail}
-        />
+        <DealDetail group={selectedGroup} myRent={myRent} />
       ) : (
         <Info
           check={check}
@@ -429,15 +431,7 @@ function Info({
 }
 
 // C2 거래 상세. 같은 지번의 거래가 여러 건이면 최근 계약부터 모두 보여 준다
-function DealDetail({
-  group,
-  myRent,
-  onClose,
-}: {
-  group: DealGroup;
-  myRent: number;
-  onClose: () => void;
-}) {
+function DealDetail({ group, myRent }: { group: DealGroup; myRent: number }) {
   const place = shortAddress(group.address);
   return (
     <section className={styles.detail} aria-label="거래 상세">
@@ -455,11 +449,6 @@ function DealDetail({
             </li>
           ))}
         </ul>
-      </div>
-      <div className={styles.detailFooter}>
-        <button type="button" className={styles.close} onClick={onClose}>
-          닫고 지도 보기
-        </button>
       </div>
     </section>
   );
