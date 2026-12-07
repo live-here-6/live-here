@@ -34,7 +34,6 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.concurrent.CompletableFuture;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
@@ -46,7 +45,6 @@ import org.springframework.web.client.HttpClientErrorException;
  */
 @Service
 @RequiredArgsConstructor
-@Slf4j
 public class NeighborhoodRecommendationService {
 
     static final int RADIUS_METERS = 3000;
@@ -165,17 +163,13 @@ public class NeighborhoodRecommendationService {
 
     /** 그 동 보통 가격이 지금 내는 금액보다 비싼 정도(%). 지금 0원이면 비교할 수 없어 null */
     // 핀으로 고른 집은 건물관리번호가 없어, 핀이 놓인 필지의 구·동 이름으로 주변 동 중 지금 동을 찾는다.
-    // 카카오가 실패하면 지금 동을 못 빼더라도 추천은 계속한다 (좌표 변환 결과는 저장하지 않음)
+    // 카카오가 실패하면 지금 동을 모른 채 지금 동이 추천될 수 있어 예외를 그대로 올려 추천을 멈춘다 (화면은 다시 시도).
+    // 강 위처럼 필지가 없거나 지금 동에 비교할 거래가 없으면 뺄 동이 없다 (좌표 변환 결과는 저장하지 않음)
     private String pinDongCode(double lat, double lng, List<DongRent> dongs) {
-        try {
-            return kakaoGeoClient.coordToAddress(lat, lng)
-                    .flatMap(a -> dongs.stream().filter(d -> d.sggName().equals(a.parcel().sggName())
-                            && d.dongName().equals(a.parcel().dongName())).findFirst())
-                    .map(DongRent::bjdCode).orElse(null);
-        } catch (RuntimeException e) {
-            log.warn("핀 위치의 동을 찾지 못해 지금 동을 빼지 못함", e);
-            return null;
-        }
+        return kakaoGeoClient.coordToAddress(lat, lng)
+                .flatMap(a -> dongs.stream().filter(d -> d.sggName().equals(a.parcel().sggName())
+                        && d.dongName().equals(a.parcel().dongName())).findFirst())
+                .map(DongRent::bjdCode).orElse(null);
     }
 
     static BigDecimal priceDiffRate(double dongMedian, double inputConverted) {

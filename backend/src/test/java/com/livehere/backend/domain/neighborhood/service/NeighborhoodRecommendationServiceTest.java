@@ -1,6 +1,7 @@
 package com.livehere.backend.domain.neighborhood.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -152,6 +153,20 @@ class NeighborhoodRecommendationServiceTest {
         ArgumentCaptor<List<Point>> origins = ArgumentCaptor.forClass(List.class);
         verify(estimator).estimate(origins.capture(), any());
         assertThat(origins.getValue().getFirst()).isEqualTo(new Point(37.48, 126.95));
+    }
+
+    @Test
+    void pinnedHomeStopsWhenDongUnderThePinIsUnknown() {
+        // 카카오가 실패하면 지금 동을 모른다. 지금 동이 "더 나은 동네"로 나오지 않게 추천을 멈춘다
+        TotalEvaluationRequest pinned = new TotalEvaluationRequest(37.48, 126.95, null,
+                BuildingType.VILLA, 0, 60, new BigDecimal("24"), null);
+        when(geo.coordToAddress(37.48, 126.95)).thenThrow(new IllegalStateException("카카오 좌표 변환 실패"));
+        when(dongRent.nearbyDongs(anyDouble(), anyDouble(), anyInt(), any(), any(), any(), any()))
+                .thenReturn(List.of(dong("1162010100", "봉천동", 54.0, 37.4810)));
+
+        assertThatThrownBy(() -> service.recommend(CRITERIA, pinned, TODAY))
+                .isInstanceOf(IllegalStateException.class);
+        verify(estimator, never()).estimate(anyList(), any());
     }
 
     @Test
