@@ -1,0 +1,76 @@
+/* 디자인 토큰: frontend/design/livehere.pen 디자인 시스템 기준 */
+:root {
+  /* 화면 아래 버튼 여백. 아이폰 홈 표시줄(safe-area)에 겹치지 않게 그보다 12px 더 띄운다 */
+  --safe-bottom: max(35px, calc(env(safe-area-inset-bottom) + 12px));
+  --color-primary: #00c89d;
+  --color-mint-50: #e8fbf6;
+  --color-disabled: #a7e9da;
+  --color-text-primary: #1f2933;
+  --color-text-secondary: #6b7280;
+  --color-text-tertiary: #9ca3af;
+  --color-border: #e5e7eb;
+  --color-surface: #f3f4f6;
+  --color-bg: #ffffff;
+  --color-positive: #168461;
+  --color-caution: #a35a00;
+  --color-caution-text: #b45309;
+  --color-caution-dot: #e0a100;
+  --color-caution-50: #fff6dc;
+  --color-negative: #b54a3f;
+  --color-negative-50: #fceeee;
+  /* 점수 글자 (무채색): 60점 이상 80점 미만, 60점 미만 */
+  --color-score-mid: #4b5563;
+  --color-score-low: #8a919c;
+
+  font-family:
+    'Pretendard Variable',
+    Pretendard,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Apple SD Gothic Neo',
+    sans-serif;
+  color: var(--color-text-primary);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+/* 모바일 화면(390px) 기준. 넓은 화면에서는 가운데에 둔다 */
+.app {
+  max-width: 390px;
+  min-height: 100dvh;
+  margin: 0 auto;
+}
+
+.page {
+  padding: 24px 20px;
+}
+
+/* 기본 체크박스는 밝은 메인 컬러 위에 검정 체크를 그려서 직접 그린다 */
+input[type='checkbox'] {
+  appearance: none;
+  border: 1.5px solid var(--color-text-tertiary);
+  border-radius: 4px;
+  background: var(--color-bg) center / 80% no-repeat;
+  cursor: pointer;
+}
+
+input[type='checkbox']:checked {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.2l2.6 2.6L11 4.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+input[type='checkbox']:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

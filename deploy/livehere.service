@@ -1,0 +1,17 @@
+[Unit]
+Description=live-here backend
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/opt/livehere
+EnvironmentFile=/etc/livehere.env
+# t4g.small(2GB)에서 DB, Nginx와 나눠 쓰도록 힙 상한을 둔다
+ExecStart=/usr/bin/java -Xms256m -Xmx768m -jar /opt/livehere/app.jar
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

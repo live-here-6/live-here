@@ -1,0 +1,324 @@
+/* C1 주변 가격 (시안 KI4DX, C1R WdIxz), C2 거래 상세 (시안 ZXNGu) */
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  line-height: 1.45;
+}
+
+.mapArea {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #eff1ee;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+}
+
+.mapMessage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.mapMessage p {
+  margin: 0;
+}
+
+.retry {
+  padding: 8px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* 지도 위 안내 (거래 위치를 찾는 중). 카카오 로고를 가리지 않게 위에 둔다 */
+.mapNotice {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 2;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 11px;
+  background: rgb(255 255 255 / 90%);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.noticeRetry {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* 가격표: 신규 계약은 채우고 갱신 계약은 테두리만. 내 집보다 싸면 민트, 아니면 회색.
+   실제 거래는 몇 블록 안에 몰려 있어 시안(76px)보다 좁게 그린다 */
+.tag {
+  --tone: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 8px;
+  border: 1.5px solid var(--tone);
+  border-radius: 3px;
+  background: var(--tone);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* 비쌈, 비슷: 시안 Price Tag expensive ($price-exp = text-secondary) */
+.tag[data-tone='PRICIER'],
+.tag[data-tone='SIMILAR'] {
+  --tone: var(--color-text-secondary);
+  --renewal-border: var(--color-text-tertiary);
+}
+
+/* 갱신 계약: 흰 바탕에 테두리. 회색 테두리는 진하면 검은색처럼 보여 한 단계 연한 회색을 쓴다 */
+.tag[data-contract='RENEWAL'] {
+  border-color: var(--renewal-border, var(--tone));
+  background: var(--color-bg);
+  color: var(--tone);
+}
+
+.tag[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--color-bg),
+    0 0 0 4px var(--color-text-primary);
+}
+
+/* 내 집 (기준점) */
+.basePoint {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 1px 4px rgb(31 41 51 / 25%);
+}
+
+.radiusLabel {
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 3px #fff;
+}
+
+/* 내 1~3순위 시설 중 가장 가까운 곳 */
+.place {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 2px;
+  border-radius: 11px;
+  background: rgb(255 255 255 / 92%);
+  color: var(--color-text-primary);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgb(31 41 51 / 20%);
+}
+
+.placeRank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 10px;
+}
+
+/* 회사까지 출퇴근 (지도 오른쪽 위) */
+.commute {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: var(--color-text-primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 아래 정보 (C1) */
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 24px var(--safe-bottom) 25px;
+}
+
+.banner {
+  margin-bottom: 4px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--color-caution-50);
+}
+
+.bannerTitle {
+  display: block;
+  color: var(--color-caution);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.bannerText {
+  margin: 4px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.body {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  white-space: pre-line;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 4px 0 0;
+  list-style: none;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 22px;
+  height: 12px;
+  border: 1px solid var(--color-primary);
+  border-radius: 2px;
+  background: var(--color-primary);
+}
+
+.swatch[data-contract='RENEWAL'] {
+  background: var(--color-bg);
+}
+
+.legendNote {
+  color: var(--color-text-tertiary);
+}
+
+/* 거래 상세 (C2) */
+.detail {
+  display: flex;
+  flex-direction: column;
+  max-height: 50dvh;
+}
+
+.deals {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 22px 24px 0 25px;
+  overflow-y: auto;
+}
+
+.dealList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deal + .deal {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.dealTag {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dealPrice {
+  margin: 12px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.dealMeta {
+  margin: 12px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.dealCompare {
+  margin: 12px 0 0;
+  color: var(--color-primary);
+  font-size: 12px;
+}
+
+.dealCompare[data-tone='PRICIER'],
+.dealCompare[data-tone='SIMILAR'] {
+  color: var(--color-text-secondary);
+}
+
+.detailFooter {
+  padding: 12px 24px var(--safe-bottom) 25px;
+}
+
+.close {
+  width: 100%;
+  height: 48px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}

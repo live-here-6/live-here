@@ -1,0 +1,130 @@
+import { Navigate, useNavigate } from 'react-router';
+import {
+  AMENITY_LABEL,
+  AMENITY_RANK_WEIGHTS,
+  AMENITY_TYPES,
+  MAX_AMENITIES,
+  type AmenityType,
+} from '../../constants/amenity.ts';
+import { toggleAmenity } from '../../utils/amenity.ts';
+import { presetWeights } from '../../utils/weights.ts';
+import styles from './Onboarding.module.css';
+import { useOnboarding, type OnboardingDraft } from './onboardingState.ts';
+import OnboardingScreen, { SaveExitButton } from './OnboardingScreen.tsx';
+
+// A3 시설 우선순위
+export default function AmenitiesPage() {
+  const navigate = useNavigate();
+  const { draft, update, edit, paths } = useOnboarding();
+
+  if (!draft.workplace) return <Navigate to={paths.WORKPLACE} replace />;
+  if (!draft.buildingType) return <Navigate to={paths.BUILDING_TYPE} replace />;
+
+  const selected = draft.amenities;
+  const rankWeights = AMENITY_RANK_WEIGHTS[selected.length] ?? [];
+  const isFull = selected.length >= MAX_AMENITIES;
+
+  // 시설이 있다가 없어지거나 없다가 생기면 비중을 지금 프리셋으로 다시 맞춘다.
+  // 칩을 누를 때도 맞춰야 모두 해제하고 이전 단계에서 저장해도 서버 검증에 걸리지 않는다
+  const patchFor = (amenities: AmenityType[]): Partial<OnboardingDraft> => {
+    const hasAmenities = amenities.length > 0;
+    // 시설 선택 여부는 고른 시설로 본다. 생활 비중 0%는 시설이 있어도 직접 고를 수 있다
+    const hadAmenities = draft.amenities.length > 0;
+    // 시설 없이 생활 비중이 남아 있으면(처음 기준 만들기 기본값 등) 함께 맞춘다
+    const needsReset =
+      hasAmenities !== hadAmenities ||
+      (!hasAmenities && draft.weights.amenity > 0);
+    // 직접 조정했거나, 시설을 건너뛰는데 생활형이었으면(시설 없이는 고를 수 없음) 균형형으로
+    const preset =
+      draft.preset === 'CUSTOM' || (!hasAmenities && draft.preset === 'LIFE')
+        ? 'BALANCED'
+        : draft.preset;
+    return {
+      amenities,
+      ...(needsReset && {
+        preset,
+        weights: presetWeights(preset, hasAmenities),
+      }),
+    };
+  };
+  const finish = (amenities: AmenityType[]) => {
+    update({ ...patchFor(amenities), amenitiesDone: true });
+    navigate(paths.WEIGHTS);
+  };
+
+  return (
+    <OnboardingScreen
+      step={3}
+      gap={18}
+      title="집 근처에 꼭 필요한 곳은?"
+      description="중요한 순서대로 최대 3개를 골라 주세요."
+      footer={
+        <>
+          <button
+            type="button"
+            className={styles.textButton}
+            onClick={() => finish([])}
+          >
+            건너뛰기 (생활 시설 없이 평가)
+          </button>
+          <button
+            type="button"
+            className={styles.primaryButton}
+            disabled={selected.length === 0}
+            onClick={() => finish(selected)}
+          >
+            선택 완료
+          </button>
+          {edit && (
+            <SaveExitButton
+              patch={{ ...patchFor(selected), amenitiesDone: true }}
+            />
+          )}
+        </>
+      }
+    >
+      <div className={styles.chips}>
+        {AMENITY_TYPES.map((type) => {
+          const rank = selected.indexOf(type) + 1;
+          const isSelected = rank > 0;
+          return (
+            <button
+              key={type}
+              type="button"
+              className={styles.chip}
+              aria-pressed={isSelected}
+              aria-disabled={!isSelected && isFull}
+              onClick={() => update(patchFor(toggleAmenity(selected, type)))}
+            >
+              {isSelected && <span className={styles.chipRank}>{rank}</span>}
+              {AMENITY_LABEL[type]}
+            </button>
+          );
+        })}
+      </div>
+
+      {selected.length > 0 && (
+        <>
+          <p className={styles.countHint}>
+            {selected.length}개 선택, 선택한 순서가 우선순위예요
+          </p>
+          <ol className={styles.priorities}>
+            {selected.map((type, index) => (
+              <li key={type} className={styles.priority}>
+                <span className={styles.rank}>{index + 1}</span>
+                <span className={styles.priorityTexts}>
+                  <span className={styles.priorityName}>
+                    {AMENITY_LABEL[type]}
+                  </span>
+                  <span className={styles.priorityDetail}>
+                    도보 10분 이내면 충족, 반영 {rankWeights[index]}%
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+    </OnboardingScreen>
+  );
+}

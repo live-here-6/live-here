@@ -1,0 +1,626 @@
+import { useQuery } from '@tanstack/react-query';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { useNavigate } from 'react-router';
+import {
+  houseName,
+  locateHouse,
+  searchHouseAddresses,
+  type HouseAddress,
+} from '../../api/address.ts';
+import { getCriteria } from '../../api/criteria.ts';
+import {
+  ChevronLeftIcon,
+  InfoIcon,
+  PencilIcon,
+} from '../../components/icons.tsx';
+import { AREA_BAND_INFO, AREA_BANDS } from '../../constants/area.ts';
+import {
+  BUILDING_TYPE_LABEL,
+  BUILDING_TYPES,
+} from '../../constants/building.ts';
+import { useBack } from '../../hooks/useBack.ts';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue.ts';
+import {
+  AREA_MAX,
+  AREA_MIN,
+  compareRange,
+  CONVERSION_RATE,
+  convertedRent,
+  formatConvertedRent,
+  formatNumber,
+  isAreaInRange,
+  looksLikePyeong,
+  toPyeong,
+  toSqm,
+  validateManwon,
+} from '../../utils/house.ts';
+import {
+  CHECK_PATH,
+  invalidFields,
+  isAreaValid,
+  missingFields,
+  moneyResult,
+  moneyValue,
+  useCheck,
+  type MoneyField,
+} from './checkState.ts';
+import styles from './House.module.css';
+import type { PinPageState } from './PinPage.tsx';
+
+// 10에서 85㎡를 같은 간격으로 나눈 눈금
+const TICKS = [10, 35, 60, 85];
+
+// 슬라이더 위치(%): 10㎡이 0%, 85㎡이 100%
+const sliderPercent = (sqm: number) =>
+  ((sqm - AREA_MIN) / (AREA_MAX - AREA_MIN)) * 100;
+
+// B1 집 확인하기 (+ B1S 크기 구간 선택, E1 입력 확인)
+export default function HouseInputPage() {
+  const navigate = useNavigate();
+  const back = useBack('/');
+  const { draft, update } = useCheck();
+  const { data: criteria } = useQuery({
+    queryKey: ['criteria'],
+    queryFn: getCriteria,
+  });
+
+  // 건물 종류는 나의 기준 값으로 미리 고른다
+  const buildingType = draft.buildingType ?? criteria?.buildingType ?? null;
+
+  const [query, setQuery] = useState(
+    draft.location ? houseName(draft.location) : '',
+  );
+  const keyword = useDebouncedValue(query.trim());
+  const searching = draft.location === null && keyword.length > 0;
+  const {
+    data: suggestions = [],
+    isFetching,
+    isError: searchFailed,
+  } = useQuery({
+    queryKey: ['house-addresses', keyword],
+    queryFn: () => searchHouseAddresses(keyword),
+    enabled: searching,
+  });
+  const noResults =
+    searching && !isFetching && !searchFailed && suggestions.length === 0;
+
+  // 고른 주소를 좌표로 바꾸는 중이거나 실패했을 때의 안내
+  const [locating, setLocating] = useState(false);
+  const [locateError, setLocateError] = useState<string | null>(null);
+  // 가장 최근 선택의 번호. 입력이 바뀌거나 다시 고르면 늘려서, 늦게 온 이전 응답을 버린다
+  const latestLocate = useRef(0);
+  // 좌표를 찾는 중에 지도에서 찍기 등으로 화면을 떠나면 늦게 온 결과로 새 위치를 덮지 않는다
+  useEffect(
+    () => () => {
+      latestLocate.current += 1;
+    },
+    [],
+  );
+  const choose = async (house: HouseAddress) => {
+    const id = ++latestLocate.current;
+    setQuery(houseName(house));
+    setLocateError(null);
+    setLocating(true);
+    try {
+      const location = await locateHouse(house);
+      if (id !== latestLocate.current) return;
+      if (location) update({ location });
+      else
+        setLocateError(
+          '이 주소의 위치를 찾지 못했어요. 다른 주소로 찾아 주세요.',
+        );
+    } catch {
+      if (id !== latestLocate.current) return;
+      setLocateError('위치를 확인하지 못했어요. 잠시 후 다시 골라 주세요.');
+    }
+    setLocating(false);
+  };
+
+  const [touched, setTouched] = useState({
+    location: false,
+    deposit: false,
+    monthlyRent: false,
+  });
+  const touch = (field: keyof typeof touched) =>
+    setTouched((prev) => ({ ...prev, [field]: true }));
+
+  const missing = missingFields(draft);
+  const missingCount = missing.length + (buildingType ? 0 : 1);
+  const invalid = invalidFields(draft);
+  const showError = (field: 'location' | 'deposit' | 'monthlyRent') =>
+    touched[field] && missing.includes(field);
+
+  // 금액 칸 안내: 형식이 잘못됐으면 바로, 비었으면 손댄 뒤에
+  const moneyError = (field: MoneyField, emptyMessage: string) => {
+    const result = moneyResult(draft, field);
+    if (result.status === 'invalid') return result.message;
+    return showError(field) ? emptyMessage : null;
+  };
+
+  // 검사를 통과한 금액으로만 계산한다
+  const deposit = moneyValue(draft, 'deposit');
+  const monthlyRent = moneyValue(draft, 'monthlyRent');
+  const converted =
+    deposit !== null && monthlyRent !== null && buildingType !== null
+      ? convertedRent(deposit, monthlyRent, buildingType)
+      : null;
+
+  const areaValid = isAreaValid(draft);
+  const canSubmit = missingCount === 0 && invalid.length === 0 && areaValid;
+
+  const handleSubmit = () => {
+    if (!canSubmit || !buildingType) return;
+    update({ buildingType });
+    navigate(CHECK_PATH.RESULT);
+  };
+
+  return (
+    <div className={styles.screen}>
+      <header className={styles.nav}>
+        <button
+          type="button"
+          className={styles.back}
+          onClick={back}
+          aria-label="뒤로 가기"
+        >
+          <ChevronLeftIcon width={22} height={22} />
+        </button>
+        <span className={styles.navTitle}>집 확인하기</span>
+      </header>
+
+      <main className={styles.body}>
+        <div className={styles.heading}>
+          <h1 className={styles.title}>
+            마음에 든 집의{'\n'}조건을 알려주세요
+          </h1>
+          <p className={styles.subtitle}>
+            주소나 건물명까지 넣어 주세요. 동, 호수는 받지 않아요.
+          </p>
+        </div>
+
+        {/* 위치 */}
+        <div className={styles.location}>
+          <label className={styles.field}>
+            <span className={styles.label}>위치 (주소나 건물명)</span>
+            <span
+              className={styles.inputRow}
+              data-error={showError('location') || undefined}
+            >
+              <input
+                className={styles.input}
+                value={query}
+                placeholder="주소나 건물명"
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  latestLocate.current += 1;
+                  setLocating(false);
+                  setLocateError(null);
+                  if (draft.location) update({ location: null });
+                }}
+                onBlur={() => touch('location')}
+              />
+            </span>
+          </label>
+          {searching && !locating && suggestions.length > 0 && (
+            <ul className={styles.suggestions} aria-label="위치 검색 결과">
+              {suggestions.map((house) => (
+                <li key={house.bdMgtSn}>
+                  <button
+                    type="button"
+                    className={styles.suggestion}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => void choose(house)}
+                  >
+                    <span className={styles.suggestionName}>
+                      {houseName(house)}
+                    </span>
+                    {house.buildingName && (
+                      <span className={styles.suggestionDetail}>
+                        {house.address}
+                      </span>
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {locating && <p className={styles.note}>위치를 확인하고 있어요</p>}
+          {locateError && (
+            <p className={styles.error} role="alert">
+              {locateError}
+            </p>
+          )}
+          {searching && searchFailed && !isFetching && (
+            <p className={styles.error} role="alert">
+              검색하지 못했어요. 잠시 후 다시 시도해 주세요.
+            </p>
+          )}
+          {noResults && (
+            <p className={styles.note}>
+              &apos;{keyword}&apos; 검색 결과가 없어요. 건물명이나 도로명 주소로
+              찾아 주세요.
+            </p>
+          )}
+          {showError('location') && !locateError && (
+            <p className={styles.error}>주소나 건물명을 넣어 주세요</p>
+          )}
+          <button
+            type="button"
+            className={styles.link}
+            onClick={() =>
+              navigate(CHECK_PATH.PIN, {
+                state: { query: query.trim() } satisfies PinPageState,
+              })
+            }
+          >
+            주소를 모르면 지도에서 찍기 ›
+          </button>
+        </div>
+
+        {/* 건물 종류 */}
+        <div className={styles.group}>
+          <span className={styles.label} id="building-type-label">
+            건물 종류
+          </span>
+          <div
+            className={styles.chips}
+            role="radiogroup"
+            aria-labelledby="building-type-label"
+          >
+            {BUILDING_TYPES.map((type) => (
+              <button
+                key={type}
+                type="button"
+                role="radio"
+                aria-checked={buildingType === type}
+                className={styles.chip}
+                onClick={() => update({ buildingType: type })}
+              >
+                {BUILDING_TYPE_LABEL[type]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* 보증금, 월세 */}
+        <div className={styles.money}>
+          <MoneyInput
+            label="생각하는 보증금"
+            text={draft.depositText}
+            error={moneyError('deposit', '보증금을 넣어 주세요. 없으면 0')}
+            onChange={(depositText) => update({ depositText })}
+            onBlur={() => touch('deposit')}
+          />
+          <MoneyInput
+            label="생각하는 월세"
+            text={draft.monthlyRentText}
+            error={moneyError('monthlyRent', '월세를 넣어 주세요. 없으면 0')}
+            onChange={(monthlyRentText) => update({ monthlyRentText })}
+            onBlur={() => touch('monthlyRent')}
+          />
+        </div>
+
+        {/* 전용면적 또는 크기 구간 */}
+        {draft.areaMode === 'EXACT' ? <AreaExact /> : <AreaBandPicker />}
+
+        {/* 월세로 치면 */}
+        {converted !== null && (
+          <section className={styles.converted} aria-live="polite">
+            <h2 className={styles.convertedTitle}>
+              월세로 치면 {formatConvertedRent(converted)}만원
+            </h2>
+            <p className={styles.convertedBody}>
+              {formatNumber(monthlyRent)}만원 + {formatNumber(deposit)}만원 ×{' '}
+              {buildingType && CONVERSION_RATE[buildingType]}% ÷ 12
+              {'\n'}
+              보증금을 월세로 바꿔 더한 값, 관리비 제외
+            </p>
+          </section>
+        )}
+      </main>
+
+      <footer className={styles.footer}>
+        <button
+          type="button"
+          className={styles.primaryButton}
+          disabled={!canSubmit}
+          onClick={handleSubmit}
+        >
+          {missingCount > 0
+            ? `빈 칸 ${missingCount}개를 채워 주세요`
+            : invalid.length > 0
+              ? '금액을 다시 확인해 주세요'
+              : !areaValid
+                ? '면적을 다시 확인해 주세요'
+                : '내 기준으로 확인하기'}
+        </button>
+      </footer>
+    </div>
+  );
+}
+
+interface MoneyInputProps {
+  label: string;
+  text: string;
+  error: string | null;
+  onChange: (text: string) => void;
+  onBlur: () => void;
+}
+
+// 만원 단위 금액 칸. 입력한 글자는 그대로 두고(붙여넣기 포함), 칸을 벗어날 때
+// 올바른 금액이면 1,000처럼 쉼표를 붙여 보여 준다. 잘못된 입력은 바꾸지 않고 오류로 알린다
+function MoneyInput({ label, text, error, onChange, onBlur }: MoneyInputProps) {
+  const id = useId();
+  const errorId = useId();
+  return (
+    <div className={styles.moneyField}>
+      <div className={styles.field}>
+        <label className={styles.label} htmlFor={id}>
+          {label}
+        </label>
+        <span className={styles.inputRow} data-error={error ? true : undefined}>
+          <input
+            id={id}
+            className={styles.input}
+            inputMode="numeric"
+            value={text}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? errorId : undefined}
+            onChange={(e) => onChange(e.target.value)}
+            onBlur={() => {
+              const result = validateManwon(text);
+              if (result.status === 'valid')
+                onChange(formatNumber(result.value));
+              onBlur();
+            }}
+          />
+          <span className={styles.unit}>만원</span>
+        </span>
+      </div>
+      {error && (
+        <p className={styles.error} id={errorId}>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// 전용면적 직접 입력 (슬라이더 10에서 85㎡, ㎡/평 전환, 숫자 눌러 입력)
+function AreaExact() {
+  const { draft, update } = useCheck();
+  const [editing, setEditing] = useState(false);
+  const [typed, setTyped] = useState('');
+  // ㎡로 10보다 작게 넣어서 평으로 바꿀지 묻는 중인 값 (평으로 바꿔도 범위 안일 때만)
+  const [pyeongCandidate, setPyeongCandidate] = useState<number | null>(null);
+
+  const sqm = draft.exclusiveArea;
+  const isPyeong = draft.unit === 'PYEONG';
+  const shown = isPyeong ? toPyeong(sqm) : sqm;
+  const unitLabel = isPyeong ? '평' : '㎡';
+  const [low, high] = compareRange(sqm);
+
+  const rangeMessage = `전용면적은 ${AREA_MIN}에서 ${AREA_MAX}㎡ 사이로 넣어 주세요.`;
+
+  // 확정은 항상 범위 검사를 거친다. 벗어나면 값을 바꾸지 않고(10㎡로 보정하거나
+  // 이전 값으로 넘어가지 않고) 안내를 남겨 다음 단계를 막는다
+  const confirmArea = (nextSqm: number, unit = draft.unit) => {
+    setPyeongCandidate(null);
+    if (!isAreaInRange(nextSqm)) {
+      update({ areaError: rangeMessage });
+      return;
+    }
+    update({
+      exclusiveArea: Math.round(nextSqm * 10) / 10,
+      unit,
+      areaError: null,
+    });
+  };
+
+  const commit = () => {
+    setEditing(false);
+    const value = Number(typed);
+    // 비우면 이전 값 그대로. 12..3처럼 숫자가 아니면 조용히 되돌리지 않고 안내를 남겨 다음 단계를 막는다
+    if (!typed) return;
+    if (Number.isNaN(value)) {
+      setPyeongCandidate(null);
+      update({ areaError: '면적은 숫자로 넣어 주세요. (예: 24.5)' });
+      return;
+    }
+
+    if (looksLikePyeong(value, draft.unit)) {
+      // 평으로 바꿔도 범위 밖이면(예: 1평 = 3.3㎡) 바꾸기를 권하지 않고 범위 안내만
+      if (isAreaInRange(toSqm(value))) {
+        setPyeongCandidate(value);
+        update({
+          areaError: `${value}㎡는 너무 작아요. 평으로 입력하신 건가요?`,
+        });
+      } else {
+        setPyeongCandidate(null);
+        update({ areaError: `${value}㎡는 너무 작아요. ${rangeMessage}` });
+      }
+      return;
+    }
+    confirmArea(isPyeong ? toSqm(value) : value);
+  };
+
+  return (
+    <div className={styles.area}>
+      <div className={styles.areaHeader}>
+        <span className={styles.label} id="area-label">
+          전용면적 (공급면적 말고 전용)
+        </span>
+        <div
+          className={styles.unitToggle}
+          role="radiogroup"
+          aria-label="면적 단위"
+        >
+          {(['SQM', 'PYEONG'] as const).map((unit) => (
+            <button
+              key={unit}
+              type="button"
+              role="radio"
+              aria-checked={draft.unit === unit}
+              className={styles.unitOption}
+              onClick={() => update({ unit })}
+            >
+              {unit === 'SQM' ? '㎡' : '평'}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className={styles.areaSlider}>
+        <div className={styles.valueRow}>
+          {editing ? (
+            <span className={styles.valueEdit}>
+              <input
+                // 숫자를 누르면 바로 입력할 수 있게 한다
+                // eslint-disable-next-line jsx-a11y/no-autofocus
+                autoFocus
+                className={styles.valueInput}
+                inputMode="decimal"
+                aria-label={`전용면적 (${unitLabel})`}
+                value={typed}
+                onChange={(e) =>
+                  setTyped(e.target.value.replace(/[^\d.]/g, ''))
+                }
+                onBlur={commit}
+                onKeyDown={(e) => e.key === 'Enter' && commit()}
+              />
+              <span className={styles.valueUnit}>{unitLabel}</span>
+            </span>
+          ) : (
+            <button
+              type="button"
+              className={styles.value}
+              aria-label={`전용면적 ${shown}${unitLabel}, 눌러서 직접 입력`}
+              onClick={() => {
+                setTyped(String(shown));
+                setEditing(true);
+              }}
+            >
+              <span className={styles.valueNumber}>{shown}</span>
+              <span className={styles.valueUnit}>{unitLabel}</span>
+            </button>
+          )}
+          <span className={styles.editHint}>
+            <PencilIcon width={12} height={12} />
+            숫자를 눌러 직접 입력
+          </span>
+        </div>
+
+        <div className={styles.trackArea}>
+          <input
+            type="range"
+            className={styles.range}
+            min={AREA_MIN}
+            max={AREA_MAX}
+            step={1}
+            value={sqm}
+            aria-labelledby="area-label"
+            aria-valuetext={`${shown}${unitLabel}`}
+            style={{ '--fill': `${sliderPercent(sqm)}%` } as CSSProperties}
+            onChange={(e) => confirmArea(Number(e.target.value))}
+          />
+          <div className={styles.ticks} aria-hidden="true">
+            {TICKS.map((tick) => (
+              <span
+                key={tick}
+                className={styles.tick}
+                style={{ left: `${sliderPercent(tick)}%` }}
+              >
+                {isPyeong ? Math.round(toPyeong(tick)) : tick}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {draft.areaError && (
+        <p className={styles.warning} role="alert">
+          {draft.areaError}
+          {pyeongCandidate !== null && (
+            <>
+              {' '}
+              <button
+                type="button"
+                className={styles.inlineLink}
+                // 바꾼 값도 confirmArea에서 다시 범위를 검사한다
+                onClick={() => confirmArea(toSqm(pyeongCandidate), 'PYEONG')}
+              >
+                {pyeongCandidate}평({toSqm(pyeongCandidate)}㎡)으로 바꾸기
+              </button>
+            </>
+          )}
+        </p>
+      )}
+
+      <div className={styles.hintRow}>
+        <span className={styles.compareHint}>
+          <InfoIcon width={12} height={12} />
+          전용 {low}~{high}㎡ 집과 비교해요
+        </span>
+        <button
+          type="button"
+          className={styles.link}
+          onClick={() => update({ areaMode: 'BAND' })}
+        >
+          잘 모르겠어요 ›
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// B1S 크기 구간 선택
+function AreaBandPicker() {
+  const { draft, update } = useCheck();
+  const selected = AREA_BAND_INFO[draft.areaBand];
+
+  return (
+    <div className={styles.area}>
+      <span className={styles.label} id="area-band-label">
+        대략 어느 정도 크기인가요?
+      </span>
+      <div
+        className={styles.bands}
+        role="radiogroup"
+        aria-labelledby="area-band-label"
+      >
+        {AREA_BANDS.map((band) => {
+          const info = AREA_BAND_INFO[band];
+          return (
+            <button
+              key={band}
+              type="button"
+              role="radio"
+              aria-checked={draft.areaBand === band}
+              className={styles.band}
+              onClick={() => update({ areaBand: band })}
+            >
+              <span className={styles.bandText}>
+                <span className={styles.bandTitle}>{info.title}</span>
+                <span className={styles.bandDesc}>{info.description}</span>
+              </span>
+              <span className={styles.bandSize}>{info.size}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className={styles.hintRow}>
+        <span className={styles.compareHint}>
+          <InfoIcon width={12} height={12} />
+          {selected.compare} 전체와 비교해요
+        </span>
+        <button
+          type="button"
+          className={styles.link}
+          onClick={() => update({ areaMode: 'EXACT' })}
+        >
+          면적 입력하기 ›
+        </button>
+      </div>
+    </div>
+  );
+}

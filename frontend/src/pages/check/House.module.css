@@ -1,0 +1,558 @@
+/* B1 집 확인하기: livehere.pen 화면 치수 기준 (390px, 왼쪽 25px, 오른쪽 24px) */
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  line-height: 1.45;
+}
+
+.nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  flex-shrink: 0;
+}
+
+.back {
+  position: absolute;
+  left: 18px;
+  display: flex;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.navTitle {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 24px 0 25px;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+/* 입력 칸 공통: 라벨 11px + 밑줄 칸 48px */
+.field {
+  display: flex;
+  flex-direction: column;
+}
+
+.label {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+}
+
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.inputRow[data-error] {
+  border-bottom-color: var(--color-negative);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 22px;
+}
+
+.input::placeholder {
+  color: var(--color-text-tertiary);
+}
+
+.inputRow:focus-within {
+  border-bottom-color: var(--color-primary);
+}
+
+.unit {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.error {
+  margin: 4px 0 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-negative);
+}
+
+.link,
+.inlineLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.link {
+  align-self: flex-start;
+  /* 손가락으로 누르기 쉽게 위아래 터치 영역을 32px로 늘린다. 위 입력칸을 덮지 않게 바깥 여백은 4px만 당긴다 */
+  margin: -4px 0;
+  padding: 8px 0;
+}
+
+.note {
+  margin: 0;
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+}
+
+/* 위치 */
+.location {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.location .error {
+  margin: 0;
+}
+
+.suggestions {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  list-style: none;
+}
+
+.suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.suggestions li:last-child .suggestion {
+  border-bottom: 0;
+}
+
+.suggestionName {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.suggestionDetail {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+}
+
+/* 건물 종류 */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+}
+
+.chip {
+  /* 기본 96px, 320px처럼 좁은 화면에서는 글자 너비까지 줄어 한 줄에 들어간다 */
+  flex: 0 1 96px;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip[aria-checked='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-mint-50);
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+
+/* 보증금, 월세 */
+.money {
+  display: flex;
+  gap: 20px;
+}
+
+.moneyField {
+  flex: 1;
+  min-width: 0;
+}
+
+.moneyField .error {
+  margin-top: 6px;
+}
+
+/* 전용면적 */
+.area {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.areaHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.unitToggle {
+  display: flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.unitOption {
+  width: 36px;
+  height: 26px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--color-text-tertiary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.unitOption[aria-checked='true'] {
+  border-color: var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+
+.valueRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 32px;
+}
+
+.value,
+.valueEdit {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.value {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  cursor: text;
+}
+
+.valueNumber {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.valueInput {
+  width: 64px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-primary);
+  outline: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.valueUnit {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.editHint {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+}
+
+/* 숫자 줄과 슬라이더는 8px 간격 (시안 Area Slider) */
+.areaSlider {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 슬라이더: 막대는 좌우 12px 안쪽, 손잡이는 위에서 1px, 눈금 글자는 위에서 28px (시안 Track Area) */
+.trackArea {
+  position: relative;
+  height: 44px;
+}
+
+.range {
+  position: absolute;
+  top: 1px;
+  left: 12px;
+  width: calc(100% - 24px);
+  height: 22px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--color-primary) var(--fill),
+    var(--color-border) var(--fill)
+  );
+}
+
+.range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-border);
+}
+
+.range::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-primary);
+}
+
+.range::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  margin-top: -9px;
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+  background: #fff;
+  appearance: none;
+}
+
+.range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.range:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+}
+
+.ticks {
+  position: absolute;
+  top: 28px;
+  left: 12px;
+  right: 12px;
+  height: 16px;
+}
+
+.tick {
+  position: absolute;
+  width: 40px;
+  margin-left: -20px;
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  text-align: center;
+}
+
+.warning {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-caution-text);
+}
+
+.hintRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.compareHint {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-positive);
+}
+
+/* B1S 크기 구간 */
+.bands {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  /* 시안은 테두리를 안쪽에 그리므로 높이 58px 안에 테두리를 포함한다 */
+  height: 58px;
+  padding: 0 13px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.band[aria-checked='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-mint-50);
+}
+
+.bandText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bandTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.bandDesc {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+.bandSize {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+
+.band[aria-checked='true'] .bandSize {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+/* 월세로 치면 */
+.converted {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 14px;
+  border-radius: 8px;
+  background: var(--color-mint-50);
+}
+
+.convertedTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-primary);
+  word-spacing: 4px;
+}
+
+.convertedBody {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+  white-space: pre-line;
+}
+
+/* 하단 버튼 */
+.footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 24px var(--safe-bottom) 25px;
+  background: var(--color-bg);
+}
+
+/* 320×568처럼 짧은 화면(키보드가 올라온 때 포함)에서는 고정 버튼이 면적 입력을 가려서, 본문 끝에 둔다 */
+@media (max-height: 640px) {
+  .footer {
+    position: static;
+  }
+}
+
+.primaryButton {
+  height: 52px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primaryButton:disabled {
+  background: var(--color-disabled);
+  cursor: not-allowed;
+}

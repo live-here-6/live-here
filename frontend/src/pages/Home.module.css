@@ -1,0 +1,249 @@
+/* H1 홈 (시안 AzJMp 첫 방문, Lm9xF 기준 있음) */
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  line-height: 1.45;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 20px;
+}
+
+.wordmark {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.myPage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 28px;
+  padding: 8px 20px 24px;
+}
+
+.greeting {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hello {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  white-space: pre-line;
+}
+
+.desc {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+/* 첫 방문: 나의 기준 4가지 안내 */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--color-mint-50);
+}
+
+.stepsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stepsTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.stepsTime {
+  color: var(--color-positive);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.stepList {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stepNo {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stepText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stepTitle {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.stepDesc {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.footer {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 24px var(--safe-bottom);
+  background: var(--color-bg);
+}
+
+.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* 기준 있음: 집 확인하기 카드 */
+.cta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--color-primary);
+  color: #fff;
+  text-decoration: none;
+}
+
+.ctaDesc {
+  color: rgb(255 255 255 / 80%);
+  font-size: 13px;
+}
+
+.ctaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ctaTitle {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.ctaArrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-primary);
+}
+
+/* 저장한 집 최근 목록 */
+.saved {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.savedHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.savedTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.allLink {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.savedNote {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  color: var(--color-text-tertiary);
+  font-size: 13px;
+  white-space: pre-line;
+}
+
+.savedNote p {
+  margin: 0;
+}
+
+.retry {
+  padding: 6px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}

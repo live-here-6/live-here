@@ -1,0 +1,229 @@
+package com.livehere.backend.domain.amenity;
+
+import com.livehere.backend.domain.amenity.client.KakaoAmenityClient;
+import com.livehere.backend.domain.amenity.controller.AmenityController;
+import com.livehere.backend.domain.amenity.dto.AmenityRequestValidator;
+import com.livehere.backend.domain.amenity.service.AmenityService;
+import com.livehere.backend.global.exception.GlobalExceptionHandler;
+import java.net.SocketTimeoutException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.client.RestClient;
+
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.queryParam;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+class AmenityApiTest {
+    private MockRestServiceServer upstream;
+    private MockMvc mvc;
+
+    @BeforeEach
+    void setUp() {
+        var builder = RestClient.builder();
+        upstream = MockRestServiceServer.bindTo(builder).build();
+        mvc = MockMvcBuilders.standaloneSetup(new AmenityController(
+                new AmenityService(new KakaoAmenityClient(builder, "test-key")), new AmenityRequestValidator()))
+                .setControllerAdvice(new GlobalExceptionHandler()).build();
+    }
+
+    private String response(String documents, int total) {
+        return "{\"meta\":{\"total_count\":" + total + ",\"pageable_count\":" + total
+                + ",\"is_end\":true},\"documents\":[" + documents + "]}";
+    }
+
+    private String place(String id, int distance, String category) {
+        return place(id, distance, category, "127.001", "37.002");
+    }
+
+    private String place(String id, int distance, String category, String x, String y) {
+        return "{\"id\":\"" + id + "\",\"distance\":\"" + distance
+                + "\",\"category_name\":\"" + category + "\",\"place_name\":\"" + id + " 지점\""
+                + ",\"x\":\"" + x + "\",\"y\":\"" + y + "\"}";
+    }
+
+    @Test
+    void noSelectionDoesNotCallProvider() throws Exception {
+        mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.amenityScore").isEmpty())
+                .andExpect(jsonPath("$.items").isEmpty()).andExpect(jsonPath("$.totalCount").value(0));
+        upstream.verify();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"lat,NaN", "lat,91", "lng,Infinity", "lng,-181", "types,GYM GYM",
+            "types,UNKNOWN", "lat,abc"})
+    void invalidInputReturnsField(String field, String value) throws Exception {
+        var request = get("/api/amenities").param("lat", "37").param("lng", "127");
+        request.queryParam(field, value);
+        // Replace rather than append the existing coordinate.
+        if (field.equals("lat") || field.equals("lng")) {
+            request = get("/api/amenities").param("lat", field.equals("lat") ? value : "37")
+                    .param("lng", field.equals("lng") ? value : "127");
+        }
+        mvc.perform(request).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_INPUT"))
+                .andExpect(jsonPath("$.errors[0].field").value(field));
+        upstream.verify();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"GYM,GYM", "GYM,PARK,DAISO,MART"})
+    void duplicateAndTooManyTypes(String types) throws Exception {
+        mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", types))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors[0].field").value("types"));
+        upstream.verify();
+    }
+
+    @Test
+    void missingLatitude() throws Exception {
+        mvc.perform(get("/api/amenities").param("lng", "127"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors[0].field").value("lat"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"CONVENIENCE_STORE,CS2", "MART,MT1", "HOSPITAL,HP8", "PHARMACY,PM9", "SUBWAY,SW8"})
+    void categoryNearestAndCountUseDifferentRadii(String type, String category) throws Exception {
+        upstream.expect(queryParam("radius", "1500")).andExpect(queryParam("category_group_code", category))
+                .andExpect(queryParam("x", "127.0")).andExpect(queryParam("y", "37.0"))
+                .andExpect(queryParam("sort", "distance")).andExpect(header("Authorization", "KakaoAK test-key"))
+                .andRespond(withSuccess(response(place("1", 200, "시설"), 1), MediaType.APPLICATION_JSON));
+        upstream.expect(queryParam("radius", "500"))
+                .andRespond(withSuccess(response(place("1", 200, "시설"), 120), MediaType.APPLICATION_JSON));
+        mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", type))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].countWithin500m").value(120))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.items[0].placeName").value("1 지점"))
+                .andExpect(jsonPath("$.items[0].lat").value(37.002))
+                .andExpect(jsonPath("$.items[0].lng").value(127.001))
+                .andExpect(jsonPath("$.items[0].nearestWalkMinutes").value(3))
+                .andExpect(jsonPath("$.amenityScore").value(100));
+        upstream.verify();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"GYM,헬스장", "PARK,공원", "DAISO,다이소", "LIBRARY,도서관"})
+    void emptySearchIsZeroNotFailure(String type, String keyword) throws Exception {
+        upstream.expect(queryParam("query", java.net.URLEncoder.encode(keyword, java.nio.charset.StandardCharsets.UTF_8)))
+                .andRespond(withSuccess(response("", 0), MediaType.APPLICATION_JSON));
+        mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", type))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.amenityScore").value(0))
+                .andExpect(jsonPath("$.items[0].nearestWalkMinutes").isEmpty())
+                .andExpect(jsonPath("$.items[0].placeName").isEmpty())
+                .andExpect(jsonPath("$.items[0].lat").isEmpty()).andExpect(jsonPath("$.items[0].lng").isEmpty())
+                .andExpect(jsonPath("$.items[0].status").value("FAR"));
+        upstream.verify();
+    }
+
+    @Test
+    void libraryFiltersCafeAndCountsAllPages() throws Exception {
+        upstream.expect(queryParam("radius", "1500")).andRespond(withSuccess(
+                response(place("cafe", 20, "음식점 > 카페") + "," + place("lib", 500, "교육 > 도서관"), 2),
+                MediaType.APPLICATION_JSON));
+        upstream.expect(queryParam("page", "1")).andExpect(queryParam("radius", "500"))
+                .andRespond(withSuccess("{\"meta\":{\"total_count\":3,\"pageable_count\":3,\"is_end\":false},"
+                        + "\"documents\":[" + place("cafe", 20, "음식점 > 카페") + "," + place("lib", 500, "도서관") + "]}",
+                        MediaType.APPLICATION_JSON));
+        upstream.expect(queryParam("page", "2")).andRespond(withSuccess(
+                response(place("lib2", 500, "도서관"), 3), MediaType.APPLICATION_JSON));
+        mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", "LIBRARY"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].nearestWalkMinutes").value(8))
+                .andExpect(jsonPath("$.items[0].placeName").value("lib 지점"))
+                .andExpect(jsonPath("$.items[0].countWithin500m").value(2));
+        upstream.verify();
+    }
+
+    @Test
+    void unsortedKeywordResultPicksClosestPlace() throws Exception {
+        upstream.expect(queryParam("radius", "1500")).andRespond(withSuccess(
+                response(place("far", 358, "공원") + "," + place("near", 334, "공원"), 2), MediaType.APPLICATION_JSON));
+        upstream.expect(queryParam("radius", "500")).andRespond(withSuccess(
+                response(place("far", 358, "공원") + "," + place("near", 334, "공원"), 2), MediaType.APPLICATION_JSON));
+        mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", "PARK"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].placeName").value("near 지점"))
+                .andExpect(jsonPath("$.items[0].nearestWalkMinutes").value(5))
+                .andExpect(jsonPath("$.items[0].countWithin500m").value(2));
+        upstream.verify();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "{}", "{\"documents\":[]}", "{\"meta\":{},\"documents\":[]}",
+            "{\"meta\":{\"total_count\":0,\"pageable_count\":0,\"is_end\":true},\"documents\":[null]}"})
+    void malformedResponsesAreNotZeroScores(String body) throws Exception {
+        upstream.expect(queryParam("radius", "1500")).andRespond(withSuccess(body, MediaType.APPLICATION_JSON));
+        assertProviderFailure(500, "INTERNAL_ERROR");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"abc,37", "127,NaN", "181,37", "127,91"})
+    void malformedNearestCoordinateIsFailure(String x, String y) throws Exception {
+        upstream.expect(queryParam("radius", "1500")).andRespond(withSuccess(
+                response(place("1", 200, "시설", x, y), 1), MediaType.APPLICATION_JSON));
+        assertProviderFailure(500, "INTERNAL_ERROR");
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {401, 403, 500, 503})
+    void upstreamHttpErrorsAreSanitized(int code) throws Exception {
+        upstream.expect(queryParam("radius", "1500"))
+                .andRespond(withStatus(HttpStatus.valueOf(code)).body("secret-provider-details"));
+        assertProviderFailure(500, "INTERNAL_ERROR");
+    }
+
+    @Test
+    void timeoutUsesCommonInternalError() throws Exception {
+        upstream.expect(queryParam("radius", "1500")).andRespond(withException(new SocketTimeoutException("secret")));
+        assertProviderFailure(500, "INTERNAL_ERROR");
+    }
+
+    @Test
+    void quotaOnSecondFacilityDiscardsPartialScores() throws Exception {
+        // 시설 종류별 검색이 동시에 나가 도착 순서가 매번 달라서, 이 테스트만 순서 없이 종류로 구분한다
+        var builder = RestClient.builder();
+        upstream = MockRestServiceServer.bindTo(builder).ignoreExpectOrder(true).build();
+        mvc = MockMvcBuilders.standaloneSetup(new AmenityController(
+                new AmenityService(new KakaoAmenityClient(builder, "test-key")), new AmenityRequestValidator()))
+                .setControllerAdvice(new GlobalExceptionHandler()).build();
+        upstream.expect(queryParam("radius", "1500")).andExpect(queryParam("category_group_code", "MT1"))
+                .andRespond(withSuccess(response(place("1", 200, "??"), 1), MediaType.APPLICATION_JSON));
+        upstream.expect(queryParam("radius", "500")).andExpect(queryParam("category_group_code", "MT1"))
+                .andRespond(withSuccess(response(place("1", 200, "??"), 1), MediaType.APPLICATION_JSON));
+        upstream.expect(queryParam("radius", "1500"))
+                .andExpect(queryParam("query", java.net.URLEncoder.encode("헬스장", java.nio.charset.StandardCharsets.UTF_8)))
+                .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
+        mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", "MART,GYM"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.amenityScore").isEmpty())
+                .andExpect(jsonPath("$.satisfiedCount").isEmpty()).andExpect(jsonPath("$.totalCount").isEmpty())
+                .andExpect(jsonPath("$.items").isEmpty());
+        upstream.verify();
+    }
+
+    @Test
+    void quotaDuringCountAlsoReturnsUnrated() throws Exception {
+        upstream.expect(queryParam("radius", "1500")).andRespond(withSuccess(
+                response(place("1", 200, "??"), 1), MediaType.APPLICATION_JSON));
+        upstream.expect(queryParam("radius", "500")).andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
+        mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", "MART"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.amenityScore").isEmpty())
+                .andExpect(jsonPath("$.items").isEmpty());
+        upstream.verify();
+    }
+
+    private void assertProviderFailure(int status, String code) throws Exception {
+        mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", "GYM"))
+                .andExpect(status().is(status)).andExpect(jsonPath("$.code").value(code))
+                .andExpect(jsonPath("$.items").doesNotExist())
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("secret"))));
+        upstream.verify();
+    }
+}

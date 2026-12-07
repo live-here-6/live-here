@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/livehere
+    username: livehere
+    password: livehere
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+
+app:
+  auth:
+    # 로컬 전용 개발 키. 배포 프로필에는 local을 넣지 않는다
+    jwt-secret: ${JWT_SECRET:local-dev-only-jwt-secret-change-me-0123456789}
+    # 로컬은 http라 Secure 쿠키를 끈다
+    cookie-secure: false

@@ -1,0 +1,9 @@
+# 테스트 클래스패스에만 있는 설정. classpath:/config/application.yaml은 main의 application.yaml 위에 더해진다
+app:
+  auth:
+    jwt-secret: test-only-jwt-secret-not-for-deploy-0123456789
+spring:
+  datasource:
+    hikari:
+      # @MockitoBean마다 컨텍스트가 따로 캐시되어 기본 풀 10개씩이면 PostgreSQL 연결 100개를 넘는다
+      maximum-pool-size: 3
