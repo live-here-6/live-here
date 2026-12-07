@@ -62,6 +62,7 @@ export function placeTitle(check: CheckRequest): string {
 
 // 기준점: 봉천동 123-45 기준, 핀이면 찍은 위치 기준 (봉천동 일대) (FR-IN-11)
 export function placeBasis(check: CheckRequest): string {
+  if (check.locationSource === 'DONG') return `${check.placeName} 중심 기준`;
   return check.locationSource === 'PIN'
     ? `찍은 위치 기준 (${check.dongName} 일대)`
     : `${check.placeName} 기준`;

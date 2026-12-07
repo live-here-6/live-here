@@ -59,3 +59,7 @@ app:
   juso:
     # 행안부 도로명주소 검색 API 승인키
     api-key: ${JUSO_API_KEY:}
+  seoul-metro:
+    # 서울교통공사 최단경로이동정보 (공공데이터포털). 포털 인증키는 계정마다 하나라 따로 없으면 실거래가 키를 쓴다.
+    # 둘 다 없으면 역간 시간을 직선거리로 추정한다 (로컬, 테스트)
+    api-key: ${SEOUL_METRO_API_KEY:${MOLIT_API_KEY:}}

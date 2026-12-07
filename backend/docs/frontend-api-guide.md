@@ -26,6 +26,7 @@
 | 내 기준 조회 | GET /api/me/criteria | Bearer | 200 CriteriaResponse, 미등록 404 |
 | 내 기준 저장 | PUT /api/me/criteria | Bearer + JSON CriteriaRequest | 204 본문 없음 |
 | 총평가 | POST /api/evaluations | Bearer + JSON, 내 기준 사전 등록 | 200 TotalEvaluationResponse |
+| 더 나은 동네 추천 | POST /api/neighborhood-recommendations | Bearer + 총평가와 같은 JSON, 내 기준 사전 등록 | 200 NeighborhoodRecommendationResponse |
 | 가격 비교 | GET /api/rent-comparisons | Bearer + 아래 쿼리 | 200 PriceEvaluation |
 | 출퇴근 | GET /api/commutes | Bearer + fromLat, fromLng | 200 Commute |
 | 생활 시설 | GET /api/amenities | Bearer + lat, lng, types(선택) | 200 AmenityResponse |
@@ -121,6 +122,14 @@ GET은 같은 구조로 반환. 회사 주소 필수 255자 이하, 건물명 �
 - 400 입력 오류, 401 인증 오류, 404 내 기준 없음, 500 처리 오류.
 - [총평가 상세 계약](total-evaluation.md).
 
+### 더 나은 동네 추천
+`POST /api/neighborhood-recommendations` (#133)
+- 요청 본문은 총평가와 같다. 결과 화면이 고민각·패스각일 때만 부른다.
+- 응답: current(지금 집 예상 점수), comparedCount, candidates(최대 2곳, 없으면 빈 배열), weights.
+- 예상 점수에는 판정을 붙이지 않는다. 출퇴근은 지하철 기준 추정, 생활은 동 중심 기준이다.
+- 좌표는 응답에 없고 `Cache-Control: no-store`. 400, 401, 404 내 기준 없음, 500.
+- [동네 추천 상세 계약](neighborhood-recommendation.md).
+
 ### 핀 근처 주소 후보
 `GET /api/address-candidates?lat=37.4812&lng=126.9416`
 - 배열 원소: roadAddress, jibunAddress, buildingName(nullable), bdMgtSn.
@@ -146,5 +155,5 @@ GET은 같은 구조로 반환. 회사 주소 필수 255자 이하, 건물명 �
 기존 OAuth 회원 식별·닉네임 저장은 지도/평가 결과 비저장 정책과 구분하며 인증 구현을 따른다.
 
 - /api/me/evaluations 저장·목록·상세·삭제는 #98에 구현. [저장 관리 계약](saved-evaluations.md)을 참고한다. 재평가는 POST /api/me/evaluations/{id}/reevaluate (#99), 본문 없이 UUID로 호출한다. 응답은 TotalEvaluationResponse. 집 주소의 좌표 없음은 422 REEVALUATION_ADDRESS_NOT_FOUND로 주소 재검색을 안내한다. 집 좌표 조회 429는 503 REEVALUATION_UNAVAILABLE로 잠시 후 사용자 재시도를 제공한다. 두 경우 모두 입력을 유지한다.
-- /api/recommendations도 현재 dev에 Controller 없음.
+- 예전 명세의 GET /api/recommendations는 쓰지 않는다. 동네 추천은 POST /api/neighborhood-recommendations다.
 - 예정 API는 노션 표에 있어도 호출 가능하다고 가정하지 않는다.

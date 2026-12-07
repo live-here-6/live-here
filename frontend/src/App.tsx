@@ -5,6 +5,8 @@ import AuthCallbackPage from './pages/AuthCallbackPage.tsx';
 import CheckLayout from './pages/check/CheckLayout.tsx';
 import CheckResultPage from './pages/check/CheckResultPage.tsx';
 import HouseInputPage from './pages/check/HouseInputPage.tsx';
+import NeighborhoodReportPage from './pages/check/NeighborhoodReportPage.tsx';
+import NeighborhoodsPage from './pages/check/NeighborhoodsPage.tsx';
 import PinPage from './pages/check/PinPage.tsx';
 import HomePage from './pages/HomePage.tsx';
 import NotFoundPage from './pages/NotFoundPage.tsx';
@@ -46,6 +48,12 @@ export default function App() {
             <Route index element={<HouseInputPage />} />
             <Route path="pin" element={<PinPage />} />
             <Route path="result" element={<CheckResultPage />} />
+            {/* C3 더 나은 동네 (C3L, C3N 포함), C4 대안 동네 리포트 */}
+            <Route path="neighborhoods" element={<NeighborhoodsPage />} />
+            <Route
+              path="neighborhoods/:bjdCode"
+              element={<NeighborhoodReportPage />}
+            />
           </Route>
           <Route path="saved" element={<SavedListPage />} />
           <Route path="saved/:id" element={<SavedDetailPage />} />

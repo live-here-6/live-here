@@ -1,0 +1,325 @@
+import { useQuery } from '@tanstack/react-query';
+import { Navigate, useNavigate } from 'react-router';
+import { getCriteria } from '../../api/criteria.ts';
+import {
+  recommendNeighborhoods,
+  type NeighborhoodCandidate,
+  type NeighborhoodRecommendation,
+} from '../../api/neighborhood.ts';
+import { CRITERIA_EDIT_PATH } from '../onboarding/onboardingState.ts';
+import { priceHint } from '../../utils/neighborhood.ts';
+import { formatRadius, manwon } from '../../utils/result.ts';
+import { CHECK_PATH, draftToRequest, useCheck } from './checkState.ts';
+import styles from './Result.module.css';
+import n from './Neighborhood.module.css';
+import ResultNav from './ResultNav.tsx';
+
+// 추천 조건 (PRD FR-RC-04). 서버와 같은 값이어야 한다
+const MIN_SCORE_GAIN = 10;
+
+// C3L 비교 중 → C3 더 나은 동네 / C3N 추천 없음, 실패하면 E3 연결 오류.
+// 버튼을 눌렀을 때만 계산한다 (PRD 15장). 같은 입력이면 5분 동안 다시 부르지 않아 C4에서 돌아와도 그대로다
+export default function NeighborhoodsPage() {
+  const navigate = useNavigate();
+  const { draft } = useCheck();
+  const check = draftToRequest(draft);
+  const criteria = useQuery({ queryKey: ['criteria'], queryFn: getCriteria });
+  const recommendation = useQuery({
+    queryKey: ['neighborhoods', check, criteria.data],
+    queryFn: () => recommendNeighborhoods(check!),
+    enabled: check !== null && !!criteria.data,
+  });
+
+  if (!check) return <Navigate to={CHECK_PATH.INPUT} replace />;
+  const backToResult = () => navigate(CHECK_PATH.RESULT);
+
+  // 기준 조회가 실패하면 추천 조회가 시작되지 않으므로 둘 다 본다
+  const criteriaFailed = criteria.isError && !criteria.isFetching;
+  if (
+    criteriaFailed ||
+    (recommendation.isError && !recommendation.isFetching)
+  ) {
+    return (
+      <div className={styles.screen}>
+        <ResultNav
+          title="연결 오류"
+          onBack={backToResult}
+          backLabel="확인 결과로 돌아가기"
+        />
+        <main className={styles.message}>
+          <div className={styles.heading}>
+            <h1 className={styles.title}>잠시 연결이{'\n'}불안정해요</h1>
+            <p className={styles.subtitle} role="alert">
+              {criteriaFailed
+                ? '내 기준을 불러오지 못했어요.'
+                : '주변 동네를 비교하지 못했어요.'}
+            </p>
+          </div>
+        </main>
+        <footer className={styles.footer}>
+          <button
+            type="button"
+            className={styles.primary}
+            onClick={() =>
+              void (criteriaFailed ? criteria : recommendation).refetch()
+            }
+          >
+            다시 시도
+          </button>
+        </footer>
+      </div>
+    );
+  }
+
+  if (!recommendation.data) return <Comparing onBack={backToResult} />;
+
+  const data = recommendation.data;
+  return data.candidates.length > 0 ? (
+    <Recommended
+      data={data}
+      dongName={check.dongName}
+      onBack={backToResult}
+      onOpen={(candidate) =>
+        navigate(
+          `${CHECK_PATH.NEIGHBORHOODS}/${candidate.bjdCode}?${new URLSearchParams(
+            { sgg: candidate.sggName, dong: candidate.dongName },
+          )}`,
+          // C4 가격 칸은 이 카드의 가격 비교를 그대로 쓴다 (12/7)
+          { state: { candidate } },
+        )
+      }
+    />
+  ) : (
+    <NoBetter
+      data={data}
+      dongName={check.dongName}
+      onBack={backToResult}
+      onOtherHouse={() => navigate(CHECK_PATH.INPUT)}
+      onCriteria={() => navigate(CRITERIA_EDIT_PATH.WORKPLACE)}
+    />
+  );
+}
+
+// C3L 동네 비교 중 (시간 약속 문구는 쓰지 않는다)
+function Comparing({ onBack }: { onBack: () => void }) {
+  const steps = [
+    '반경 3km 안 동네 찾기',
+    '동네마다 가격, 출퇴근, 시설 점수 계산',
+    `지금보다 ${MIN_SCORE_GAIN}점 이상 높은 곳 고르기`,
+  ];
+  return (
+    <div className={styles.screen}>
+      <ResultNav
+        title="동네 비교 중"
+        onBack={onBack}
+        backLabel="확인 결과로 돌아가기"
+      />
+      <main className={styles.message} aria-busy="true">
+        <div className={styles.heading}>
+          <h1 className={styles.title}>주변 동네를 비교하고 있어요</h1>
+          <p className={styles.subtitle} role="status">
+            반경 3km 안 동네를 내 기준으로 채점해요.
+          </p>
+        </div>
+        <ol className={styles.steps}>
+          {steps.map((step, index) => (
+            <li key={step} className={styles.step}>
+              <span className={styles.stepNo}>
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              {step}
+            </li>
+          ))}
+        </ol>
+        <p className={styles.note}>
+          뒤로 가면 비교를 멈추고 확인 결과로 돌아가요.
+        </p>
+      </main>
+    </div>
+  );
+}
+
+function CurrentBox({
+  dongName,
+  score,
+}: {
+  dongName: string;
+  score: number | null;
+}) {
+  return (
+    <div className={n.current}>
+      <span className={n.currentLabel}>
+        현재<strong>{dongName}</strong>
+      </span>
+      <span className={n.currentScore}>
+        {score === null ? '점수 없음' : `${score}점`}
+      </span>
+    </div>
+  );
+}
+
+// C3 더 나은 동네 (최대 2곳)
+function Recommended({
+  data,
+  dongName,
+  onBack,
+  onOpen,
+}: {
+  data: NeighborhoodRecommendation;
+  dongName: string;
+  onBack: () => void;
+  onOpen: (candidate: NeighborhoodCandidate) => void;
+}) {
+  return (
+    <div className={styles.screen}>
+      <ResultNav
+        title="더 나은 동네"
+        onBack={onBack}
+        backLabel="확인 결과로 돌아가기"
+      />
+      <main className={styles.message}>
+        <div className={styles.heading}>
+          <h1 className={styles.title}>
+            조금만 옮기면,{'\n'}더 잘 맞는 동네가 있어요
+          </h1>
+          <p className={styles.subtitle}>
+            현재 위치에서 3km 이내, 같은 기준으로 비교한 예상 점수
+          </p>
+        </div>
+        <CurrentBox dongName={dongName} score={data.current.estimatedScore} />
+        <ol className={n.list}>
+          {data.candidates.map((candidate, index) => (
+            <li key={candidate.bjdCode}>
+              <CandidateCard
+                candidate={candidate}
+                rank={index + 1}
+                onOpen={() => onOpen(candidate)}
+              />
+            </li>
+          ))}
+        </ol>
+        <p className={n.rule}>
+          출퇴근은 지하철 기준 예상 시간, 생활 시설은 동 중심 기준이에요.
+          {'\n'}동네를 누르면 실제 경로와 시설로 다시 확인해요.
+        </p>
+      </main>
+    </div>
+  );
+}
+
+function CandidateCard({
+  candidate,
+  rank,
+  onOpen,
+}: {
+  candidate: NeighborhoodCandidate;
+  rank: number;
+  onOpen: () => void;
+}) {
+  return (
+    <button type="button" className={n.card} onClick={onOpen}>
+      <span className={n.cardTop}>
+        <span className={n.no}>{String(rank).padStart(2, '0')}</span>
+        <span className={n.gain}>+{candidate.scoreGain}점</span>
+      </span>
+      <span className={n.cardHead}>
+        <strong className={n.name}>
+          {candidate.dongName}
+          <span className={n.sgg}>{candidate.sggName}</span>
+        </strong>
+        <span className={n.score}>예상 {candidate.estimatedScore}점</span>
+      </span>
+      <span className={n.metrics}>
+        <span className={n.metric}>
+          <span className={n.metricLabel}>보통 가격 (월세)</span>
+          <span className={n.metricValue}>
+            {manwon(candidate.medianConvertedRent)}
+          </span>
+          <span className={n.metricHint}>{priceHint(candidate)}</span>
+          <span className={n.metricHint}>
+            거래 {candidate.dealCount}건 기준
+          </span>
+        </span>
+        <span className={n.metric}>
+          <span className={n.metricLabel}>출퇴근 (예상)</span>
+          <span className={n.metricValue}>
+            {candidate.commuteMinutes === null
+              ? '알 수 없음'
+              : `${candidate.commuteMinutes}분`}
+          </span>
+          <span className={n.metricHint}>지하철 기준</span>
+        </span>
+        <span className={n.metric}>
+          <span className={n.metricLabel}>생활 시설 (예상)</span>
+          <span className={n.metricValue}>
+            {candidate.amenityScore === null
+              ? '알 수 없음'
+              : `${candidate.amenityScore}점`}
+          </span>
+          <span className={n.metricHint}>동 중심 기준</span>
+        </span>
+      </span>
+      <span className={n.link}>
+        현재 위치에서 {formatRadius(candidate.distanceMeters)}, 전체 리포트 보기
+        →
+      </span>
+    </button>
+  );
+}
+
+// C3N 추천 없음
+function NoBetter({
+  data,
+  dongName,
+  onBack,
+  onOtherHouse,
+  onCriteria,
+}: {
+  data: NeighborhoodRecommendation;
+  dongName: string;
+  onBack: () => void;
+  onOtherHouse: () => void;
+  onCriteria: () => void;
+}) {
+  return (
+    <div className={styles.screen}>
+      <ResultNav
+        title="더 나은 동네"
+        onBack={onBack}
+        backLabel="확인 결과로 돌아가기"
+      />
+      <main className={styles.message}>
+        <div className={styles.heading}>
+          <h1 className={styles.title}>
+            주변 3km 안에는{'\n'}더 나은 곳이 없어요
+          </h1>
+          <p className={styles.subtitle}>
+            {data.comparedCount > 0
+              ? `동네 ${data.comparedCount}곳을 같은 기준으로 비교했어요.`
+              : '비교할 만큼 거래가 있는 동네가 없었어요.'}
+          </p>
+        </div>
+        <CurrentBox dongName={dongName} score={data.current.estimatedScore} />
+        <div className={n.tips}>
+          <p className={n.tipsTitle}>이런 방법이 있어요</p>
+          <ul className={n.tipsBody}>
+            <li>중요도를 바꿔 다시 보기</li>
+            <li>생활 시설 순위 바꾸기</li>
+            <li>다른 위치의 집 확인하기</li>
+          </ul>
+        </div>
+        <p className={n.rule}>
+          원래보다 {MIN_SCORE_GAIN}점 이상 높고 거래가 충분한 곳만 추천해요.
+        </p>
+      </main>
+      <footer className={styles.footer}>
+        <button type="button" className={styles.primary} onClick={onOtherHouse}>
+          다른 집 확인하기
+        </button>
+        <button type="button" className={styles.secondary} onClick={onCriteria}>
+          기준 바꾸기
+        </button>
+      </footer>
+    </div>
+  );
+}
