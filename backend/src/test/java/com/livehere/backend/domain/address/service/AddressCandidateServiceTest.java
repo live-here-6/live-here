@@ -79,6 +79,20 @@ class AddressCandidateServiceTest {
     }
 
     @Test
+    void fallsBackToRoadAddressWhenJibunResultsAreAllUnlocatable() {
+        // 지번으로 같은 필지를 찾았지만 모두 카카오가 못 찾는 주소면 도로명 검색 결과를 쓴다
+        String passage = "서울특별시 마포구 망원역지하1층통로 23 (서교동)";
+        when(kakao.coordToAddress(37.48, 126.94)).thenReturn(Optional.of(PIN));
+        when(juso.search(JIBUN)).thenReturn(List.of(
+                juso(passage, "안내센터", "passage", "관악구", "봉천동", "0", "1522", "22")));
+        when(juso.search(ROAD)).thenReturn(List.of(
+                juso("장군봉3길 33", "OO빌라", "villa", "관악구", "봉천동", "0", "1522", "22")));
+        when(kakao.addressToCoord(passage)).thenReturn(Optional.empty());
+
+        assertThat(service.findNear(37.48, 126.94)).extracting(AddressCandidate::bdMgtSn).containsExactly("villa");
+    }
+
+    @Test
     void fallsBackToRoadAddressWhenNoSameParcelByJibun() {
         when(kakao.coordToAddress(37.48, 126.94)).thenReturn(Optional.of(PIN));
         when(juso.search(JIBUN)).thenReturn(List.of(juso("본번 다름", "", "main", "관악구", "봉천동", "0", "1523", "22")));

@@ -30,7 +30,8 @@ public class AddressCandidateService {
         return kakaoGeoClient.coordToAddress(lat, lng).map(this::search).orElse(List.of());
     }
 
-    // 지번으로 찾으면 그 필지의 건물이 모두 나온다. 지번으로 못 찾으면 도로명으로 한 번 더.
+    // 지번으로 찾으면 그 필지의 건물이 모두 나온다. 지번으로 못 찾거나 찾은 주소가 모두 카카오로
+    // 좌표를 못 찾는 주소면 도로명으로 한 번 더.
     // 키워드 검색은 비슷한 지번(1522-220 등)도 돌려줄 수 있어 핀이 놓인 필지와 같은 것만 남긴다
     private List<AddressCandidate> search(KakaoGeoClient.Addresses addresses) {
         for (String keyword : Arrays.asList(addresses.jibunAddress(), addresses.roadAddress())) {
@@ -42,8 +43,9 @@ public class AddressCandidateService {
                     .map(j -> new AddressCandidate(j.roadAddr(), j.jibunAddr(),
                             j.bdNm() == null || j.bdNm().isBlank() ? null : j.bdNm(), j.bdMgtSn()))
                     .toList();
-            if (!found.isEmpty()) {
-                return locatable(found);
+            List<AddressCandidate> usable = locatable(found);
+            if (!usable.isEmpty()) {
+                return usable;
             }
         }
         return List.of();
