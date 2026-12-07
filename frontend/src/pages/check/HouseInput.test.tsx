@@ -312,9 +312,9 @@ describe('B1 금액 입력 검사 (리뷰 반영 회귀 테스트)', () => {
     expect(button('전용면적 7.3평, 눌러서 직접 입력')).toBeInTheDocument();
   });
 
-  it('숫자 옆 안내 글자를 눌러도 직접 입력이 열린다', async () => {
+  it('여기를 눌러 직접 입력 안내를 누르면 직접 입력이 열린다', async () => {
     renderCheck();
-    fireEvent.click(await screen.findByText('숫자를 눌러 직접 입력'));
+    fireEvent.click(await screen.findByText('여기를 눌러 직접 입력'));
     expect(screen.getByLabelText('전용면적 (㎡)')).toHaveValue('24');
   });
 
