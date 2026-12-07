@@ -418,7 +418,13 @@ function AreaExact() {
   const commit = () => {
     setEditing(false);
     const value = Number(typed);
-    if (!typed || Number.isNaN(value)) return;
+    // 비우면 이전 값 그대로. 12..3처럼 숫자가 아니면 조용히 되돌리지 않고 안내를 남겨 다음 단계를 막는다
+    if (!typed) return;
+    if (Number.isNaN(value)) {
+      setPyeongCandidate(null);
+      update({ areaError: '면적은 숫자로 넣어 주세요. (예: 24.5)' });
+      return;
+    }
 
     if (looksLikePyeong(value, draft.unit)) {
       // 평으로 바꿔도 범위 밖이면(예: 1평 = 3.3㎡) 바꾸기를 권하지 않고 범위 안내만

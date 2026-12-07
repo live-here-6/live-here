@@ -6,6 +6,8 @@ import type { Location, NavigateFunction, NavigationType } from 'react-router';
 // 그때 맨 위(가장 나중에 연 것)의 onBack을 부른다. 받을 곳이 남아 있으면 가드를 다시 쌓는다.
 // 가드 기록은 항상 하나만 둔다
 const KEY = 'backGuard';
+// 가드를 쌓은 바로 아래 기록의 key. 주소로 바로 들어온 화면(key 'default') 위의 가드인지 알 때 쓴다
+const BASE_KEY = 'backGuardBase';
 
 interface Handler {
   onBack: () => void;
@@ -21,6 +23,12 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 export function isGuard(location: Location) {
   const state = location.state as Record<string, unknown> | null;
   return state?.[KEY] === true;
+}
+
+// 가드면 그 아래 기록의 key, 아니면 이 기록의 key
+export function baseKey(location: Location) {
+  const state = location.state as Record<string, unknown> | null;
+  return isGuard(location) ? String(state?.[BASE_KEY]) : location.key;
 }
 
 // 앱의 ‹처럼 가드를 넘어 한 화면 뒤로 갈 때 쓴다 (useBack)
@@ -45,7 +53,9 @@ function sync() {
     const onGuard = isGuard(location);
     if (handlers.length > 0 && !onGuard) {
       const state = (location.state ?? {}) as Record<string, unknown>;
-      navigate(location, { state: { ...state, [KEY]: true } });
+      navigate(location, {
+        state: { ...state, [KEY]: true, [BASE_KEY]: location.key },
+      });
     } else if (handlers.length === 0 && onGuard) {
       ignoreNextPop = true;
       navigate(-1);

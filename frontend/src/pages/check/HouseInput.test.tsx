@@ -369,6 +369,16 @@ describe('B1 면적 범위 검사 (리뷰 반영 회귀 테스트)', () => {
     expect(button('면적을 다시 확인해 주세요')).toBeDisabled();
   });
 
+  it('12..3처럼 숫자가 아닌 면적은 이전 값으로 조용히 넘어가지 않고 막는다', async () => {
+    await renderFilled();
+    typeArea('12..3');
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      '면적은 숫자로 넣어 주세요. (예: 24.5)',
+    );
+    expect(button('면적을 다시 확인해 주세요')).toBeDisabled();
+  });
+
   it('평 단위로 1평(3.3㎡)을 넣어도 거부한다', async () => {
     await renderFilled();
     fireEvent.click(screen.getByRole('radio', { name: '평' }));

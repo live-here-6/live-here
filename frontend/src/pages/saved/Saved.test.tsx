@@ -301,6 +301,27 @@ describe('H3 저장한 집 상세', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('상세 주소로 바로 들어와 지워도 목록으로 간다', async () => {
+    await seed(1);
+    const [item] = (await evaluation.getSavedEvaluations(0)).items;
+    renderAt(`/saved/${item!.id}`);
+    await screen.findByRole('heading', { name: '봉천동 빌라 24㎡' });
+    fireEvent.click(button('삭제'));
+    const dialog = screen.getByRole('alertdialog', {
+      name: '이 기록을 지울까요?',
+    });
+    // 휴대폰 뒤로 가기 가드가 쌓인 뒤에 지운다
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+    fireEvent.click(within(dialog).getByRole('button', { name: '지우기' }));
+
+    expect(
+      await screen.findByRole('heading', { name: '아직 저장한 집이 없어요' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('이미 지웠거나 찾을 수 없는 기록이에요.'),
+    ).not.toBeInTheDocument();
+  });
+
   it('없는 기록이면 목록으로 안내한다', async () => {
     renderAt('/saved/00000000-0000-0000-0000-000000000000');
     expect(await screen.findByRole('alert')).toHaveTextContent(
