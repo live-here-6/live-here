@@ -278,6 +278,12 @@
   color: var(--color-primary);
 }
 
+/* 고른 곳 이름은 회색으로 두어 "선택한 위치" 라벨과 구분한다 */
+.selectedHint > span + span {
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
 /* A3 "n개 선택" 안내: 시안은 굵지 않은 글씨 */
 .countHint {
   margin: 0;
