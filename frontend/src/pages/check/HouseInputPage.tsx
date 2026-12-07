@@ -397,6 +397,10 @@ function AreaExact() {
   const sqm = draft.exclusiveArea;
   const isPyeong = draft.unit === 'PYEONG';
   const shown = isPyeong ? toPyeong(sqm) : sqm;
+  const startEditing = () => {
+    setTyped(String(shown));
+    setEditing(true);
+  };
   const unitLabel = isPyeong ? '평' : '㎡';
   const [low, high] = compareRange(sqm);
 
@@ -475,7 +479,7 @@ function AreaExact() {
           {editing ? (
             <span className={styles.valueEdit}>
               <input
-                // 숫자를 누르면 바로 입력할 수 있게 한다
+                // 안내를 누르면 바로 입력할 수 있게 한다
                 // eslint-disable-next-line jsx-a11y/no-autofocus
                 autoFocus
                 className={styles.valueInput}
@@ -491,23 +495,22 @@ function AreaExact() {
               <span className={styles.valueUnit}>{unitLabel}</span>
             </span>
           ) : (
-            <button
-              type="button"
-              className={styles.value}
-              aria-label={`전용면적 ${shown}${unitLabel}, 눌러서 직접 입력`}
-              onClick={() => {
-                setTyped(String(shown));
-                setEditing(true);
-              }}
-            >
+            <span className={styles.value}>
               <span className={styles.valueNumber}>{shown}</span>
               <span className={styles.valueUnit}>{unitLabel}</span>
-            </button>
+            </span>
           )}
-          <span className={styles.editHint}>
+          {/* 숫자는 눌러도 된다는 게 잘 안 보여서, 입력은 이 안내 하나로만 연다 */}
+          <button
+            type="button"
+            className={styles.editHint}
+            aria-label={`전용면적 ${shown}${unitLabel}, 눌러서 직접 입력`}
+            disabled={editing}
+            onClick={startEditing}
+          >
             <PencilIcon width={12} height={12} />
-            숫자를 눌러 직접 입력
-          </span>
+            여기를 눌러 직접 입력
+          </button>
         </div>
 
         <div className={styles.trackArea}>
