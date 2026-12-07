@@ -24,6 +24,7 @@ import {
 import styles from './Result.module.css';
 import ResultNav from './ResultNav.tsx';
 import ResultReport from './ResultReport.tsx';
+import { useBack } from '../../hooks/useBack.ts';
 
 // C4 대안 동네 리포트: 추천받은 동의 주소를 카카오로 바꾼 좌표(동 중심 근처)에서 같은 조건으로 총평가를 한 번 부른다.
 // 출퇴근은 여기서 실제 카카오 경로로 다시 본다. 좌표는 메모리에만 두고, 저장은 B1에서 실제 주소로만 한다 (12/5)
@@ -66,6 +67,7 @@ export default function NeighborhoodReportPage() {
   });
   const [weights, setWeights] = useState<Weights | null>(null);
 
+  const backToList = useBack(CHECK_PATH.NEIGHBORHOODS);
   if (!check || !bjdCode || sggName === '' || dongName === '') {
     return <Navigate to={CHECK_PATH.INPUT} replace />;
   }
@@ -73,7 +75,10 @@ export default function NeighborhoodReportPage() {
   if (candidate?.bjdCode !== bjdCode) {
     return <Navigate to={CHECK_PATH.NEIGHBORHOODS} replace />;
   }
-  const backToList = () => navigate(CHECK_PATH.NEIGHBORHOODS);
+  // 기준이 없으면 평가를 부를 수 없다 (결과 화면과 같이 기준 만들기로 보낸다)
+  if (criteria.isSuccess && criteria.data === null) {
+    return <Navigate to="/onboarding" replace />;
+  }
 
   const failed =
     [criteria, point, evaluation].some((q) => q.isError && !q.isFetching) ||

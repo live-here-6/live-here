@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { deleteSavedEvaluations, SAVED_LIMIT } from '../../api/evaluation.ts';
 import resultStyles from '../check/Result.module.css';
 import { BottomSheet } from '../check/ResultSheets.tsx';
@@ -23,8 +23,14 @@ export default function CleanupSheet({
     onSuccess: onDeleted,
   });
 
+  // 지우는 중에는 닫지 않는다. 닫아도 삭제와 이어지는 저장은 계속되므로
+  const { isPending } = remove;
+  const close = useCallback(() => {
+    if (!isPending) onClose();
+  }, [isPending, onClose]);
+
   return (
-    <BottomSheet title="지울 기록을 골라 주세요" onClose={onClose}>
+    <BottomSheet title="지울 기록을 골라 주세요" onClose={close}>
       <p className={resultStyles.lead}>
         저장한 집 {total} / {SAVED_LIMIT}. 지우면 보던 결과를 바로 저장해요.
       </p>

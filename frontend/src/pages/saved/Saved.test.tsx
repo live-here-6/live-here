@@ -1,14 +1,22 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import { MemoryRouter, useNavigate } from 'react-router';
 import App from '../../App.tsx';
 import { ApiError } from '../../api/client.ts';
 import * as evaluation from '../../api/evaluation.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
 
-// 재평가 실패를 흉내 낸다. 나머지는 mock API를 그대로 쓴다
+// 재평가 실패와 늦은 삭제를 흉내 낸다. 나머지는 mock API를 그대로 쓴다
 const fail = { reevaluate: null as ApiError | null };
+const gate: { remove: Promise<void> | null } = { remove: null };
 vi.mock('../../api/evaluation.ts', async (importActual) => {
   const actual = await importActual<typeof evaluation>();
   return {
@@ -17,6 +25,10 @@ vi.mock('../../api/evaluation.ts', async (importActual) => {
       fail.reevaluate
         ? Promise.reject(fail.reevaluate)
         : actual.reevaluateSaved(id),
+    deleteSavedEvaluations: async (ids: string[]) => {
+      await gate.remove;
+      return actual.deleteSavedEvaluations(ids);
+    },
   };
 });
 
@@ -59,11 +71,22 @@ async function seed(count: number) {
   );
 }
 
+// 휴대폰 뒤로 가기 버튼 대신 누른다
+function PhoneBack() {
+  const navigate = useNavigate();
+  return (
+    <button type="button" onClick={() => navigate(-1)}>
+      휴대폰 뒤로 가기
+    </button>
+  );
+}
+
 function renderAt(path: string) {
   render(
     <QueryClientProvider client={createQueryClient()}>
       <MemoryRouter initialEntries={[path]}>
         <App />
+        <PhoneBack />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -75,9 +98,11 @@ beforeEach(() => {
   setAccessToken('test-token');
   saveMockCriteria();
   fail.reevaluate = null;
+  gate.remove = null;
 });
 
 afterEach(async () => {
+  gate.remove = null;
   for (;;) {
     const { items } = await evaluation.getSavedEvaluations(0);
     if (items.length === 0) break;
@@ -127,6 +152,26 @@ describe('H2 저장한 집', () => {
     fireEvent.click(boxes[0]!);
     fireEvent.click(boxes[2]!);
     fireEvent.click(button('2개 지우기'));
+
+    // 되돌릴 수 없어 한 번 더 묻는다. 취소하면 그대로
+    const dialog = screen.getByRole('alertdialog', {
+      name: '2개 기록을 지울까요?',
+    });
+    // 키보드 포커스는 취소로 옮기고, 뒤 화면(고른 항목)은 건드리지 못한다
+    expect(within(dialog).getByRole('button', { name: '취소' })).toHaveFocus();
+    expect(boxes[0]!.closest('[inert]')).not.toBeNull();
+    fireEvent.click(within(dialog).getByRole('button', { name: '취소' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(boxes[0]!.closest('[inert]')).toBeNull();
+    fireEvent.click(button('2개 지우기'));
+    const confirm = screen.getByRole('alertdialog');
+    fireEvent.click(within(confirm).getByRole('button', { name: '지우기' }));
+    // 지우는 중에는 취소해도 멈추지 않으니 누를 수 없다
+    await waitFor(() =>
+      expect(
+        within(confirm).getByRole('button', { name: '취소' }),
+      ).toBeDisabled(),
+    );
 
     expect(await screen.findByText('1 / 100')).toBeInTheDocument();
     expect(
@@ -217,16 +262,64 @@ describe('H3 저장한 집 상세', () => {
     expect(button('주소 다시 검색하기')).toBeInTheDocument();
   });
 
+  it('삭제 확인 창은 휴대폰 뒤로 가기로 닫히고 상세에 남는다', async () => {
+    await openDetail();
+    fireEvent.click(button('삭제'));
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+    fireEvent.click(button('휴대폰 뒤로 가기'));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: '봉천동 빌라 24㎡' }),
+    ).toBeInTheDocument();
+  });
+
   it('지우기 전에 한 번 묻고, 지우면 목록으로 간다 (D3)', async () => {
     await openDetail();
     fireEvent.click(button('삭제'));
     const dialog = screen.getByRole('alertdialog', {
       name: '이 기록을 지울까요?',
     });
+    expect(within(dialog).getByRole('button', { name: '취소' })).toHaveFocus();
+    expect(button('삭제').closest('[inert]')).not.toBeNull();
     fireEvent.click(within(dialog).getByRole('button', { name: '지우기' }));
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole('button', { name: '취소' }),
+      ).toBeDisabled(),
+    );
     expect(
       await screen.findByRole('heading', { name: '아직 저장한 집이 없어요' }),
     ).toBeInTheDocument();
+
+    // 지운 기록 화면이 휴대폰 뒤로 가기에 남지 않는다
+    fireEvent.click(button('휴대폰 뒤로 가기'));
+    expect(
+      screen.queryByText('이미 지웠거나 찾을 수 없는 기록이에요.'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('상세 주소로 바로 들어와 지워도 목록으로 간다', async () => {
+    await seed(1);
+    const [item] = (await evaluation.getSavedEvaluations(0)).items;
+    renderAt(`/saved/${item!.id}`);
+    await screen.findByRole('heading', { name: '봉천동 빌라 24㎡' });
+    fireEvent.click(button('삭제'));
+    const dialog = screen.getByRole('alertdialog', {
+      name: '이 기록을 지울까요?',
+    });
+    // 휴대폰 뒤로 가기 가드가 쌓인 뒤에 지운다
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+    fireEvent.click(within(dialog).getByRole('button', { name: '지우기' }));
+
+    expect(
+      await screen.findByRole('heading', { name: '아직 저장한 집이 없어요' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('이미 지웠거나 찾을 수 없는 기록이에요.'),
+    ).not.toBeInTheDocument();
   });
 
   it('없는 기록이면 목록으로 안내한다', async () => {
@@ -278,12 +371,29 @@ describe('S2S 기록 정리', () => {
     expect(await within(sheet).findByText(/100 \/ 100/)).toBeInTheDocument();
     expect(within(sheet).queryByText(/\d+점/)).not.toBeInTheDocument();
 
+    let release = () => {};
+    gate.remove = new Promise((resolve) => {
+      release = resolve;
+    });
     fireEvent.click(within(sheet).getAllByRole('checkbox')[0]!);
     fireEvent.click(
       within(sheet).getByRole('button', {
         name: '1개 지우고 이 결과 저장하기',
       }),
     );
+    // 지우는 중에는 바깥을 눌러도 시트가 닫히지 않는다
+    await waitFor(() =>
+      expect(
+        within(sheet).getByRole('button', {
+          name: '1개 지우고 이 결과 저장하기',
+        }),
+      ).toBeDisabled(),
+    );
+    fireEvent.click(sheet.previousElementSibling!);
+    expect(
+      screen.getByRole('dialog', { name: '지울 기록을 골라 주세요' }),
+    ).toBeInTheDocument();
+    release();
     expect(
       await screen.findByText(/^저장했어요\./, {}, { timeout: 3000 }),
     ).toBeInTheDocument();

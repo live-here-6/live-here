@@ -1,6 +1,13 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import { MemoryRouter, useNavigate } from 'react-router';
 import App from '../../App.tsx';
 import { ApiError } from '../../api/client.ts';
 import * as evaluation from '../../api/evaluation.ts';
@@ -52,6 +59,22 @@ function saveMockCriteria(amenities: string[]) {
 
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
+// 휴대폰 뒤로 가기 버튼 대신 누른다. 뒤로 가기를 받을 준비(가드)가 끝난 뒤에 누른다
+function PhoneBack() {
+  const navigate = useNavigate();
+  return (
+    <button type="button" onClick={() => navigate(-1)}>
+      휴대폰 뒤로 가기
+    </button>
+  );
+}
+
+async function phoneBack() {
+  await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+  fireEvent.click(screen.getByRole('button', { name: '휴대폰 뒤로 가기' }));
+  await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+}
+
 // B1에서 위치, 보증금 1,000, 월세 61을 넣고 확인하기를 누른다.
 // 빌라 전환율 4.6%라 월세로 치면 64.8만원, mock 보통 가격 60만원보다 8.1% 높아 가격 56점
 async function submitHouse(keyword = '봉천', name = /관악 푸르지오/) {
@@ -59,6 +82,7 @@ async function submitHouse(keyword = '봉천', name = /관악 푸르지오/) {
     <QueryClientProvider client={createQueryClient()}>
       <MemoryRouter initialEntries={['/check']}>
         <App />
+        <PhoneBack />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -128,17 +152,26 @@ describe('B2 살펴보는 중 → B3 확인 결과', () => {
     ).toHaveTextContent('역과 마트가 가까워요');
   });
 
+  // 전체 테스트를 함께 돌리면 화면 전환이 느려 기본 5초를 넘기도 한다
   it('‹를 누르면 값이 채워진 B1로 돌아간다', async () => {
     saveMockCriteria(['SUBWAY']);
     await submitHouse();
-    await screen.findByText(/^\d+점$/, {}, { timeout: 3000 });
+    await screen.findByText(/^\d+점$/, {}, { timeout: 5000 });
 
     fireEvent.click(button('입력 화면으로 돌아가기'));
-    expect(screen.getByPlaceholderText('주소나 건물명')).toHaveValue(
-      '관악 푸르지오',
-    );
+    expect(
+      await screen.findByPlaceholderText(
+        '주소나 건물명',
+        {},
+        { timeout: 5000 },
+      ),
+    ).toHaveValue('관악 푸르지오');
     expect(screen.getByLabelText('생각하는 월세')).toHaveValue('61');
-  });
+
+    // 결과로 새 페이지를 쌓지 않았으니 B1의 ‹는 결과로 되돌아가지 않는다
+    fireEvent.click(button('뒤로 가기'));
+    expect(screen.queryByText(/^\d+점$/)).not.toBeInTheDocument();
+  }, 15_000);
 });
 
 describe('B3W 중요도 바꿔 보기', () => {
@@ -266,6 +299,17 @@ describe('S1 결과 저장', () => {
       appliedWeights: { price: 60, commute: 25, amenity: 15 },
       appliedPreset: 'VALUE',
     });
+
+    // 저장한 뒤 중요도를 바꾸면 바꾼 중요도로 다시 저장할 수 있다
+    fireEvent.click(button('중요도 바꿔 보기 ›'));
+    const again = screen.getByRole('dialog', { name: '중요도 바꿔 보기' });
+    fireEvent.click(within(again).getByRole('tab', { name: '출퇴근' }));
+    fireEvent.click(
+      within(again).getByRole('button', { name: '이 중요도로 보기' }),
+    );
+    fireEvent.click(await screen.findByRole('button', { name: '결과 저장' }));
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+    expect(save.mock.calls[1][0]).toMatchObject({ appliedPreset: 'COMMUTE' });
   });
 
   it('100개가 차면 확인 창을 띄우고, 이미 저장한 집이면 저장됨으로 알려 준다', async () => {
@@ -311,9 +355,50 @@ describe('S1 결과 저장', () => {
       within(dialog).getByRole('button', { name: '저장하고 나가기' }),
     );
     expect(
-      await screen.findByRole('link', { name: /마이페이지/ }),
+      await screen.findByRole(
+        'link',
+        { name: /마이페이지/ },
+        { timeout: 3000 },
+      ),
     ).toBeInTheDocument();
     expect(save).toHaveBeenCalledTimes(1);
+    // 늦게 걷힌 휴대폰 뒤로 가기 가드가 홈에서 한 칸 뒤로 보내지 않는다
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(
+      screen.getByRole('link', { name: /마이페이지/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('저장하기 전 휴대폰 뒤로 가기는 D4로 묻고, 한 번 더 누르면 D4만 닫는다', async () => {
+    saveMockCriteria(['SUBWAY']);
+    await submitHouse();
+    await screen.findByText('확인 결과', {}, { timeout: 3000 });
+
+    await phoneBack();
+    expect(
+      screen.getByRole('alertdialog', {
+        name: '저장하지 않은 결과는 사라져요',
+      }),
+    ).toBeInTheDocument();
+
+    await phoneBack();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(screen.getByText('확인 결과')).toBeInTheDocument();
+  });
+
+  it('시트가 열려 있으면 휴대폰 뒤로 가기는 시트만 닫는다', async () => {
+    saveMockCriteria(['SUBWAY']);
+    await submitHouse();
+    await screen.findByText('확인 결과', {}, { timeout: 3000 });
+
+    fireEvent.click(button('중요도 바꿔 보기 ›'));
+    expect(
+      screen.getByRole('dialog', { name: '중요도 바꿔 보기' }),
+    ).toBeInTheDocument();
+    await phoneBack();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(screen.getByText('확인 결과')).toBeInTheDocument();
   });
 
   it('이미 저장했으면 묻지 않고 나간다', async () => {

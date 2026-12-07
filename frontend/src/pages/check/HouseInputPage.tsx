@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useId, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
 import {
   houseName,
@@ -18,6 +18,7 @@ import {
   BUILDING_TYPE_LABEL,
   BUILDING_TYPES,
 } from '../../constants/building.ts';
+import { useBack } from '../../hooks/useBack.ts';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.ts';
 import {
   AREA_MAX,
@@ -56,6 +57,7 @@ const sliderPercent = (sqm: number) =>
 // B1 집 확인하기 (+ B1S 크기 구간 선택, E1 입력 확인)
 export default function HouseInputPage() {
   const navigate = useNavigate();
+  const back = useBack('/');
   const { draft, update } = useCheck();
   const { data: criteria } = useQuery({
     queryKey: ['criteria'],
@@ -87,6 +89,13 @@ export default function HouseInputPage() {
   const [locateError, setLocateError] = useState<string | null>(null);
   // 가장 최근 선택의 번호. 입력이 바뀌거나 다시 고르면 늘려서, 늦게 온 이전 응답을 버린다
   const latestLocate = useRef(0);
+  // 좌표를 찾는 중에 지도에서 찍기 등으로 화면을 떠나면 늦게 온 결과로 새 위치를 덮지 않는다
+  useEffect(
+    () => () => {
+      latestLocate.current += 1;
+    },
+    [],
+  );
   const choose = async (house: HouseAddress) => {
     const id = ++latestLocate.current;
     setQuery(houseName(house));
@@ -151,7 +160,7 @@ export default function HouseInputPage() {
         <button
           type="button"
           className={styles.back}
-          onClick={() => navigate(-1)}
+          onClick={back}
           aria-label="뒤로 가기"
         >
           <ChevronLeftIcon width={22} height={22} />
@@ -411,7 +420,13 @@ function AreaExact() {
   const commit = () => {
     setEditing(false);
     const value = Number(typed);
-    if (!typed || Number.isNaN(value)) return;
+    // 비우면 이전 값 그대로. 12..3처럼 숫자가 아니면 조용히 되돌리지 않고 안내를 남겨 다음 단계를 막는다
+    if (!typed) return;
+    if (Number.isNaN(value)) {
+      setPyeongCandidate(null);
+      update({ areaError: '면적은 숫자로 넣어 주세요. (예: 24.5)' });
+      return;
+    }
 
     if (looksLikePyeong(value, draft.unit)) {
       // 평으로 바꿔도 범위 밖이면(예: 1평 = 3.3㎡) 바꾸기를 권하지 않고 범위 안내만

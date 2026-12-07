@@ -214,6 +214,18 @@ describe('C3 더 나은 동네', () => {
     ).toBeInTheDocument();
   });
 
+  it('저장된 기준이 없다는 응답이면 비교 중에 멈추지 않고 기준 만들기로 보낸다', async () => {
+    const client = await openResult('75');
+    sessionStorage.removeItem('livehere:mock-criteria');
+    client.removeQueries({ queryKey: ['criteria'] });
+    fireEvent.click(button('더 나은 동네 보기'));
+
+    expect(
+      await screen.findByText('주로 어디로 출근하나요?'),
+    ).toBeInTheDocument();
+    expect(api.recommendCalls).toBe(0);
+  });
+
   it('조건에 맞는 동네가 없으면 C3N을 보여 준다', async () => {
     await openResult('61');
     fireEvent.click(button('더 나은 동네 보기'));

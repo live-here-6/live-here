@@ -22,10 +22,12 @@ import { useSavedList } from '../saved/savedList.ts';
 import { SavedNav } from '../saved/SavedRows.tsx';
 import type { StartNotice } from '../StartPage.tsx';
 import styles from './MyPage.module.css';
+import { useModal } from '../../hooks/useModal.ts';
+import { useBack } from '../../hooks/useBack.ts';
 
 // M1 마이페이지 (+ M1N 기준 없음, D1 로그아웃 확인, D2 회원 탈퇴 확인)
 export default function MyPage() {
-  const navigate = useNavigate();
+  const back = useBack('/');
   const queryClient = useQueryClient();
   const me = useQuery({ queryKey: ['me'], queryFn: getMe });
   const criteria = useQuery({ queryKey: ['criteria'], queryFn: getCriteria });
@@ -39,11 +41,7 @@ export default function MyPage() {
 
   return (
     <div className={styles.screen}>
-      <SavedNav
-        title="마이페이지"
-        backLabel="홈으로"
-        onBack={() => navigate('/')}
-      />
+      <SavedNav title="마이페이지" backLabel="뒤로 가기" onBack={back} />
 
       <main className={styles.body}>
         {me.data && (
@@ -249,9 +247,14 @@ function ConfirmDialog({
   onCancel: () => void;
   children: ReactNode;
 }) {
+  // 로그아웃, 탈퇴 처리 중에는 어떤 방법으로도 닫지 않는다 (닫아도 처리는 계속되므로)
+  const close = () => {
+    if (!pending) onCancel();
+  };
+  const layer = useModal<HTMLDivElement>(close);
   return (
-    <div className={styles.layer}>
-      <div className={styles.dim} onClick={onCancel} aria-hidden="true" />
+    <div ref={layer} className={styles.layer}>
+      <div className={styles.dim} onClick={close} aria-hidden="true" />
       <div
         className={styles.dialog}
         role="alertdialog"
@@ -273,7 +276,7 @@ function ConfirmDialog({
             className={styles.cancel}
             onClick={onCancel}
             disabled={pending}
-            autoFocus
+            data-autofocus
           >
             취소
           </button>

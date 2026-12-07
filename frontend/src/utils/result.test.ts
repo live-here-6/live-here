@@ -14,6 +14,7 @@ import {
   reasonLine,
   scoreTone,
   usedWeights,
+  walkText,
   weightsText,
 } from './result.ts';
 
@@ -81,6 +82,9 @@ describe('결과 제목과 근거 (시안 B3, B3A, B3R)', () => {
     expect(areaRangeText({ ...price, areaMin: 33, areaMax: null })).toBe(
       '전용 33㎡ 이상',
     );
+    expect(areaRangeText({ ...price, areaMin: 0, areaMax: 20 })).toBe(
+      '전용 20㎡ 이하',
+    );
     expect(formatRadius(1000)).toBe('1km');
   });
 
@@ -115,6 +119,12 @@ describe('생활 시설 문구 (조사는 받침에 맞춘다)', () => {
     expect(
       amenityBasis([item('DAISO', 18, 'FAR'), item('LIBRARY', null, 'FAR')]),
     ).toBe('다이소는 18분이라 멀어요. 도서관은 근처에 없어요');
+  });
+
+  it('1분이 안 되면 0분 대신 1분 이내', () => {
+    expect(amenityBasis([item('SUBWAY', 0, 'SATISFIED')])).toBe('역 1분 이내');
+    expect(walkText(0)).toBe('1분 이내');
+    expect(walkText(3)).toBe('3분');
   });
 });
 

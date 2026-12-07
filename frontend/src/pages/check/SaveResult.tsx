@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import {
   candidateAddress,
@@ -18,6 +18,8 @@ import { useCheck, type CheckRequest } from './checkState.ts';
 import houseStyles from './House.module.css';
 import styles from './Result.module.css';
 import { BottomSheet } from './ResultSheets.tsx';
+import ModalLayer from '../../components/ModalLayer.tsx';
+import { useBackGuard } from '../../hooks/useBackGuard.ts';
 
 // S1 저장 완료 안내. 이미 저장한 집도 같은 자리에 알린다
 const SAVED_TOAST = {
@@ -47,6 +49,9 @@ interface Props {
   primary?: ReactNode;
   // "나가기"를 눌렀으면 true. 아직 저장하지 않았으면 D4로 한 번 묻는다
   exiting: boolean;
+  // 휴대폰 뒤로 가기도 나가기처럼 D4로 묻는다 (저장하기 전, 화면이 보일 때만)
+  onAskExit: () => void;
+  hidden: boolean;
   onCancelExit: () => void;
   onExit: () => void;
 }
@@ -61,6 +66,8 @@ export default function SaveResult({
   children,
   primary,
   exiting,
+  onAskExit,
+  hidden,
   onCancelExit,
   onExit,
 }: Props) {
@@ -101,12 +108,22 @@ export default function SaveResult({
     onSettled: () => setPicking(false),
   });
 
+  // 저장한 뒤 중요도를 바꾸면 다른 기록이라 다시 저장할 수 있게 한다
+  const { reset } = save;
+  useEffect(() => {
+    reset();
+  }, [reset, weights.price, weights.commute, weights.amenity]);
+
   const error = save.isError ? saveError(save.error) : null;
   // 저장했거나 이미 있으면 다시 누를 필요가 없다
   const done = save.isSuccess || error === 'duplicate';
 
-  // 저장했거나 이미 있는 집이면 묻지 않고 나간다. "저장하고 나가기"도 저장이 끝나면 여기서 나간다
-  useEffect(() => {
+  // 저장하기 전에는 휴대폰 뒤로 가기를 D4로 받는다. 그 위에 열린 창이 있으면 창이 먼저 받는다
+  useBackGuard(!done && !hidden, onAskExit);
+
+  // 저장했거나 이미 있는 집이면 묻지 않고 나간다. "저장하고 나가기"도 저장이 끝나면 여기서 나간다.
+  // 가드를 걷는 타이머보다 먼저 나가야 해서 layout effect로 부른다 (useBackGuard의 leaveGuard)
+  useLayoutEffect(() => {
     if (exiting && done) onExit();
   }, [exiting, done, onExit]);
 
@@ -169,7 +186,7 @@ export default function SaveResult({
       )}
       {/* D4 저장 안 하고 나가기 확인. 주소 고르기나 S2가 열려 있으면 그쪽을 먼저 보여 준다 */}
       {exiting && !done && !picking && !save.isPending && full === null && (
-        <div className={styles.sheetLayer}>
+        <ModalLayer className={styles.sheetLayer} onClose={onCancelExit}>
           <div
             className={styles.dim}
             onClick={onCancelExit}
@@ -205,16 +222,17 @@ export default function SaveResult({
                 className={styles.primary}
                 disabled={!location}
                 onClick={onSave}
+                data-autofocus
               >
                 저장하고 나가기
               </button>
             </div>
           </div>
-        </div>
+        </ModalLayer>
       )}
       {/* S2 저장 공간 꽉 참 */}
       {full === 'dialog' && (
-        <div className={styles.sheetLayer}>
+        <ModalLayer className={styles.sheetLayer} onClose={() => setFull(null)}>
           <div className={styles.dim} aria-hidden="true" />
           <div
             className={styles.dialog}
@@ -234,6 +252,7 @@ export default function SaveResult({
                 type="button"
                 className={styles.secondary}
                 onClick={() => setFull(null)}
+                data-autofocus
               >
                 닫기
               </button>
@@ -246,7 +265,7 @@ export default function SaveResult({
               </button>
             </div>
           </div>
-        </div>
+        </ModalLayer>
       )}
       {full === 'cleanup' && save.variables && (
         <CleanupSheet

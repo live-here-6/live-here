@@ -27,11 +27,13 @@ import {
 } from './pages/policy/policyDocs.tsx';
 import TermsAgreementPage from './pages/policy/TermsAgreementPage.tsx';
 import StartPage from './pages/StartPage.tsx';
+import BackGuardRoot from './components/BackGuardRoot.tsx';
 
 export default function App() {
   return (
     <div className="app">
       <SessionExpiredListener />
+      <BackGuardRoot />
       <Routes>
         <Route path="start" element={<StartPage />} />
         <Route path="auth/callback" element={<AuthCallbackPage />} />

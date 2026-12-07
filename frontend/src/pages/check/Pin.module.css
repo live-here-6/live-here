@@ -46,7 +46,8 @@
   background: none;
   color: var(--color-text-primary);
   font: inherit;
-  font-size: 15px;
+  /* 16px보다 작으면 아이폰이 입력할 때 화면을 확대한다 */
+  font-size: 16px;
   font-weight: 500;
 }
 
@@ -105,7 +106,7 @@
   z-index: 3;
   flex-shrink: 0;
   margin-top: -16px;
-  padding: 26px 24px 20px;
+  padding: 26px 24px max(20px, calc(env(safe-area-inset-bottom) + 12px));
   border-radius: 16px 16px 0 0;
   background: var(--color-bg);
 }
@@ -154,4 +155,14 @@
   color: var(--color-text-tertiary);
   font-size: 12px;
   text-align: center;
+}
+
+.noticeRetry {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }

@@ -46,6 +46,9 @@ class AddressCandidateControllerTest {
         when(jusoClient.search("서울 관악구 봉천동 1522-22")).thenReturn(List.of(new JusoClient.Juso(
                 "서울특별시 관악구 장군봉3길 33 (봉천동)", "서울특별시 관악구 봉천동 1522-22", "",
                 "1162010100115220022028589", "관악구", "봉천동", "0", "1522", "22")));
+        // 다시 확인할 수 있는 주소만 후보로 준다
+        when(kakaoGeoClient.addressToCoord("서울특별시 관악구 장군봉3길 33 (봉천동)"))
+                .thenReturn(Optional.of(new KakaoGeoClient.LatLng(37.4812, 126.9416)));
 
         mockMvc.perform(get("/api/address-candidates?lat=37.4812&lng=126.9416").header("Authorization", token()))
                 .andExpect(status().isOk())

@@ -129,6 +129,9 @@
 
 .link {
   align-self: flex-start;
+  /* 손가락으로 누르기 쉽게 위아래 터치 영역을 32px로 늘린다. 위 입력칸을 덮지 않게 바깥 여백은 4px만 당긴다 */
+  margin: -4px 0;
+  padding: 8px 0;
 }
 
 .note {
@@ -198,9 +201,10 @@
 }
 
 .chip {
-  min-width: 96px;
+  /* 기본 96px, 320px처럼 좁은 화면에서는 글자 너비까지 줄어 한 줄에 들어간다 */
+  flex: 0 1 96px;
   height: 42px;
-  padding: 0 22px;
+  padding: 0 12px;
   border: 1px solid var(--color-border);
   border-radius: 8px;
   background: var(--color-bg);
@@ -208,6 +212,7 @@
   font: inherit;
   font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -524,8 +529,15 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px 24px 35px 25px;
+  padding: 12px 24px var(--safe-bottom) 25px;
   background: var(--color-bg);
+}
+
+/* 320×568처럼 짧은 화면(키보드가 올라온 때 포함)에서는 고정 버튼이 면적 입력을 가려서, 본문 끝에 둔다 */
+@media (max-height: 640px) {
+  .footer {
+    position: static;
+  }
 }
 
 .primaryButton {

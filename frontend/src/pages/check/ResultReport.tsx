@@ -62,6 +62,8 @@ interface Props extends ResultData {
   onChangeWeights: (weights: Weights) => void;
   onBack: () => void;
   onExit: () => void;
+  // 주변 가격을 여는 동안 숨겨 둔다. 그동안 휴대폰 뒤로 가기는 주변 가격이 받는다
+  hidden?: boolean;
   // C1 주변 가격 지도. C4 대안 동네 리포트에는 없다
   onOpenNearby?: () => void;
   // C3 더 나은 동네. 고민각, 패스각일 때만 주 버튼으로 보여 준다 (PRD FR-RC-01, 와이어프레임 B3)
@@ -86,8 +88,10 @@ export default function ResultReport(props: Props) {
     weights,
     customWeights: props.customWeights,
     exiting,
+    onAskExit: () => setExiting(true),
     onCancelExit: () => setExiting(false),
     onExit,
+    hidden: props.hidden ?? false,
   };
   const { alternative } = props;
   // C4는 저장할 결과가 없어 묻지 않고 나간다
@@ -372,19 +376,25 @@ function Banners({ check, price, alternative }: Props) {
           </button>
         </div>
       )}
-      {!alternative && price.radiusMeters > 500 && (
-        <div className={styles.banner}>
-          <strong className={styles.bannerTitle}>
-            비교 범위를 {formatRadius(price.radiusMeters)}로 넓혔어요
-          </strong>
-          <p className={styles.bannerText}>
-            반경 500m 안의 비슷한 거래가 {MIN_DEALS}건보다 적어{' '}
-            {formatRadius(price.radiusMeters)}까지 넓혀 {price.dealCount}건과
-            비교했어요.
-          </p>
-        </div>
-      )}
+      {!alternative && <RadiusBanner price={price} />}
     </>
+  );
+}
+
+// B3R 범위 넓힘 안내. 저장한 집 다시 확인(H3)에서도 쓴다
+export function RadiusBanner({ price }: { price: PriceEvaluation }) {
+  if (price.radiusMeters <= 500) return null;
+  return (
+    <div className={styles.banner}>
+      <strong className={styles.bannerTitle}>
+        비교 범위를 {formatRadius(price.radiusMeters)}로 넓혔어요
+      </strong>
+      <p className={styles.bannerText}>
+        반경 500m 안의 비슷한 거래가 {MIN_DEALS}건보다 적어{' '}
+        {formatRadius(price.radiusMeters)}까지 넓혀 {price.dealCount}건과
+        비교했어요.
+      </p>
+    </div>
   );
 }
 

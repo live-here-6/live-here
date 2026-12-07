@@ -1,5 +1,7 @@
 /* 디자인 토큰: frontend/design/livehere.pen 디자인 시스템 기준 */
 :root {
+  /* 화면 아래 버튼 여백. 아이폰 홈 표시줄(safe-area)에 겹치지 않게 그보다 12px 더 띄운다 */
+  --safe-bottom: max(35px, calc(env(safe-area-inset-bottom) + 12px));
   --color-primary: #00c89d;
   --color-mint-50: #e8fbf6;
   --color-disabled: #a7e9da;
