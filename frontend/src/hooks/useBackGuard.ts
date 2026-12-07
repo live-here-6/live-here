@@ -19,6 +19,9 @@ let locationRef: Location | null = null;
 // 가드를 걷으려고 직접 뒤로 간 것은 사용자의 뒤로 가기로 치지 않는다
 let ignoreNextPop = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
+// 가드를 쌓거나 걷으려고 이동을 건 기록의 key. 라우터가 새 위치를 그리기 전에 다시 맞추면
+// 아직 옛 위치라 가드를 한 번 더 쌓거나 한 번 더 뒤로 간다. 위치가 바뀌면 비운다
+let movingFrom: string | null = null;
 
 export function isGuard(location: Location) {
   const state = location.state as Record<string, unknown> | null;
@@ -49,15 +52,17 @@ function sync() {
   timer = setTimeout(() => {
     const navigate = navigateRef;
     const location = locationRef;
-    if (!navigate || !location) return;
+    if (!navigate || !location || location.key === movingFrom) return;
     const onGuard = isGuard(location);
     if (handlers.length > 0 && !onGuard) {
       const state = (location.state ?? {}) as Record<string, unknown>;
+      movingFrom = location.key;
       navigate(location, {
         state: { ...state, [KEY]: true, [BASE_KEY]: location.key },
       });
     } else if (handlers.length === 0 && onGuard) {
       ignoreNextPop = true;
+      movingFrom = location.key;
       navigate(-1);
     }
   }, 0);
@@ -71,6 +76,7 @@ export function onLocationChange(
   type: NavigationType,
 ) {
   navigateRef = navigate;
+  if (location.key !== locationRef?.key) movingFrom = null;
   locationRef = location;
   if (type === 'POP') {
     if (ignoreNextPop) ignoreNextPop = false;

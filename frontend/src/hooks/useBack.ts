@@ -10,8 +10,9 @@ export function useBack(parent: string) {
   const navigate = useNavigate();
   const location = useLocation();
   return () => {
+    // 화면이 막 뜬 직후에 누르면 가드를 쌓으려던 타이머가 떠나는 중에 돌아 이 화면을 다시 쌓는다. 먼저 취소한다
+    leaveGuard(location);
     if (baseKey(location) === 'default') {
-      leaveGuard(location);
       navigate(parent, { replace: true });
     } else if (isGuard(location)) {
       skipGuard();

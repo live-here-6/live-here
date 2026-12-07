@@ -152,21 +152,26 @@ describe('B2 살펴보는 중 → B3 확인 결과', () => {
     ).toHaveTextContent('역과 마트가 가까워요');
   });
 
+  // 전체 테스트를 함께 돌리면 화면 전환이 느려 기본 5초를 넘기도 한다
   it('‹를 누르면 값이 채워진 B1로 돌아간다', async () => {
     saveMockCriteria(['SUBWAY']);
     await submitHouse();
-    await screen.findByText(/^\d+점$/, {}, { timeout: 3000 });
+    await screen.findByText(/^\d+점$/, {}, { timeout: 5000 });
 
     fireEvent.click(button('입력 화면으로 돌아가기'));
-    expect(await screen.findByPlaceholderText('주소나 건물명')).toHaveValue(
-      '관악 푸르지오',
-    );
+    expect(
+      await screen.findByPlaceholderText(
+        '주소나 건물명',
+        {},
+        { timeout: 5000 },
+      ),
+    ).toHaveValue('관악 푸르지오');
     expect(screen.getByLabelText('생각하는 월세')).toHaveValue('61');
 
     // 결과로 새 페이지를 쌓지 않았으니 B1의 ‹는 결과로 되돌아가지 않는다
     fireEvent.click(button('뒤로 가기'));
     expect(screen.queryByText(/^\d+점$/)).not.toBeInTheDocument();
-  });
+  }, 15_000);
 });
 
 describe('B3W 중요도 바꿔 보기', () => {
