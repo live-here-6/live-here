@@ -533,6 +533,13 @@
   background: var(--color-bg);
 }
 
+/* 320×568처럼 짧은 화면(키보드가 올라온 때 포함)에서는 고정 버튼이 면적 입력을 가려서, 본문 끝에 둔다 */
+@media (max-height: 640px) {
+  .footer {
+    position: static;
+  }
+}
+
 .primaryButton {
   height: 52px;
   border: 0;
