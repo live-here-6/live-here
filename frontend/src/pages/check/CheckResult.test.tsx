@@ -144,6 +144,10 @@ describe('B2 살펴보는 중 → B3 확인 결과', () => {
       '관악 푸르지오',
     );
     expect(screen.getByLabelText('생각하는 월세')).toHaveValue('61');
+
+    // 결과로 새 페이지를 쌓지 않았으니 B1의 ‹는 결과로 되돌아가지 않는다
+    fireEvent.click(button('뒤로 가기'));
+    expect(screen.queryByText(/^\d+점$/)).not.toBeInTheDocument();
   });
 });
 

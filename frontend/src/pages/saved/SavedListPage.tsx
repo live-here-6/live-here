@@ -7,6 +7,7 @@ import styles from './Saved.module.css';
 import { SAVED_QUERY_KEY, toggled, useSavedList } from './savedList.ts';
 import { MoreButton, SavedNav, SavedRows } from './SavedRows.tsx';
 import ModalLayer from '../../components/ModalLayer.tsx';
+import { useBack } from '../../hooks/useBack.ts';
 
 // H2 저장한 집, H2E 기록 없음, H2S 선택 삭제 (지우기 전에 확인, 되돌릴 수 없어서. 12/7)
 export default function SavedListPage() {
@@ -27,12 +28,12 @@ export default function SavedListPage() {
       queryClient.invalidateQueries({ queryKey: SAVED_QUERY_KEY }),
   });
 
-  const goHome = () => navigate('/');
+  const goHome = useBack('/');
 
   if (query.isPending) {
     return (
       <div className={resultStyles.screen}>
-        <SavedNav title="저장한 집" backLabel="홈으로" onBack={goHome} />
+        <SavedNav title="저장한 집" backLabel="뒤로 가기" onBack={goHome} />
         <p className={styles.center} role="status">
           불러오는 중이에요
         </p>
@@ -43,7 +44,7 @@ export default function SavedListPage() {
   if (query.isError) {
     return (
       <div className={resultStyles.screen}>
-        <SavedNav title="저장한 집" backLabel="홈으로" onBack={goHome} />
+        <SavedNav title="저장한 집" backLabel="뒤로 가기" onBack={goHome} />
         <div className={styles.center}>
           <p role="alert">저장한 집을 불러오지 못했어요.</p>
           <button
@@ -61,7 +62,7 @@ export default function SavedListPage() {
   if (items.length === 0) {
     return (
       <div className={resultStyles.screen}>
-        <SavedNav title="저장한 집" backLabel="홈으로" onBack={goHome} />
+        <SavedNav title="저장한 집" backLabel="뒤로 가기" onBack={goHome} />
         <div className={styles.center}>
           <h1 className={styles.emptyTitle}>아직 저장한 집이 없어요</h1>
           <p className={styles.emptyText}>
@@ -181,7 +182,7 @@ export default function SavedListPage() {
     <div className={resultStyles.screen}>
       <SavedNav
         title="저장한 집"
-        backLabel="홈으로"
+        backLabel="뒤로 가기"
         onBack={goHome}
         right={
           <button

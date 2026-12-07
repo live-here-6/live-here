@@ -23,10 +23,11 @@ import { SavedNav } from '../saved/SavedRows.tsx';
 import type { StartNotice } from '../StartPage.tsx';
 import styles from './MyPage.module.css';
 import { useModal } from '../../hooks/useModal.ts';
+import { useBack } from '../../hooks/useBack.ts';
 
 // M1 마이페이지 (+ M1N 기준 없음, D1 로그아웃 확인, D2 회원 탈퇴 확인)
 export default function MyPage() {
-  const navigate = useNavigate();
+  const back = useBack('/');
   const queryClient = useQueryClient();
   const me = useQuery({ queryKey: ['me'], queryFn: getMe });
   const criteria = useQuery({ queryKey: ['criteria'], queryFn: getCriteria });
@@ -40,11 +41,7 @@ export default function MyPage() {
 
   return (
     <div className={styles.screen}>
-      <SavedNav
-        title="마이페이지"
-        backLabel="홈으로"
-        onBack={() => navigate('/')}
-      />
+      <SavedNav title="마이페이지" backLabel="뒤로 가기" onBack={back} />
 
       <main className={styles.body}>
         {me.data && (

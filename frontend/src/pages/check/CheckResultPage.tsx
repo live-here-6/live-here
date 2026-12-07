@@ -15,6 +15,7 @@ import NearbyPrices from './NearbyPrices.tsx';
 import ResultNav from './ResultNav.tsx';
 import ResultReport from './ResultReport.tsx';
 import styles from './Result.module.css';
+import { useBack } from '../../hooks/useBack.ts';
 
 // 홈(H1). 결과 화면의 "나가기"가 가는 곳 (PRD 9.2)
 const HOME_PATH = '/';
@@ -52,7 +53,7 @@ export default function CheckResultPage() {
     return <Navigate to="/onboarding" replace />;
   }
 
-  const backToInput = () => navigate(CHECK_PATH.INPUT);
+  const backToInput = useBack(CHECK_PATH.INPUT);
 
   // 다시 시도하는 동안에는 B2를 보여 준다
   const failed = [criteria, evaluation].some(

@@ -6,7 +6,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useNavigate } from 'react-router';
 import App from '../../App.tsx';
 import { ApiError } from '../../api/client.ts';
 import * as evaluation from '../../api/evaluation.ts';
@@ -65,11 +65,22 @@ async function seed(count: number) {
   );
 }
 
+// 휴대폰 뒤로 가기 버튼 대신 누른다
+function PhoneBack() {
+  const navigate = useNavigate();
+  return (
+    <button type="button" onClick={() => navigate(-1)}>
+      휴대폰 뒤로 가기
+    </button>
+  );
+}
+
 function renderAt(path: string) {
   render(
     <QueryClientProvider client={createQueryClient()}>
       <MemoryRouter initialEntries={[path]}>
         <App />
+        <PhoneBack />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -260,6 +271,12 @@ describe('H3 저장한 집 상세', () => {
     expect(
       await screen.findByRole('heading', { name: '아직 저장한 집이 없어요' }),
     ).toBeInTheDocument();
+
+    // 지운 기록 화면이 휴대폰 뒤로 가기에 남지 않는다
+    fireEvent.click(button('휴대폰 뒤로 가기'));
+    expect(
+      screen.queryByText('이미 지웠거나 찾을 수 없는 기록이에요.'),
+    ).not.toBeInTheDocument();
   });
 
   it('없는 기록이면 목록으로 안내한다', async () => {

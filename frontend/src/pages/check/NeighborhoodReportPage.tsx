@@ -24,6 +24,7 @@ import {
 import styles from './Result.module.css';
 import ResultNav from './ResultNav.tsx';
 import ResultReport from './ResultReport.tsx';
+import { useBack } from '../../hooks/useBack.ts';
 
 // C4 대안 동네 리포트: 추천받은 동의 주소를 카카오로 바꾼 좌표(동 중심 근처)에서 같은 조건으로 총평가를 한 번 부른다.
 // 출퇴근은 여기서 실제 카카오 경로로 다시 본다. 좌표는 메모리에만 두고, 저장은 B1에서 실제 주소로만 한다 (12/5)
@@ -73,7 +74,7 @@ export default function NeighborhoodReportPage() {
   if (candidate?.bjdCode !== bjdCode) {
     return <Navigate to={CHECK_PATH.NEIGHBORHOODS} replace />;
   }
-  const backToList = () => navigate(CHECK_PATH.NEIGHBORHOODS);
+  const backToList = useBack(CHECK_PATH.NEIGHBORHOODS);
 
   const failed =
     [criteria, point, evaluation].some((q) => q.isError && !q.isFetching) ||

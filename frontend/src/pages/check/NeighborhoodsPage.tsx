@@ -13,6 +13,7 @@ import { CHECK_PATH, draftToRequest, useCheck } from './checkState.ts';
 import styles from './Result.module.css';
 import n from './Neighborhood.module.css';
 import ResultNav from './ResultNav.tsx';
+import { useBack } from '../../hooks/useBack.ts';
 
 // 추천 조건 (PRD FR-RC-04). 서버와 같은 값이어야 한다
 const MIN_SCORE_GAIN = 10;
@@ -31,7 +32,7 @@ export default function NeighborhoodsPage() {
   });
 
   if (!check) return <Navigate to={CHECK_PATH.INPUT} replace />;
-  const backToResult = () => navigate(CHECK_PATH.RESULT);
+  const backToResult = useBack(CHECK_PATH.RESULT);
 
   // 기준 조회가 실패하면 추천 조회가 시작되지 않으므로 둘 다 본다
   const criteriaFailed = criteria.isError && !criteria.isFetching;
