@@ -51,6 +51,24 @@ class SeoulMetroPathClientTest {
     }
 
     @Test
+    void unknownStationCodeIsNoRoute() {
+        server.expect(queryParam("dptreStn", "0737")).andRespond(withSuccess(
+                "{\"header\": {\"resultCode\": \"14\", \"resultMsg\": \"출발역코드 또는 도착역코드가 존재하지 않습니다.\"}}",
+                MediaType.APPLICATION_JSON));
+
+        assertThat(client.seconds("0737", "0222")).isEmpty();
+    }
+
+    @Test
+    void zeroSecondsBetweenDifferentStationsIsNoRoute() {
+        server.expect(queryParam("dptreStn", "4929")).andRespond(withSuccess(
+                "{\"header\": {\"resultCode\": \"00\"}, \"body\": {\"totalReqHr\": 0, \"paths\": []}}",
+                MediaType.APPLICATION_JSON));
+
+        assertThat(client.seconds("4929", "0222")).isEmpty();
+    }
+
+    @Test
     void otherErrorsThrow() {
         server.expect(queryParam("dptreStn", "0239")).andRespond(withSuccess(
                 "{\"header\": {\"resultCode\": 99, \"resultMsg\": \"서버 내부 오류입니다.\"}}", MediaType.APPLICATION_JSON));

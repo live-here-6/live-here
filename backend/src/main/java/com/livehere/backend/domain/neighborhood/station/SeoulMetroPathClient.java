@@ -19,8 +19,8 @@ public class SeoulMetroPathClient implements StationTravelTimeClient {
 
     private static final String BASE_URL = "https://apis.data.go.kr/B553766/path2/getShtrmPath2";
     private static final DateTimeFormatter SEARCH_DT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-    // 00 성공. 10 역 없음은 경로 없음으로 본다. 나머지(입력 형식 오류, 99 서버 오류)는 예외
-    private static final Set<String> NO_ROUTE = Set.of("10");
+    // 00 성공. 10 역명 없음, 14 역코드 없음은 경로 없음으로 본다. 나머지(입력 형식 오류, 99 서버 오류)는 예외
+    private static final Set<String> NO_ROUTE = Set.of("10", "14");
 
     private final RestClient restClient;
     private final String serviceKey;
@@ -54,6 +54,11 @@ public class SeoulMetroPathClient implements StationTravelTimeClient {
         }
         if (!"00".equals(code) || response.body() == null || response.body().totalReqHr() == null) {
             throw new IllegalStateException("서울교통공사 최단경로 오류 응답: " + code);
+        }
+        // 다른 역인데 0초면 경로를 못 찾은 것이다 (예: 김포골드라인 김포공항 4929 → 강남이 경로 없이 0초로 온다)
+        if (response.body().totalReqHr() == 0) {
+            log.warn("서울교통공사 최단경로 0초 응답: {} → {}", fromCode, toCode);
+            return OptionalInt.empty();
         }
         return OptionalInt.of(response.body().totalReqHr());
     }
