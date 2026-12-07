@@ -33,7 +33,12 @@ export default function NeighborhoodsPage() {
   if (!check) return <Navigate to={CHECK_PATH.INPUT} replace />;
   const backToResult = () => navigate(CHECK_PATH.RESULT);
 
-  if (recommendation.isError && !recommendation.isFetching) {
+  // 기준 조회가 실패하면 추천 조회가 시작되지 않으므로 둘 다 본다
+  const criteriaFailed = criteria.isError && !criteria.isFetching;
+  if (
+    criteriaFailed ||
+    (recommendation.isError && !recommendation.isFetching)
+  ) {
     return (
       <div className={styles.screen}>
         <ResultNav
@@ -45,7 +50,9 @@ export default function NeighborhoodsPage() {
           <div className={styles.heading}>
             <h1 className={styles.title}>잠시 연결이{'\n'}불안정해요</h1>
             <p className={styles.subtitle} role="alert">
-              주변 동네를 비교하지 못했어요.
+              {criteriaFailed
+                ? '내 기준을 불러오지 못했어요.'
+                : '주변 동네를 비교하지 못했어요.'}
             </p>
           </div>
         </main>
@@ -53,7 +60,9 @@ export default function NeighborhoodsPage() {
           <button
             type="button"
             className={styles.primary}
-            onClick={() => void recommendation.refetch()}
+            onClick={() =>
+              void (criteriaFailed ? criteria : recommendation).refetch()
+            }
           >
             다시 시도
           </button>

@@ -2,6 +2,8 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
+import { ApiError } from '../../api/client.ts';
+import * as criteriaApi from '../../api/criteria.ts';
 import * as evaluation from '../../api/evaluation.ts';
 import { MOCK_TERMS_AGREED_KEY } from '../../api/mock.ts';
 import * as neighborhood from '../../api/neighborhood.ts';
@@ -13,7 +15,18 @@ const api = {
   evaluated: [] as CheckRequest[],
   recommendCalls: 0,
   good: false,
+  criteriaFails: false,
 };
+vi.mock('../../api/criteria.ts', async (importActual) => {
+  const actual = await importActual<typeof criteriaApi>();
+  return {
+    ...actual,
+    getCriteria: () =>
+      api.criteriaFails
+        ? Promise.reject(new ApiError(400, undefined, '기준 조회 실패'))
+        : actual.getCriteria(),
+  };
+});
 vi.mock('../../api/evaluation.ts', async (importActual) => {
   const actual = await importActual<typeof evaluation>();
   return {
@@ -59,8 +72,9 @@ const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
 // mock 추천은 월세 70 이상이면 두 곳, 아니면 추천 없음(C3N)
 async function openResult(monthlyRent: string) {
+  const client = createQueryClient();
   render(
-    <QueryClientProvider client={createQueryClient()}>
+    <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={['/check']}>
         <App />
       </MemoryRouter>
@@ -81,13 +95,19 @@ async function openResult(monthlyRent: string) {
     await screen.findByRole('button', { name: '내 기준으로 확인하기' }),
   );
   await screen.findByText(/^\d+점$/, {}, { timeout: 3000 });
+  return client;
 }
 
 beforeEach(() => {
   sessionStorage.setItem(MOCK_TERMS_AGREED_KEY, '1');
   setAccessToken('test-token');
   saveMockCriteria();
-  Object.assign(api, { evaluated: [], recommendCalls: 0, good: false });
+  Object.assign(api, {
+    evaluated: [],
+    recommendCalls: 0,
+    good: false,
+    criteriaFails: false,
+  });
 });
 
 afterEach(() => {
@@ -169,6 +189,29 @@ describe('C3 더 나은 동네', () => {
     expect(screen.getByPlaceholderText('주소나 건물명')).toHaveValue('');
     expect(screen.getByLabelText('생각하는 보증금')).toHaveValue('');
     expect(screen.getByLabelText('생각하는 월세')).toHaveValue('');
+    // mock 지연(결과, 추천, C4 평가)을 두 번 거쳐 기본 5초를 넘길 수 있다
+  }, 10_000);
+
+  it('내 기준 조회가 실패하면 비교 중에 멈추지 않고 오류와 다시 시도를 보여 준다', async () => {
+    const client = await openResult('75');
+    api.criteriaFails = true;
+    client.removeQueries({ queryKey: ['criteria'] });
+    fireEvent.click(button('더 나은 동네 보기'));
+
+    expect(
+      await screen.findByText('내 기준을 불러오지 못했어요.'),
+    ).toBeInTheDocument();
+    expect(api.recommendCalls).toBe(0);
+
+    api.criteriaFails = false;
+    fireEvent.click(button('다시 시도'));
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: /더 잘 맞는 동네가 있어요/ },
+        { timeout: 3000 },
+      ),
+    ).toBeInTheDocument();
   });
 
   it('조건에 맞는 동네가 없으면 C3N을 보여 준다', async () => {

@@ -130,6 +130,31 @@ class NeighborhoodRecommendationServiceTest {
     }
 
     @Test
+    void pinnedHomeExcludesDongUnderThePin() {
+        // 핀으로 고른 집: 건물관리번호가 없어 핀 필지의 구·동 이름으로 지금 동을 찾는다
+        TotalEvaluationRequest pinned = new TotalEvaluationRequest(37.48, 126.95, null,
+                BuildingType.VILLA, 0, 60, new BigDecimal("24"), null);
+        when(geo.coordToAddress(37.48, 126.95)).thenReturn(Optional.of(new KakaoGeoClient.Addresses(
+                "서울 관악구 봉천동 1", null, new KakaoGeoClient.Parcel("관악구", "봉천동", false, 1, 0))));
+        when(dongRent.nearbyDongs(anyDouble(), anyDouble(), anyInt(), any(), any(), any(), any())).thenReturn(List.of(
+                dong("1162010100", "봉천동", 54.0, 37.4810),
+                dong("1162010200", "신림동", 54.0, 37.4900)));
+        when(estimator.estimate(anyList(), any())).thenReturn(List.of(OptionalInt.of(45), OptionalInt.of(40)));
+        when(geo.addressToCoord(anyString())).thenReturn(Optional.of(new KakaoGeoClient.LatLng(37.49, 126.93)));
+        when(amenity.evaluate(eq(37.49), eq(126.93), anyList())).thenReturn(score(70));
+
+        var result = service.recommend(CRITERIA, pinned, TODAY);
+
+        assertThat(result.comparedCount()).isEqualTo(1);
+        assertThat(result.candidates()).extracting(c -> c.dongName()).containsExactly("신림동");
+        // 출퇴근 출발점은 동 대표점이 아니라 핀
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<Point>> origins = ArgumentCaptor.forClass(List.class);
+        verify(estimator).estimate(origins.capture(), any());
+        assertThat(origins.getValue().getFirst()).isEqualTo(new Point(37.48, 126.95));
+    }
+
+    @Test
     void noWorkplaceCenterMeansCommuteLeftOut() {
         when(centers.findCenterByBuildingId(WORK_BD)).thenReturn(Optional.empty());
         when(dongRent.nearbyDongs(anyDouble(), anyDouble(), anyInt(), any(), any(), any(), any()))

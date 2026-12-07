@@ -34,6 +34,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.concurrent.CompletableFuture;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
@@ -45,6 +46,7 @@ import org.springframework.web.client.HttpClientErrorException;
  */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class NeighborhoodRecommendationService {
 
     static final int RADIUS_METERS = 3000;
@@ -80,17 +82,17 @@ public class NeighborhoodRecommendationService {
 
         Optional<LatLng> buildingCenter = buildingCenterService.findCenterByBuildingId(request.bdMgtSn());
         LatLng home = buildingCenter.orElseGet(() -> new LatLng(request.lat(), request.lng()));
-        String homeBjd = request.bdMgtSn() == null ? null : request.bdMgtSn().substring(0, 10);
         List<DongRent> dongs = dongRentService.nearbyDongs(home.lat(), home.lng(), RADIUS_METERS,
                 request.buildingType(), request.exclusiveArea(), request.areaBand(), today);
+        String homeBjd = request.bdMgtSn() != null ? request.bdMgtSn().substring(0, 10)
+                : pinDongCode(request.lat(), request.lng(), dongs);
         List<DongRent> candidates = dongs.stream().filter(d -> !d.bjdCode().equals(homeBjd)).toList();
 
-        // 출퇴근 추정 출발점: 건물중심점 → 지금 동 대표점 → 핀(사용자가 직접 찍은 좌표). 카카오 주소 좌표는 쓰지 않는다
+        // 출퇴근 추정 출발점: 건물중심점 → 핀(사용자가 직접 찍은 좌표) → 지금 동 대표점. 카카오 주소 좌표는 쓰지 않는다
         Optional<Point> currentOrigin = buildingCenter.map(c -> new Point(c.lat(), c.lng()))
-                .or(() -> dongs.stream().filter(d -> d.bjdCode().equals(homeBjd)).findFirst()
-                        .map(d -> new Point(d.centerLat(), d.centerLng())))
-                .or(() -> request.bdMgtSn() == null
-                        ? Optional.of(new Point(request.lat(), request.lng())) : Optional.empty());
+                .or(() -> request.bdMgtSn() == null ? Optional.of(new Point(request.lat(), request.lng()))
+                        : dongs.stream().filter(d -> d.bjdCode().equals(homeBjd)).findFirst()
+                                .map(d -> new Point(d.centerLat(), d.centerLng())));
         Optional<LatLng> workplace = buildingCenterService.findCenterByBuildingId(criteria.workplace().bdMgtSn());
         List<Point> origins = new ArrayList<>();
         currentOrigin.ifPresent(origins::add);
@@ -162,6 +164,20 @@ public class NeighborhoodRecommendationService {
     }
 
     /** 그 동 보통 가격이 지금 내는 금액보다 비싼 정도(%). 지금 0원이면 비교할 수 없어 null */
+    // 핀으로 고른 집은 건물관리번호가 없어, 핀이 놓인 필지의 구·동 이름으로 주변 동 중 지금 동을 찾는다.
+    // 카카오가 실패하면 지금 동을 못 빼더라도 추천은 계속한다 (좌표 변환 결과는 저장하지 않음)
+    private String pinDongCode(double lat, double lng, List<DongRent> dongs) {
+        try {
+            return kakaoGeoClient.coordToAddress(lat, lng)
+                    .flatMap(a -> dongs.stream().filter(d -> d.sggName().equals(a.parcel().sggName())
+                            && d.dongName().equals(a.parcel().dongName())).findFirst())
+                    .map(DongRent::bjdCode).orElse(null);
+        } catch (RuntimeException e) {
+            log.warn("핀 위치의 동을 찾지 못해 지금 동을 빼지 못함", e);
+            return null;
+        }
+    }
+
     static BigDecimal priceDiffRate(double dongMedian, double inputConverted) {
         if (inputConverted <= 0 || dongMedian <= 0) {
             return null;
