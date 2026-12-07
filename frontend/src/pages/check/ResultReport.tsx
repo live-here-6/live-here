@@ -372,19 +372,25 @@ function Banners({ check, price, alternative }: Props) {
           </button>
         </div>
       )}
-      {!alternative && price.radiusMeters > 500 && (
-        <div className={styles.banner}>
-          <strong className={styles.bannerTitle}>
-            비교 범위를 {formatRadius(price.radiusMeters)}로 넓혔어요
-          </strong>
-          <p className={styles.bannerText}>
-            반경 500m 안의 비슷한 거래가 {MIN_DEALS}건보다 적어{' '}
-            {formatRadius(price.radiusMeters)}까지 넓혀 {price.dealCount}건과
-            비교했어요.
-          </p>
-        </div>
-      )}
+      {!alternative && <RadiusBanner price={price} />}
     </>
+  );
+}
+
+// B3R 범위 넓힘 안내. 저장한 집 다시 확인(H3)에서도 쓴다
+export function RadiusBanner({ price }: { price: PriceEvaluation }) {
+  if (price.radiusMeters <= 500) return null;
+  return (
+    <div className={styles.banner}>
+      <strong className={styles.bannerTitle}>
+        비교 범위를 {formatRadius(price.radiusMeters)}로 넓혔어요
+      </strong>
+      <p className={styles.bannerText}>
+        반경 500m 안의 비슷한 거래가 {MIN_DEALS}건보다 적어{' '}
+        {formatRadius(price.radiusMeters)}까지 넓혀 {price.dealCount}건과
+        비교했어요.
+      </p>
+    </div>
   );
 }
 

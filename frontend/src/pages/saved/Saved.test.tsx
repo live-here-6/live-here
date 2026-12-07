@@ -128,6 +128,19 @@ describe('H2 저장한 집', () => {
     fireEvent.click(boxes[2]!);
     fireEvent.click(button('2개 지우기'));
 
+    // 되돌릴 수 없어 한 번 더 묻는다. 취소하면 그대로
+    const dialog = screen.getByRole('alertdialog', {
+      name: '2개 기록을 지울까요?',
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: '취소' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    fireEvent.click(button('2개 지우기'));
+    fireEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', {
+        name: '지우기',
+      }),
+    );
+
     expect(await screen.findByText('1 / 100')).toBeInTheDocument();
     expect(
       screen.getByText('보증금 1,001 / 월세 61 / 오늘'),

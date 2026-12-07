@@ -35,6 +35,7 @@ import {
   priceDiffReason,
   scoreTone,
   transferText,
+  walkText,
 } from '../../utils/result.ts';
 import { calculateScore } from '../../utils/score.ts';
 import {
@@ -365,7 +366,7 @@ function AmenityInfo({
                 <td>
                   {item.nearestWalkMinutes === null
                     ? '없음'
-                    : `${item.nearestWalkMinutes}분`}
+                    : walkText(item.nearestWalkMinutes)}
                 </td>
                 <td>
                   <strong data-tone={scoreTone(item.score)}>

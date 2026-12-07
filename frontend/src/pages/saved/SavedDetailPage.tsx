@@ -43,7 +43,7 @@ import { calculateScore } from '../../utils/score.ts';
 import NearbyPrices from '../check/NearbyPrices.tsx';
 import resultStyles from '../check/Result.module.css';
 import ResultNav from '../check/ResultNav.tsx';
-import { Card, VerdictWord } from '../check/ResultReport.tsx';
+import { Card, RadiusBanner, VerdictWord } from '../check/ResultReport.tsx';
 import { WeightsSheet } from '../check/ResultSheets.tsx';
 import styles from './Saved.module.css';
 import { SAVED_PATH, SAVED_QUERY_KEY } from './savedList.ts';
@@ -481,6 +481,7 @@ function Recheck({
           }}
         />
       )}
+      {price.priceScore !== null && <RadiusBanner price={price} />}
       <div className={resultStyles.cards}>
         {price.diffRate !== null && price.medianConvertedRent !== null ? (
           <Card

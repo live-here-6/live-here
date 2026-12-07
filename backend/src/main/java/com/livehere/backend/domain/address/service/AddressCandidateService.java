@@ -5,7 +5,9 @@ import com.livehere.backend.domain.address.client.KakaoGeoClient;
 import com.livehere.backend.global.exception.BusinessException;
 import com.livehere.backend.global.exception.ErrorCode;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -41,10 +43,25 @@ public class AddressCandidateService {
                             j.bdNm() == null || j.bdNm().isBlank() ? null : j.bdNm(), j.bdMgtSn()))
                     .toList();
             if (!found.isEmpty()) {
-                return found;
+                return locatable(found);
             }
         }
         return List.of();
+    }
+
+    // 저장한 집 다시 확인은 저장한 주소를 카카오로 좌표로 바꾼다. 카카오가 못 찾는 주소(예: 망원역지하1층통로 23)는
+    // 저장해도 다시 확인할 수 없어 뺀다. 같은 주소는 한 번만 묻고, 좌표는 확인만 하고 버린다
+    private List<AddressCandidate> locatable(List<AddressCandidate> candidates) {
+        Map<String, Boolean> located = new HashMap<>();
+        return candidates.stream()
+                .filter(c -> located.computeIfAbsent(savedAddress(c),
+                        address -> kakaoGeoClient.addressToCoord(address).isPresent()))
+                .toList();
+    }
+
+    // 프론트는 도로명 주소를, 없으면 지번 주소를 저장한다 (api/address.ts candidateAddress)
+    private static String savedAddress(AddressCandidate candidate) {
+        return candidate.roadAddress() != null ? candidate.roadAddress() : candidate.jibunAddress();
     }
 
     // 시도 이름은 카카오("서울")와 행안부("서울특별시") 표기가 달라 비교하지 않는다. 검색어에 시도가 들어간다

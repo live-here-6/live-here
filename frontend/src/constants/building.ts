@@ -11,7 +11,7 @@ export const BUILDING_TYPE_LABEL: Record<BuildingType, string> = {
 
 export const BUILDING_TYPE_DESCRIPTION: Record<BuildingType, string> = {
   VILLA:
-    '연립다세대, 다가구 주택을 포함해요.\n같은 종류의 실거래끼리 전용면적이 비슷한 집과 비교합니다.',
+    '연립다세대(빌라) 실거래끼리 비교해요.\n단독다가구는 면적이 건물 전체라 비교에서 빼요.',
   OFFICETEL:
     '오피스텔 실거래끼리 비교해요.\n전용면적이 비슷한 집과 비교합니다.',
   APARTMENT: '아파트 실거래끼리 비교해요.\n전용면적이 비슷한 집과 비교합니다.',

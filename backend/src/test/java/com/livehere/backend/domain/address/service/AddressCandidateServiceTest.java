@@ -2,6 +2,8 @@ package com.livehere.backend.domain.address.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -16,6 +18,7 @@ import com.livehere.backend.domain.address.client.KakaoGeoClient.Parcel;
 import com.livehere.backend.global.exception.BusinessException;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class AddressCandidateServiceTest {
@@ -27,6 +30,11 @@ class AddressCandidateServiceTest {
     private final KakaoGeoClient kakao = mock(KakaoGeoClient.class);
     private final JusoClient juso = mock(JusoClient.class);
     private final AddressCandidateService service = new AddressCandidateService(kakao, juso);
+
+    @BeforeEach
+    void allAddressesLocatable() {
+        when(kakao.addressToCoord(anyString())).thenReturn(Optional.of(new KakaoGeoClient.LatLng(37.48, 126.94)));
+    }
 
     @Test
     void returnsAllBuildingsOnPinnedParcel() {
@@ -53,6 +61,21 @@ class AddressCandidateServiceTest {
                 juso("다른 구", "", "sgg", "강남구", "봉천동", "0", "1522", "22")));
 
         assertThat(service.findNear(37.48, 126.94)).extracting(AddressCandidate::bdMgtSn).containsExactly("same");
+    }
+
+    @Test
+    void dropsAddressesKakaoCannotLocateSoSavedHomeCanBeRechecked() {
+        // 역 안 시설: 카카오가 지하 통로 도로명 주소를 못 찾아 저장하면 다시 확인이 항상 실패한다
+        String passage = "서울특별시 마포구 망원역지하1층통로 23 (서교동)";
+        when(kakao.coordToAddress(37.48, 126.94)).thenReturn(Optional.of(PIN));
+        when(juso.search(JIBUN)).thenReturn(List.of(
+                juso(passage, "안내센터", "passage1", "관악구", "봉천동", "0", "1522", "22"),
+                juso(passage, "상가", "passage2", "관악구", "봉천동", "0", "1522", "22"),
+                juso("장군봉3길 33", "OO빌라", "villa", "관악구", "봉천동", "0", "1522", "22")));
+        when(kakao.addressToCoord(passage)).thenReturn(Optional.empty());
+
+        assertThat(service.findNear(37.48, 126.94)).extracting(AddressCandidate::bdMgtSn).containsExactly("villa");
+        verify(kakao, times(1)).addressToCoord(passage);
     }
 
     @Test

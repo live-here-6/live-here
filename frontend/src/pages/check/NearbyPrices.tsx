@@ -26,7 +26,7 @@ import {
   tagLabel,
   type DealGroup,
 } from '../../utils/nearby.ts';
-import { areaRangeText, formatRadius } from '../../utils/result.ts';
+import { areaRangeText, formatRadius, walkText } from '../../utils/result.ts';
 import type { CheckRequest } from './checkState.ts';
 import styles from './Nearby.module.css';
 import ResultNav from './ResultNav.tsx';
@@ -203,12 +203,12 @@ export default function NearbyPrices({
   useEffect(() => {
     if (!map) return;
     const created = placed.map((item) => {
-      const label = `${AMENITY_LABEL[item.type]} ${item.nearestWalkMinutes}분`;
+      const label = `${AMENITY_LABEL[item.type]} ${walkText(item.nearestWalkMinutes ?? 0)}`;
       const content = document.createElement('div');
       content.className = styles.place;
       content.setAttribute(
         'aria-label',
-        `${item.rank}순위 ${item.placeName ?? AMENITY_LABEL[item.type]}, 걸어서 ${item.nearestWalkMinutes}분`,
+        `${item.rank}순위 ${item.placeName ?? AMENITY_LABEL[item.type]}, 걸어서 ${walkText(item.nearestWalkMinutes ?? 0)}`,
       );
       const rank = document.createElement('span');
       rank.className = styles.placeRank;

@@ -7,17 +7,21 @@ import styles from './Saved.module.css';
 import { SAVED_QUERY_KEY, toggled, useSavedList } from './savedList.ts';
 import { MoreButton, SavedNav, SavedRows } from './SavedRows.tsx';
 
-// H2 저장한 집, H2E 기록 없음, H2S 선택 삭제
+// H2 저장한 집, H2E 기록 없음, H2S 선택 삭제 (지우기 전에 확인, 되돌릴 수 없어서. 12/7)
 export default function SavedListPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { query, items, total } = useSavedList();
   // null이면 보기, Set이면 고르는 중 (H2S)
   const [selected, setSelected] = useState<Set<string> | null>(null);
+  const [confirming, setConfirming] = useState(false);
 
   const remove = useMutation({
     mutationFn: deleteSavedEvaluations,
-    onSuccess: () => setSelected(null),
+    onSuccess: () => {
+      setConfirming(false);
+      setSelected(null);
+    },
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: SAVED_QUERY_KEY }),
   });
@@ -113,20 +117,59 @@ export default function SavedListPage() {
           <MoreButton query={query} />
         </main>
         <footer className={resultStyles.footer}>
-          {remove.isError && (
-            <p className={resultStyles.saveError} role="alert">
-              지우지 못했어요. 잠시 후 다시 시도해 주세요.
-            </p>
-          )}
           <button
             type="button"
             className={styles.dark}
-            disabled={selected.size === 0 || remove.isPending}
-            onClick={() => remove.mutate([...selected])}
+            disabled={selected.size === 0}
+            onClick={() => {
+              remove.reset();
+              setConfirming(true);
+            }}
           >
-            {remove.isPending ? '지우는 중…' : `${selected.size}개 지우기`}
+            {`${selected.size}개 지우기`}
           </button>
         </footer>
+        {confirming && (
+          <div className={resultStyles.sheetLayer}>
+            <div className={resultStyles.dim} aria-hidden="true" />
+            <div
+              className={resultStyles.dialog}
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="delete-selected-title"
+            >
+              <h2
+                id="delete-selected-title"
+                className={resultStyles.sheetTitle}
+              >
+                {selected.size}개 기록을 지울까요?
+              </h2>
+              <p className={resultStyles.lead}>지운 뒤에는 되돌릴 수 없어요.</p>
+              {remove.isError && (
+                <p className={resultStyles.saveError} role="alert">
+                  지우지 못했어요. 잠시 후 다시 시도해 주세요.
+                </p>
+              )}
+              <div className={resultStyles.secondaryRow}>
+                <button
+                  type="button"
+                  className={resultStyles.secondary}
+                  onClick={() => setConfirming(false)}
+                >
+                  취소
+                </button>
+                <button
+                  type="button"
+                  className={styles.dark}
+                  disabled={remove.isPending}
+                  onClick={() => remove.mutate([...selected])}
+                >
+                  {remove.isPending ? '지우는 중…' : '지우기'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
