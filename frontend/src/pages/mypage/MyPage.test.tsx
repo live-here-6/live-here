@@ -2,6 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
+import * as auth from '../../api/auth.ts';
 import { getCriteria, saveCriteria } from '../../api/criteria.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import {
@@ -9,6 +10,19 @@ import {
   resetSessionForTest,
   setAccessToken,
 } from '../../api/session.ts';
+
+// 탈퇴 응답을 늦추는 테스트만 gate를 건다. 나머지는 mock API를 그대로 쓴다
+const gate: { wait: Promise<void> | null } = { wait: null };
+vi.mock('../../api/auth.ts', async (importActual) => {
+  const actual = await importActual<typeof auth>();
+  return {
+    ...actual,
+    withdraw: async () => {
+      await gate.wait;
+      return actual.withdraw();
+    },
+  };
+});
 
 // mock API를 그대로 쓴다 (기준은 sessionStorage에 저장)
 function renderAt(path: string) {
@@ -43,6 +57,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  gate.wait = null;
   resetSessionForTest();
 });
 
@@ -145,5 +160,24 @@ describe('마이페이지', () => {
     expect(await screen.findByText(/탈퇴했어요/)).toBeInTheDocument();
     await waitFor(() => expect(getSessionStatus()).toBe('anonymous'));
     expect(await getCriteria()).toBeNull();
+  });
+
+  it('탈퇴하는 중에는 바깥을 눌러도 확인창이 닫히지 않는다', async () => {
+    let release = () => {};
+    gate.wait = new Promise((resolve) => {
+      release = resolve;
+    });
+    renderAt('/mypage');
+    click('회원 탈퇴');
+    click('탈퇴하기');
+    const dialog = screen.getByRole('alertdialog');
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: '취소' })).toBeDisabled(),
+    );
+    fireEvent.click(dialog.previousElementSibling!);
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+
+    release();
+    expect(await screen.findByText(/탈퇴했어요/)).toBeInTheDocument();
   });
 });

@@ -14,8 +14,9 @@ import * as evaluation from '../../api/evaluation.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
 
-// 재평가 실패를 흉내 낸다. 나머지는 mock API를 그대로 쓴다
+// 재평가 실패와 늦은 삭제를 흉내 낸다. 나머지는 mock API를 그대로 쓴다
 const fail = { reevaluate: null as ApiError | null };
+const gate: { remove: Promise<void> | null } = { remove: null };
 vi.mock('../../api/evaluation.ts', async (importActual) => {
   const actual = await importActual<typeof evaluation>();
   return {
@@ -24,6 +25,10 @@ vi.mock('../../api/evaluation.ts', async (importActual) => {
       fail.reevaluate
         ? Promise.reject(fail.reevaluate)
         : actual.reevaluateSaved(id),
+    deleteSavedEvaluations: async (ids: string[]) => {
+      await gate.remove;
+      return actual.deleteSavedEvaluations(ids);
+    },
   };
 });
 
@@ -93,9 +98,11 @@ beforeEach(() => {
   setAccessToken('test-token');
   saveMockCriteria();
   fail.reevaluate = null;
+  gate.remove = null;
 });
 
 afterEach(async () => {
+  gate.remove = null;
   for (;;) {
     const { items } = await evaluation.getSavedEvaluations(0);
     if (items.length === 0) break;
@@ -343,12 +350,29 @@ describe('S2S 기록 정리', () => {
     expect(await within(sheet).findByText(/100 \/ 100/)).toBeInTheDocument();
     expect(within(sheet).queryByText(/\d+점/)).not.toBeInTheDocument();
 
+    let release = () => {};
+    gate.remove = new Promise((resolve) => {
+      release = resolve;
+    });
     fireEvent.click(within(sheet).getAllByRole('checkbox')[0]!);
     fireEvent.click(
       within(sheet).getByRole('button', {
         name: '1개 지우고 이 결과 저장하기',
       }),
     );
+    // 지우는 중에는 바깥을 눌러도 시트가 닫히지 않는다
+    await waitFor(() =>
+      expect(
+        within(sheet).getByRole('button', {
+          name: '1개 지우고 이 결과 저장하기',
+        }),
+      ).toBeDisabled(),
+    );
+    fireEvent.click(sheet.previousElementSibling!);
+    expect(
+      screen.getByRole('dialog', { name: '지울 기록을 골라 주세요' }),
+    ).toBeInTheDocument();
+    release();
     expect(
       await screen.findByText(/^저장했어요\./, {}, { timeout: 3000 }),
     ).toBeInTheDocument();
