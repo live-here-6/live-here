@@ -2,14 +2,19 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   Navigate,
+  useLocation,
   useNavigate,
   useParams,
   useSearchParams,
 } from 'react-router';
 import { getCriteria } from '../../api/criteria.ts';
 import { evaluateHouse, scoredAmenities } from '../../api/evaluation.ts';
-import { locateDong } from '../../api/neighborhood.ts';
+import {
+  locateDong,
+  type NeighborhoodCandidate,
+} from '../../api/neighborhood.ts';
 import type { ItemScores, Weights } from '../../constants/score.ts';
+import { calculateScore } from '../../utils/score.ts';
 import {
   CHECK_PATH,
   draftToRequest,
@@ -22,12 +27,17 @@ import ResultReport from './ResultReport.tsx';
 
 // C4 대안 동네 리포트: 추천받은 동의 주소를 카카오로 바꾼 좌표(동 중심 근처)에서 같은 조건으로 총평가를 한 번 부른다.
 // 출퇴근은 여기서 실제 카카오 경로로 다시 본다. 좌표는 메모리에만 두고, 저장은 B1에서 실제 주소로만 한다 (12/5)
+// 가격은 C3 카드가 이미 낸 비교(그 동 보통 가격 vs 지금 내는 금액)를 그대로 쓴다. 입력 금액을 동 중심에서 다시 재면
+// C3 예상 점수와 크게 어긋나서다 (12/7)
 export default function NeighborhoodReportPage() {
   const navigate = useNavigate();
   const { bjdCode } = useParams();
   const [searchParams] = useSearchParams();
   const sggName = searchParams.get('sgg') ?? '';
   const dongName = searchParams.get('dong') ?? '';
+  const candidate = (
+    useLocation().state as { candidate?: NeighborhoodCandidate } | null
+  )?.candidate;
   const { draft, update } = useCheck();
   const check = draftToRequest(draft);
 
@@ -58,6 +68,10 @@ export default function NeighborhoodReportPage() {
 
   if (!check || !bjdCode || sggName === '' || dongName === '') {
     return <Navigate to={CHECK_PATH.INPUT} replace />;
+  }
+  // 새로고침이나 주소 직접 입력으로 C3 카드 없이 들어오면 목록부터 다시 본다
+  if (candidate?.bjdCode !== bjdCode) {
+    return <Navigate to={CHECK_PATH.NEIGHBORHOODS} replace />;
   }
   const backToList = () => navigate(CHECK_PATH.NEIGHBORHOODS);
 
@@ -117,12 +131,11 @@ export default function NeighborhoodReportPage() {
     );
   }
 
-  const { price, commute, amenity, totalScore, displayScore, verdict } =
-    evaluation.data;
+  const { price, commute, amenity } = evaluation.data;
   const amenities = scoredAmenities(amenity);
   const hasAmenities = criteria.data.amenities.length > 0;
   const scores: ItemScores = {
-    price: price.priceScore,
+    price: candidate.priceScore,
     commute: commute.commuteScore,
     amenity: amenities?.amenityScore ?? null,
   };
@@ -136,20 +149,18 @@ export default function NeighborhoodReportPage() {
       amenities={amenities}
       amenityFailed={hasAmenities && !amenities}
       scores={scores}
-      serverResult={
-        totalScore !== null && displayScore !== null && verdict !== null
-          ? { totalScore, displayScore, verdict }
-          : null
-      }
+      // 가격 점수를 C3 것으로 바꿨으니 총점도 그 점수로 다시 계산한다
+      serverResult={calculateScore(scores, evaluation.data.weights)}
       customWeights={weights !== null}
       weights={weights ?? evaluation.data.weights}
       onChangeWeights={setWeights}
       onBack={backToList}
       onExit={() => navigate('/')}
       alternative={{
-        // 동 중심 좌표는 실제 집이 아니라 저장하지 않는다. 그 동에서 본 집 주소로 B1부터 다시 확인한다
+        candidate,
+        // 동 중심 좌표는 실제 집이 아니라 저장하지 않는다. 그 동에서 본 집의 주소와 가격으로 B1부터 다시 확인한다
         onFindHouse: () => {
-          update({ location: null });
+          update({ location: null, depositText: '', monthlyRentText: '' });
           navigate(CHECK_PATH.INPUT);
         },
       }}

@@ -75,6 +75,8 @@ export default function NeighborhoodsPage() {
           `${CHECK_PATH.NEIGHBORHOODS}/${candidate.bjdCode}?${new URLSearchParams(
             { sgg: candidate.sggName, dong: candidate.dongName },
           )}`,
+          // C4 가격 칸은 이 카드의 가격 비교를 그대로 쓴다 (12/7)
+          { state: { candidate } },
         )
       }
     />

@@ -143,6 +143,11 @@ describe('C3 더 나은 동네', () => {
       deposit: 1000,
     });
     expect(screen.getByText('관악구 신림동 중심 기준')).toBeInTheDocument();
+    // 가격 칸은 C3 카드의 비교를 그대로 쓴다
+    const price = screen.getByRole('article', { name: '가격' });
+    expect(price).toHaveTextContent('보통 가격이 지금보다 9% 저렴해요');
+    expect(price).toHaveTextContent('신림동 거래 38건 기준');
+    expect(price).toHaveTextContent('98점');
     expect(screen.queryByRole('button', { name: '결과 저장' })).toBeNull();
 
     // ‹는 C3로 돌아가고, 목록은 다시 계산하지 않는다
@@ -160,8 +165,10 @@ describe('C3 더 나은 동네', () => {
         { timeout: 3000 },
       ),
     );
+    // 그 동에서 본 집의 주소와 가격을 새로 넣게 비운다
     expect(screen.getByPlaceholderText('주소나 건물명')).toHaveValue('');
-    expect(screen.getByLabelText('생각하는 월세')).toHaveValue('75');
+    expect(screen.getByLabelText('생각하는 보증금')).toHaveValue('');
+    expect(screen.getByLabelText('생각하는 월세')).toHaveValue('');
   });
 
   it('조건에 맞는 동네가 없으면 C3N을 보여 준다', async () => {

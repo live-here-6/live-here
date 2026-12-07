@@ -6,6 +6,7 @@ import type {
   Commute,
   PriceEvaluation,
 } from '../../api/evaluation.ts';
+import type { NeighborhoodCandidate } from '../../api/neighborhood.ts';
 import { InfoIcon } from '../../components/icons.tsx';
 import { AREA_BAND_INFO } from '../../constants/area.ts';
 import {
@@ -65,8 +66,9 @@ interface Props extends ResultData {
   onOpenNearby?: () => void;
   // C3 더 나은 동네. 고민각, 패스각일 때만 주 버튼으로 보여 준다 (PRD FR-RC-01, 와이어프레임 B3)
   onOpenNeighborhoods?: () => void;
-  // C4 대안 동네 리포트: 동 중심 기준이라 저장하지 않고 B1에서 실제 집 주소로 다시 확인하게 한다
-  alternative?: { onFindHouse: () => void };
+  // C4 대안 동네 리포트: 동 중심 기준이라 저장하지 않고 B1에서 실제 집 주소로 다시 확인하게 한다.
+  // 가격 칸은 C3 카드(candidate)의 가격 비교를 그대로 보여 준다
+  alternative?: { candidate: NeighborhoodCandidate; onFindHouse: () => void };
 }
 
 // B3 확인 결과 (+ B3A 크기 구간, B3R 범위 넓힘, B3N 시설 미선택), 가격 자료가 부족하면 E2
@@ -108,7 +110,7 @@ export default function ResultReport(props: Props) {
   );
 
   // E2 자료 부족: 가격 점수는 빼고 남은 항목으로 판정한다 (12/1 결정)
-  if (price.priceScore === null) {
+  if (scores.price === null) {
     const usedNames = used.map(({ item }) => SCORE_ITEM_LABEL[item]);
     const lastName = usedNames.at(-1);
     const usedText =
@@ -236,15 +238,23 @@ export default function ResultReport(props: Props) {
               동 중심 기준으로 확인했어요
             </strong>
             <p className={styles.bannerText}>
-              같은 조건의 집이 이 동네에 있다고 보고 평가했어요. 실제 집은
-              위치에 따라 점수가 달라질 수 있어요.
+              가격은 이 동네 보통 가격을 지금 내는 금액과 비교했고, 출퇴근과
+              생활 시설은 동 중심에서 확인했어요. 실제 집은 가격과 위치에 따라
+              점수가 달라질 수 있어요.
             </p>
           </div>
         )}
         <Banners {...props} />
 
         <div className={styles.cards}>
-          <PriceCard {...props} onInfo={() => setSheet('price')} />
+          {alternative ? (
+            <DongPriceCard
+              candidate={alternative.candidate}
+              inputConvertedRent={price.inputConvertedRent}
+            />
+          ) : (
+            <PriceCard {...props} onInfo={() => setSheet('price')} />
+          )}
           <CommuteCard {...props} onInfo={() => setSheet('commute')} />
           {props.amenities ? (
             <AmenityCard
@@ -336,7 +346,7 @@ export function VerdictWord({ verdict }: { verdict: Verdict }) {
 }
 
 // 신뢰도를 낮추는 상황 안내 (B3A 크기 구간, B3R 범위 넓힘)
-function Banners({ check, price }: Props) {
+function Banners({ check, price, alternative }: Props) {
   const navigate = useNavigate();
   const { update } = useCheck();
   return (
@@ -362,7 +372,7 @@ function Banners({ check, price }: Props) {
           </button>
         </div>
       )}
-      {price.radiusMeters > 500 && (
+      {!alternative && price.radiusMeters > 500 && (
         <div className={styles.banner}>
           <strong className={styles.bannerTitle}>
             비교 범위를 {formatRadius(price.radiusMeters)}로 넓혔어요
@@ -429,6 +439,31 @@ function PriceCard({ price, check, onInfo }: Props & { onInfo: () => void }) {
       onInfo={onInfo}
     />
   );
+}
+
+// C4 가격 칸: C3 카드와 같은 비교 (그 동 보통 가격 vs 지금 내는 금액)
+function DongPriceCard({
+  candidate,
+  inputConvertedRent,
+}: {
+  candidate: NeighborhoodCandidate;
+  inputConvertedRent: number;
+}) {
+  return (
+    <Card
+      tag="가격"
+      title={dongPriceTitle(candidate.priceDiffRate)}
+      lines={`보통 가격 ${manwon(candidate.medianConvertedRent)}, 지금 월세로 치면 ${manwon(inputConvertedRent)}\n최근 1년, ${candidate.dongName} 거래 ${candidate.dealCount}건 기준`}
+      score={candidate.priceScore}
+    />
+  );
+}
+
+function dongPriceTitle(diffRate: number | null): string {
+  if (diffRate === null) return '지금 금액과 비교하지 못했어요';
+  const rate = Math.round(Math.abs(diffRate));
+  if (rate === 0) return '보통 가격이 지금과 비슷해요';
+  return `보통 가격이 지금보다 ${rate}% ${diffRate < 0 ? '저렴해요' : '비싸요'}`;
 }
 
 function CommuteCard({
