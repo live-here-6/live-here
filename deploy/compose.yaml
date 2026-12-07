@@ -1,0 +1,23 @@
+# 서버 DB. setup-server.sh가 /opt/livehere/compose.yaml로 복사해서 띄운다.
+# 비밀번호는 /etc/livehere.env에서 읽는다:
+#   sudo docker compose --env-file /etc/livehere.env -f /opt/livehere/compose.yaml up -d
+name: livehere
+
+services:
+  db:
+    image: postgres:16
+    container_name: livehere-db
+    restart: always
+    environment:
+      POSTGRES_DB: livehere
+      POSTGRES_USER: livehere
+      POSTGRES_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:?}
+      TZ: Asia/Seoul
+    # 서버 안에서만 접속 (밖에서는 SSH 터널로)
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
