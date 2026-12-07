@@ -38,12 +38,10 @@ async function goToAmenities() {
   fireEvent.change(screen.getByLabelText('회사 위치 검색'), {
     target: { value: '테헤란로 152' },
   });
+  // 목록에서 고르면 '이 위치로 다음' 없이 바로 A2로 넘어간다
   fireEvent.click(
     await screen.findByRole('button', { name: /강남파이낸스센터/ }),
   );
-  expect(screen.getByText('선택한 위치')).toBeInTheDocument();
-  expect(screen.getAllByText('강남파이낸스센터')).toHaveLength(2);
-  click('이 위치로 다음');
 
   expect(screen.getByRole('button', { name: '다음' })).toBeDisabled();
   fireEvent.click(screen.getByRole('radio', { name: '오피스텔' }));

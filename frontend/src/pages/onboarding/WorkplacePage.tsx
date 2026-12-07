@@ -14,7 +14,6 @@ export default function WorkplacePage() {
   const navigate = useNavigate();
   const { draft, update, edit, paths } = useOnboarding();
   const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState<Workplace | null>(null);
   const keyword = useDebouncedValue(query.trim());
 
   const {
@@ -27,16 +26,17 @@ export default function WorkplacePage() {
     enabled: keyword.length > 0,
   });
 
-  const current = selected ?? draft.workplace;
+  const current = draft.workplace;
   const selectedLabel = current && (current.buildingName ?? current.address);
   const noResults =
     keyword.length > 0 && !isFetching && !isError && places.length === 0;
 
-  const handleNext = () => {
-    if (selected) {
-      update({ workplace: selected });
-    }
-    navigate(paths.BUILDING_TYPE);
+  const goNext = () => navigate(paths.BUILDING_TYPE);
+
+  // 목록에서 고르면 따로 '다음'을 누르지 않아도 바로 다음 단계로 넘어간다
+  const choose = (place: Workplace) => {
+    update({ workplace: place });
+    goNext();
   };
 
   return (
@@ -51,13 +51,11 @@ export default function WorkplacePage() {
             type="button"
             className={styles.primaryButton}
             disabled={!selectedLabel}
-            onClick={handleNext}
+            onClick={goNext}
           >
             이 위치로 다음
           </button>
-          {edit && (
-            <SaveExitButton patch={selected ? { workplace: selected } : {}} />
-          )}
+          {edit && <SaveExitButton />}
         </>
       }
     >
@@ -96,8 +94,7 @@ export default function WorkplacePage() {
               <button
                 type="button"
                 className={styles.result}
-                aria-pressed={selected?.bdMgtSn === place.bdMgtSn}
-                onClick={() => setSelected(place)}
+                onClick={() => choose(place)}
               >
                 <span className={styles.resultTexts}>
                   <span className={styles.resultName}>
