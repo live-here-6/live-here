@@ -67,6 +67,7 @@ export default function NeighborhoodReportPage() {
   });
   const [weights, setWeights] = useState<Weights | null>(null);
 
+  const backToList = useBack(CHECK_PATH.NEIGHBORHOODS);
   if (!check || !bjdCode || sggName === '' || dongName === '') {
     return <Navigate to={CHECK_PATH.INPUT} replace />;
   }
@@ -74,7 +75,6 @@ export default function NeighborhoodReportPage() {
   if (candidate?.bjdCode !== bjdCode) {
     return <Navigate to={CHECK_PATH.NEIGHBORHOODS} replace />;
   }
-  const backToList = useBack(CHECK_PATH.NEIGHBORHOODS);
 
   const failed =
     [criteria, point, evaluation].some((q) => q.isError && !q.isFetching) ||

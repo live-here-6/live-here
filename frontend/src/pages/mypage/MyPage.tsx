@@ -247,12 +247,14 @@ function ConfirmDialog({
   onCancel: () => void;
   children: ReactNode;
 }) {
-  const layer = useModal<HTMLDivElement>(() => {
+  // 로그아웃, 탈퇴 처리 중에는 어떤 방법으로도 닫지 않는다 (닫아도 처리는 계속되므로)
+  const close = () => {
     if (!pending) onCancel();
-  });
+  };
+  const layer = useModal<HTMLDivElement>(close);
   return (
     <div ref={layer} className={styles.layer}>
-      <div className={styles.dim} onClick={onCancel} aria-hidden="true" />
+      <div className={styles.dim} onClick={close} aria-hidden="true" />
       <div
         className={styles.dialog}
         role="alertdialog"

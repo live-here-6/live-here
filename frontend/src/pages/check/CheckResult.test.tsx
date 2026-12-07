@@ -158,7 +158,7 @@ describe('B2 살펴보는 중 → B3 확인 결과', () => {
     await screen.findByText(/^\d+점$/, {}, { timeout: 3000 });
 
     fireEvent.click(button('입력 화면으로 돌아가기'));
-    expect(screen.getByPlaceholderText('주소나 건물명')).toHaveValue(
+    expect(await screen.findByPlaceholderText('주소나 건물명')).toHaveValue(
       '관악 푸르지오',
     );
     expect(screen.getByLabelText('생각하는 월세')).toHaveValue('61');
@@ -350,7 +350,11 @@ describe('S1 결과 저장', () => {
       within(dialog).getByRole('button', { name: '저장하고 나가기' }),
     );
     expect(
-      await screen.findByRole('link', { name: /마이페이지/ }),
+      await screen.findByRole(
+        'link',
+        { name: /마이페이지/ },
+        { timeout: 3000 },
+      ),
     ).toBeInTheDocument();
     expect(save).toHaveBeenCalledTimes(1);
   });

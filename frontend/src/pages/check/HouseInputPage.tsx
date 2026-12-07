@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useId, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
 import {
   houseName,
@@ -87,6 +87,13 @@ export default function HouseInputPage() {
   const [locateError, setLocateError] = useState<string | null>(null);
   // 가장 최근 선택의 번호. 입력이 바뀌거나 다시 고르면 늘려서, 늦게 온 이전 응답을 버린다
   const latestLocate = useRef(0);
+  // 좌표를 찾는 중에 지도에서 찍기 등으로 화면을 떠나면 늦게 온 결과로 새 위치를 덮지 않는다
+  useEffect(
+    () => () => {
+      latestLocate.current += 1;
+    },
+    [],
+  );
   const choose = async (house: HouseAddress) => {
     const id = ++latestLocate.current;
     setQuery(houseName(house));

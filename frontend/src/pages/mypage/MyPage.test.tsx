@@ -98,6 +98,26 @@ describe('마이페이지', () => {
     expect(await screen.findByText('중요도: 출퇴근형')).toBeInTheDocument();
   });
 
+  it('생활 시설을 모두 해제하고 이전 단계에서 저장하면 생활 비중도 0으로 저장한다', async () => {
+    renderAt('/mypage/criteria/building-type');
+    fireEvent.click(await screen.findByRole('button', { name: '다음' }));
+    fireEvent.click(await screen.findByRole('button', { name: /지하철역/ }));
+    fireEvent.click(screen.getByRole('button', { name: /마트/ }));
+    click('뒤로 가기');
+    expect(
+      await screen.findByText('어떤 집을 찾고 있나요?'),
+    ).toBeInTheDocument();
+    click('저장하고 나가기');
+
+    expect(await screen.findByText(/^중요도:/)).toBeInTheDocument();
+    const saved = await getCriteria();
+    expect(saved?.amenities).toEqual([]);
+    expect(saved?.weights.amenity).toBe(0);
+    expect(
+      saved!.weights.price + saved!.weights.commute + saved!.weights.amenity,
+    ).toBe(100);
+  });
+
   it('로그아웃을 한 번 묻고, 하면 시작 화면으로 간다 (D1)', async () => {
     renderAt('/mypage');
     click('로그아웃');

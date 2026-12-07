@@ -31,8 +31,8 @@ export default function NeighborhoodsPage() {
     enabled: check !== null && !!criteria.data,
   });
 
-  if (!check) return <Navigate to={CHECK_PATH.INPUT} replace />;
   const backToResult = useBack(CHECK_PATH.RESULT);
+  if (!check) return <Navigate to={CHECK_PATH.INPUT} replace />;
 
   // 기준 조회가 실패하면 추천 조회가 시작되지 않으므로 둘 다 본다
   const criteriaFailed = criteria.isError && !criteria.isFetching;

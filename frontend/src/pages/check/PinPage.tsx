@@ -51,9 +51,16 @@ export default function PinPage() {
   const [hint, setHint] = useState<SearchHint>(null);
   const [pin, setPin] = useState<HouseLocation | null>(null);
   const [locating, setLocating] = useState(false);
+  // 장소를 찾는 동안에는 지금 핀으로 정하지 못하게 하고, 마지막 검색 결과만 지도에 쓴다
+  const [searchingPlace, setSearchingPlace] = useState(false);
+  const searchCount = useRef(0);
 
   const moveTo = async (maps: KakaoMaps, keyword: string) => {
+    const count = ++searchCount.current;
+    setSearchingPlace(true);
     const target = await searchMapTarget(maps, keyword).catch(() => null);
+    if (count !== searchCount.current) return;
+    setSearchingPlace(false);
     if (!target) {
       setHint('notFound');
       return;
@@ -142,13 +149,14 @@ export default function PinPage() {
   };
 
   const handleConfirm = () => {
-    if (!pin || locating) return;
+    if (!pin || locating || searchingPlace) return;
     update({ location: pin });
     backToInput();
   };
 
   const notice = (() => {
     if (status === 'error') return null;
+    if (searchingPlace) return '장소를 찾고 있어요';
     if (locating || status === 'loading') return '핀 위치를 확인하고 있어요';
     if (!pin) return '이 위치는 동을 찾지 못했어요. 핀을 옮겨 주세요.';
     return null;
@@ -225,7 +233,7 @@ export default function PinPage() {
         <button
           type="button"
           className={styles.primary}
-          disabled={!pin || locating || status !== 'ready'}
+          disabled={!pin || locating || searchingPlace || status !== 'ready'}
           onClick={handleConfirm}
         >
           이 위치로 정하기

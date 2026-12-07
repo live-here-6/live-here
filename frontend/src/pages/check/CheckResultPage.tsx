@@ -48,12 +48,11 @@ export default function CheckResultPage() {
   // 중요도는 이 결과에만 적용한다 (B3W). 나의 기준은 바꾸지 않는다
   const [weights, setWeights] = useState<Weights | null>(null);
 
+  const backToInput = useBack(CHECK_PATH.INPUT);
   if (!check) return <Navigate to={CHECK_PATH.INPUT} replace />;
   if (criteria.isSuccess && criteria.data === null) {
     return <Navigate to="/onboarding" replace />;
   }
-
-  const backToInput = useBack(CHECK_PATH.INPUT);
 
   // 다시 시도하는 동안에는 B2를 보여 준다
   const failed = [criteria, evaluation].some(
