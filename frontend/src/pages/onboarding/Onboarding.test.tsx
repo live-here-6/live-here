@@ -38,12 +38,10 @@ async function goToAmenities() {
   fireEvent.change(screen.getByLabelText('회사 위치 검색'), {
     target: { value: '테헤란로 152' },
   });
+  // 목록에서 고르면 '이 위치로 다음' 없이 바로 A2로 넘어간다
   fireEvent.click(
     await screen.findByRole('button', { name: /강남파이낸스센터/ }),
   );
-  expect(screen.getByText('선택한 위치')).toBeInTheDocument();
-  expect(screen.getAllByText('강남파이낸스센터')).toHaveLength(2);
-  click('이 위치로 다음');
 
   expect(screen.getByRole('button', { name: '다음' })).toBeDisabled();
   fireEvent.click(screen.getByRole('radio', { name: '오피스텔' }));
@@ -199,9 +197,10 @@ describe('온보딩', () => {
     expect(
       await screen.findByText("'없는회사' 검색 결과가 없어요"),
     ).toBeInTheDocument();
+    // 고른 곳이 없으면 넘어갈 버튼도 없다
     expect(
-      screen.getByRole('button', { name: '이 위치로 다음' }),
-    ).toBeDisabled();
+      screen.queryByRole('button', { name: '다음' }),
+    ).not.toBeInTheDocument();
   });
 
   it('검색 API가 실패하면 결과 없음이 아니라 오류 안내를 보여 준다', async () => {
