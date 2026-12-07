@@ -62,6 +62,7 @@ export function placeTitle(check: CheckRequest): string {
 
 // 기준점: 봉천동 123-45 기준, 핀이면 찍은 위치 기준 (봉천동 일대) (FR-IN-11)
 export function placeBasis(check: CheckRequest): string {
+  if (check.locationSource === 'DONG') return `${check.placeName} 중심 기준`;
   return check.locationSource === 'PIN'
     ? `찍은 위치 기준 (${check.dongName} 일대)`
     : `${check.placeName} 기준`;
@@ -70,9 +71,16 @@ export function placeBasis(check: CheckRequest): string {
 // 비교한 면적: 전용 19~29㎡, LARGE 구간은 전용 33㎡ 이상
 export function areaRangeText(price: PriceEvaluation): string {
   const min = Math.round(price.areaMin);
-  return price.areaMax === null
-    ? `전용 ${min}㎡ 이상`
+  if (price.areaMax === null) return `전용 ${min}㎡ 이상`;
+  // SMALL 구간은 0부터라 "0~20㎡" 대신 "20㎡ 이하"
+  return min <= 0
+    ? `전용 ${Math.round(price.areaMax)}㎡ 이하`
     : `전용 ${min}~${Math.round(price.areaMax)}㎡`;
+}
+
+// 시설까지 걸어서: 4분. 1분이 안 되면(0분) "1분 이내"
+export function walkText(minutes: number): string {
+  return minutes <= 0 ? '1분 이내' : `${minutes}분`;
 }
 
 // 가격 카드 제목: 주변보다 8% 높아요 / 5% 낮아요 / 주변과 비슷해요
@@ -124,7 +132,7 @@ export function amenityBasis(items: AmenityItem[]): string {
     .filter((item) => item.status === 'SATISFIED')
     .map(
       (item) =>
-        `${AMENITY_SHORT_LABEL[item.type]} ${item.nearestWalkMinutes}분`,
+        `${AMENITY_SHORT_LABEL[item.type]} ${walkText(item.nearestWalkMinutes ?? 0)}`,
     );
   const far = items
     .filter((item) => item.status !== 'SATISFIED')

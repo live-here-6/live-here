@@ -15,6 +15,8 @@ import NearbyPrices from './NearbyPrices.tsx';
 import ResultNav from './ResultNav.tsx';
 import ResultReport from './ResultReport.tsx';
 import styles from './Result.module.css';
+import { useBack } from '../../hooks/useBack.ts';
+import { leaveGuard } from '../../hooks/useBackGuard.ts';
 
 // 홈(H1). 결과 화면의 "나가기"가 가는 곳 (PRD 9.2)
 const HOME_PATH = '/';
@@ -47,12 +49,13 @@ export default function CheckResultPage() {
   // 중요도는 이 결과에만 적용한다 (B3W). 나의 기준은 바꾸지 않는다
   const [weights, setWeights] = useState<Weights | null>(null);
 
+  const backToInput = useBack(CHECK_PATH.INPUT);
+  // 주변 가격 주소로 바로 들어왔으면 결과 화면으로 바꾼다
+  const closeNearby = useBack(CHECK_PATH.RESULT);
   if (!check) return <Navigate to={CHECK_PATH.INPUT} replace />;
   if (criteria.isSuccess && criteria.data === null) {
     return <Navigate to="/onboarding" replace />;
   }
-
-  const backToInput = () => navigate(CHECK_PATH.INPUT);
 
   // 다시 시도하는 동안에는 B2를 보여 준다
   const failed = [criteria, evaluation].some(
@@ -99,6 +102,7 @@ export default function CheckResultPage() {
     <>
       <div hidden={nearby}>
         <ResultReport
+          hidden={nearby}
           check={check}
           criteria={criteria.data}
           price={price}
@@ -117,8 +121,9 @@ export default function CheckResultPage() {
           weights={weights ?? evaluation.data.weights}
           onChangeWeights={setWeights}
           onBack={backToInput}
-          onExit={() => navigate(HOME_PATH)}
+          onExit={() => navigate(HOME_PATH, leaveGuard(routerLocation))}
           onOpenNearby={() => setSearchParams({ [VIEW_PARAM]: NEARBY_VIEW })}
+          onOpenNeighborhoods={() => navigate(CHECK_PATH.NEIGHBORHOODS)}
         />
       </div>
       {nearby && (
@@ -130,11 +135,7 @@ export default function CheckResultPage() {
             workplaceName(criteria.data.workplace),
             commute.totalMinutes,
           )}
-          onBack={() => {
-            // 주변 가격 주소로 바로 들어왔으면 결과 화면으로 바꾼다
-            if (routerLocation.key !== 'default') navigate(-1);
-            else setSearchParams({}, { replace: true });
-          }}
+          onBack={closeNearby}
         />
       )}
     </>

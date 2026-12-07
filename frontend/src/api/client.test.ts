@@ -3,6 +3,8 @@ import {
   getAccessToken,
   getSessionStatus,
   onSessionExpired,
+  clearSession,
+  refreshAccessToken,
   resetSessionForTest,
   setAccessToken,
 } from './session.ts';
@@ -170,5 +172,23 @@ describe('request 인증 (API 명세 401 처리)', () => {
     });
     expect(refreshCalls(fetchMock)).toBe(0);
     expect(expiredHandler).toHaveBeenCalledTimes(1);
+  });
+
+  it('refresh 응답 전에 로그아웃하면 늦게 온 토큰으로 다시 로그인되지 않는다', async () => {
+    let respond: (response: Response) => void = () => {};
+    mockFetch(
+      () =>
+        new Promise<Response>((resolve) => {
+          respond = resolve;
+        }),
+    );
+
+    const pending = refreshAccessToken();
+    clearSession();
+    respond(json(200, { accessToken: 'late', expiresIn: 1800 }));
+
+    await expect(pending).resolves.toBeNull();
+    expect(getAccessToken()).toBeNull();
+    expect(getSessionStatus()).toBe('anonymous');
   });
 });

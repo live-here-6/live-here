@@ -90,8 +90,15 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px 24px 35px 25px;
+  padding: 12px 24px var(--safe-bottom) 25px;
   background: var(--color-bg);
+}
+
+/* 짧은 화면(키보드가 올라온 때 포함)에서는 고정 버튼이 칩, 슬라이더, 검색칸을 가려서 본문 끝에 둔다 (집 입력과 같은 규칙) */
+@media (max-height: 640px) {
+  .footer {
+    position: static;
+  }
 }
 
 .primaryButton {
@@ -156,6 +163,9 @@
 }
 
 .presets .tab {
+  /* 글자 높이는 그대로 두고 터치 영역만 위아래로 넓힌다 */
+  margin: -12px 0;
+  padding: 12px 0;
   text-align: left;
 }
 
@@ -179,7 +189,8 @@
   background: none;
   color: var(--color-text-primary);
   font: inherit;
-  font-size: 15px;
+  /* 16px보다 작으면 아이폰이 입력할 때 화면을 확대한다 */
+  font-size: 16px;
 }
 
 .search input::placeholder {

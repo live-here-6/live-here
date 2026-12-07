@@ -2,6 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
+import * as auth from '../../api/auth.ts';
 import { getCriteria, saveCriteria } from '../../api/criteria.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import {
@@ -9,6 +10,19 @@ import {
   resetSessionForTest,
   setAccessToken,
 } from '../../api/session.ts';
+
+// 탈퇴 응답을 늦추는 테스트만 gate를 건다. 나머지는 mock API를 그대로 쓴다
+const gate: { wait: Promise<void> | null } = { wait: null };
+vi.mock('../../api/auth.ts', async (importActual) => {
+  const actual = await importActual<typeof auth>();
+  return {
+    ...actual,
+    withdraw: async () => {
+      await gate.wait;
+      return actual.withdraw();
+    },
+  };
+});
 
 // mock API를 그대로 쓴다 (기준은 sessionStorage에 저장)
 function renderAt(path: string) {
@@ -43,6 +57,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  gate.wait = null;
   resetSessionForTest();
 });
 
@@ -98,6 +113,42 @@ describe('마이페이지', () => {
     expect(await screen.findByText('중요도: 출퇴근형')).toBeInTheDocument();
   });
 
+  it('시설이 있고 생활 비중이 0%인 기준은 시설 화면에서 그대로 저장해도 중요도가 바뀌지 않는다', async () => {
+    const weights = { price: 100, commute: 0, amenity: 0 };
+    await saveCriteria({ ...CRITERIA, preset: 'CUSTOM', weights });
+    renderAt('/mypage/criteria/building-type');
+    fireEvent.click(await screen.findByRole('button', { name: '다음' }));
+    await screen.findByRole('button', { name: /지하철역/ });
+    click('저장하고 나가기');
+
+    expect(await screen.findByText(/^중요도:/)).toBeInTheDocument();
+    expect(await getCriteria()).toMatchObject({
+      amenities: CRITERIA.amenities,
+      preset: 'CUSTOM',
+      weights,
+    });
+  });
+
+  it('생활 시설을 모두 해제하고 이전 단계에서 저장하면 생활 비중도 0으로 저장한다', async () => {
+    renderAt('/mypage/criteria/building-type');
+    fireEvent.click(await screen.findByRole('button', { name: '다음' }));
+    fireEvent.click(await screen.findByRole('button', { name: /지하철역/ }));
+    fireEvent.click(screen.getByRole('button', { name: /마트/ }));
+    click('뒤로 가기');
+    expect(
+      await screen.findByText('어떤 집을 찾고 있나요?'),
+    ).toBeInTheDocument();
+    click('저장하고 나가기');
+
+    expect(await screen.findByText(/^중요도:/)).toBeInTheDocument();
+    const saved = await getCriteria();
+    expect(saved?.amenities).toEqual([]);
+    expect(saved?.weights.amenity).toBe(0);
+    expect(
+      saved!.weights.price + saved!.weights.commute + saved!.weights.amenity,
+    ).toBe(100);
+  });
+
   it('로그아웃을 한 번 묻고, 하면 시작 화면으로 간다 (D1)', async () => {
     renderAt('/mypage');
     click('로그아웃');
@@ -125,5 +176,24 @@ describe('마이페이지', () => {
     expect(await screen.findByText(/탈퇴했어요/)).toBeInTheDocument();
     await waitFor(() => expect(getSessionStatus()).toBe('anonymous'));
     expect(await getCriteria()).toBeNull();
+  });
+
+  it('탈퇴하는 중에는 바깥을 눌러도 확인창이 닫히지 않는다', async () => {
+    let release = () => {};
+    gate.wait = new Promise((resolve) => {
+      release = resolve;
+    });
+    renderAt('/mypage');
+    click('회원 탈퇴');
+    click('탈퇴하기');
+    const dialog = screen.getByRole('alertdialog');
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: '취소' })).toBeDisabled(),
+    );
+    fireEvent.click(dialog.previousElementSibling!);
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+
+    release();
+    expect(await screen.findByText(/탈퇴했어요/)).toBeInTheDocument();
   });
 });

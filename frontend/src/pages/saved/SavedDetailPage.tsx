@@ -43,11 +43,13 @@ import { calculateScore } from '../../utils/score.ts';
 import NearbyPrices from '../check/NearbyPrices.tsx';
 import resultStyles from '../check/Result.module.css';
 import ResultNav from '../check/ResultNav.tsx';
-import { Card, VerdictWord } from '../check/ResultReport.tsx';
+import { Card, RadiusBanner, VerdictWord } from '../check/ResultReport.tsx';
 import { WeightsSheet } from '../check/ResultSheets.tsx';
 import styles from './Saved.module.css';
 import { SAVED_PATH, SAVED_QUERY_KEY } from './savedList.ts';
 import { SavedNav } from './SavedRows.tsx';
+import ModalLayer from '../../components/ModalLayer.tsx';
+import { useBack } from '../../hooks/useBack.ts';
 
 // C1 주변 가격은 결과 화면처럼 ?view=nearby로 연다. 다시 확인한 결과가 그대로 남는다
 const NEARBY_PARAMS = { view: 'nearby' };
@@ -90,7 +92,11 @@ export default function SavedDetailPage() {
   const [confirming, setConfirming] = useState(false);
   // 중요도는 이 화면에서 다시 계산만 한다. 저장하지 않는다 (B3W)
   const [weights, setWeights] = useState<Weights | null>(null);
-  const toList = () => navigate(SAVED_PATH);
+  // ‹와 삭제 뒤에는 연 화면(목록이나 홈)으로 돌아간다. 지운 기록이 뒤로 가기에 남지 않는다
+  const back = useBack(SAVED_PATH);
+  // 주변 가격 주소로 바로 들어왔으면 상세로 바꾼다
+  const closeNearby = useBack(routerLocation.pathname);
+  const toList = () => navigate(SAVED_PATH, { replace: true });
 
   const saved = useQuery({
     queryKey: [...SAVED_QUERY_KEY, id],
@@ -102,15 +108,15 @@ export default function SavedDetailPage() {
     mutationFn: () => deleteSavedEvaluations([id]),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: SAVED_QUERY_KEY });
-      toList();
+      back();
     },
   });
 
   const nav = (
     <SavedNav
       title="저장한 집"
-      backLabel="저장한 집 목록으로"
-      onBack={toList}
+      backLabel="뒤로 가기"
+      onBack={back}
       right={
         saved.data && (
           <button
@@ -133,11 +139,7 @@ export default function SavedDetailPage() {
   ) {
     return (
       <div className={resultStyles.screen}>
-        <SavedNav
-          title="저장한 집"
-          backLabel="저장한 집 목록으로"
-          onBack={toList}
-        />
+        <SavedNav title="저장한 집" backLabel="뒤로 가기" onBack={back} />
         <div className={styles.center}>
           <p role="alert">이미 지웠거나 찾을 수 없는 기록이에요.</p>
           <button
@@ -251,7 +253,12 @@ export default function SavedDetailPage() {
           </footer>
 
           {confirming && (
-            <div className={resultStyles.sheetLayer}>
+            <ModalLayer
+              className={resultStyles.sheetLayer}
+              onClose={() => {
+                if (!remove.isPending) setConfirming(false);
+              }}
+            >
               <div className={resultStyles.dim} aria-hidden="true" />
               <div
                 className={resultStyles.dialog}
@@ -275,7 +282,9 @@ export default function SavedDetailPage() {
                   <button
                     type="button"
                     className={resultStyles.secondary}
+                    disabled={remove.isPending}
                     onClick={() => setConfirming(false)}
+                    data-autofocus
                   >
                     취소
                   </button>
@@ -289,7 +298,7 @@ export default function SavedDetailPage() {
                   </button>
                 </div>
               </div>
-            </div>
+            </ModalLayer>
           )}
         </div>
       </div>
@@ -299,11 +308,7 @@ export default function SavedDetailPage() {
           buildingType={house.buildingType}
           workplace={workplaceName(saved.data.criteria.workplace)}
           result={recheck.data!}
-          onBack={() => {
-            // 주변 가격 주소로 바로 들어왔으면 상세로 바꾼다
-            if (routerLocation.key !== 'default') navigate(-1);
-            else setSearchParams({}, { replace: true });
-          }}
+          onBack={closeNearby}
         />
       )}
     </>
@@ -481,6 +486,7 @@ function Recheck({
           }}
         />
       )}
+      {price.priceScore !== null && <RadiusBanner price={price} />}
       <div className={resultStyles.cards}>
         {price.diffRate !== null && price.medianConvertedRent !== null ? (
           <Card

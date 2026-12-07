@@ -26,9 +26,26 @@ const CRITERIA_STEPS = [
 
 // H1 홈. GET /api/me의 hasCriteria로 첫 방문(나의 기준 없음)과 기준 있음을 나눈다
 export default function HomePage() {
-  const { data: me } = useQuery({ queryKey: ['me'], queryFn: getMe });
+  const query = useQuery({ queryKey: ['me'], queryFn: getMe });
+  const me = query.data;
 
-  if (!me) return null;
+  if (!me) {
+    if (!query.isError) return null;
+    return (
+      <div className={styles.screen}>
+        <div className={styles.savedNote} role="alert">
+          <p>내 정보를 불러오지 못했어요.</p>
+          <button
+            type="button"
+            className={styles.retry}
+            onClick={() => void query.refetch()}
+          >
+            다시 시도
+          </button>
+        </div>
+      </div>
+    );
+  }
   // 첫 로그인이면 약관 동의부터 받는다 (로그인 콜백도 홈으로 온다)
   if (!me.termsAgreed) return <Navigate to={TERMS_AGREEMENT_PATH} replace />;
 

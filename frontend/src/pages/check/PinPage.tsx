@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { useLocation } from 'react-router';
+import { useBack } from '../../hooks/useBack.ts';
 import { isPinned, type HouseLocation } from '../../api/address.ts';
 import { SearchIcon } from '../../components/icons.tsx';
 import {
@@ -23,13 +24,14 @@ const COMPARE_RADIUS_METERS = 500;
 const MAP_LEVEL = 5;
 
 type MapStatus = 'loading' | 'ready' | 'error';
-type SearchHint = 'region' | 'notFound' | null;
+type SearchHint = 'region' | 'notFound' | 'failed' | null;
 
 // B1P 위치 찍기: 지도를 움직여 가운데 핀을 매물 위치에 맞춘다.
 // 핀 좌표가 가격, 출퇴근, 생활 시설 계산의 기준점이 된다 (FR-IN-11)
 export default function PinPage() {
-  const navigate = useNavigate();
   const routerLocation = useLocation();
+  // B1에서 열었으면 B1로 돌아가고, 주소로 바로 들어왔으면 B1을 연다
+  const backToInput = useBack(CHECK_PATH.INPUT);
   const { draft, update } = useCheck();
   const initialQuery =
     (routerLocation.state as PinPageState | null)?.query?.trim() ?? '';
@@ -51,9 +53,24 @@ export default function PinPage() {
   const [hint, setHint] = useState<SearchHint>(null);
   const [pin, setPin] = useState<HouseLocation | null>(null);
   const [locating, setLocating] = useState(false);
+  // 핀 위치를 찾다가 통신 오류가 났는지. 동이 없는 곳(null)과 구분해 다시 시도를 보여 준다
+  const [pinFailed, setPinFailed] = useState(false);
+  // 장소를 찾는 동안에는 지금 핀으로 정하지 못하게 하고, 마지막 검색 결과만 지도에 쓴다
+  const [searchingPlace, setSearchingPlace] = useState(false);
+  const searchCount = useRef(0);
 
   const moveTo = async (maps: KakaoMaps, keyword: string) => {
-    const target = await searchMapTarget(maps, keyword).catch(() => null);
+    const count = ++searchCount.current;
+    setSearchingPlace(true);
+    const target = await searchMapTarget(maps, keyword).catch(
+      () => 'failed' as const,
+    );
+    if (count !== searchCount.current) return;
+    setSearchingPlace(false);
+    if (target === 'failed') {
+      setHint('failed');
+      return;
+    }
     if (!target) {
       setHint('notFound');
       return;
@@ -62,22 +79,35 @@ export default function PinPage() {
     mapRef.current?.setCenter(new maps.LatLng(target.lat, target.lng));
   };
 
+  // 지도 가운데의 동을 찾는다. 지도가 다시 움직이면 늦게 온 결과는 버린다
+  const locate = (maps: KakaoMaps, map: KakaoMap) => {
+    const center = map.getCenter();
+    const count = ++locateCount.current;
+    setLocating(true);
+    locatePin(maps, center.getLat(), center.getLng()).then(
+      (location) => finishLocate(count, location, false),
+      () => finishLocate(count, null, true),
+    );
+  };
+  const finishLocate = (
+    count: number,
+    location: HouseLocation | null,
+    failed: boolean,
+  ) => {
+    if (count !== locateCount.current) return;
+    setPin(location);
+    setPinFailed(failed);
+    setLocating(false);
+  };
+  const retryLocate = () => {
+    if (mapsRef.current && mapRef.current) {
+      locate(mapsRef.current, mapRef.current);
+    }
+  };
+
   useEffect(() => {
     let cancelled = false;
     const element = mapElement.current;
-
-    const locate = (maps: KakaoMaps, map: KakaoMap) => {
-      const center = map.getCenter();
-      const count = ++locateCount.current;
-      setLocating(true);
-      locatePin(maps, center.getLat(), center.getLng())
-        .catch(() => null)
-        .then((location) => {
-          if (cancelled || count !== locateCount.current) return;
-          setPin(location);
-          setLocating(false);
-        });
-    };
 
     loadKakaoMaps()
       .then((maps) => {
@@ -121,6 +151,8 @@ export default function PinPage() {
 
     return () => {
       cancelled = true;
+      // 지도를 다시 만들면 이전 지도에서 찾던 결과는 버린다
+      locateCount.current += 1;
       mapRef.current = null;
       mapsRef.current = null;
       element?.replaceChildren();
@@ -135,21 +167,17 @@ export default function PinPage() {
     if (maps && query.trim()) void moveTo(maps, query);
   };
 
-  // B1에서 열었으면 B1로 돌아가고, 주소로 바로 들어왔으면 B1을 연다
-  const backToInput = () => {
-    if (routerLocation.key !== 'default') navigate(-1);
-    else navigate(CHECK_PATH.INPUT, { replace: true });
-  };
-
   const handleConfirm = () => {
-    if (!pin || locating) return;
+    if (!pin || locating || searchingPlace) return;
     update({ location: pin });
     backToInput();
   };
 
   const notice = (() => {
     if (status === 'error') return null;
+    if (searchingPlace) return '장소를 찾고 있어요';
     if (locating || status === 'loading') return '핀 위치를 확인하고 있어요';
+    if (pinFailed) return null;
     if (!pin) return '이 위치는 동을 찾지 못했어요. 핀을 옮겨 주세요.';
     return null;
   })();
@@ -184,7 +212,9 @@ export default function PinPage() {
                 <span className={styles.searchHint}>
                   {hint === 'region'
                     ? '동은 넓어서 핀이 필요해요'
-                    : '찾는 곳이 없어요'}
+                    : hint === 'failed'
+                      ? '검색하지 못했어요. 다시 검색해 주세요'
+                      : '찾는 곳이 없어요'}
                 </span>
               )}
             </form>
@@ -225,14 +255,27 @@ export default function PinPage() {
         <button
           type="button"
           className={styles.primary}
-          disabled={!pin || locating || status !== 'ready'}
+          disabled={!pin || locating || searchingPlace || status !== 'ready'}
           onClick={handleConfirm}
         >
           이 위치로 정하기
         </button>
-        <p className={styles.notice} aria-live="polite">
-          {notice}
-        </p>
+        {notice === null && pinFailed && !locating && status === 'ready' ? (
+          <div className={styles.notice} role="alert">
+            핀 위치를 확인하지 못했어요.{' '}
+            <button
+              type="button"
+              className={styles.noticeRetry}
+              onClick={retryLocate}
+            >
+              다시 시도
+            </button>
+          </div>
+        ) : (
+          <p className={styles.notice} aria-live="polite">
+            {notice}
+          </p>
+        )}
       </section>
     </div>
   );

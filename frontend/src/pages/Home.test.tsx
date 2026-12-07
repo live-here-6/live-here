@@ -2,13 +2,22 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from '../App.tsx';
+import * as auth from '../api/auth.ts';
 import * as evaluation from '../api/evaluation.ts';
 import { MOCK_HAS_CRITERIA_KEY, MOCK_TERMS_AGREED_KEY } from '../api/mock.ts';
 import { createQueryClient } from '../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../api/session.ts';
 
 // 저장한 집 목록 실패를 흉내 낸다. 나머지는 mock API를 그대로 쓴다
-const fail = { list: false };
+const fail = { list: false, me: false };
+vi.mock('../api/auth.ts', async (importActual) => {
+  const actual = await importActual<typeof auth>();
+  return {
+    ...actual,
+    getMe: () =>
+      fail.me ? Promise.reject(new Error('연결 실패')) : actual.getMe(),
+  };
+});
 vi.mock('../api/evaluation.ts', async (importActual) => {
   const actual = await importActual<typeof evaluation>();
   return {
@@ -54,6 +63,7 @@ beforeEach(() => {
   sessionStorage.setItem(MOCK_TERMS_AGREED_KEY, '1');
   setAccessToken('test-token');
   fail.list = false;
+  fail.me = false;
 });
 
 afterEach(async () => {
@@ -159,5 +169,17 @@ describe('H1 홈 (기준 있음)', () => {
     expect(
       await screen.findByText(/^아직 저장한 집이 없어요/),
     ).toBeInTheDocument();
+  });
+
+  it('내 정보를 불러오지 못하면 빈 화면 대신 다시 시도할 수 있다', async () => {
+    fail.me = true;
+    renderHome();
+    expect(
+      await screen.findByRole('alert', {}, { timeout: 3000 }),
+    ).toHaveTextContent('내 정보를 불러오지 못했어요.');
+
+    fail.me = false;
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
+    expect(await screen.findByText('집 확인하기')).toBeInTheDocument();
   });
 });

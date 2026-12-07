@@ -24,10 +24,16 @@ export default function AmenitiesPage() {
   const rankWeights = AMENITY_RANK_WEIGHTS[selected.length] ?? [];
   const isFull = selected.length >= MAX_AMENITIES;
 
-  // 시설이 있다가 없어지거나 없다가 생기면 비중을 지금 프리셋으로 다시 맞춘다
+  // 시설이 있다가 없어지거나 없다가 생기면 비중을 지금 프리셋으로 다시 맞춘다.
+  // 칩을 누를 때도 맞춰야 모두 해제하고 이전 단계에서 저장해도 서버 검증에 걸리지 않는다
   const patchFor = (amenities: AmenityType[]): Partial<OnboardingDraft> => {
     const hasAmenities = amenities.length > 0;
-    const hadAmenities = draft.weights.amenity > 0;
+    // 시설 선택 여부는 고른 시설로 본다. 생활 비중 0%는 시설이 있어도 직접 고를 수 있다
+    const hadAmenities = draft.amenities.length > 0;
+    // 시설 없이 생활 비중이 남아 있으면(처음 기준 만들기 기본값 등) 함께 맞춘다
+    const needsReset =
+      hasAmenities !== hadAmenities ||
+      (!hasAmenities && draft.weights.amenity > 0);
     // 직접 조정했거나, 시설을 건너뛰는데 생활형이었으면(시설 없이는 고를 수 없음) 균형형으로
     const preset =
       draft.preset === 'CUSTOM' || (!hasAmenities && draft.preset === 'LIFE')
@@ -35,15 +41,14 @@ export default function AmenitiesPage() {
         : draft.preset;
     return {
       amenities,
-      amenitiesDone: true,
-      ...(hasAmenities !== hadAmenities && {
+      ...(needsReset && {
         preset,
         weights: presetWeights(preset, hasAmenities),
       }),
     };
   };
   const finish = (amenities: AmenityType[]) => {
-    update(patchFor(amenities));
+    update({ ...patchFor(amenities), amenitiesDone: true });
     navigate(paths.WEIGHTS);
   };
 
@@ -70,7 +75,11 @@ export default function AmenitiesPage() {
           >
             선택 완료
           </button>
-          {edit && <SaveExitButton patch={patchFor(selected)} />}
+          {edit && (
+            <SaveExitButton
+              patch={{ ...patchFor(selected), amenitiesDone: true }}
+            />
+          )}
         </>
       }
     >
@@ -85,9 +94,7 @@ export default function AmenitiesPage() {
               className={styles.chip}
               aria-pressed={isSelected}
               aria-disabled={!isSelected && isFull}
-              onClick={() =>
-                update({ amenities: toggleAmenity(selected, type) })
-              }
+              onClick={() => update(patchFor(toggleAmenity(selected, type)))}
             >
               {isSelected && <span className={styles.chipRank}>{rank}</span>}
               {AMENITY_LABEL[type]}
