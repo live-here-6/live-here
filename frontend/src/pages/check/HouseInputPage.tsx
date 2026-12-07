@@ -397,6 +397,10 @@ function AreaExact() {
   const sqm = draft.exclusiveArea;
   const isPyeong = draft.unit === 'PYEONG';
   const shown = isPyeong ? toPyeong(sqm) : sqm;
+  const startEditing = () => {
+    setTyped(String(shown));
+    setEditing(true);
+  };
   const unitLabel = isPyeong ? '평' : '㎡';
   const [low, high] = compareRange(sqm);
 
@@ -495,16 +499,18 @@ function AreaExact() {
               type="button"
               className={styles.value}
               aria-label={`전용면적 ${shown}${unitLabel}, 눌러서 직접 입력`}
-              onClick={() => {
-                setTyped(String(shown));
-                setEditing(true);
-              }}
+              onClick={startEditing}
             >
               <span className={styles.valueNumber}>{shown}</span>
               <span className={styles.valueUnit}>{unitLabel}</span>
             </button>
           )}
-          <span className={styles.editHint}>
+          {/* 휴대폰에서 숫자 대신 안내 글자를 누르는 일이 많아 여기도 입력을 연다. 화면 낭독기는 숫자 버튼으로 충분해 숨긴다 */}
+          <span
+            className={styles.editHint}
+            aria-hidden="true"
+            onClick={editing ? undefined : startEditing}
+          >
             <PencilIcon width={12} height={12} />
             숫자를 눌러 직접 입력
           </span>
