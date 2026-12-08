@@ -34,6 +34,7 @@ export default function SamplePage() {
         price={SAMPLE_PRICE}
         commuteLine="회사 예시역, 38분"
         geocode={sampleGeocode}
+        dealLabel="예시 거래"
         onBack={closeNearby}
       />
     );
