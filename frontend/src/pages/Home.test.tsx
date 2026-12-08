@@ -153,6 +153,8 @@ describe('H1 홈 (기준 있음)', () => {
     expect(rows[0]).toHaveTextContent('보증금 1,003 / 월세 61');
     expect(rows[0].getAttribute('href')).toMatch(/^\/saved\/.+/);
     expect(link('전체 보기')).toHaveAttribute('href', '/saved');
+    // 4번째부터 안 보여도 저장된 걸 알 수 있게 전체 개수를 알려 준다
+    expect(within(saved).getByText('4')).toBeInTheDocument();
   });
 
   it('저장한 집을 불러오지 못하면 다시 시도할 수 있다', async () => {

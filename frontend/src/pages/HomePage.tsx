@@ -132,13 +132,16 @@ function HomeWithCriteria({ nickname }: { nickname: string }) {
 
 // 저장한 집 최근 몇 개. 점수와 판정은 저장하지 않아 조건만 보여 준다 (H2와 같은 행)
 function RecentSaved() {
-  const { query, items } = useSavedList();
+  const { query, items, total } = useSavedList();
   return (
     <section className={styles.saved} aria-labelledby="saved-title">
       <div className={styles.savedHeader}>
-        <h3 id="saved-title" className={styles.savedTitle}>
-          저장한 집
-        </h3>
+        <div className={styles.savedTitleRow}>
+          <h3 id="saved-title" className={styles.savedTitle}>
+            저장한 집
+          </h3>
+          {total > 0 && <span className={styles.savedCount}>{total}</span>}
+        </div>
         {items.length > 0 && (
           <Link to={SAVED_PATH} className={styles.allLink}>
             전체 보기
