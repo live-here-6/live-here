@@ -2,13 +2,17 @@ package com.livehere.backend.domain.address.service;
 
 import com.livehere.backend.domain.address.client.JusoClient;
 import com.livehere.backend.domain.address.client.KakaoGeoClient;
+import com.livehere.backend.global.common.Parallel;
 import com.livehere.backend.global.exception.BusinessException;
 import com.livehere.backend.global.exception.ErrorCode;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -20,6 +24,10 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class AddressCandidateService {
 
+    // 빌라 골목에서 15m면 양옆 건물에 닿는다 (12/8 구의동 실호출, 실패한 6곳 모두 2~6개)
+    private static final double AROUND_METERS = 15;
+    private static final double METERS_PER_LAT_DEGREE = 111_000;
+
     private final KakaoGeoClient kakaoGeoClient;
     private final JusoClient jusoClient;
 
@@ -27,7 +35,26 @@ public class AddressCandidateService {
         if (!Double.isFinite(lat) || !Double.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
             throw new BusinessException(ErrorCode.INVALID_INPUT);
         }
-        return kakaoGeoClient.coordToAddress(lat, lng).map(this::search).orElse(List.of());
+        List<AddressCandidate> onPin = kakaoGeoClient.coordToAddress(lat, lng).map(this::search).orElse(List.of());
+        return onPin.isEmpty() ? searchAround(lat, lng) : onPin;
+    }
+
+    // 핀이 골목·도로 필지에 꽂히면 그 필지엔 건물이 없다. 핀 둘레 8방향 필지의 건물을 후보로 준다
+    private List<AddressCandidate> searchAround(double lat, double lng) {
+        var lookups = IntStream.range(0, 8).mapToObj(i -> {
+            double angle = i * Math.PI / 4;
+            double aroundLat = lat + AROUND_METERS * Math.cos(angle) / METERS_PER_LAT_DEGREE;
+            double aroundLng = lng + AROUND_METERS * Math.sin(angle)
+                    / (METERS_PER_LAT_DEGREE * Math.cos(Math.toRadians(lat)));
+            return Parallel.start(() -> kakaoGeoClient.coordToAddress(aroundLat, aroundLng));
+        }).toList();
+        // 여러 방향이 같은 필지에 닿으면 한 번만 찾는다
+        var parcels = new LinkedHashSet<KakaoGeoClient.Addresses>();
+        lookups.forEach(lookup -> Parallel.join(lookup).ifPresent(parcels::add));
+        var searches = parcels.stream().map(a -> Parallel.start(() -> search(a))).toList();
+        Map<String, AddressCandidate> byBuilding = new LinkedHashMap<>();
+        searches.forEach(found -> Parallel.join(found).forEach(c -> byBuilding.putIfAbsent(c.bdMgtSn(), c)));
+        return List.copyOf(byBuilding.values());
     }
 
     // 지번으로 찾으면 그 필지의 건물이 모두 나온다. 지번으로 못 찾거나 찾은 주소가 모두 카카오로
