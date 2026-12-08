@@ -66,7 +66,7 @@ export function dealFilterLabel(filter: DealFilter) {
         : '',
   ]
     .filter(Boolean)
-    .join('·');
+    .join(', ');
 }
 
 export function dealTone(deal: ComparedDeal, myRent: number): DealTone {
@@ -93,18 +93,6 @@ export function groupTone(
   );
   return tones.size === 1 ? [...tones][0] : 'MIXED';
 }
-export function tagLabel(group: DealGroup, myRent: number): string {
-  const [latest] = group.deals;
-  const tone = groupTone(group, myRent);
-  const word = tone === 'MIXED' ? '혼합' : tone === 'PRICIER' ? '비쌈' : '저렴';
-  const base = `${word} ${Math.round(latest.convertedRent)}만원`;
-  if (group.deals.length === 1) return base;
-  const rents = group.deals.map((deal) => Math.round(deal.convertedRent));
-  const min = Math.min(...rents);
-  const max = Math.max(...rents);
-  return `${word} ${min === max ? min : `${min}~${max}`}만원 · 외 ${group.deals.length - 1}건`;
-}
-
 // C2 거래 상세
 export function dealPrice(deal: ComparedDeal): string {
   return deal.monthlyRent === 0
@@ -135,8 +123,8 @@ export function dealMeta(deal: ComparedDeal): string {
 export function dealCompare(deal: ComparedDeal, myRent: number): string {
   const rent = `환산 월세 ${formatConvertedRent(deal.convertedRent)}만원`;
   const diff = Math.round(deal.convertedRent) - Math.round(myRent);
-  if (diff === 0) return `${rent} · 내 집과 비슷`;
-  return `${rent} · 내 집보다 ${Math.abs(diff)}만원 ${diff < 0 ? '낮음' : '높음'}`;
+  if (diff === 0) return `${rent}, 내 집과 비슷`;
+  return `${rent}, 내 집보다 ${Math.abs(diff)}만원 ${diff < 0 ? '낮음' : '높음'}`;
 }
 
 // 주소를 몇 개씩만 동시에 좌표로 바꾼다 (카카오 호출 수 제한)
