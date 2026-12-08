@@ -291,7 +291,7 @@ describe('C1 주변 가격', () => {
     for (const row of within(list).getAllByRole('listitem'))
       expect(row).toHaveTextContent('갱신');
     expect(geocode).toHaveBeenCalledTimes(calls);
-    fireEvent.click(button('필터 · 갱신 ▾'));
+    fireEvent.click(button('필터(갱신) ▾'));
     panel = screen.getByRole('dialog', { name: '거래 필터' });
     fireEvent.click(within(panel).getByRole('button', { name: '초기화' }));
     fireEvent.click(within(panel).getByRole('button', { name: '적용' }));
@@ -419,13 +419,13 @@ describe('C1 주변 가격', () => {
 
     const detail = screen.getByRole('region', { name: '주변 거래 목록' });
     expect(
-      within(detail).getByRole('heading', { name: /892-30 · 거래 2건/ }),
+      within(detail).getByRole('heading', { name: /892-30, 거래 2건/ }),
     ).toBeVisible();
     const deals = within(detail).getAllByRole('listitem');
     expect(deals[0]).toHaveTextContent('보증금 1,000 / 월세 55');
     expect(deals[0]).toHaveTextContent('2026.08 계약, 신규, 3층, 전용 23.1㎡');
     expect(deals[0]).toHaveTextContent(
-      '환산 월세 58.8만원 · 내 집보다 6만원 낮음',
+      '환산 월세 58.8만원, 내 집보다 6만원 낮음',
     );
     expect(deals[1]).toHaveTextContent('2026.03 계약, 갱신, 2층');
 

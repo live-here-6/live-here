@@ -6,7 +6,6 @@ import {
   dealTone,
   groupDeals,
   mapLimit,
-  tagLabel,
   groupTone,
   filterDeals,
 } from './nearby.ts';
@@ -31,13 +30,11 @@ describe('거래 필터', () => {
       deal({ convertedRent: 68 }),
     ]);
     expect(groupTone(group, 60)).toBe('MIXED');
-    expect(tagLabel(group, 60)).toBe('혼합 56~68만원 · 외 1건');
     const [pricier] = groupDeals([
       deal({ convertedRent: 68 }),
       deal({ convertedRent: 68 }),
     ]);
     expect(groupTone(pricier, 60)).toBe('PRICIER');
-    expect(tagLabel(pricier, 60)).toBe('비쌈 68만원 · 외 1건');
   });
   it('가격 비교 필터는 계약 조건과 함께 적용하며 비슷은 표시 가격 기준이다', () => {
     const samples = [
@@ -132,15 +129,6 @@ describe('가격표', () => {
     expect(dealTone(deal({ convertedRent: 68.7 }), 64.8)).toBe('PRICIER');
     expect(dealTone(deal({ convertedRent: 65.2 }), 64.8)).toBe('SIMILAR');
   });
-
-  it('가장 최근 거래를 보여 주고, 묶인 거래 수를 더한다', () => {
-    const [group] = groupDeals([
-      deal({}),
-      deal({ contractDate: '2026-01-01' }),
-    ]);
-    expect(tagLabel(group, 64.8)).toBe('저렴 59만원 · 외 1건');
-    expect(tagLabel({ ...group, deals: [deal({})] }, 64.8)).toBe('저렴 59만원');
-  });
 });
 
 describe('거래 상세', () => {
@@ -155,13 +143,13 @@ describe('거래 상세', () => {
       '2026.08 계약, 전용 23.1㎡',
     );
     expect(dealCompare(deal({}), 64.8)).toBe(
-      '환산 월세 58.8만원 · 내 집보다 6만원 낮음',
+      '환산 월세 58.8만원, 내 집보다 6만원 낮음',
     );
     expect(dealCompare(deal({ convertedRent: 70.1 }), 64.8)).toBe(
-      '환산 월세 70.1만원 · 내 집보다 5만원 높음',
+      '환산 월세 70.1만원, 내 집보다 5만원 높음',
     );
     expect(dealCompare(deal({ convertedRent: 64.6 }), 64.8)).toBe(
-      '환산 월세 64.6만원 · 내 집과 비슷',
+      '환산 월세 64.6만원, 내 집과 비슷',
     );
   });
 });

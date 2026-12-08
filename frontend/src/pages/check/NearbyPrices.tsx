@@ -466,7 +466,7 @@ export default function NearbyPrices({
           aria-controls="nearby-filter"
           onClick={() => setFilterOpen(true)}
         >
-          {filterLabel ? `필터 · ${filterLabel}` : '필터'} ▾
+          {filterLabel ? `필터(${filterLabel})` : '필터'} ▾
         </button>
       </div>
       {filterOpen && (
@@ -509,7 +509,7 @@ export default function NearbyPrices({
         )}
         {status === 'ready' && coordsFailed && !coords.isFetching && (
           <p className={styles.mapNotice} role="alert">
-            일부 거래 위치를 불러오지 못했어요 ·{' '}
+            일부 거래 위치를 불러오지 못했어요{' '}
             <button
               type="button"
               className={styles.noticeRetry}
@@ -754,15 +754,15 @@ function Info({
             : filterLabel
               ? '조건에 맞는 거래가 없어요'
               : '주변 실거래가 없어요'}
-          {missing > 0 && ` (지도에 ${placedDeals}건)`}
-          {filterLabel && ` · ${filterLabel}`}
+          {(missing > 0 || filterLabel) &&
+            ` (${[missing > 0 && `지도에 ${placedDeals}건`, filterLabel].filter(Boolean).join(', ')})`}
         </h1>
         {commuteLine && <p className={styles.commute}>{commuteLine}</p>}
       </div>
       <p className={styles.body}>
         반경 {radius}, {areaRangeText(price)}{' '}
         {BUILDING_TYPE_SHORT[check.buildingType]}, 최근 1년.
-        {missing > 0 && ` · 위치 미확인 ${missing}건`}
+        {missing > 0 && ` 위치 미확인 ${missing}건.`}
       </p>
       {total === 0 && filterLabel && (
         <button type="button" className={styles.retry} onClick={onReset}>
@@ -828,7 +828,7 @@ function TradeList({
             {scoped
               ? `선택한 거래 ${groups.reduce((sum, group) => sum + group.deals.length, 0)}건`
               : filterLabel
-                ? `반경 내 거래 · ${filterLabel}`
+                ? `반경 내 거래 (${filterLabel})`
                 : '반경 내 전체 거래'}
           </h2>
           <button
@@ -865,7 +865,7 @@ function TradeList({
         {groups.slice(0, limit).map((group) => (
           <div key={group.address} className={styles.addressCard}>
             <h3 className={styles.dealTag}>
-              {group.address} · 거래 {group.deals.length}건
+              {group.address}, 거래 {group.deals.length}건
             </h3>
             <ul className={styles.dealList}>
               {group.deals.map((deal, index) => (
