@@ -84,3 +84,18 @@ input[type='checkbox']:focus-visible {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* 버튼은 누르는 동안 살짝 작아진다 */
+button:not(:disabled) {
+  transition: transform 0.1s ease-out;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active {
+    transform: none;
+  }
+}
