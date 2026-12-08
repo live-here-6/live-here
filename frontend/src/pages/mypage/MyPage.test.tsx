@@ -9,6 +9,7 @@ import {
 import { MemoryRouter, useLocation, useNavigate } from 'react-router';
 import App from '../../App.tsx';
 import * as auth from '../../api/auth.ts';
+import { ApiError } from '../../api/client.ts';
 import * as criteriaApi from '../../api/criteria.ts';
 import { getCriteria, saveCriteria } from '../../api/criteria.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
@@ -71,6 +72,67 @@ afterEach(() => {
 });
 
 describe('마이페이지', () => {
+  it.each(
+    [
+      { link: '시설 고르러 가기 ›', field: null },
+      { link: '시설 다시 고르기 ›', field: 'amenities' },
+      { link: '회사 위치 다시 고르기 ›', field: 'workplace.bdMgtSn' },
+    ].flatMap((route) =>
+      ['뒤로 가기', '브라우저 뒤로'].map((back) => ({ ...route, back })),
+    ),
+  )(
+    '$link 경유 저장 후 $back 이후에는 완료한 중요도 화면을 열지 않는다',
+    async ({ link, field, back }) => {
+      await saveCriteria({
+        ...CRITERIA,
+        amenities: [],
+        weights: { price: 55, commute: 45, amenity: 0 },
+      });
+      sessionStorage.setItem(MOCK_TERMS_AGREED_KEY, '1');
+      if (field) {
+        vi.spyOn(criteriaApi, 'saveCriteria').mockRejectedValueOnce(
+          new ApiError(400, 'INVALID_INPUT', '입력을 확인해 주세요', [
+            { field, reason: '다시 선택해 주세요' },
+          ]),
+        );
+      }
+      function HistoryProbe() {
+        const location = useLocation();
+        const navigate = useNavigate();
+        return (
+          <>
+            <output data-testid="path">{location.pathname}</output>
+            <button onClick={() => navigate(-1)}>브라우저 뒤로</button>
+          </>
+        );
+      }
+      render(
+        <QueryClientProvider client={createQueryClient()}>
+          <MemoryRouter initialEntries={['/', '/mypage']}>
+            <App />
+            <HistoryProbe />
+          </MemoryRouter>
+        </QueryClientProvider>,
+      );
+      fireEvent.click(
+        await screen.findByRole('link', { name: '나의 기준 수정' }),
+      );
+      fireEvent.click(await screen.findByRole('button', { name: '다음' }));
+      click('다음');
+      click('건너뛰기 (생활 시설 없이 평가)');
+      if (field) {
+        click('저장');
+      }
+      fireEvent.click(await screen.findByRole('link', { name: link }));
+      click('저장하고 나가기');
+      await screen.findByText('중요도: 균형형');
+      click(back);
+      await waitFor(() =>
+        expect(screen.getByTestId('path')).toHaveTextContent(/^\/$/),
+      );
+    },
+  );
+
   it('중간 저장을 연속 눌러도 한 번 요청하고 화면을 떠난 뒤 늦은 성공으로 이동하지 않는다', async () => {
     const originalSave = saveCriteria;
     let finish = () => {};
