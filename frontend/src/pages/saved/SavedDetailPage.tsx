@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import CountUpScore from '../../components/CountUpScore.tsx';
 import { useState } from 'react';
 import {
   useLocation,
@@ -453,7 +454,7 @@ function Recheck({
               className={resultStyles.totalScore}
               data-tone={scoreTone(scored.displayScore)}
             >
-              {scored.displayScore}점
+              <CountUpScore value={scored.displayScore} />점
             </strong>
           </div>
         )}

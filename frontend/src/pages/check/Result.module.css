@@ -157,6 +157,7 @@
 .shortageScore {
   font-size: 26px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .shortageText {
@@ -207,6 +208,7 @@
 .totalScore {
   font-size: 32px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   line-height: 1.45;
 }
 
@@ -395,6 +397,7 @@
 
 .cardScore {
   flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
