@@ -250,6 +250,11 @@ export default function HouseInputPage() {
               ))}
             </ul>
           )}
+          {searching && isFetching && !locating && suggestions.length === 0 && (
+            <p className={styles.note} role="status">
+              검색하는 중…
+            </p>
+          )}
           {locating && <p className={styles.note}>위치를 확인하고 있어요</p>}
           {draft.location && (
             <p className={styles.chosen} role="status">

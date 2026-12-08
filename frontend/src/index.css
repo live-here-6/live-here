@@ -112,3 +112,62 @@ button:not(:disabled):active {
     transform: none;
   }
 }
+
+/* 토스트: 아래에서 살짝 올라오며 나타나고, 사라질 때는 내려가며 옅어진다 (components/Toast.tsx) */
+.toast-motion {
+  animation: toast-in 0.25s ease-out both;
+}
+
+.toast-motion.toast-leaving {
+  animation: toast-out 0.2s ease-in both;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* 화면 전환: 새 화면은 옅게 시작해 나타난다.
+   transform을 쓰면 화면 안의 고정(fixed) 요소 기준이 바뀌므로 투명도만 바꾼다 */
+.app > *,
+.screen-fade {
+  animation: page-in 0.2s ease-out both;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 뼈대(스켈레톤): 불러오는 동안 은은하게 숨쉰다 */
+.skeleton {
+  border-radius: 8px;
+  background: var(--color-surface);
+  animation: skeleton-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-motion,
+  .toast-motion.toast-leaving,
+  .app > *,
+  .screen-fade,
+  .skeleton {
+    animation: none;
+  }
+}

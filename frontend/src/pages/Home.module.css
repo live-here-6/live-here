@@ -259,3 +259,24 @@
   font-size: 13px;
   cursor: pointer;
 }
+
+/* 불러오는 동안 보이는 뼈대 (index.css .skeleton) */
+.skeletonHello {
+  width: 62%;
+  height: 58px;
+}
+
+.skeletonCta {
+  height: 112px;
+  border-radius: 16px;
+}
+
+.skeletonRows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.skeletonRow {
+  height: 48px;
+}

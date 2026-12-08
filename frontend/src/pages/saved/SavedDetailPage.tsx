@@ -49,7 +49,11 @@ import type { ShareInput } from '../../utils/share.ts';
 import styles from './Saved.module.css';
 import { SAVED_PATH, SAVED_QUERY_KEY } from './savedList.ts';
 import { SavedNav } from './SavedRows.tsx';
+import NicknameSheet from './NicknameSheet.tsx';
+import { PencilIcon } from '../../components/icons.tsx';
 import ModalLayer from '../../components/ModalLayer.tsx';
+import { showToast } from '../../hooks/useToast.ts';
+import { closeLayer } from '../../hooks/useModal.ts';
 import { useBack } from '../../hooks/useBack.ts';
 
 // C1 주변 가격은 결과 화면처럼 ?view=nearby로 연다. 다시 확인한 결과가 그대로 남는다
@@ -91,6 +95,7 @@ export default function SavedDetailPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState(false);
+  const [editingNickname, setEditingNickname] = useState(false);
   // 중요도는 이 화면에서 다시 계산만 한다. 저장하지 않는다 (B3W)
   const [weights, setWeights] = useState<Weights | null>(null);
   // ‹와 삭제 뒤에는 연 화면(목록이나 홈)으로 돌아간다. 지운 기록이 뒤로 가기에 남지 않는다
@@ -125,6 +130,7 @@ export default function SavedDetailPage() {
     mutationFn: () => deleteSavedEvaluations([id]),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: SAVED_QUERY_KEY });
+      showToast('기록을 지웠어요.');
       back();
     },
   });
@@ -192,9 +198,17 @@ export default function SavedDetailPage() {
             </button>
           </div>
         ) : (
-          <p className={styles.center} role="status">
-            불러오는 중이에요
-          </p>
+          <main
+            className={`${resultStyles.body} ${styles.readable}`}
+            aria-busy="true"
+          >
+            <p className="sr-only" role="status">
+              불러오는 중이에요
+            </p>
+            <span className={`skeleton ${styles.skeletonBanner}`} />
+            <span className={`skeleton ${styles.skeletonTitle}`} />
+            <span className={`skeleton ${styles.skeletonTable}`} />
+          </main>
         )}
       </div>
     );
@@ -217,9 +231,21 @@ export default function SavedDetailPage() {
               <br />그 사이 시세가 바뀌었을 수 있어요.
             </p>
             <section className={resultStyles.verdict} aria-label="저장한 집">
-              <h1 className={resultStyles.place}>
-                {saved.data.nickname || savedTitle(house)}
-              </h1>
+              <div className={styles.titleRow}>
+                <h1 className={resultStyles.place}>
+                  {saved.data.nickname || savedTitle(house)}
+                </h1>
+                <button
+                  type="button"
+                  className={styles.titleEdit}
+                  aria-label={
+                    saved.data.nickname ? '집 별명 수정' : '집 별명 추가'
+                  }
+                  onClick={() => setEditingNickname(true)}
+                >
+                  <PencilIcon width={16} height={16} />
+                </button>
+              </div>
               <p className={resultStyles.basis}>
                 {house.buildingName ?? house.address} 기준
               </p>
@@ -276,6 +302,12 @@ export default function SavedDetailPage() {
             )}
           </footer>
 
+          {editingNickname && (
+            <NicknameSheet
+              item={saved.data}
+              onClose={() => setEditingNickname(false)}
+            />
+          )}
           {confirming && (
             <ModalLayer
               className={resultStyles.sheetLayer}
@@ -309,7 +341,11 @@ export default function SavedDetailPage() {
                     type="button"
                     className={resultStyles.secondary}
                     disabled={remove.isPending}
-                    onClick={() => setConfirming(false)}
+                    onClick={(event) =>
+                      closeLayer(event.currentTarget, () =>
+                        setConfirming(false),
+                      )
+                    }
                     data-autofocus
                   >
                     취소

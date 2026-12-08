@@ -1,0 +1,36 @@
+/* 화면 아래쪽에 뜨는 공용 토스트. 아래 버튼과 겹치지 않게 그 위에 둔다 */
+.host {
+  position: fixed;
+  right: 0;
+  bottom: calc(var(--safe-bottom) + 64px);
+  left: 0;
+  z-index: 20;
+  max-width: 390px;
+  margin: 0 auto;
+  padding: 0 20px;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--color-text-primary);
+  color: var(--color-primary);
+}
+
+.toast svg {
+  flex-shrink: 0;
+}
+
+.toast p {
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #fff;
+  white-space: pre-line;
+}

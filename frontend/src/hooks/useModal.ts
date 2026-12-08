@@ -40,3 +40,28 @@ export function useModal<T extends HTMLElement>(onClose: () => void) {
 
   return ref;
 }
+
+// 시트, 확인 창을 닫는 모션 시간. CSS의 sheet-down, dialog-out과 맞춘다
+const CLOSE_MS = 180;
+
+// 시트나 확인 창을 모션과 함께 닫는다. from이 든 층(data-layer)에 data-closing을 달아
+// 내려가거나 옅어지는 모션을 건 뒤 done을 부른다. 모션을 줄이는 설정이면 바로 닫는다
+export function closeLayer(from: Element | null, done: () => void) {
+  const layer = from?.closest('[data-layer]');
+  const reduced =
+    typeof window.matchMedia !== 'function' ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!layer || reduced) {
+    done();
+    return;
+  }
+  if (layer.hasAttribute('data-closing')) return;
+  layer.setAttribute('data-closing', '');
+  window.setTimeout(() => {
+    done();
+    // 닫지 못하는 때(지우는 중 등)라 층이 남아 있으면 모션을 되돌린다
+    window.setTimeout(() => {
+      if (layer.isConnected) layer.removeAttribute('data-closing');
+    }, 50);
+  }, CLOSE_MS);
+}

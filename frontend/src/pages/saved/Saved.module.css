@@ -272,3 +272,51 @@
   flex-direction: column;
   gap: 12px;
 }
+
+/* 저장한 집 상세: 제목 옆 연필로 집 별명을 바로 고친다 */
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.titleEdit {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+}
+
+/* 불러오는 동안 보이는 뼈대 (index.css .skeleton) */
+.skeletonList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.skeletonRow {
+  height: 52px;
+}
+
+.skeletonBanner {
+  height: 52px;
+}
+
+.skeletonTitle {
+  width: 55%;
+  height: 40px;
+}
+
+.skeletonTable {
+  height: 260px;
+  border-radius: 12px;
+}

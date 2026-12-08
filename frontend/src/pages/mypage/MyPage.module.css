@@ -316,6 +316,39 @@
   animation: dim-in 0.25s ease-out both;
 }
 
+/* 확인 창은 살짝 커지며 나타나고, 닫을 때(closeLayer)는 옅어진다 */
+.dialog {
+  animation: dialog-in 0.2s ease-out both;
+}
+
+[data-closing] .dim {
+  animation: dim-out 0.18s ease-in both;
+}
+
+[data-closing] .dialog {
+  animation: dialog-out 0.18s ease-in both;
+}
+
+@keyframes dim-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
 @keyframes dim-in {
   from {
     opacity: 0;
@@ -323,7 +356,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dim {
+  .dim,
+  .dialog,
+  [data-closing] .dim,
+  [data-closing] .dialog {
     animation: none;
   }
 }

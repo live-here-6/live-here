@@ -12,6 +12,8 @@ import styles from './Saved.module.css';
 import { SAVED_QUERY_KEY, toggled, useSavedList } from './savedList.ts';
 import { MoreButton, SavedNav, SavedRows } from './SavedRows.tsx';
 import ModalLayer from '../../components/ModalLayer.tsx';
+import { showToast } from '../../hooks/useToast.ts';
+import { closeLayer } from '../../hooks/useModal.ts';
 import { useBack } from '../../hooks/useBack.ts';
 
 // H2 저장한 집, H2E 기록 없음, H2S 선택 삭제 (지우기 전에 확인, 되돌릴 수 없어서. 12/7)
@@ -28,9 +30,10 @@ export default function SavedListPage() {
 
   const remove = useMutation({
     mutationFn: deleteSavedEvaluations,
-    onSuccess: () => {
+    onSuccess: (_, ids) => {
       setConfirming(false);
       setSelected(null);
+      showToast(`${ids.length}개 기록을 지웠어요.`);
     },
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: SAVED_QUERY_KEY }),
@@ -42,9 +45,14 @@ export default function SavedListPage() {
     return (
       <div className={resultStyles.screen}>
         <SavedNav title="저장한 집" backLabel="뒤로 가기" onBack={goHome} />
-        <p className={styles.center} role="status">
-          불러오는 중이에요
-        </p>
+        <div className={styles.skeletonList} aria-busy="true">
+          <p className="sr-only" role="status">
+            불러오는 중이에요
+          </p>
+          {[0, 1, 2, 3].map((row) => (
+            <span key={row} className={`skeleton ${styles.skeletonRow}`} />
+          ))}
+        </div>
       </div>
     );
   }
@@ -181,7 +189,9 @@ export default function SavedListPage() {
                   type="button"
                   className={resultStyles.secondary}
                   disabled={remove.isPending}
-                  onClick={() => setConfirming(false)}
+                  onClick={(event) =>
+                    closeLayer(event.currentTarget, () => setConfirming(false))
+                  }
                   data-autofocus
                 >
                   취소
