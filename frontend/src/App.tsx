@@ -29,6 +29,7 @@ import TermsAgreementPage from './pages/policy/TermsAgreementPage.tsx';
 import SamplePage from './pages/SamplePage.tsx';
 import StartPage from './pages/StartPage.tsx';
 import BackGuardRoot from './components/BackGuardRoot.tsx';
+import ToastHost from './components/ToastHost.tsx';
 
 export default function App() {
   return (
@@ -81,6 +82,7 @@ export default function App() {
 
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      <ToastHost />
     </div>
   );
 }

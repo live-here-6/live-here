@@ -19,6 +19,8 @@ import houseStyles from './House.module.css';
 import styles from './Result.module.css';
 import { BottomSheet } from './ResultSheets.tsx';
 import ModalLayer from '../../components/ModalLayer.tsx';
+import { closeLayer } from '../../hooks/useModal.ts';
+import { toastMotion, useToast } from '../../hooks/useToast.ts';
 import { leaveGuard, useBackGuard } from '../../hooks/useBackGuard.ts';
 
 // S1 저장 완료 안내. 이미 저장한 집도 같은 자리에 알린다
@@ -26,7 +28,6 @@ const SAVED_TOAST = {
   saved: '저장했어요.\n저장한 집에서 다시 볼 수 있어요.',
   duplicate: '이미 저장한 집이에요.\n저장한 집에서 다시 볼 수 있어요.',
 } as const;
-const TOAST_MS = 3000;
 
 type SaveError = 'duplicate' | 'full' | 'failed';
 
@@ -76,14 +77,14 @@ export default function SaveResult({
   const routerLocation = useLocation();
   const location = draft.location;
   const [picking, setPicking] = useState(false);
-  const [toast, setToast] = useState<keyof typeof SAVED_TOAST | null>(null);
+  const {
+    toast,
+    leaving,
+    show: showToast,
+  } = useToast<keyof typeof SAVED_TOAST>();
   const queryClient = useQueryClient();
   // S2 저장 공간 꽉 참 → S2S 기록 정리
   const [full, setFull] = useState<'dialog' | 'cleanup' | null>(null);
-  const showToast = (kind: keyof typeof SAVED_TOAST) => {
-    setToast(kind);
-    setTimeout(() => setToast(null), TOAST_MS);
-  };
   const save = useMutation({
     mutationFn: (house: HouseAddress) =>
       saveEvaluation({
@@ -155,7 +156,10 @@ export default function SaveResult({
   return (
     <>
       {toast && (
-        <div className={styles.toast} role="status">
+        <div
+          className={`${styles.toast} ${toastMotion(leaving)}`}
+          role="status"
+        >
           <CircleCheckIcon width={16} height={16} />
           <p>{SAVED_TOAST[toast]}</p>
           <Link to={SAVED_PATH} className={styles.toastLink}>
@@ -201,7 +205,7 @@ export default function SaveResult({
         <ModalLayer className={styles.sheetLayer} onClose={onCancelExit}>
           <div
             className={styles.dim}
-            onClick={onCancelExit}
+            onClick={(event) => closeLayer(event.currentTarget, onCancelExit)}
             aria-hidden="true"
           />
           <div
@@ -263,7 +267,9 @@ export default function SaveResult({
               <button
                 type="button"
                 className={styles.secondary}
-                onClick={() => setFull(null)}
+                onClick={(event) =>
+                  closeLayer(event.currentTarget, () => setFull(null))
+                }
                 data-autofocus
               >
                 닫기

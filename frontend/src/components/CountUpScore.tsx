@@ -11,11 +11,18 @@ function canAnimate(): boolean {
 }
 
 // 결과 화면의 큰 점수. 처음엔 0부터, 값이 바뀌면 이전 값부터 세어 올라간다.
+// fromZero가 false면 처음엔 그 값을 바로 보이고, 바뀔 때만 센다 (중요도 시트 미리보기).
 // 움직이는 동안 숫자는 스크린리더에서 숨기고 최종값만 읽힌다.
-export default function CountUpScore({ value }: { value: number }) {
-  const [shown, setShown] = useState(0);
+export default function CountUpScore({
+  value,
+  fromZero = true,
+}: {
+  value: number;
+  fromZero?: boolean;
+}) {
+  const [shown, setShown] = useState(fromZero ? 0 : value);
   // 값이 바뀌면 지금 보이는 숫자부터 다시 움직인다
-  const shownRef = useRef(0);
+  const shownRef = useRef(fromZero ? 0 : value);
 
   useEffect(() => {
     const from = shownRef.current;

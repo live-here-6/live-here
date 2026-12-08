@@ -25,7 +25,8 @@ import { useSavedList } from '../saved/savedList.ts';
 import { SavedNav } from '../saved/SavedRows.tsx';
 import type { StartNotice } from '../StartPage.tsx';
 import styles from './MyPage.module.css';
-import { useModal } from '../../hooks/useModal.ts';
+import { closeLayer, useModal } from '../../hooks/useModal.ts';
+import { showToast } from '../../hooks/useToast.ts';
 import { useBack } from '../../hooks/useBack.ts';
 
 // M1 마이페이지 (+ M1N 기준 없음, D1 로그아웃 확인, D2 회원 탈퇴 확인)
@@ -233,6 +234,7 @@ function NicknameDialog({
     mutationFn: () => changeNickname(nickname),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['me'] });
+      showToast('닉네임을 바꿨어요.');
       onClose();
     },
   });
@@ -240,6 +242,10 @@ function NicknameDialog({
     if (!save.isPending) onClose();
   };
   const layer = useModal<HTMLDivElement>(close);
+  // 취소, 배경 누르기는 창이 옅어지는 모션 뒤에 닫는다
+  const closeWithMotion = () => {
+    if (!save.isPending) closeLayer(layer.current, onClose);
+  };
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!valid || save.isPending) return;
@@ -248,8 +254,12 @@ function NicknameDialog({
   };
 
   return (
-    <div ref={layer} className={styles.layer}>
-      <div className={styles.dim} onClick={close} aria-hidden="true" />
+    <div ref={layer} className={styles.layer} data-layer>
+      <div
+        className={styles.dim}
+        onClick={closeWithMotion}
+        aria-hidden="true"
+      />
       <form
         className={styles.dialog}
         role="dialog"
@@ -289,7 +299,7 @@ function NicknameDialog({
           <button
             type="button"
             className={styles.cancel}
-            onClick={onClose}
+            onClick={closeWithMotion}
             disabled={save.isPending}
           >
             취소
@@ -365,9 +375,16 @@ function ConfirmDialog({
     if (!pending) onCancel();
   };
   const layer = useModal<HTMLDivElement>(close);
+  const closeWithMotion = () => {
+    if (!pending) closeLayer(layer.current, onCancel);
+  };
   return (
-    <div ref={layer} className={styles.layer}>
-      <div className={styles.dim} onClick={close} aria-hidden="true" />
+    <div ref={layer} className={styles.layer} data-layer>
+      <div
+        className={styles.dim}
+        onClick={closeWithMotion}
+        aria-hidden="true"
+      />
       <div
         className={styles.dialog}
         role="alertdialog"
@@ -387,7 +404,7 @@ function ConfirmDialog({
           <button
             type="button"
             className={styles.cancel}
-            onClick={onCancel}
+            onClick={closeWithMotion}
             disabled={pending}
             data-autofocus
           >

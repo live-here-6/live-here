@@ -48,7 +48,8 @@ import {
 } from '../../utils/weights.ts';
 import styles from './Result.module.css';
 import type { ResultData } from './ResultReport.tsx';
-import { useModal } from '../../hooks/useModal.ts';
+import CountUpScore from '../../components/CountUpScore.tsx';
+import { closeLayer, useModal } from '../../hooks/useModal.ts';
 import ThumbSlider from '../../components/ThumbSlider.tsx';
 
 // verdict: B3I4 판정 안내, weights: B3W 중요도 바꿔 보기, 나머지: B3I1부터 B3I3 점수 안내
@@ -118,16 +119,23 @@ export function BottomSheet({
 }) {
   const layer = useModal<HTMLDivElement>(onClose);
   const ref = useRef<HTMLDivElement>(null);
+  // 배경, 닫기 버튼, Esc로 닫을 때는 시트가 내려가는 모션 뒤에 닫는다
+  const closeWithMotion = () => closeLayer(layer.current, onClose);
   useEffect(() => {
     ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: KeyboardEvent) =>
+      e.key === 'Escape' && closeLayer(layer.current, onClose);
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [onClose, layer]);
 
   return (
-    <div ref={layer} className={styles.sheetLayer}>
-      <div className={styles.dim} onClick={onClose} aria-hidden="true" />
+    <div ref={layer} className={styles.sheetLayer} data-layer>
+      <div
+        className={styles.dim}
+        onClick={closeWithMotion}
+        aria-hidden="true"
+      />
       <div
         ref={ref}
         className={styles.sheet}
@@ -144,7 +152,7 @@ export function BottomSheet({
             <button
               type="button"
               className={styles.close}
-              onClick={onClose}
+              onClick={closeWithMotion}
               aria-label="닫기"
             >
               <XIcon width={22} height={22} />
@@ -547,7 +555,7 @@ export function WeightsSheet({
               {VERDICT_LABEL[live.verdict]}
             </span>
             <span data-tone={scoreTone(live.displayScore)}>
-              {live.displayScore}점
+              <CountUpScore value={live.displayScore} fromZero={false} />점
             </span>
           </span>
         )

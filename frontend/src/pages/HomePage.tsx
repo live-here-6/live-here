@@ -30,7 +30,7 @@ export default function HomePage() {
   const me = query.data;
 
   if (!me) {
-    if (!query.isError) return null;
+    if (!query.isError) return <HomeSkeleton />;
     return (
       <div className={styles.screen}>
         <div className={styles.savedNote} role="alert">
@@ -62,6 +62,29 @@ export default function HomePage() {
       ) : (
         <FirstVisit nickname={me.nickname} />
       )}
+    </div>
+  );
+}
+
+// 내 정보를 받는 동안 보이는 홈 뼈대: 인사말, 집 확인하기 카드, 저장한 집 자리
+function HomeSkeleton() {
+  return (
+    <div className={styles.screen} aria-busy="true">
+      <header className={styles.header}>
+        <h1 className={styles.wordmark}>여기살각</h1>
+      </header>
+      <main className={styles.body}>
+        <p className="sr-only" role="status">
+          불러오는 중이에요
+        </p>
+        <span className={`skeleton ${styles.skeletonHello}`} />
+        <span className={`skeleton ${styles.skeletonCta}`} />
+        <div className={styles.skeletonRows}>
+          {[0, 1, 2].map((row) => (
+            <span key={row} className={`skeleton ${styles.skeletonRow}`} />
+          ))}
+        </div>
+      </main>
     </div>
   );
 }
@@ -150,9 +173,12 @@ function RecentSaved() {
         )}
       </div>
       {query.isPending ? (
-        <p className={styles.savedNote} role="status">
-          불러오는 중이에요
-        </p>
+        <div className={styles.skeletonRows} role="status">
+          <span className="sr-only">불러오는 중이에요</span>
+          {[0, 1, 2].map((row) => (
+            <span key={row} className={`skeleton ${styles.skeletonRow}`} />
+          ))}
+        </div>
       ) : query.isError ? (
         <div className={styles.savedNote} role="alert">
           <p>저장한 집을 불러오지 못했어요.</p>

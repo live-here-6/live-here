@@ -69,7 +69,7 @@ export default function StartPage() {
 
       <footer className={styles.footer}>
         {state?.notice && (
-          <div className={styles.toast} role="status">
+          <div className={`${styles.toast} toast-motion`} role="status">
             {state.notice === 'withdrawn' ? (
               <CircleCheckIcon width={16} height={16} />
             ) : state.notice === 'sessionExpired' ? (

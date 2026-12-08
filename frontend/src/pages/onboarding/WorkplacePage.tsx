@@ -90,6 +90,10 @@ export default function WorkplacePage() {
             건물명이나 도로명 주소를 입력해 주세요.
           </p>
         </div>
+      ) : keyword.length > 0 && isFetching && places.length === 0 ? (
+        <p className={styles.emptyText} role="status">
+          검색하는 중…
+        </p>
       ) : (
         <ul className={styles.results}>
           {places.map((place) => (

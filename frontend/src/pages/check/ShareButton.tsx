@@ -4,11 +4,11 @@ import {
   CircleCheckIcon,
   ShareIcon,
 } from '../../components/icons.tsx';
+import { toastMotion, useToast } from '../../hooks/useToast.ts';
 import { shareOrCopy, shareText, type ShareInput } from '../../utils/share.ts';
 import styles from './Result.module.css';
 import { BottomSheet } from './ResultSheets.tsx';
 
-const TOAST_MS = 3000;
 const TOAST_TEXT = {
   copied: '결과를 복사했어요. 카톡에 붙여 넣어 보내 보세요.',
   failed: '복사하지 못했어요. 잠시 후 다시 시도해 주세요.',
@@ -19,15 +19,14 @@ const TOAST_TEXT = {
 export default function ShareButton({ input }: { input: ShareInput }) {
   const [open, setOpen] = useState(false);
   const [withPrice, setWithPrice] = useState(true);
-  const [toast, setToast] = useState<keyof typeof TOAST_TEXT | null>(null);
+  const { toast, leaving, show } = useToast<keyof typeof TOAST_TEXT>();
   const text = shareText(input, withPrice);
   const onSend = async () => {
     const outcome = await shareOrCopy(text);
     if (outcome === 'cancelled') return;
     setOpen(false);
     if (outcome === 'shared') return;
-    setToast(outcome);
-    setTimeout(() => setToast(null), TOAST_MS);
+    show(outcome);
   };
   return (
     <>
@@ -62,7 +61,10 @@ export default function ShareButton({ input }: { input: ShareInput }) {
         </BottomSheet>
       )}
       {toast && (
-        <div className={`${styles.toast} ${styles.navToast}`} role="status">
+        <div
+          className={`${styles.toast} ${styles.navToast} ${toastMotion(leaving)}`}
+          role="status"
+        >
           {toast === 'copied' ? (
             <CircleCheckIcon width={16} height={16} />
           ) : (

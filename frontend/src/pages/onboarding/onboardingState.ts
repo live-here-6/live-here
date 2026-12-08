@@ -11,6 +11,7 @@ import type { BuildingType } from '../../constants/building.ts';
 import type { Preset, Weights } from '../../constants/score.ts';
 import { presetWeights } from '../../utils/weights.ts';
 import { useBack } from '../../hooks/useBack.ts';
+import { showToast } from '../../hooks/useToast.ts';
 
 export const MYPAGE_PATH = '/mypage';
 
@@ -96,8 +97,10 @@ export function useSaveCriteria() {
       await queryClient.invalidateQueries({ queryKey: ['me'] });
       await queryClient.invalidateQueries({ queryKey: ['criteria'] });
       if (!active.current) return;
-      if (edit) back();
-      else navigate('/check', { replace: true });
+      if (edit) {
+        showToast('나의 기준을 바꿨어요.');
+        back();
+      } else navigate('/check', { replace: true });
     },
     onSettled: () => {
       submitting.current = false;

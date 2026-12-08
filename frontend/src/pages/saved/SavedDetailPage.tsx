@@ -50,6 +50,8 @@ import styles from './Saved.module.css';
 import { SAVED_PATH, SAVED_QUERY_KEY } from './savedList.ts';
 import { SavedNav } from './SavedRows.tsx';
 import ModalLayer from '../../components/ModalLayer.tsx';
+import { showToast } from '../../hooks/useToast.ts';
+import { closeLayer } from '../../hooks/useModal.ts';
 import { useBack } from '../../hooks/useBack.ts';
 
 // C1 주변 가격은 결과 화면처럼 ?view=nearby로 연다. 다시 확인한 결과가 그대로 남는다
@@ -125,6 +127,7 @@ export default function SavedDetailPage() {
     mutationFn: () => deleteSavedEvaluations([id]),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: SAVED_QUERY_KEY });
+      showToast('기록을 지웠어요.');
       back();
     },
   });
@@ -309,7 +312,11 @@ export default function SavedDetailPage() {
                     type="button"
                     className={resultStyles.secondary}
                     disabled={remove.isPending}
-                    onClick={() => setConfirming(false)}
+                    onClick={(event) =>
+                      closeLayer(event.currentTarget, () =>
+                        setConfirming(false),
+                      )
+                    }
                     data-autofocus
                   >
                     취소

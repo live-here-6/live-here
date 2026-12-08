@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   updateSavedNickname,
   type SavedSummary,
 } from '../../api/evaluation.ts';
 import ModalLayer from '../../components/ModalLayer.tsx';
+import { showToast } from '../../hooks/useToast.ts';
+import { closeLayer } from '../../hooks/useModal.ts';
 import { savedMoney, savedTitle } from '../../utils/saved.ts';
 import { SAVED_QUERY_KEY } from './savedList.ts';
 import resultStyles from '../check/Result.module.css';
@@ -22,19 +24,28 @@ export default function NicknameSheet({
   const update = useMutation({
     mutationFn: (nickname: string | null) =>
       updateSavedNickname(item.id, nickname),
-    onSuccess: async (saved) => {
+    onSuccess: async (saved, nickname) => {
       client.setQueryData([...SAVED_QUERY_KEY, item.id], saved);
       await client.invalidateQueries({ queryKey: SAVED_QUERY_KEY });
+      showToast(nickname ? '별명을 저장했어요.' : '별명을 지웠어요.');
       onClose();
     },
   });
   const close = () => {
     if (!update.isPending) onClose();
   };
+  // 취소, 배경 누르기는 시트가 내려가는 모션 뒤에 닫는다
+  const closeWithMotion = (event: MouseEvent<HTMLElement>) => {
+    if (!update.isPending) closeLayer(event.currentTarget, onClose);
+  };
   const normalized = value.trim();
   return (
     <ModalLayer className={resultStyles.sheetLayer} onClose={close}>
-      <div className={resultStyles.dim} onClick={close} aria-hidden="true" />
+      <div
+        className={resultStyles.dim}
+        onClick={closeWithMotion}
+        aria-hidden="true"
+      />
       <form
         className={resultStyles.sheet}
         role="dialog"
@@ -80,7 +91,7 @@ export default function NicknameSheet({
           <button
             type="button"
             className={resultStyles.secondary}
-            onClick={close}
+            onClick={closeWithMotion}
             disabled={update.isPending}
           >
             취소
