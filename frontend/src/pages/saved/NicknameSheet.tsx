@@ -101,7 +101,7 @@ export default function NicknameSheet({
             className={resultStyles.primary}
             disabled={update.isPending || normalized.length > 20}
           >
-            {update.isPending ? '저장 중…' : '저장'}
+            {update.isPending ? '저장하는 중…' : '저장'}
           </button>
         </div>
         {item.nickname && (

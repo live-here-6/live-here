@@ -154,6 +154,7 @@ export default function MyPage() {
         <ConfirmDialog
           title="로그아웃할까요?"
           confirmLabel="로그아웃"
+          pendingLabel="로그아웃하는 중…"
           pending={signOut.isPending}
           onConfirm={() => signOut.mutate()}
           onCancel={() => setDialog(null)}
@@ -338,6 +339,7 @@ function WithdrawDialog({ onCancel }: { onCancel: () => void }) {
     <ConfirmDialog
       title="정말 탈퇴할까요?"
       confirmLabel="탈퇴하기"
+      pendingLabel="탈퇴하는 중…"
       pending={remove.isPending}
       error={
         remove.isError ? '탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요.' : null
@@ -356,6 +358,7 @@ function WithdrawDialog({ onCancel }: { onCancel: () => void }) {
 function ConfirmDialog({
   title,
   confirmLabel,
+  pendingLabel,
   pending,
   error = null,
   onConfirm,
@@ -364,6 +367,8 @@ function ConfirmDialog({
 }: {
   title: string;
   confirmLabel: string;
+  // 누른 뒤 서버 응답을 기다리는 동안 확인 버튼 글자
+  pendingLabel: string;
   pending: boolean;
   error?: string | null;
   onConfirm: () => void;
@@ -416,7 +421,7 @@ function ConfirmDialog({
             onClick={onConfirm}
             disabled={pending}
           >
-            {pending ? '처리하는 중…' : confirmLabel}
+            {pending ? pendingLabel : confirmLabel}
           </button>
         </div>
       </div>

@@ -20,13 +20,25 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
-// 진입 화면은 너무 빨리 스쳐 지나가지 않게 페이지를 연 뒤 최소 0.8초는 보여 준다
+// 진입 화면은 너무 빨리 스쳐 지나가지 않게 페이지를 연 뒤 최소 0.8초는 보여 준다.
+// 시작 화면이 아닌 곳에 닿았는데 아직 체크가 없으면(홈 /에서 로그인이 이어진 경우) 체크를 그린 뒤 걷어 낸다
 const splash = document.getElementById('splash');
 if (splash) {
+  const hide = () => {
+    splash.classList.add('hide');
+    setTimeout(() => splash.remove(), 300);
+  };
   setTimeout(
     () => {
-      splash.classList.add('hide');
-      setTimeout(() => splash.remove(), 300);
+      if (
+        window.location.pathname === '/start' ||
+        splash.classList.contains('full')
+      ) {
+        hide();
+        return;
+      }
+      splash.classList.add('full', 'draw');
+      setTimeout(hide, 450);
     },
     Math.max(0, 800 - performance.now()),
   );

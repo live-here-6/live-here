@@ -356,7 +356,7 @@ export default function SavedDetailPage() {
                     disabled={remove.isPending}
                     onClick={() => remove.mutate()}
                   >
-                    지우기
+                    {remove.isPending ? '지우는 중…' : '지우기'}
                   </button>
                 </div>
               </div>

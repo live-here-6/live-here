@@ -245,6 +245,39 @@
   white-space: pre-line;
 }
 
+/* 저장한 집 0개: 집 그림과 두 줄 안내로 빈 자리를 채운다 */
+.savedEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 20px 28px;
+  border-radius: 16px;
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.savedEmptyArt {
+  width: 128px;
+  height: 128px;
+  margin-bottom: 12px;
+}
+
+.savedEmptyTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.savedEmptyText {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
 .savedNote p {
   margin: 0;
 }

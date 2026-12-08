@@ -59,9 +59,11 @@ export default function CleanupSheet({
         disabled={selected.size === 0 || remove.isPending}
         onClick={() => remove.mutate()}
       >
-        {selected.size > 0
-          ? `${selected.size}개 지우고 이 결과 저장하기`
-          : '지울 기록을 골라 주세요'}
+        {isPending
+          ? '지우는 중…'
+          : selected.size > 0
+            ? `${selected.size}개 지우고 이 결과 저장하기`
+            : '지울 기록을 골라 주세요'}
       </button>
     </BottomSheet>
   );

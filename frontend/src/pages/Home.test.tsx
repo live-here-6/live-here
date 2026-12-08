@@ -177,7 +177,10 @@ describe('H1 홈 (기준 있음)', () => {
     renderHome();
     expect(
       await screen.findByRole('alert', {}, { timeout: 3000 }),
-    ).toHaveTextContent('내 정보를 불러오지 못했어요.');
+    ).toHaveTextContent('잠시 후 다시 시도해 주세요.');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      '내 정보를 불러오지 못했어요',
+    );
 
     fail.me = false;
     fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));

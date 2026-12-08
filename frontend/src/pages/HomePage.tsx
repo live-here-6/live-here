@@ -6,6 +6,8 @@ import {
   ChevronRightIcon,
   UserRoundIcon,
 } from '../components/icons.tsx';
+import emptyHouse from '../assets/empty-house.png';
+import StatusScreen from '../components/StatusScreen.tsx';
 import { CHECK_PATH } from './check/checkState.ts';
 import { TERMS_AGREEMENT_PATH } from './policy/policyPaths.ts';
 import styles from './Home.module.css';
@@ -30,20 +32,15 @@ export default function HomePage() {
   const me = query.data;
 
   if (!me) {
-    if (!query.isError) return <HomeSkeleton />;
+    // 다시 시도하는 동안에는 뼈대를 보여 준다
+    if (!query.isError || query.isFetching) return <HomeSkeleton />;
     return (
-      <div className={styles.screen}>
-        <div className={styles.savedNote} role="alert">
-          <p>내 정보를 불러오지 못했어요.</p>
-          <button
-            type="button"
-            className={styles.retry}
-            onClick={() => void query.refetch()}
-          >
-            다시 시도
-          </button>
-        </div>
-      </div>
+      <StatusScreen
+        navTitle="여기살각"
+        title={'내 정보를\n불러오지 못했어요'}
+        subtitle="잠시 후 다시 시도해 주세요."
+        primary={{ label: '다시 시도', onClick: () => void query.refetch() }}
+      />
     );
   }
   // 첫 로그인이면 약관 동의부터 받는다 (로그인 콜백도 홈으로 온다)
@@ -191,9 +188,19 @@ function RecentSaved() {
           </button>
         </div>
       ) : items.length === 0 ? (
-        <p className={styles.savedNote}>
-          아직 저장한 집이 없어요.{'\n'}집을 확인한 뒤 저장해 보세요.
-        </p>
+        <div className={styles.savedEmpty}>
+          <img
+            src={emptyHouse}
+            alt=""
+            className={styles.savedEmptyArt}
+            width={128}
+            height={128}
+          />
+          <p className={styles.savedEmptyTitle}>아직 저장한 집이 없어요</p>
+          <p className={styles.savedEmptyText}>
+            집을 확인하고 결과를 저장하면{'\n'}여기서 다시 볼 수 있어요.
+          </p>
+        </div>
       ) : (
         <SavedRows items={items.slice(0, RECENT_SAVED)} />
       )}

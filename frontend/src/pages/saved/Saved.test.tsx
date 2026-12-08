@@ -437,9 +437,7 @@ describe('S2S 기록 정리', () => {
     // 지우는 중에는 바깥을 눌러도 시트가 닫히지 않는다
     await waitFor(() =>
       expect(
-        within(sheet).getByRole('button', {
-          name: '1개 지우고 이 결과 저장하기',
-        }),
+        within(sheet).getByRole('button', { name: '지우는 중…' }),
       ).toBeDisabled(),
     );
     fireEvent.click(sheet.previousElementSibling!);
