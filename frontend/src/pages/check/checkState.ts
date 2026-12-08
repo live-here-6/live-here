@@ -157,6 +157,13 @@ export function invalidFields(draft: CheckDraft): MoneyField[] {
   );
 }
 
+// 보증금과 월세가 둘 다 0이면 환산 월세가 0원이라 가격을 비교할 수 없다 (#180). 하나만 0은 괜찮다
+export function isRentMissing(draft: CheckDraft): boolean {
+  return (
+    moneyValue(draft, 'deposit') === 0 && moneyValue(draft, 'monthlyRent') === 0
+  );
+}
+
 // 면적: 안내가 없고 10에서 85㎡ 안이어야 한다
 export function isAreaValid(draft: CheckDraft): boolean {
   return draft.areaError === null && isAreaInRange(draft.exclusiveArea);
@@ -170,7 +177,7 @@ export function toCheckRequest(
   const deposit = moneyValue(draft, 'deposit');
   const monthlyRent = moneyValue(draft, 'monthlyRent');
   if (!location || deposit === null || monthlyRent === null) return null;
-  if (!isAreaValid(draft)) return null;
+  if (!isAreaValid(draft) || isRentMissing(draft)) return null;
   return {
     lat: location.lat,
     lng: location.lng,

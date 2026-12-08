@@ -394,6 +394,22 @@ describe('B1 면적 범위 검사 (리뷰 반영 회귀 테스트)', () => {
     expect(button('면적을 다시 확인해 주세요')).toBeDisabled();
   });
 
+  it('보증금과 월세가 둘 다 0이면 막고, 하나만 0이면 진행한다 (#180)', async () => {
+    await renderFilled();
+    const deposit = screen.getByLabelText('생각하는 보증금');
+    const rent = screen.getByLabelText('생각하는 월세');
+    fireEvent.change(deposit, { target: { value: '0' } });
+    expect(button('내 기준으로 확인하기')).toBeEnabled();
+    fireEvent.change(rent, { target: { value: '0' } });
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      '보증금이나 월세 중 하나는 넣어 주세요',
+    );
+    expect(button('금액을 다시 확인해 주세요')).toBeDisabled();
+    fireEvent.change(deposit, { target: { value: '30000' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(button('내 기준으로 확인하기')).toBeEnabled();
+  });
+
   it('점만 넣은 면적은 이전 값으로 조용히 넘어가지 않고 막는다', async () => {
     await renderFilled();
     typeArea('.');
@@ -509,6 +525,12 @@ describe('넘기는 값 (평가 API 요청)', () => {
     expect(
       toCheckRequest({ ...draft, monthlyRentText: '0' }, 'VILLA'),
     ).toMatchObject({ deposit: 1000, monthlyRent: 0 });
+    expect(
+      toCheckRequest(
+        { ...draft, depositText: '0', monthlyRentText: '0' },
+        'VILLA',
+      ),
+    ).toBeNull();
   });
 
   it('면적이 범위 밖이거나 안내가 남아 있으면 요청을 만들지 않는다', () => {

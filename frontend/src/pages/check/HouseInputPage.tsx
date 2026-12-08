@@ -39,6 +39,7 @@ import {
 import {
   CHECK_PATH,
   invalidFields,
+  isRentMissing,
   isAreaValid,
   missingFields,
   moneyResult,
@@ -154,7 +155,9 @@ export default function HouseInputPage() {
       : null;
 
   const areaValid = isAreaValid(draft);
-  const canSubmit = missingCount === 0 && invalid.length === 0 && areaValid;
+  const rentMissing = isRentMissing(draft);
+  const canSubmit =
+    missingCount === 0 && invalid.length === 0 && areaValid && !rentMissing;
 
   const handleSubmit = () => {
     if (!canSubmit || !buildingType) return;
@@ -339,8 +342,13 @@ export default function HouseInputPage() {
             onBlur={() => touch('monthlyRent')}
           />
         </div>
+        {rentMissing && (
+          <p className={styles.error} role="alert">
+            보증금이나 월세 중 하나는 넣어 주세요
+          </p>
+        )}
 
-        {/* 전용면적 또는 크기 구간 */}
+        {/* 전용면적 */}
         <AreaExact />
 
         {/* 월세로 치면 */}
@@ -370,7 +378,7 @@ export default function HouseInputPage() {
             ? '검색 결과에서 주소를 선택해 주세요'
             : missingCount > 0
               ? `빈 칸 ${missingCount}개를 채워 주세요`
-              : invalid.length > 0
+              : invalid.length > 0 || rentMissing
                 ? '금액을 다시 확인해 주세요'
                 : !areaValid
                   ? '면적을 다시 확인해 주세요'
