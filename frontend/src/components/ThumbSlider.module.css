@@ -1,0 +1,23 @@
+.box {
+  position: relative;
+  display: block;
+}
+
+/* 손가락과 마우스는 .handle이 받는다. 막대를 치거나 막대 위에서 스크롤해도 값이 바뀌지 않는다 */
+.range {
+  display: block;
+  pointer-events: none;
+}
+
+/* 손잡이 위 44px 누르는 영역. 가로로 끌면 값이 바뀌고, 세로로 밀면 화면이 스크롤된다 */
+.handle {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--inset) + (100% - 2 * var(--inset)) * var(--pos) - 22px);
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  border-radius: 50%;
+  touch-action: pan-y;
+  cursor: grab;
+}

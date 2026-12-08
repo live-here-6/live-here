@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import { Link, Navigate } from 'react-router';
 import { ApiError } from '../../api/client.ts';
 import { LockIcon } from '../../components/icons.tsx';
@@ -19,6 +18,7 @@ import {
   type StepPaths,
 } from './onboardingState.ts';
 import OnboardingScreen from './OnboardingScreen.tsx';
+import ThumbSlider from '../../components/ThumbSlider.tsx';
 
 const PRESET_TABS: { preset: Exclude<Preset, 'CUSTOM'>; label: string }[] = [
   { preset: 'BALANCED', label: '균형형' },
@@ -145,19 +145,17 @@ export default function WeightsPage() {
               </label>
               <span className={styles.sliderValue}>{weights[item]}%</span>
             </div>
-            <input
+            <ThumbSlider
               id={`weight-${item}`}
-              type="range"
               min={0}
               max={100}
               step={WEIGHT_STEP}
               value={weights[item]}
-              className={styles.range}
-              style={{ '--fill': `${weights[item]}%` } as CSSProperties}
-              onChange={(e) =>
+              inputClassName={styles.range}
+              onChange={(value) =>
                 update({
                   preset: 'CUSTOM',
-                  weights: setWeight(weights, item, Number(e.target.value)),
+                  weights: setWeight(weights, item, value),
                 })
               }
             />

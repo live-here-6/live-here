@@ -49,6 +49,7 @@ import {
 import styles from './Result.module.css';
 import type { ResultData } from './ResultReport.tsx';
 import { useModal } from '../../hooks/useModal.ts';
+import ThumbSlider from '../../components/ThumbSlider.tsx';
 
 // verdict: B3I4 판정 안내, weights: B3W 중요도 바꿔 보기, 나머지: B3I1부터 B3I3 점수 안내
 export type SheetKind = 'price' | 'commute' | 'amenity' | 'verdict' | 'weights';
@@ -578,18 +579,14 @@ export function WeightsSheet({
             </label>
             <span className={styles.weightValue}>{draft[item]}%</span>
           </div>
-          <input
+          <ThumbSlider
             id={`result-weight-${item}`}
-            type="range"
             min={0}
             max={100}
             step={WEIGHT_STEP}
             value={draft[item]}
-            className={styles.range}
-            style={{ '--fill': `${draft[item]}%` } as CSSProperties}
-            onChange={(e) =>
-              setDraft(setWeight(draft, item, Number(e.target.value)))
-            }
+            inputClassName={styles.range}
+            onChange={(value) => setDraft(setWeight(draft, item, value))}
           />
         </div>
       ))}
