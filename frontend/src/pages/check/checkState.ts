@@ -120,6 +120,8 @@ export interface CheckRequest {
   // DONG: 더 나은 동네 상세(C4). 동 주소의 카카오 좌표(동 중심 근처)로 평가한다
   locationSource: 'ADDRESS' | 'BUILDING' | 'PIN' | 'DONG';
   placeName: string;
+  // 공유 문구에 쓰는 건물 이름. 없으면 동 이름까지만 보낸다
+  buildingName?: string | null;
   dongName: string;
   buildingType: BuildingType;
   deposit: number;
@@ -185,6 +187,7 @@ export function toCheckRequest(
     bdMgtSn: location.bdMgtSn,
     locationSource: isPinned(location) ? 'PIN' : 'ADDRESS',
     placeName: houseName(location),
+    buildingName: isPinned(location) ? null : location.buildingName,
     dongName: location.dongName,
     buildingType,
     deposit,

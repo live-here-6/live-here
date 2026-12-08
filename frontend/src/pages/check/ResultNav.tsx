@@ -1,5 +1,7 @@
 import { ChevronLeftIcon } from '../../components/icons.tsx';
 import styles from './Result.module.css';
+import ShareButton from './ShareButton.tsx';
+import type { ShareInput } from '../../utils/share.ts';
 
 interface Props {
   title: string;
@@ -9,6 +11,8 @@ interface Props {
   onExit?: () => void;
   // ‹가 입력 화면이 아닌 곳으로 갈 때 (C1에서 결과로)
   backLabel?: string;
+  // 있으면 나가기 왼쪽에 공유 버튼을 둔다
+  share?: ShareInput;
 }
 
 export default function ResultNav({
@@ -16,6 +20,7 @@ export default function ResultNav({
   onBack,
   onExit,
   backLabel = '입력 화면으로 돌아가기',
+  share,
 }: Props) {
   return (
     <header className={styles.nav}>
@@ -28,6 +33,7 @@ export default function ResultNav({
         <ChevronLeftIcon width={22} height={22} />
       </button>
       <span className={styles.navTitle}>{title}</span>
+      {share && <ShareButton input={share} />}
       {onExit && (
         <button type="button" className={styles.exit} onClick={onExit}>
           나가기
