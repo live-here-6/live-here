@@ -37,6 +37,7 @@ import ResultNav from './ResultNav.tsx';
 import { useModal } from '../../hooks/useModal.ts';
 import { formatNumber } from '../../utils/house.ts';
 import { placeBadge } from '../../utils/mapBadgeLayout.ts';
+import { clampMapCenter } from '../../utils/mapPanLimit.ts';
 import {
   quadrantClusters,
   individualDeals,
@@ -250,9 +251,32 @@ export default function NearbyPrices({
           setViewRevision((revision) => revision + 1);
         };
         refreshView();
+        let correctingCenter = false;
+        const limitPan = () => {
+          if (correctingCenter) return;
+          const current = kakaoMap.getCenter();
+          const limited = clampMapCenter(
+            { lat: current.getLat(), lng: current.getLng() },
+            { lat: check.lat, lng: check.lng },
+            price.radiusMeters,
+          );
+          if (
+            Math.abs(limited.lat - current.getLat()) < 1e-8 &&
+            Math.abs(limited.lng - current.getLng()) < 1e-8
+          )
+            return;
+          correctingCenter = true;
+          try {
+            kakaoMap.setCenter(new maps.LatLng(limited.lat, limited.lng));
+          } finally {
+            correctingCenter = false;
+          }
+        };
+        maps.event.addListener(kakaoMap, 'center_changed', limitPan);
         maps.event.addListener(kakaoMap, 'click', closeOnMap);
         maps.event.addListener(kakaoMap, 'idle', refreshView);
         cleanups.push(() => {
+          maps.event.removeListener(kakaoMap, 'center_changed', limitPan);
           maps.event.removeListener(kakaoMap, 'click', closeOnMap);
           maps.event.removeListener(kakaoMap, 'idle', refreshView);
         });
