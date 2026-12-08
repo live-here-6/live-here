@@ -40,6 +40,16 @@ let idleMap = () => {};
 let mapLevel = 3;
 const overlayCreated = vi.fn();
 
+const testCoordinates = new Map<string, number>();
+function testCoord(address: string) {
+  if (!testCoordinates.has(address))
+    testCoordinates.set(address, testCoordinates.size);
+  return {
+    lat: 37.48 + testCoordinates.get(address)! * 0.001,
+    lng: 126.94,
+    dongName: '봉천동',
+  };
+}
 function fakeMaps(): KakaoMaps {
   let container: HTMLElement;
   class LatLng {
@@ -77,7 +87,12 @@ function fakeMaps(): KakaoMaps {
         return new LatLng(37.48, 126.94);
       }
       getProjection() {
-        return { containerPointFromCoords: () => ({ x: 100, y: 100 }) };
+        return {
+          containerPointFromCoords: (coord: LatLng) => {
+            const i = Math.round((coord.getLat() - 37.48) * 1000);
+            return { x: 20 + (i % 4) * 100, y: 20 + Math.floor(i / 4) * 100 };
+          },
+        };
       }
       relayout() {}
       setCenter() {}
@@ -110,6 +125,7 @@ function fakeMaps(): KakaoMaps {
 
 beforeEach(() => {
   mapLevel = 3;
+  testCoordinates.clear();
   setAccessToken('test-token');
   apiCalls = 0;
   sessionStorage.setItem(
@@ -129,9 +145,7 @@ beforeEach(() => {
   loadMaps.mockResolvedValue(fakeMaps());
   // mock 거래 중 봉천동 900-6은 카카오가 찾지 못한다
   geocode.mockImplementation(async (address) =>
-    address.endsWith('900-6')
-      ? null
-      : { lat: 37.48, lng: 126.94, dongName: '봉천동' },
+    address.endsWith('900-6') ? null : testCoord(address),
   );
 });
 
@@ -227,7 +241,7 @@ describe('C1 주변 가격', () => {
     }));
     await openResult();
     fireEvent.click(button('주변 거래 지도 보기'));
-    await screen.findByRole('button', { name: '거래 14건' });
+    await screen.findByRole('button', { name: /거래 14건$/ });
     const oldOverlay = overlayCreated.mock.calls
       .map(([options]) => options)
       .findLast((options) => options.content.querySelector('button'));
@@ -292,7 +306,7 @@ describe('C1 주변 가격', () => {
     await openResult();
     fireEvent.click(button('주변 거래 지도 보기'));
     const tag = await screen.findByRole('button', { name: /892-30 거래 2건$/ });
-    expect(tag.textContent).toMatch(/^저렴 .*만원 · 외 1건$/);
+    expect(tag.textContent).toMatch(/^\d+만2$/);
     const calls = geocode.mock.calls.length;
     fireEvent.click(button('목록 보기'));
     const list = screen.getByRole('region', { name: '주변 거래 목록' });
@@ -341,10 +355,9 @@ describe('C1 주변 가격', () => {
     const tag = button(/892-30 거래 2건$/);
     expect(tag).toHaveAttribute('data-contract', 'NEW');
     // 875-3 갱신 1,500/63 → 68.75만원, 비쌈
-    expect(button(/^비쌈 69만원, 봉천동 875-3/)).toHaveAttribute(
-      'data-contract',
-      'RENEWAL',
-    );
+    expect(
+      button(/내 집보다 비쌈, 평균 환산월세 69만원, 봉천동 875-3/),
+    ).toHaveAttribute('data-contract', 'RENEWAL');
     // 찾지 못한 900-6은 가격표가 없다
     expect(
       screen.queryByRole('button', { name: /900-6/ }),
@@ -360,7 +373,7 @@ describe('C1 주변 가격', () => {
         failed = true;
         throw new Error('카카오 주소 변환 오류');
       }
-      return { lat: 37.48, lng: 126.94, dongName: '봉천동' };
+      return testCoord(address);
     });
     await openResult();
     fireEvent.click(button('주변 거래 지도 보기'));

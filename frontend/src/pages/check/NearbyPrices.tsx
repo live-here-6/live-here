@@ -26,7 +26,6 @@ import {
   groupDeals,
   groupTone,
   mapLimit,
-  tagLabel,
   type DealGroup,
 } from '../../utils/nearby.ts';
 import { areaRangeText, formatRadius, walkText } from '../../utils/result.ts';
@@ -38,8 +37,7 @@ import { formatNumber } from '../../utils/house.ts';
 import { placeBadge } from '../../utils/mapBadgeLayout.ts';
 import { clampMapCenter } from '../../utils/mapPanLimit.ts';
 import {
-  quadrantClusters,
-  individualDeals,
+  screenClusters,
   inViewport,
   type DealCluster,
 } from '../../utils/nearbyClusters.ts';
@@ -87,9 +85,6 @@ export default function NearbyPrices({
   const groups = useMemo(() => groupDeals(filteredDeals), [filteredDeals]);
   const filterLabel = dealFilterLabel(filter);
   const [viewRevision, setViewRevision] = useState(0);
-  const [selectedDealGroup, setSelectedDealGroup] = useState<DealGroup | null>(
-    null,
-  );
   const [listScope, setListScope] = useState<'all' | 'visible' | string[]>(
     'all',
   );
@@ -141,36 +136,14 @@ export default function NearbyPrices({
     // idle/리사이즈 때 SDK의 최신 화면 좌표로 다시 계산한다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, groups, coordsByAddress, viewRevision]);
-  // 클릭과 수동 확대 모두 최초 반경 화면보다 확대하면 주소별 가격표를 표시한다.
-  const detailZoom = map
-    ? map.map.getLevel() < (MAP_LEVEL[price.radiusMeters] ?? 6)
-    : false;
-  const maxZoom = map?.map.getLevel() === 1;
-  const clusters = useMemo<DealCluster[]>(() => {
-    const points = projected;
-    return (
-      maxZoom
-        ? individualDeals(points)
-        : detailZoom
-          ? points.map((point) => ({
-              id: JSON.stringify(['address', point.group.address]),
-              members: [point],
-              count: point.group.deals.length,
-              anchor: point,
-            }))
-          : quadrantClusters(points, { lat: check.lat, lng: check.lng })
-    ).filter((cluster) =>
-      inViewport(cluster.anchor, viewport.width, viewport.height, 140),
-    );
-  }, [
-    projected,
-    viewport.width,
-    viewport.height,
-    detailZoom,
-    maxZoom,
-    check.lat,
-    check.lng,
-  ]);
+  // 확대할수록 화면상 주소 간격이 벌어져 묶음이 나뉜다. 같은 주소는 유지한다.
+  const clusters = useMemo<DealCluster[]>(
+    () =>
+      screenClusters(projected).filter((cluster) =>
+        inViewport(cluster.anchor, viewport.width, viewport.height, 96),
+      ),
+    [projected, viewport.width, viewport.height],
+  );
   useEffect(() => {
     const cache = anchorCache.current;
     const visible = new Set(clusters.map((cluster) => cluster.id));
@@ -234,7 +207,6 @@ export default function NearbyPrices({
 
         // 거래 상세는 가격표 바깥(지도 빈 곳)을 누르면 닫는다. 가격표는 clickable이라 여기로 오지 않는다
         const closeOnMap = () => {
-          setSelectedDealGroup(null);
           setListScope('all');
           setListOpen(false);
         };
@@ -445,7 +417,6 @@ export default function NearbyPrices({
   }, [map, anchors, places, viewRevision]);
 
   const openCluster = (cluster: DealCluster) => {
-    setSelectedDealGroup(maxZoom ? cluster.anchor.group : null);
     const sameLocation = cluster.members.every(
       (member) =>
         Math.abs(member.lat - cluster.anchor.lat) < 0.000001 &&
@@ -453,32 +424,24 @@ export default function NearbyPrices({
     );
     if (
       map &&
-      (!detailZoom || (cluster.members.length > 1 && !sameLocation)) &&
+      cluster.members.length > 1 &&
+      !sameLocation &&
       map.map.getLevel() > 1
     ) {
-      setListOpen(false);
-      const bounds = new map.maps.LatLngBounds();
-      for (const member of cluster.members)
-        bounds.extend(new map.maps.LatLng(member.lat, member.lng));
-      // 실제 거래 위치를 모두 담는 범위로 이동한다. SDK가 이동 거리와 확대 수준에 맞춰 애니메이션한다.
-      if (sameLocation) {
-        const target = new map.maps.LatLng(
-          cluster.anchor.lat,
-          cluster.anchor.lng,
-        );
-        map.map.panTo(target);
-        map.map.setLevel(3, { animate: { duration: 300 }, anchor: target });
-      } else {
-        map.map.panTo(bounds, 64);
-      }
-      setViewRevision((revision) => revision + 1);
-      return;
+      const target = new map.maps.LatLng(
+        cluster.anchor.lat,
+        cluster.anchor.lng,
+      );
+      map.map.panTo(target);
+      map.map.setLevel(map.map.getLevel() - 1, {
+        animate: { duration: 300 },
+        anchor: target,
+      });
     }
     setListScope(cluster.members.map((member) => member.group.address));
     setListOpen(true);
   };
   const closeDetail = () => {
-    setSelectedDealGroup(null);
     setListOpen(false);
   };
   const placedDeals = coords.data
@@ -512,7 +475,6 @@ export default function NearbyPrices({
           onClose={() => setFilterOpen(false)}
           onApply={(next) => {
             setFilter(next);
-            setSelectedDealGroup(null);
             setListScope('all');
             setFilterOpen(false);
           }}
@@ -562,34 +524,48 @@ export default function NearbyPrices({
         )}
 
         {clusters.map((cluster) => {
-          const group = cluster.anchor.group;
+          const group = {
+            address: cluster.anchor.group.address,
+            deals: cluster.members.flatMap((member) => member.group.deals),
+          };
+          const tone = groupTone(group, myRent);
+          const toneLabel =
+            tone === 'MIXED'
+              ? '가격 혼합'
+              : tone === 'PRICIER'
+                ? '내 집보다 비쌈'
+                : '내 집보다 저렴';
+          const averageRent = Math.round(
+            group.deals.reduce((sum, deal) => sum + deal.convertedRent, 0) /
+              cluster.count,
+          );
           const anchor = anchors.get(cluster.id);
           return (
             anchor &&
             createPortal(
-              !detailZoom || (!maxZoom && cluster.members.length > 1) ? (
-                <button
-                  type="button"
-                  className={styles.cluster}
-                  aria-label={`거래 ${cluster.count}건`}
-                  aria-pressed={
-                    listOpen &&
-                    Array.isArray(listScope) &&
-                    cluster.members.every((member) =>
-                      listScope.includes(member.group.address),
-                    )
-                  }
-                  onClick={() => openCluster(cluster)}
-                >
-                  {cluster.count}건
-                </button>
-              ) : (
-                <PriceTag
-                  group={group}
-                  myRent={myRent}
-                  onSelect={() => openCluster(cluster)}
-                />
-              ),
+              <button
+                type="button"
+                className={styles.cluster}
+                data-tone={tone}
+                data-contract={group.deals[0].contractType}
+                aria-label={`${toneLabel}, 평균 환산월세 ${averageRent}만원, ${cluster.members.length === 1 ? shortAddress(group.address) + ' ' : ''}거래 ${cluster.count}건`}
+                title={`평균 환산월세 ${averageRent}만원, 거래 ${cluster.count}건 목록 보기`}
+                aria-pressed={
+                  listOpen &&
+                  Array.isArray(listScope) &&
+                  cluster.members.every((member) =>
+                    listScope.includes(member.group.address),
+                  )
+                }
+                onClick={() => openCluster(cluster)}
+              >
+                {averageRent}만
+                {cluster.count > 1 && (
+                  <span className={styles.clusterCount} aria-hidden="true">
+                    {cluster.count}
+                  </span>
+                )}
+              </button>,
               anchor,
               cluster.id,
             )
@@ -599,8 +575,8 @@ export default function NearbyPrices({
 
       {listOpen ? (
         <TradeList
-          key={`${filter.contract}-${filter.cheaper}-${JSON.stringify(listScope)}`}
-          groups={selectedDealGroup ? [selectedDealGroup] : listedGroups}
+          key={`${filter.contract}-${filter.priceTone}-${JSON.stringify(listScope)}`}
+          groups={listedGroups}
           myRent={myRent}
           onClose={closeDetail}
           filterLabel={filterLabel}
@@ -614,7 +590,6 @@ export default function NearbyPrices({
           filterLabel={filterLabel}
           onReset={() => setFilter(DEFAULT_DEAL_FILTER)}
           onOpenList={() => {
-            setSelectedDealGroup(null);
             setListScope('all');
             setListOpen(true);
           }}
@@ -741,31 +716,6 @@ function FilterPanel({
   );
 }
 
-function PriceTag({
-  group,
-  myRent,
-  onSelect,
-}: {
-  group: DealGroup;
-  myRent: number;
-  onSelect: () => void;
-}) {
-  const [latest] = group.deals;
-  return (
-    <button
-      type="button"
-      className={styles.tag}
-      data-tone={groupTone(group, myRent)}
-      data-contract={latest.contractType}
-      aria-label={`${tagLabel(group, myRent).replace('\n', ' ')}, ${shortAddress(group.address)} 거래 ${group.deals.length}건`}
-      title="환산 월세(만원) · 같은 주소의 가격 범위와 총 거래 건수"
-      onClick={onSelect}
-    >
-      {tagLabel(group, myRent)}
-    </button>
-  );
-}
-
 // C1 아래 정보. placedDeals는 지도에 찍은 거래 수 (아직 찾는 중이면 null)
 function Info({
   check,
@@ -840,6 +790,11 @@ function Info({
         </ul>
       )}
       {total > 0 && (
+        <p className={styles.body}>
+          가격은 평균 환산월세, 작은 숫자는 거래 건수
+        </p>
+      )}
+      {total > 0 && (
         <button type="button" className={styles.retry} onClick={onOpenList}>
           목록 보기
         </button>
@@ -882,6 +837,27 @@ function TradeList({
             닫기 ×
           </button>
         </div>
+        {scoped && groups.length > 0 && (
+          <p className={styles.summary}>
+            환산월세{' '}
+            {Math.round(
+              Math.min(
+                ...groups.flatMap((group) =>
+                  group.deals.map((deal) => deal.convertedRent),
+                ),
+              ),
+            )}
+            ~
+            {Math.round(
+              Math.max(
+                ...groups.flatMap((group) =>
+                  group.deals.map((deal) => deal.convertedRent),
+                ),
+              ),
+            )}
+            만원
+          </p>
+        )}
         {groups.length === 0 && <p role="status">조건에 맞는 거래가 없어요</p>}
         {groups.slice(0, limit).map((group) => (
           <div key={group.address} className={styles.addressCard}>

@@ -308,35 +308,63 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-width: 56px;
-  height: 32px;
-  padding: 0 14px;
-  border: 1.5px solid #00a886;
+  min-width: 50px;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--color-primary);
   border-radius: 999px;
-  background: #fff;
-  color: #163e36;
+  background: var(--color-primary);
+  color: #fff;
   font: inherit;
-  font-size: 13px;
+  font-size: 11px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 2px 5px rgb(20 65 55 / 14%);
+  box-shadow: 0 1px 3px rgb(31 41 51 / 16%);
 }
-
+.cluster[data-tone='PRICIER'] {
+  background: var(--color-text-secondary);
+  border-color: var(--color-text-secondary);
+}
+.cluster[data-tone='MIXED'] {
+  background: #fff;
+  color: #263746;
+  border-color: transparent;
+}
+.clusterCount {
+  position: absolute;
+  top: -7px;
+  left: calc(100% - 6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 2px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  border: 1px solid;
+  border-color: inherit;
+  background: inherit;
+  color: inherit;
+  font-size: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
 .cluster::after {
   content: '';
   position: absolute;
-  inset: -6px 0;
+  inset: -10px -4px;
   border-radius: inherit;
 }
-
 .cluster[aria-pressed='true'] {
-  background: #007b66;
-  color: #fff;
-  border-color: #007b66;
-  box-shadow: 0 0 0 3px rgb(0 168 134 / 16%);
+  outline: 2px solid #173f49;
+  outline-offset: 2px;
+}
+.cluster:focus-visible {
+  outline: 3px solid #173f49;
+  outline-offset: 3px;
 }
 
 .radiusLabel {

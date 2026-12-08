@@ -12,73 +12,59 @@ export interface DealCluster {
   members: ProjectedGroup[];
   count: number;
   anchor: ProjectedGroup;
-  quadrant?: number;
 }
 
-export function quadrantOf(
-  lat: number,
-  lng: number,
-  center: { lat: number; lng: number },
-) {
-  return lat >= center.lat
-    ? lng >= center.lng
-      ? 0
-      : 1
-    : lng < center.lng
-      ? 2
-      : 3;
-}
-
-export function quadrantClusters(
+// Stable screen-space clusters: panning preserves membership; zooming splits nearby addresses.
+export function screenClusters(
   points: ProjectedGroup[],
-  center: { lat: number; lng: number },
+  radius = 88,
 ): DealCluster[] {
-  return [0, 1, 2, 3].flatMap((quadrant) => {
-    const members = points.filter(
-      (point) => quadrantOf(point.lat, point.lng, center) === quadrant,
-    );
-    if (!members.length) return [];
-    return [
-      {
+  const clusters: DealCluster[] = [];
+  const cells = new Map<string, DealCluster[]>();
+  for (const point of [...points].sort((a, b) =>
+    a.group.address.localeCompare(b.group.address),
+  )) {
+    const cx = Math.floor(point.x / radius);
+    const cy = Math.floor(point.y / radius);
+    let nearest: DealCluster | undefined;
+    let distance = radius * radius;
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (const cluster of cells.get(`${cx + dx},${cy + dy}`) ?? []) {
+          const d =
+            (point.x - cluster.anchor.x) ** 2 +
+            (point.y - cluster.anchor.y) ** 2;
+          if (
+            d < distance ||
+            (d === distance && (!nearest || cluster.id < nearest.id))
+          ) {
+            distance = d;
+            nearest = cluster;
+          }
+        }
+      }
+    }
+    if (nearest) {
+      nearest.members.push(point);
+      nearest.count += point.group.deals.length;
+    } else {
+      const cluster = {
         id: JSON.stringify([
-          'quadrant',
-          quadrant,
-          members[0].group.address,
-          members[0].lat,
-          members[0].lng,
-        ]),
-        quadrant,
-        members,
-        count: members.reduce(
-          (sum, member) => sum + member.group.deals.length,
-          0,
-        ),
-        anchor: members[0],
-      },
-    ];
-  });
-}
-
-export function individualDeals(points: ProjectedGroup[]): DealCluster[] {
-  return points.flatMap((point) =>
-    point.group.deals.map((deal, index) => {
-      const member = {
-        ...point,
-        group: { address: point.group.address, deals: [deal] },
-      };
-      return {
-        id: JSON.stringify([
-          'deal',
+          'cluster',
           point.group.address,
-          deal.contractDate,
-          index,
+          point.lat,
+          point.lng,
         ]),
-        members: [member],
-        count: 1,
-        anchor: member,
+        anchor: point,
+        members: [point],
+        count: point.group.deals.length,
       };
-    }),
-  );
+      clusters.push(cluster);
+      const key = `${cx},${cy}`;
+      cells.set(key, [...(cells.get(key) ?? []), cluster]);
+    }
+  }
+  return clusters;
 }
 
 export function inViewport(
