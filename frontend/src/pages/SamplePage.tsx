@@ -1,11 +1,16 @@
+import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { PRESET_WEIGHTS, type ItemScores } from '../constants/score.ts';
 import CountUpScore from '../components/CountUpScore.tsx';
 import { useBack } from '../hooks/useBack.ts';
 import { reasonLine, usedWeights, weightsText } from '../utils/result.ts';
 import { calculateScore } from '../utils/score.ts';
+import NearbyPrices from './check/NearbyPrices.tsx';
 import ResultNav from './check/ResultNav.tsx';
 import { Card, VerdictWord } from './check/ResultReport.tsx';
+import { WeightsSheet } from './check/ResultSheets.tsx';
 import styles from './check/Result.module.css';
+import { SAMPLE_CENTER, SAMPLE_PRICE, sampleGeocode } from './sampleData.ts';
 
 // 샘플은 API를 부르지 않는 가짜 예시값이다. 실제 거래나 카카오 결과를 넣지 않는다
 const SCORES: ItemScores = { price: 85, commute: 70, amenity: 90 };
@@ -14,7 +19,25 @@ const WEIGHTS = PRESET_WEIGHTS.BALANCED;
 // 로그인 전 샘플 결과 미리보기 (#154). 결과 화면 모양을 그대로 보여 주고 로그인으로 잇는다
 export default function SamplePage() {
   const back = useBack('/start');
-  const result = calculateScore(SCORES, WEIGHTS)!;
+  // 결과 화면처럼 주변 거래 지도는 ?view=nearby로 열어 휴대폰 뒤로 가기로 닫힌다
+  const closeNearby = useBack('/sample');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const nearby = searchParams.get('view') === 'nearby';
+  const [weights, setWeights] = useState(WEIGHTS);
+  const [sheet, setSheet] = useState(false);
+  const result = calculateScore(SCORES, weights)!;
+
+  if (nearby) {
+    return (
+      <NearbyPrices
+        check={{ ...SAMPLE_CENTER, buildingType: 'VILLA' }}
+        price={SAMPLE_PRICE}
+        commuteLine="회사 예시역, 38분"
+        geocode={sampleGeocode}
+        onBack={closeNearby}
+      />
+    );
+  }
 
   return (
     <div className={styles.screen}>
@@ -42,9 +65,18 @@ export default function SamplePage() {
             </strong>
           </div>
           <p className={styles.reason}>{reasonLine(SCORES)}</p>
-          <span className={styles.weightsText}>
-            {weightsText(usedWeights(SCORES, WEIGHTS))}
-          </span>
+          <div className={styles.weightsRow}>
+            <span className={styles.weightsText}>
+              {weightsText(usedWeights(SCORES, weights))}
+            </span>
+            <button
+              type="button"
+              className={styles.weightsLink}
+              onClick={() => setSheet(true)}
+            >
+              중요도 바꿔 보기 ›
+            </button>
+          </div>
         </section>
 
         <div className={styles.cards}>
@@ -75,7 +107,26 @@ export default function SamplePage() {
         <button type="button" className={styles.primary} onClick={back}>
           로그인하고 내 집 확인하기
         </button>
+        <button
+          type="button"
+          className={styles.secondary}
+          onClick={() => setSearchParams({ view: 'nearby' })}
+        >
+          주변 거래 지도 보기
+        </button>
       </footer>
+      {sheet && (
+        <WeightsSheet
+          // 샘플은 시설 목록이 없다. amenityFailed로 생활 시설 중요도만 켠다
+          data={{ amenities: null, amenityFailed: true, scores: SCORES }}
+          weights={weights}
+          onClose={() => setSheet(false)}
+          onApply={(next) => {
+            setWeights(next);
+            setSheet(false);
+          }}
+        />
+      )}
     </div>
   );
 }

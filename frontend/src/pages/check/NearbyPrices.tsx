@@ -58,6 +58,8 @@ interface Props {
   // "회사 강남역, 38분". 경로가 없으면 숨긴다
   commuteLine?: string | null;
   onBack: () => void;
+  // 거래 주소를 좌표로 바꾼다. 샘플(/sample)은 카카오를 부르지 않고 예시 좌표를 준다
+  geocode?: (address: string) => Promise<{ lat: number; lng: number } | null>;
 }
 
 // 가격 비교에 쓴 실거래를 지도에 표시하고, 선택한 거래는 하단 목록에서 확인한다.
@@ -69,6 +71,7 @@ export default function NearbyPrices({
   places = [],
   commuteLine,
   onBack,
+  geocode = addressToCoord,
 }: Props) {
   const myRent = price.inputConvertedRent;
   const [filter, setFilter] = useState<DealFilter>(DEFAULT_DEAL_FILTER);
@@ -108,7 +111,7 @@ export default function NearbyPrices({
     queryKey: ['deal-coords', addresses],
     queryFn: () =>
       mapLimit(addresses, GEOCODE_CONCURRENCY, (address) =>
-        addressToCoord(address).catch(() => undefined),
+        geocode(address).catch(() => undefined),
       ),
     enabled: status === 'ready',
     staleTime: (query) =>
