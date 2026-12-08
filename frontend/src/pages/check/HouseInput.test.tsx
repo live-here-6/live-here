@@ -489,7 +489,7 @@ describe('넘기는 값 (평가 API 요청)', () => {
     ]);
   });
 
-  it('면적을 넣었으면 exclusiveArea, 구간을 골랐으면 areaBand만 보낸다', () => {
+  it('입력한 전용면적을 요청에 담는다', () => {
     const draft = {
       ...INITIAL_CHECK_DRAFT,
       location,
@@ -508,7 +508,6 @@ describe('넘기는 값 (평가 API 요청)', () => {
       deposit: 1000,
       monthlyRent: 60,
       exclusiveArea: 24,
-      areaBand: null,
     });
   });
 

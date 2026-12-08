@@ -1,6 +1,5 @@
 package com.livehere.backend.domain.rent.service;
 
-import com.livehere.backend.global.common.enums.AreaBand;
 import com.livehere.backend.global.common.enums.BuildingType;
 import java.math.BigDecimal;
 import java.sql.Date;
@@ -31,8 +30,8 @@ public class DongRentService {
     }
 
     public List<DongRent> nearbyDongs(double lat, double lng, int radiusMeters, BuildingType buildingType,
-            BigDecimal area, AreaBand areaBand, LocalDate today) {
-        BigDecimal[] areaRange = RentComparisonService.areaRange(area, areaBand);
+            BigDecimal area, LocalDate today) {
+        BigDecimal[] areaRange = RentComparisonService.areaRange(area);
         double search = radiusMeters + SEARCH_MARGIN_METERS;
         double dLat = search / METERS_PER_DEGREE_LAT;
         double dLng = search / (METERS_PER_DEGREE_LAT * Math.cos(Math.toRadians(lat)));
@@ -50,7 +49,7 @@ public class DongRentService {
                     WHERE d.source_type = ?
                       AND d.deal_date >= ?
                       AND d.exclusive_area >= ?
-                      AND (CAST(? AS numeric) IS NULL OR d.exclusive_area <= ?)
+                      AND d.exclusive_area <= ?
                     GROUP BY p.bjd_code
                     HAVING count(*) >= ?
                 )
@@ -65,7 +64,7 @@ public class DongRentService {
                 lng - dLng, lat - dLat, lng + dLng, lat + dLat,
                 RentComparisonService.conversionRate(buildingType),
                 RentComparisonService.sourceType(buildingType).name(), Date.valueOf(today.minusYears(1)),
-                areaRange[0], areaRange[1], areaRange[1], MIN_DEALS,
+                areaRange[0], areaRange[1], MIN_DEALS,
                 lat, lat, lng, radiusMeters);
     }
 }

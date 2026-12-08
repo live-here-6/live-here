@@ -3,7 +3,6 @@ package com.livehere.backend.domain.evaluation.entity;
 import com.livehere.backend.domain.user.entity.User;
 import com.livehere.backend.global.common.BaseCreatedEntity;
 import com.livehere.backend.global.common.enums.AmenityType;
-import com.livehere.backend.global.common.enums.AreaBand;
 import com.livehere.backend.global.common.enums.BuildingType;
 import com.livehere.backend.global.common.enums.Preset;
 import com.livehere.backend.global.exception.BusinessException;
@@ -84,12 +83,8 @@ public class Evaluation extends BaseCreatedEntity {
     @Column(nullable = false)
     private Integer monthlyRent;
 
-    @Column(precision = 5, scale = 2)
+    @Column(nullable = false, precision = 5, scale = 2)
     private BigDecimal exclusiveArea;
-
-    @Enumerated(EnumType.STRING)
-    @Column(length = 10)
-    private AreaBand areaBand;
 
     @Column(nullable = false, length = 255)
     private String workplaceAddress;
@@ -126,7 +121,7 @@ public class Evaluation extends BaseCreatedEntity {
     @Builder
     private Evaluation(User user, String address, String buildingName, String buildingManagementNo,
             BuildingType buildingType, Integer deposit, Integer monthlyRent, BigDecimal exclusiveArea,
-            AreaBand areaBand, String workplaceAddress, String workplaceBuildingName,
+            String workplaceAddress, String workplaceBuildingName,
             String workplaceBuildingManagementNo, Preset preset, Short weightPrice, Short weightCommute,
             Short weightAmenity, List<AmenityType> amenities) {
         if (user == null || !validAddress(address) || !validAddress(workplaceAddress)
@@ -134,10 +129,10 @@ public class Evaluation extends BaseCreatedEntity {
                 || !validBuildingNo(buildingManagementNo)
                 || !validBuildingNo(workplaceBuildingManagementNo)
                 || buildingType == null || preset == null || deposit == null || deposit < 0
-                || monthlyRent == null || monthlyRent < 0 || (exclusiveArea == null) == (areaBand == null)
-                || (exclusiveArea != null && (exclusiveArea.compareTo(new BigDecimal("10")) < 0
-                    || exclusiveArea.compareTo(new BigDecimal("85")) > 0
-                    || exclusiveArea.stripTrailingZeros().scale() > 2))
+                || monthlyRent == null || monthlyRent < 0 || exclusiveArea == null
+                || exclusiveArea.compareTo(new BigDecimal("10")) < 0
+                || exclusiveArea.compareTo(new BigDecimal("85")) > 0
+                || exclusiveArea.stripTrailingZeros().scale() > 2
                 || !validWeight(weightPrice) || !validWeight(weightCommute) || !validWeight(weightAmenity)
                 || weightPrice + weightCommute + weightAmenity != 100
                 || amenities == null || amenities.size() > 3 || amenities.stream().anyMatch(Objects::isNull)
@@ -154,7 +149,6 @@ public class Evaluation extends BaseCreatedEntity {
         this.deposit = deposit;
         this.monthlyRent = monthlyRent;
         this.exclusiveArea = exclusiveArea;
-        this.areaBand = areaBand;
         this.workplaceAddress = workplaceAddress;
         this.workplaceBuildingName = workplaceBuildingName;
         this.workplaceBuildingManagementNo = workplaceBuildingManagementNo;

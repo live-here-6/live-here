@@ -3,7 +3,6 @@ package com.livehere.backend.domain.rent.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-import com.livehere.backend.global.common.enums.AreaBand;
 import com.livehere.backend.global.common.enums.BuildingType;
 import com.livehere.backend.global.config.JpaAuditingConfig;
 import java.math.BigDecimal;
@@ -48,7 +47,7 @@ class RentComparisonServiceTest {
         deal(near, "ROW_HOUSE", "40.00", TODAY.minusMonths(1), 0, 999);        // 면적 밖
         deal(parcel(LAT + 0.0049, LNG + 0.0049), "ROW_HOUSE", "24.00", TODAY, 0, 999); // bbox 안, 반경 밖(약 680m)
 
-        var result = service.compare(LAT, LNG, BuildingType.VILLA, new BigDecimal("24"), null, TODAY);
+        var result = service.compare(LAT, LNG, BuildingType.VILLA, new BigDecimal("24"), TODAY);
 
         assertThat(result.radiusMeters()).isEqualTo(500);
         assertThat(result.dealCount()).isEqualTo(5);
@@ -70,12 +69,12 @@ class RentComparisonServiceTest {
             deal(far, "OFFICETEL", "18.00", TODAY.minusMonths(2), 0, rent);
         }
 
-        var small = service.compare(LAT, LNG, BuildingType.OFFICETEL, null, AreaBand.SMALL, TODAY);
+        var small = service.compare(LAT, LNG, BuildingType.OFFICETEL, new BigDecimal("18"), TODAY);
         assertThat(small.radiusMeters()).isEqualTo(1000);
         assertThat(small.dealCount()).isEqualTo(6);
         assertThat(small.medianConvertedRent()).isEqualTo(65.0);
 
-        var medium = service.compare(LAT, LNG, BuildingType.OFFICETEL, null, AreaBand.MEDIUM, TODAY);
+        var medium = service.compare(LAT, LNG, BuildingType.OFFICETEL, new BigDecimal("30"), TODAY);
         assertThat(medium.enough()).isFalse();
         assertThat(medium.radiusMeters()).isEqualTo(1000);
         assertThat(medium.dealCount()).isZero();
@@ -88,7 +87,7 @@ class RentComparisonServiceTest {
                 VALUES ('1100010100', 999, 'NOT_FOUND', 'JUSO_NAVI', '202610', CURRENT_TIMESTAMP)
                 """);
 
-        assertThat(service.compare(LAT, LNG, BuildingType.APARTMENT, null, AreaBand.LARGE, TODAY).dealCount())
+        assertThat(service.compare(LAT, LNG, BuildingType.APARTMENT, new BigDecimal("40"), TODAY).dealCount())
                 .isZero();
     }
 

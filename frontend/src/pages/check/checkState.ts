@@ -1,6 +1,5 @@
 import { useOutletContext } from 'react-router';
 import { houseName, isPinned, type HouseLocation } from '../../api/address.ts';
-import type { AreaBand } from '../../constants/area.ts';
 import type { BuildingType } from '../../constants/building.ts';
 import type { Weights } from '../../constants/score.ts';
 import {
@@ -119,8 +118,7 @@ export interface CheckRequest {
   buildingType: BuildingType;
   deposit: number;
   monthlyRent: number;
-  exclusiveArea: number | null;
-  areaBand: AreaBand | null;
+  exclusiveArea: number;
 }
 
 export type CheckField = 'location' | 'deposit' | 'monthlyRent';
@@ -192,8 +190,6 @@ export function toCheckRequest(
     deposit,
     monthlyRent,
     exclusiveArea: draft.exclusiveArea,
-    // 크기 구간 입력은 없앴다 (#180). 저장한 집(H3)의 예전 구간 값만 API에 남는다
-    areaBand: null,
   };
 }
 

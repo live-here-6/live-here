@@ -1,5 +1,4 @@
 import type { SavedHouse } from '../api/evaluation.ts';
-import { AREA_BAND_INFO } from '../constants/area.ts';
 import { BUILDING_TYPE_SHORT } from '../constants/building.ts';
 import { formatManwon } from './money.ts';
 
@@ -9,11 +8,7 @@ export function savedTitle(house: SavedHouse): string {
     house.address.match(/\(([^,)]+)/)?.[1] ??
     house.buildingName ??
     house.address;
-  const area =
-    house.exclusiveArea !== null
-      ? `${house.exclusiveArea}㎡`
-      : AREA_BAND_INFO[house.areaBand ?? 'MEDIUM'].title;
-  return `${dong} ${BUILDING_TYPE_SHORT[house.buildingType]} ${area}`;
+  return `${dong} ${BUILDING_TYPE_SHORT[house.buildingType]} ${house.exclusiveArea}㎡`;
 }
 
 export function savedMoney(house: SavedHouse): string {

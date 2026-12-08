@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
-import com.livehere.backend.global.common.enums.AreaBand;
 import com.livehere.backend.global.common.enums.BuildingType;
 import com.livehere.backend.global.config.JpaAuditingConfig;
 import com.livehere.backend.global.exception.BusinessException;
@@ -66,7 +65,7 @@ class PriceEvaluationServiceTest {
     @Test
     void useBuildingCenterWhenFound() {
         // 요청 좌표는 거래 없는 곳이지만 건물관리번호의 내비DB 중심점으로 비교한다
-        var result = service.evaluate(request(FAR_LAT, BUILDING_NEAR_DEALS, new BigDecimal("24"), null, 1200, 54),
+        var result = service.evaluate(request(FAR_LAT, BUILDING_NEAR_DEALS, new BigDecimal("24"), 1200, 54),
                 TODAY);
 
         assertThat(result.dealCount()).isEqualTo(5);
@@ -86,17 +85,17 @@ class PriceEvaluationServiceTest {
     @Test
     void fallBackToRequestCoordinateWhenBuildingMissing() {
         var unknownBuilding = service.evaluate(
-                request(NEAR_LAT, "1100000000000000000000999", null, AreaBand.MEDIUM, 1200, 60), TODAY);
-        var pin = service.evaluate(request(NEAR_LAT, null, null, AreaBand.MEDIUM, 1200, 60), TODAY);
+                request(NEAR_LAT, "1100000000000000000000999", new BigDecimal("24"), 1200, 60), TODAY);
+        var pin = service.evaluate(request(NEAR_LAT, null, new BigDecimal("24"), 1200, 60), TODAY);
 
         assertThat(unknownBuilding.dealCount()).isEqualTo(5);
         assertThat(pin.priceScore()).isEqualTo(unknownBuilding.priceScore()).isNotNull();
-        assertThat(unknownBuilding.areaMax()).isEqualByComparingTo("33");
+        assertThat(unknownBuilding.areaMax()).isEqualByComparingTo("28.8");
     }
 
     @Test
     void notEnoughDealsGivesNullScore() {
-        var result = service.evaluate(request(FAR_LAT, null, new BigDecimal("24"), null, 0, 50), TODAY);
+        var result = service.evaluate(request(FAR_LAT, null, new BigDecimal("24"), 0, 50), TODAY);
 
         assertThat(result.priceScore()).isNull();
         assertThat(result.medianConvertedRent()).isNull();
@@ -108,23 +107,22 @@ class PriceEvaluationServiceTest {
 
     @Test
     void rejectInvalidInput() {
-        assertInvalid(request(NEAR_LAT, null, null, null, 0, 50));                          // 면적 둘 다 없음
-        assertInvalid(request(NEAR_LAT, null, new BigDecimal("24"), AreaBand.SMALL, 0, 50)); // 둘 다 있음
-        assertInvalid(request(NEAR_LAT, null, new BigDecimal("9.99"), null, 0, 50));
-        assertInvalid(request(NEAR_LAT, null, new BigDecimal("85.01"), null, 0, 50));
-        assertInvalid(request(NEAR_LAT, null, new BigDecimal("24"), null, -1, 50));
+        assertInvalid(request(NEAR_LAT, null, null, 0, 50)); // 면적 없음
+        assertInvalid(request(NEAR_LAT, null, new BigDecimal("9.99"), 0, 50));
+        assertInvalid(request(NEAR_LAT, null, new BigDecimal("85.01"), 0, 50));
+        assertInvalid(request(NEAR_LAT, null, new BigDecimal("24"), -1, 50));
         assertInvalid(new PriceEvaluationRequest(Double.NaN, LNG, null, BuildingType.OFFICETEL,
-                new BigDecimal("24"), null, 0, 50));
-        assertInvalid(new PriceEvaluationRequest(NEAR_LAT, LNG, null, null, new BigDecimal("24"), null, 0, 50));
+                new BigDecimal("24"), 0, 50));
+        assertInvalid(new PriceEvaluationRequest(NEAR_LAT, LNG, null, null, new BigDecimal("24"), 0, 50));
     }
 
     private void assertInvalid(PriceEvaluationRequest request) {
         assertThatThrownBy(() -> service.evaluate(request, TODAY)).isInstanceOf(BusinessException.class);
     }
 
-    private static PriceEvaluationRequest request(double lat, String bdMgtSn, BigDecimal area, AreaBand band,
+    private static PriceEvaluationRequest request(double lat, String bdMgtSn, BigDecimal area,
             int deposit, int monthlyRent) {
-        return new PriceEvaluationRequest(lat, LNG, bdMgtSn, BuildingType.OFFICETEL, area, band, deposit,
+        return new PriceEvaluationRequest(lat, LNG, bdMgtSn, BuildingType.OFFICETEL, area, deposit,
                 monthlyRent);
     }
 }

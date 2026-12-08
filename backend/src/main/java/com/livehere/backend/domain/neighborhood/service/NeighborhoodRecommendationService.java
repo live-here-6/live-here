@@ -87,7 +87,7 @@ public class NeighborhoodRecommendationService {
         Weights weights = criteria.weights();
         // 입력 확인도 여기서 한다. 잘못된 입력이면 카카오를 부르기 전에 400
         PriceEvaluation currentPrice = priceService.evaluate(new PriceEvaluationRequest(request.lat(), request.lng(),
-                request.bdMgtSn(), request.buildingType(), request.exclusiveArea(), request.areaBand(),
+                request.bdMgtSn(), request.buildingType(), request.exclusiveArea(),
                 request.deposit(), request.monthlyRent()));
         // 지금 집 생활 점수는 결과 화면과 같은 좌표(카카오/핀)로 조회한다. 그동안 DB 계산을 한다
         CompletableFuture<AmenityResponse> currentAmenityFuture = Parallel.start(
@@ -96,7 +96,7 @@ public class NeighborhoodRecommendationService {
         Optional<LatLng> buildingCenter = buildingCenterService.findCenterByBuildingId(request.bdMgtSn());
         LatLng home = buildingCenter.orElseGet(() -> new LatLng(request.lat(), request.lng()));
         List<DongRent> dongs = dongRentService.nearbyDongs(home.lat(), home.lng(), RADIUS_METERS,
-                request.buildingType(), request.exclusiveArea(), request.areaBand(), today);
+                request.buildingType(), request.exclusiveArea(), today);
         String homeBjd = request.bdMgtSn() != null ? request.bdMgtSn().substring(0, 10)
                 : pinDongCode(request.lat(), request.lng(), dongs);
         List<DongRent> candidates = dongs.stream().filter(d -> !d.bjdCode().equals(homeBjd)).toList();

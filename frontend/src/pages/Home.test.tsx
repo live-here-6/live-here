@@ -40,7 +40,6 @@ async function seed(count: number) {
       deposit: 1000 + index,
       monthlyRent: 61,
       exclusiveArea: 24,
-      areaBand: null,
       appliedWeights: { price: 40, commute: 35, amenity: 25 },
       appliedPreset: 'BALANCED',
     });

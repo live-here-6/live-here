@@ -72,6 +72,6 @@ class SavedEvaluationConcurrencyTest {
 
     private SavedEvaluationRequest request(int deposit) {
         return new SavedEvaluationRequest("집", null, "1".repeat(25), BuildingType.VILLA,
-                deposit, 50, new BigDecimal("24"), null, new CriteriaRequest.Weights((short)50, (short)50, (short)0), Preset.CUSTOM);
+                deposit, 50, new BigDecimal("24"), new CriteriaRequest.Weights((short)50, (short)50, (short)0), Preset.CUSTOM);
     }
 }

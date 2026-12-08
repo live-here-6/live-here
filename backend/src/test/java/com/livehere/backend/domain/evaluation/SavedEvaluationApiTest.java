@@ -94,7 +94,7 @@ class SavedEvaluationApiTest {
 
     static SavedEvaluationRequest request(int deposit) {
         return new SavedEvaluationRequest("집 도로 1", null, "1".repeat(25), BuildingType.VILLA,
-                deposit, 50, new BigDecimal("24"), null, new CriteriaRequest.Weights((short)40, (short)35, (short)25), Preset.CUSTOM);
+                deposit, 50, new BigDecimal("24"), new CriteriaRequest.Weights((short)40, (short)35, (short)25), Preset.CUSTOM);
     }
 
     @Test
@@ -193,7 +193,7 @@ class SavedEvaluationApiTest {
     @ValueSource(strings = {"{}", "{\"address\":\"\"}",
             "{\"address\":\"집\",\"bdMgtSn\":\"1\",\"buildingType\":\"VILLA\",\"deposit\":-1,\"monthlyRent\":50}",
             "{\"address\":\"집\",\"bdMgtSn\":\"1111111111111111111111111\",\"buildingType\":\"VILLA\",\"deposit\":1,\"monthlyRent\":50,\"exclusiveArea\":24.001}",
-            "{\"address\":\"집\",\"bdMgtSn\":\"1111111111111111111111111\",\"buildingType\":\"VILLA\",\"deposit\":1,\"monthlyRent\":50,\"exclusiveArea\":24,\"areaBand\":\"SMALL\"}"})
+            "{\"address\":\"집\",\"bdMgtSn\":\"1111111111111111111111111\",\"buildingType\":\"VILLA\",\"deposit\":1,\"monthlyRent\":50}"})
     void invalidInputHasFieldsAndDoesNotWrite(String body) throws Exception {
         mvc.perform(post("/api/me/evaluations").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON).content(body))

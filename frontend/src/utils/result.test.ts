@@ -29,7 +29,6 @@ const check: CheckRequest = {
   deposit: 1000,
   monthlyRent: 61,
   exclusiveArea: 24,
-  areaBand: null,
 };
 
 const price: PriceEvaluation = {
@@ -63,9 +62,6 @@ const item = (
 describe('결과 제목과 근거 (시안 B3, B3A, B3R)', () => {
   it('제목은 동, 건물 종류, 면적', () => {
     expect(placeTitle(check)).toBe('봉천동 빌라 24㎡');
-    expect(
-      placeTitle({ ...check, exclusiveArea: null, areaBand: 'MEDIUM' }),
-    ).toBe('봉천동 빌라 (보통 크기, 20~33㎡)');
   });
 
   it('핀으로 정했으면 찍은 위치 기준 (FR-IN-11)', () => {
@@ -79,11 +75,8 @@ describe('결과 제목과 근거 (시안 B3, B3A, B3R)', () => {
     expect(priceBasis(price, 'VILLA')).toBe(
       '최근 1년, 반경 500m, 전용 19~29㎡ 빌라 14건',
     );
-    expect(areaRangeText({ ...price, areaMin: 33, areaMax: null })).toBe(
-      '전용 33㎡ 이상',
-    );
-    expect(areaRangeText({ ...price, areaMin: 0, areaMax: 20 })).toBe(
-      '전용 20㎡ 이하',
+    expect(areaRangeText({ ...price, areaMin: 19.2, areaMax: 28.8 })).toBe(
+      '전용 19~29㎡',
     );
     expect(formatRadius(1000)).toBe('1km');
   });

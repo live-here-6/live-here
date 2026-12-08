@@ -94,7 +94,6 @@ export default function SaveResult({
         deposit: check.deposit,
         monthlyRent: check.monthlyRent,
         exclusiveArea: check.exclusiveArea,
-        areaBand: check.areaBand,
         appliedWeights: weights,
         appliedPreset: appliedPreset(weights, customWeights, criteria),
       }),

@@ -20,9 +20,5 @@ public class TotalEvaluationRequestValidator implements Validator {
         if (request.lng() != null && (!Double.isFinite(request.lng()) || Math.abs(request.lng()) > 180)) {
             errors.rejectValue("lng", "evaluation.longitude", "경도를 확인해 주세요.");
         }
-        if ((request.exclusiveArea() == null) == (request.areaBand() == null)) {
-            errors.rejectValue("exclusiveArea", "evaluation.area", "전용면적과 면적 구간 중 하나만 입력해 주세요.");
-            errors.rejectValue("areaBand", "evaluation.area", "전용면적과 면적 구간 중 하나만 입력해 주세요.");
-        }
     }
 }

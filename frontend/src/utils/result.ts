@@ -1,6 +1,5 @@
 import type { AmenityItem, PriceEvaluation } from '../api/evaluation.ts';
 import { AMENITY_SHORT_LABEL } from '../constants/amenity.ts';
-import { AREA_BAND_INFO } from '../constants/area.ts';
 import {
   BUILDING_TYPE_SHORT,
   type BuildingType,
@@ -52,12 +51,10 @@ export function formatRadius(meters: number): string {
   return meters >= 1000 ? `${meters / 1000}km` : `${meters}m`;
 }
 
-// 제목: 봉천동 빌라 24㎡, 봉천동 빌라 (보통 크기, 20~33㎡)
+// 제목: 봉천동 빌라 24㎡
 export function placeTitle(check: CheckRequest): string {
   const base = `${check.dongName} ${BUILDING_TYPE_SHORT[check.buildingType]}`;
-  if (check.exclusiveArea !== null) return `${base} ${check.exclusiveArea}㎡`;
-  const band = AREA_BAND_INFO[check.areaBand ?? 'MEDIUM'];
-  return `${base} (${band.title}, ${band.range})`;
+  return `${base} ${check.exclusiveArea}㎡`;
 }
 
 // 기준점: 봉천동 123-45 기준, 핀이면 찍은 위치 기준 (봉천동 일대) (FR-IN-11)
@@ -68,14 +65,9 @@ export function placeBasis(check: CheckRequest): string {
     : `${check.placeName} 기준`;
 }
 
-// 비교한 면적: 전용 19~29㎡, LARGE 구간은 전용 33㎡ 이상
+// 비교한 면적: 전용 19~29㎡
 export function areaRangeText(price: PriceEvaluation): string {
-  const min = Math.round(price.areaMin);
-  if (price.areaMax === null) return `전용 ${min}㎡ 이상`;
-  // SMALL 구간은 0부터라 "0~20㎡" 대신 "20㎡ 이하"
-  return min <= 0
-    ? `전용 ${Math.round(price.areaMax)}㎡ 이하`
-    : `전용 ${min}~${Math.round(price.areaMax)}㎡`;
+  return `전용 ${Math.round(price.areaMin)}~${Math.round(price.areaMax)}㎡`;
 }
 
 // 시설까지 걸어서: 4분. 1분이 안 되면(0분) "1분 이내"
