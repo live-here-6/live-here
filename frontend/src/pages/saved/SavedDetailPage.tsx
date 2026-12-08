@@ -34,7 +34,6 @@ import {
   priceBasis,
   priceTitle,
   reasonLine,
-  scoreTone,
   transferText,
   usedWeights,
   weightsText,
@@ -454,7 +453,7 @@ function Recheck({
             <VerdictWord verdict={scored.verdict} />
             <strong
               className={resultStyles.totalScore}
-              data-tone={scoreTone(scored.displayScore)}
+              data-verdict={scored.verdict}
             >
               <CountUpScore value={scored.displayScore} />점
             </strong>

@@ -154,7 +154,7 @@ export default function ResultReport(props: Props) {
                 <VerdictWord verdict={result.verdict} />
                 <strong
                   className={styles.shortageScore}
-                  data-tone={scoreTone(result.displayScore)}
+                  data-verdict={result.verdict}
                 >
                   <CountUpScore value={result.displayScore} />점
                 </strong>
@@ -208,7 +208,7 @@ export default function ResultReport(props: Props) {
               <VerdictWord verdict={result.verdict} />
               <strong
                 className={styles.totalScore}
-                data-tone={scoreTone(result.displayScore)}
+                data-verdict={result.verdict}
               >
                 <CountUpScore value={result.displayScore} />점
               </strong>
