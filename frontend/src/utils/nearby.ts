@@ -13,7 +13,9 @@ export interface DealGroup {
 export function groupDeals(deals: ComparedDeal[]): DealGroup[] {
   const groups = new Map<string, ComparedDeal[]>();
   for (const deal of deals) {
-    groups.set(deal.address, [...(groups.get(deal.address) ?? []), deal]);
+    const existing = groups.get(deal.address);
+    if (existing) existing.push(deal);
+    else groups.set(deal.address, [deal]);
   }
   return [...groups].map(([address, list]) => ({
     address,
@@ -25,6 +27,47 @@ export function groupDeals(deals: ComparedDeal[]): DealGroup[] {
 
 // 내 집과 비교: 거래가 더 싸면 저렴, 비싸면 비쌈. 만원 단위로 같으면 비슷
 export type DealTone = 'CHEAPER' | 'PRICIER' | 'SIMILAR';
+
+export interface DealFilter {
+  contract: 'ALL' | 'NEW' | 'RENEWAL';
+  cheaper: boolean;
+  priceTone?: 'ALL' | DealTone;
+}
+
+export const DEFAULT_DEAL_FILTER: DealFilter = {
+  contract: 'ALL',
+  cheaper: false,
+};
+
+export function filterDeals(
+  deals: ComparedDeal[],
+  filter: DealFilter,
+  myRent: number,
+) {
+  return deals.filter(
+    (deal) =>
+      (filter.contract === 'ALL' || deal.contractType === filter.contract) &&
+      ((filter.priceTone ?? (filter.cheaper ? 'CHEAPER' : 'ALL')) === 'ALL' ||
+        dealTone(deal, myRent) === (filter.priceTone ?? 'CHEAPER')),
+  );
+}
+
+export function dealFilterLabel(filter: DealFilter) {
+  return [
+    filter.contract === 'NEW'
+      ? '신규'
+      : filter.contract === 'RENEWAL'
+        ? '갱신'
+        : '',
+    filter.priceTone && filter.priceTone !== 'ALL'
+      ? TONE_WORD[filter.priceTone]
+      : !filter.priceTone && filter.cheaper
+        ? '저렴'
+        : '',
+  ]
+    .filter(Boolean)
+    .join('·');
+}
 
 export function dealTone(deal: ComparedDeal, myRent: number): DealTone {
   const diff = Math.round(deal.convertedRent) - Math.round(myRent);
@@ -38,11 +81,28 @@ const TONE_WORD: Record<DealTone, string> = {
   SIMILAR: '비슷',
 };
 
-// 가격표: 저렴 58 (월세로 친 금액, 만원). 묶인 거래가 더 있으면 +2
+// 여러 계약은 대표 계약의 판정을 전체에 적용하지 않고 가격 범위와 총건수를 표시한다.
+export function groupTone(
+  group: DealGroup,
+  myRent: number,
+): DealTone | 'MIXED' {
+  const tones = new Set(
+    group.deals.map((deal) =>
+      dealTone(deal, myRent) === 'PRICIER' ? 'PRICIER' : 'CHEAPER',
+    ),
+  );
+  return tones.size === 1 ? [...tones][0] : 'MIXED';
+}
 export function tagLabel(group: DealGroup, myRent: number): string {
   const [latest] = group.deals;
-  const base = `${TONE_WORD[dealTone(latest, myRent)]} ${Math.round(latest.convertedRent)}`;
-  return group.deals.length > 1 ? `${base} +${group.deals.length - 1}` : base;
+  const tone = groupTone(group, myRent);
+  const word = tone === 'MIXED' ? '혼합' : tone === 'PRICIER' ? '비쌈' : '저렴';
+  const base = `${word} ${Math.round(latest.convertedRent)}만원`;
+  if (group.deals.length === 1) return base;
+  const rents = group.deals.map((deal) => Math.round(deal.convertedRent));
+  const min = Math.min(...rents);
+  const max = Math.max(...rents);
+  return `${word} ${min === max ? min : `${min}~${max}`}만원 · 외 ${group.deals.length - 1}건`;
 }
 
 // C2 거래 상세
@@ -73,10 +133,10 @@ export function dealMeta(deal: ComparedDeal): string {
 
 // 월세로 치면 60만원, 내 집보다 5만원 저렴
 export function dealCompare(deal: ComparedDeal, myRent: number): string {
-  const rent = `월세로 치면 ${formatConvertedRent(deal.convertedRent)}만원`;
+  const rent = `환산 월세 ${formatConvertedRent(deal.convertedRent)}만원`;
   const diff = Math.round(deal.convertedRent) - Math.round(myRent);
-  if (diff === 0) return `${rent}, 내 집과 비슷`;
-  return `${rent}, 내 집보다 ${Math.abs(diff)}만원 ${diff < 0 ? '저렴' : '비쌈'}`;
+  if (diff === 0) return `${rent} · 내 집과 비슷`;
+  return `${rent} · 내 집보다 ${Math.abs(diff)}만원 ${diff < 0 ? '낮음' : '높음'}`;
 }
 
 // 주소를 몇 개씩만 동시에 좌표로 바꾼다 (카카오 호출 수 제한)

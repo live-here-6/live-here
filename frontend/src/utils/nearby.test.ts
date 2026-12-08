@@ -7,6 +7,8 @@ import {
   groupDeals,
   mapLimit,
   tagLabel,
+  groupTone,
+  filterDeals,
 } from './nearby.ts';
 
 const deal = (patch: Partial<ComparedDeal>): ComparedDeal => ({
@@ -20,6 +22,90 @@ const deal = (patch: Partial<ComparedDeal>): ComparedDeal => ({
   convertedRent: 58.83,
   contractDate: '2026-08-14',
   ...patch,
+});
+
+describe('거래 필터', () => {
+  it('같은 주소에 저렴한 계약과 비싼 계약이 있으면 혼합 가격표를 유지한다', () => {
+    const [group] = groupDeals([
+      deal({ convertedRent: 56 }),
+      deal({ convertedRent: 68 }),
+    ]);
+    expect(groupTone(group, 60)).toBe('MIXED');
+    expect(tagLabel(group, 60)).toBe('혼합 56~68만원 · 외 1건');
+    const [pricier] = groupDeals([
+      deal({ convertedRent: 68 }),
+      deal({ convertedRent: 68 }),
+    ]);
+    expect(groupTone(pricier, 60)).toBe('PRICIER');
+    expect(tagLabel(pricier, 60)).toBe('비쌈 68만원 · 외 1건');
+  });
+  it('가격 비교 필터는 계약 조건과 함께 적용하며 비슷은 표시 가격 기준이다', () => {
+    const samples = [
+      deal({ convertedRent: 50 }),
+      deal({ convertedRent: 60.1 }),
+      deal({ convertedRent: 70, contractType: 'RENEWAL' }),
+    ];
+    expect(
+      filterDeals(
+        samples,
+        { contract: 'ALL', cheaper: false, priceTone: 'SIMILAR' },
+        60,
+      ),
+    ).toEqual([samples[1]]);
+    expect(
+      filterDeals(
+        samples,
+        { contract: 'ALL', cheaper: false, priceTone: 'PRICIER' },
+        60,
+      ),
+    ).toEqual([samples[2]]);
+    expect(
+      filterDeals(
+        samples,
+        { contract: 'NEW', cheaper: false, priceTone: 'PRICIER' },
+        60,
+      ),
+    ).toEqual([]);
+    expect(
+      filterDeals(
+        samples,
+        { contract: 'ALL', cheaper: false, priceTone: 'CHEAPER' },
+        60,
+      ),
+    ).toEqual([samples[0]]);
+  });
+  const deals = [
+    deal({ contractType: 'NEW', convertedRent: 55 }),
+    deal({ contractType: 'RENEWAL', convertedRent: 70 }),
+    deal({ contractType: 'UNKNOWN', convertedRent: 55 }),
+  ];
+  it('전체에는 계약 구분 미확인도 포함하고, 신규와 갱신은 각각 골라낸다', () => {
+    expect(
+      filterDeals(deals, { contract: 'ALL', cheaper: false }, 60),
+    ).toHaveLength(3);
+    expect(filterDeals(deals, { contract: 'NEW', cheaper: false }, 60)).toEqual(
+      [deals[0]],
+    );
+    expect(
+      filterDeals(deals, { contract: 'RENEWAL', cheaper: false }, 60),
+    ).toEqual([deals[1]]);
+  });
+  it('저렴 필터는 계약 구분과 AND 조건이며 가격표와 동일한 반올림 경계를 쓴다', () => {
+    expect(
+      filterDeals(deals, { contract: 'RENEWAL', cheaper: true }, 60),
+    ).toEqual([]);
+    expect(filterDeals(deals, { contract: 'ALL', cheaper: true }, 60)).toEqual([
+      deals[0],
+      deals[2],
+    ]);
+    expect(
+      filterDeals(
+        [deal({ convertedRent: 59.9 })],
+        { contract: 'ALL', cheaper: true },
+        60,
+      ),
+    ).toEqual([]);
+  });
 });
 
 describe('groupDeals', () => {
@@ -52,8 +138,8 @@ describe('가격표', () => {
       deal({}),
       deal({ contractDate: '2026-01-01' }),
     ]);
-    expect(tagLabel(group, 64.8)).toBe('저렴 59 +1');
-    expect(tagLabel({ ...group, deals: [deal({})] }, 64.8)).toBe('저렴 59');
+    expect(tagLabel(group, 64.8)).toBe('저렴 59만원 · 외 1건');
+    expect(tagLabel({ ...group, deals: [deal({})] }, 64.8)).toBe('저렴 59만원');
   });
 });
 
@@ -69,13 +155,13 @@ describe('거래 상세', () => {
       '2026.08 계약, 전용 23.1㎡',
     );
     expect(dealCompare(deal({}), 64.8)).toBe(
-      '월세로 치면 58.8만원, 내 집보다 6만원 저렴',
+      '환산 월세 58.8만원 · 내 집보다 6만원 낮음',
     );
     expect(dealCompare(deal({ convertedRent: 70.1 }), 64.8)).toBe(
-      '월세로 치면 70.1만원, 내 집보다 5만원 비쌈',
+      '환산 월세 70.1만원 · 내 집보다 5만원 높음',
     );
     expect(dealCompare(deal({ convertedRent: 64.6 }), 64.8)).toBe(
-      '월세로 치면 64.6만원, 내 집과 비슷',
+      '환산 월세 64.6만원 · 내 집과 비슷',
     );
   });
 });
