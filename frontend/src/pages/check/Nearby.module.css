@@ -252,8 +252,8 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  height: 28px;
-  padding: 0 9px;
+  height: 26px;
+  padding: 0 8px;
   border: 1.5px solid var(--tone);
   border-radius: 999px;
   background: var(--tone);
@@ -269,7 +269,7 @@
 .tag::after {
   content: '';
   position: absolute;
-  inset: -8px 0;
+  inset: -9px 0;
   border-radius: inherit;
 }
 
