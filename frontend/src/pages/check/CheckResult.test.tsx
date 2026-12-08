@@ -146,6 +146,14 @@ describe('B2 살펴보는 중 → B3 확인 결과', () => {
         { timeout: 3000 },
       ),
     );
+    // 보내기 전에 나갈 문구를 보여 준다. 가격 포함은 기본으로 켜져 있다
+    expect(screen.getByLabelText('보낼 문구')).toHaveTextContent(
+      '보증금 1,000만원 / 월세 61만원',
+    );
+    fireEvent.click(screen.getByRole('checkbox', { name: '가격 포함' }));
+    expect(screen.getByLabelText('보낼 문구')).not.toHaveTextContent('보증금');
+    fireEvent.click(screen.getByRole('checkbox', { name: '가격 포함' }));
+    fireEvent.click(button('복사하기'));
     expect(await screen.findByText(/결과를 복사했어요/)).toBeInTheDocument();
     const text = writeText.mock.calls[0]![0] as string;
     expect(text).toMatch(/^\[여기살각\] 관악 푸르지오 확인 결과\n총점 \d+점, /);

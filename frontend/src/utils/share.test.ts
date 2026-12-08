@@ -44,6 +44,12 @@ describe('shareText', () => {
     );
   });
 
+  it('가격을 빼면 금액 없이 점수와 비교만 보낸다', () => {
+    const text = shareText(input, false);
+    expect(text).toContain('가격 72점, 주변보다 6% 높아요');
+    expect(text).not.toMatch(/보증금|월세|1,000/);
+  });
+
   it('점수가 없는 항목은 뺀다', () => {
     const text = shareText({
       ...input,

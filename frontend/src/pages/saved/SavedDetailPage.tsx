@@ -46,7 +46,7 @@ import ResultNav from '../check/ResultNav.tsx';
 import { Card, RadiusBanner, VerdictWord } from '../check/ResultReport.tsx';
 import { WeightsSheet } from '../check/ResultSheets.tsx';
 import ShareButton from '../check/ShareButton.tsx';
-import { shareText } from '../../utils/share.ts';
+import type { ShareInput } from '../../utils/share.ts';
 import styles from './Saved.module.css';
 import { SAVED_PATH, SAVED_QUERY_KEY } from './savedList.ts';
 import { SavedNav } from './SavedRows.tsx';
@@ -99,9 +99,12 @@ export default function SavedDetailPage() {
   // 주변 가격 주소로 바로 들어왔으면 상세로 바꾼다
   const closeNearby = useBack(routerLocation.pathname);
   const toList = () => navigate(SAVED_PATH, { replace: true });
-  const savedShareText = (data: SavedEvaluation, result: TotalEvaluation) => {
+  const savedShare = (
+    data: SavedEvaluation,
+    result: TotalEvaluation,
+  ): ShareInput => {
     const { amenities, scored } = recheckScore(result, weights);
-    return shareText({
+    return {
       name: data.house.buildingName ?? savedTitle(data.house),
       result: scored,
       deposit: data.house.deposit,
@@ -110,7 +113,7 @@ export default function SavedDetailPage() {
       price: result.price,
       commute: result.commute,
       amenities,
-    });
+    };
   };
 
   const saved = useQuery({
@@ -136,7 +139,7 @@ export default function SavedDetailPage() {
         saved.data && (
           <>
             {recheck.data && (
-              <ShareButton text={savedShareText(saved.data, recheck.data)} />
+              <ShareButton input={savedShare(saved.data, recheck.data)} />
             )}
             <button
               type="button"

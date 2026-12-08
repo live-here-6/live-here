@@ -56,6 +56,34 @@
   cursor: pointer;
 }
 
+/* 공유 미리보기: 카톡으로 나갈 문구 그대로 */
+.sharePreview {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--color-mint-50);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-line;
+  word-break: break-all;
+}
+
+.shareOption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.shareOption input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
 /* 공유 버튼을 누르면 상단 바 바로 아래에 뜬다 */
 .navToast {
   z-index: 1;

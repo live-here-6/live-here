@@ -21,16 +21,20 @@ export interface ShareInput {
 
 // 카톡으로 보낼 결과 요약. 점수가 없는 항목은 뺀다.
 // 천 단위 쉼표가 있는 줄에는 나열 쉼표를 쓰지 않는다
-export function shareText({
-  name,
-  result,
-  deposit,
-  monthlyRent,
-  workplace,
-  price,
-  commute,
-  amenities,
-}: ShareInput): string {
+export function shareText(
+  {
+    name,
+    result,
+    deposit,
+    monthlyRent,
+    workplace,
+    price,
+    commute,
+    amenities,
+  }: ShareInput,
+  // false면 금액은 빼고 가격 점수와 비교만 보낸다
+  withPrice = true,
+): string {
   const head = [`[여기살각] ${name} 확인 결과`];
   if (result) {
     head.push(
@@ -40,8 +44,12 @@ export function shareText({
   const items: string[] = [];
   if (price.priceScore !== null && price.diffRate !== null) {
     items.push(
-      `가격 ${price.priceScore}점: 보증금 ${formatManwon(deposit)}만원 / 월세 ${formatManwon(monthlyRent)}만원`,
-      priceTitle(price.diffRate),
+      ...(withPrice
+        ? [
+            `가격 ${price.priceScore}점: 보증금 ${formatManwon(deposit)}만원 / 월세 ${formatManwon(monthlyRent)}만원`,
+            priceTitle(price.diffRate),
+          ]
+        : [`가격 ${price.priceScore}점, ${priceTitle(price.diffRate)}`]),
     );
   }
   if (commute.commuteScore !== null && commute.totalMinutes !== null) {
