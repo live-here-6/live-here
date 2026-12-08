@@ -353,7 +353,8 @@ describe('B1 금액 입력 검사 (리뷰 반영 회귀 테스트)', () => {
     fireEvent.pointerDown(handle, { clientX: 70 });
     expect(slider).toHaveValue('24');
 
-    fireEvent.pointerMove(handle, { clientX: 223 });
+    // 손잡이 반지름 11px 안쪽부터: 11 + (346 - 22) * (60 - 10) / 75 = 227
+    fireEvent.pointerMove(handle, { clientX: 227 });
     fireEvent.pointerUp(handle);
     expect(slider).toHaveValue('60');
 

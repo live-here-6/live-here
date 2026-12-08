@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import {
   houseName,
@@ -15,6 +15,7 @@ import {
   InfoIcon,
   PencilIcon,
 } from '../../components/icons.tsx';
+import ThumbSlider from '../../components/ThumbSlider.tsx';
 import {
   BUILDING_TYPE_LABEL,
   BUILDING_TYPES,
@@ -60,9 +61,6 @@ const PYEONG_PRESETS = [6, 9, 12, 15];
 // 슬라이더 위치(%): 10㎡이 0%, 85㎡이 100%
 const sliderPercent = (sqm: number) =>
   ((sqm - AREA_MIN) / (AREA_MAX - AREA_MIN)) * 100;
-
-// 손잡이 가운데가 움직이는 범위: 막대 안쪽 12px + 손잡이 반 11px (CSS .ticks와 같다)
-const THUMB_INSET = 23;
 
 // B1 집 확인하기 (+ B1S 크기 구간 선택, E1 입력 확인)
 export default function HouseInputPage() {
@@ -465,23 +463,6 @@ function AreaExact() {
   };
   const unitLabel = isPyeong ? '평' : '㎡';
   const [low, high] = compareRange(sqm);
-  const trackRef = useRef<HTMLDivElement>(null);
-  // 손잡이를 끄는 중인지. 누르기만 하면 값은 그대로다
-  const dragging = useRef(false);
-  const dragTo = (clientX: number) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const rect = track.getBoundingClientRect();
-    const ratio = Math.min(
-      1,
-      Math.max(
-        0,
-        (clientX - rect.left - THUMB_INSET) / (rect.width - THUMB_INSET * 2),
-      ),
-    );
-    const next = Math.round(AREA_MIN + ratio * (AREA_MAX - AREA_MIN));
-    if (next !== sqm) confirmArea(next);
-  };
 
   const rangeMessage = `전용면적은 ${AREA_MIN}에서 ${AREA_MAX}㎡ 사이로 넣어 주세요.`;
 
@@ -591,38 +572,17 @@ function AreaExact() {
           )}
         </div>
 
-        {/* 폰에서 막대를 치거나 막대 위에서 스크롤하면 면적이 튀어서, 슬라이더 자체는
-            손가락을 받지 않고 손잡이 위 44px 영역으로만 끈다. 키보드와 화면 읽기는 그대로 슬라이더가 받는다 */}
-        <div className={styles.trackArea} ref={trackRef}>
-          <input
-            type="range"
-            className={styles.range}
+        {/* 막대를 치거나 슬라이더 위에서 스크롤해도 면적이 튀지 않게 손잡이로만 끈다 (#203) */}
+        <div className={styles.trackArea}>
+          <ThumbSlider
+            className={styles.rangeBox}
+            inputClassName={styles.range}
             min={AREA_MIN}
             max={AREA_MAX}
-            step={1}
             value={sqm}
             aria-labelledby="area-label"
             aria-valuetext={`${shown}${unitLabel}`}
-            style={{ '--fill': `${sliderPercent(sqm)}%` } as CSSProperties}
-            onChange={(e) => confirmArea(Number(e.target.value))}
-          />
-          <span
-            className={styles.thumbHandle}
-            style={{ '--pos': sliderPercent(sqm) / 100 } as CSSProperties}
-            aria-hidden="true"
-            onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId);
-              dragging.current = true;
-            }}
-            onPointerMove={(e) => {
-              if (dragging.current) dragTo(e.clientX);
-            }}
-            onPointerUp={() => {
-              dragging.current = false;
-            }}
-            onPointerCancel={() => {
-              dragging.current = false;
-            }}
+            onChange={confirmArea}
           />
           <div className={styles.ticks} aria-hidden="true">
             {TICKS.map((tick) => (
