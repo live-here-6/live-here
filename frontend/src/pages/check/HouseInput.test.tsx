@@ -314,11 +314,11 @@ describe('B1 금액 입력 검사 (리뷰 반영 회귀 테스트)', () => {
     expect(screen.getByText('전용 19~29㎡ 집과 비교해요')).toBeInTheDocument();
   });
 
-  it('7평을 누르면 23.1㎡로 맞추고 그 버튼을 고른 것으로 보여 준다', async () => {
+  it('9평을 누르면 29.8㎡로 맞추고 그 버튼을 고른 것으로 보여 준다', async () => {
     renderCheck();
-    fireEvent.click(await screen.findByRole('radio', { name: '7평' }));
-    expect(button('전용면적 23.1㎡, 눌러서 직접 입력')).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: '7평' })).toBeChecked();
+    fireEvent.click(await screen.findByRole('radio', { name: '9평' }));
+    expect(button('전용면적 29.8㎡, 눌러서 직접 입력')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: '9평' })).toBeChecked();
   });
 
   it('평으로 바꾸면 면적을 평으로 보여 준다', async () => {
