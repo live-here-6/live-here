@@ -7,16 +7,17 @@ import java.util.List;
 
 @Schema(description = "동네 추천 (더 나은 동네). 예상 점수는 저장하지 않고 판정도 내지 않는다. 좌표는 응답에 없음")
 public record NeighborhoodRecommendationResponse(
-        @Schema(description = "지금 집의 예상 점수. 같은 방식(출퇴근은 추정)으로 계산해 후보와 비교한다")
+        @Schema(description = "지금 집. 총점은 결과 화면 점수(받았을 때), 항목 점수는 같은 공식 예상(출퇴근은 추정)")
         Current current,
         @Schema(description = "비교한 동네 수 (반경 안, 거래가 충분한 법정동. 지금 집의 동 제외)", example = "14")
         int comparedCount,
         @Schema(description = "지금보다 예상 점수가 10점 이상 높은 동네, 높은 순 최대 2곳 (PRD FR-RC-04). 없으면 빈 배열")
         List<Candidate> candidates,
-        @Schema(description = "사용자의 원래 비중") Weights weights) {
+        @Schema(description = "계산에 쓴 중요도. 결과 화면에서 바꾼 중요도를 받았으면 그 값, 아니면 나의 기준") Weights weights) {
 
     public record Current(
-            @Schema(description = "예상 총점(표시용 정수). 평가할 항목이 없으면 null", nullable = true) Integer estimatedScore,
+            @Schema(description = "표시할 총점. resultScore를 받으면 그 값, 아니면 예상 총점. 평가할 항목이 없으면 null", nullable = true)
+            Integer estimatedScore,
             @Schema(nullable = true) Integer priceScore,
             @Schema(description = "추정 출퇴근 분. 회사 위치나 역을 못 찾으면 null", nullable = true) Integer commuteMinutes,
             @Schema(nullable = true) Integer commuteScore,
@@ -37,6 +38,6 @@ public record NeighborhoodRecommendationResponse(
             @Schema(nullable = true) Integer commuteScore,
             @Schema(description = "동 중심 근처 기준 생활 점수. 조회 제한이면 null", nullable = true) Integer amenityScore,
             @Schema(description = "예상 총점 (판정 없음)", example = "78") int estimatedScore,
-            @Schema(description = "지금보다 높은 점수", example = "12") int scoreGain) {
+            @Schema(description = "current.estimatedScore보다 높은 점수", example = "12") int scoreGain) {
     }
 }

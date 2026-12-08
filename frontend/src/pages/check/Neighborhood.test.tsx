@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { BrowserRouter, MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
 import { ApiError } from '../../api/client.ts';
@@ -9,11 +9,14 @@ import { MOCK_TERMS_AGREED_KEY } from '../../api/mock.ts';
 import * as neighborhood from '../../api/neighborhood.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
+import type { Weights } from '../../constants/score.ts';
 import type { CheckRequest } from './checkState.ts';
 
 const api = {
   evaluated: [] as CheckRequest[],
   recommended: [] as CheckRequest[],
+  resultScores: [] as (number | null)[],
+  weights: [] as (Weights | null)[],
   recommendCalls: 0,
   good: false,
   criteriaFails: false,
@@ -45,10 +48,16 @@ vi.mock('../../api/neighborhood.ts', async (importActual) => {
   const actual = await importActual<typeof neighborhood>();
   return {
     ...actual,
-    recommendNeighborhoods: (check: CheckRequest) => {
+    recommendNeighborhoods: (
+      check: CheckRequest,
+      resultScore: number | null,
+      weights: Weights | null,
+    ) => {
       api.recommended.push(check);
+      api.resultScores.push(resultScore);
+      api.weights.push(weights);
       api.recommendCalls += 1;
-      return actual.recommendNeighborhoods(check);
+      return actual.recommendNeighborhoods(check, resultScore, weights);
     },
   };
 });
@@ -104,8 +113,8 @@ async function openResult(monthlyRent: string, browser = false) {
   fireEvent.click(
     await screen.findByRole('button', { name: '내 기준으로 확인하기' }),
   );
-  await screen.findByText(/^\d+점$/, {}, { timeout: 3000 });
-  return client;
+  const score = await screen.findByText(/^\d+점$/, {}, { timeout: 3000 });
+  return { client, resultScore: parseInt(score.textContent!) };
 }
 
 beforeEach(() => {
@@ -115,6 +124,8 @@ beforeEach(() => {
   Object.assign(api, {
     evaluated: [],
     recommended: [],
+    resultScores: [],
+    weights: [],
     recommendCalls: 0,
     good: false,
     criteriaFails: false,
@@ -128,7 +139,7 @@ afterEach(() => {
 
 describe('C3 더 나은 동네', () => {
   it('고민각 결과에서 비교 중(C3L)을 거쳐 추천 두 곳을 보여 준다', async () => {
-    await openResult('75');
+    const { resultScore } = await openResult('75');
     fireEvent.click(button('더 나은 동네 보기'));
 
     expect(
@@ -141,11 +152,14 @@ describe('C3 더 나은 동네', () => {
         { timeout: 3000 },
       ),
     ).toBeInTheDocument();
-    expect(screen.getByText('66점')).toBeInTheDocument();
-    // 추천의 현재 점수는 추천 API 응답이며, 집 조건은 B3 요청과 동일하다.
+    // 지금 집 점수는 결과 화면(B3) 점수를 넘겨 그대로 쓴다 (#157 U-05). 집 조건도 B3 요청과 같다
+    expect(api.resultScores).toEqual([resultScore]);
+    expect(screen.getByText(`${resultScore}점`)).toBeInTheDocument();
     expect(api.recommended[0]).toEqual(api.evaluated[0]);
+    // 결과 화면 값을 다시 부르지 않고 그대로 쓴다
+    expect(api.evaluated).toHaveLength(1);
     const first = button(/신림동/);
-    expect(first).toHaveTextContent('+18점');
+    expect(first).toHaveTextContent(`+${84 - resultScore}점`);
     expect(first).toHaveTextContent('예상 84점');
     expect(first).toHaveTextContent('61.2만원');
     expect(first).toHaveTextContent('지금보다 9% 저렴');
@@ -153,7 +167,32 @@ describe('C3 더 나은 동네', () => {
     expect(first).toHaveTextContent('생활 시설 (예상)70점');
     expect(first).toHaveTextContent('지금보다 9% 저렴거래 38건 기준');
     expect(first).toHaveTextContent('현재 위치에서 1.2km');
-    expect(button(/상도동/)).toHaveTextContent('+11점');
+    expect(button(/상도동/)).toHaveTextContent(`+${77 - resultScore}점`);
+  });
+
+  it('결과에서 중요도를 바꿨으면 추천도 그 중요도와 바꾼 점수로 본다', async () => {
+    await openResult('75');
+    fireEvent.click(button('중요도 바꿔 보기 ›'));
+    const sheet = screen.getByRole('dialog', { name: '중요도 바꿔 보기' });
+    fireEvent.click(within(sheet).getByRole('tab', { name: '가성비' }));
+    fireEvent.click(
+      within(sheet).getByRole('button', { name: '이 중요도로 보기' }),
+    );
+    const changed = parseInt(screen.getByText(/^\d+점$/).textContent!);
+
+    fireEvent.click(button('더 나은 동네 보기'));
+    await screen.findByRole(
+      'heading',
+      { name: /더 잘 맞는 동네가 있어요/ },
+      { timeout: 3000 },
+    );
+    expect(api.resultScores).toEqual([changed]);
+    expect(api.weights).toEqual([{ price: 60, commute: 25, amenity: 15 }]);
+    expect(screen.getByText(`${changed}점`)).toBeInTheDocument();
+
+    // 결과로 돌아와도 바꾼 중요도가 그대로다
+    fireEvent.click(button('확인 결과로 돌아가기'));
+    expect(await screen.findByText(`${changed}점`)).toBeInTheDocument();
   });
 
   it('추천 카드를 누르면 같은 조건으로 그 동을 평가하고(C4), 저장 대신 B1로 보낸다', async () => {
@@ -212,7 +251,7 @@ describe('C3 더 나은 동네', () => {
   }, 10_000);
 
   it('이 동네에서 집 확인하기 뒤 뒤로 가면 원래 입력을 되살려 다른 추천과 원래 결과로 돌아온다', async () => {
-    await openResult('75', true);
+    const { resultScore } = await openResult('75', true);
     const openReport = async (dong: RegExp) => {
       fireEvent.click(
         await screen.findByRole('button', { name: dong }, { timeout: 3000 }),
@@ -285,8 +324,8 @@ describe('C3 더 나은 동네', () => {
     expect(
       await screen.findByRole('heading', { name: /더 잘 맞는 동네가 있어요/ }),
     ).toBeInTheDocument();
-    // 원래 입력의 목록이라 캐시에서 바로 보여 주고, 현재 점수도 원래 결과(66점)다
-    expect(screen.getByText('66점')).toBeInTheDocument();
+    // 원래 입력의 목록이라 캐시에서 바로 보여 주고, 현재 점수도 원래 결과 점수다
+    expect(screen.getByText(`${resultScore}점`)).toBeInTheDocument();
     expect(api.recommendCalls).toBe(2);
   }, 20_000);
 
@@ -332,7 +371,7 @@ describe('C3 더 나은 동네', () => {
   }, 10_000);
 
   it('내 기준 조회가 실패하면 비교 중에 멈추지 않고 오류와 다시 시도를 보여 준다', async () => {
-    const client = await openResult('75');
+    const { client } = await openResult('75');
     api.criteriaFails = true;
     client.removeQueries({ queryKey: ['criteria'] });
     fireEvent.click(button('더 나은 동네 보기'));
@@ -354,7 +393,7 @@ describe('C3 더 나은 동네', () => {
   });
 
   it('저장된 기준이 없다는 응답이면 비교 중에 멈추지 않고 기준 만들기로 보낸다', async () => {
-    const client = await openResult('75');
+    const { client } = await openResult('75');
     sessionStorage.removeItem('livehere:mock-criteria');
     client.removeQueries({ queryKey: ['criteria'] });
     fireEvent.click(button('더 나은 동네 보기'));

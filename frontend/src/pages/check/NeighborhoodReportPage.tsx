@@ -64,7 +64,8 @@ export default function NeighborhoodReportPage() {
     queryFn: () => evaluateHouse(dongCheck!),
     enabled: dongCheck !== null && !!criteria.data,
   });
-  const [weights, setWeights] = useState<Weights | null>(null);
+  // 결과 화면에서 바꾼 중요도로 시작한다 (#157). 여기서 바꾼 값은 이 리포트에만 쓴다
+  const [weights, setWeights] = useState<Weights | null>(draft.weights ?? null);
 
   const backToList = useBack(CHECK_PATH.NEIGHBORHOODS);
   if (!check || !bjdCode || sggName === '' || dongName === '') {

@@ -111,6 +111,44 @@ class NeighborhoodRecommendationServiceTest {
     }
 
     @Test
+    void showsResultScreenScoreAndNeedsTenPointsOverBothScores() {
+        when(dongRent.nearbyDongs(anyDouble(), anyDouble(), anyInt(), any(), any(), any(), any())).thenReturn(List.of(
+                dong("1162010200", "신림동", 54.0, 37.4900),   // 84점 (위 테스트와 같음)
+                dong("1162010300", "남현동", 63.0, 37.4700)));  // 5% 비쌈 → 가격 70, (70×40 + 77×35 + 70×25)/100 = 72.45 → 72
+        when(estimator.estimate(anyList(), any())).thenReturn(List.of(
+                OptionalInt.of(45), OptionalInt.of(40), OptionalInt.of(40)));
+        when(geo.addressToCoord(anyString())).thenReturn(Optional.of(new KakaoGeoClient.LatLng(37.49, 126.93)));
+        when(amenity.evaluate(eq(37.49), eq(126.93), anyList())).thenReturn(score(70));
+
+        // 결과 화면(카카오 경로)은 36점, 같은 공식 예상은 55점 (위 테스트와 같음)
+        var lower = service.recommend(CRITERIA, REQUEST, 36, TODAY);
+        assertThat(lower.current().estimatedScore()).isEqualTo(36);
+        // 남현 72는 36 + 10, 같은 공식 55 + 10 둘 다 넘어 추천. 차이는 화면 점수(36) 기준
+        assertThat(lower.candidates()).extracting(c -> c.dongName()).containsExactly("신림동", "남현동");
+        assertThat(lower.candidates().getFirst().scoreGain()).isEqualTo(84 - 36);
+
+        // 결과 화면이 더 높으면(68점) 68 + 10 = 78을 넘어야 한다 → 남현 72 제외
+        var higher = service.recommend(CRITERIA, REQUEST, 68, TODAY);
+        assertThat(higher.current().estimatedScore()).isEqualTo(68);
+        assertThat(higher.candidates()).singleElement().satisfies(c -> assertThat(c.scoreGain()).isEqualTo(16));
+    }
+
+    @Test
+    void estimateAloneDoesNotRecommendWhenResultScoreIsMuchLower() {
+        // 결과 화면 40점이어도 같은 공식 예상 55점 + 10을 못 넘는 동(60점)은 계산 방식 차이일 뿐이라 빼낸다
+        when(dongRent.nearbyDongs(anyDouble(), anyDouble(), anyInt(), any(), any(), any(), any()))
+                .thenReturn(List.of(dong("1162010300", "남현동", 66.0, 37.4700))); // 가격 50, (50×40+77×35+70×25)/100 = 64.45 → 64
+        when(estimator.estimate(anyList(), any())).thenReturn(List.of(OptionalInt.of(45), OptionalInt.of(40)));
+        when(geo.addressToCoord(anyString())).thenReturn(Optional.of(new KakaoGeoClient.LatLng(37.49, 126.93)));
+        when(amenity.evaluate(eq(37.49), eq(126.93), anyList())).thenReturn(score(70));
+
+        var result = service.recommend(CRITERIA, REQUEST, 40, TODAY);
+
+        assertThat(result.current().estimatedScore()).isEqualTo(40);
+        assertThat(result.candidates()).isEmpty();
+    }
+
+    @Test
     void neverSendsDongCenterToKakao() {
         when(dongRent.nearbyDongs(anyDouble(), anyDouble(), anyInt(), any(), any(), any(), any()))
                 .thenReturn(List.of(dong("1162010200", "신림동", 54.0, 37.4911)));

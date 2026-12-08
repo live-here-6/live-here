@@ -122,6 +122,37 @@ class NeighborhoodRecommendationApiTest {
     }
 
     @Test
+    void resultScoreOutOfRangeIs400() throws Exception {
+        mvc.perform(post("/api/neighborhood-recommendations").param("resultScore", "101")
+                        .header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content(REQUEST))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(amenity, kakaoGeo);
+    }
+
+    @Test
+    void customWeightsMustBeAllThreeAndSumTo100() throws Exception {
+        for (String[] params : List.of(new String[] {"60", "25", null}, new String[] {"60", "25", "10"})) {
+            var call = post("/api/neighborhood-recommendations").param("priceWeight", params[0])
+                    .param("commuteWeight", params[1]);
+            if (params[2] != null) call = call.param("amenityWeight", params[2]);
+            mvc.perform(call.header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content(REQUEST))
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(amenity, kakaoGeo);
+    }
+
+    @Test
+    void customWeightsAreUsedAndReturned() throws Exception {
+        deals("1162010100", "봉천동", 37.4800, 126.9420, 60);
+        mvc.perform(post("/api/neighborhood-recommendations").param("priceWeight", "60").param("commuteWeight", "25")
+                        .param("amenityWeight", "15")
+                        .header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content(REQUEST))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.weights.price").value(60))
+                .andExpect(jsonPath("$.weights.amenity").value(15));
+    }
+
+    @Test
     void loginRequired() throws Exception {
         mvc.perform(post("/api/neighborhood-recommendations").contentType(MediaType.APPLICATION_JSON).content(REQUEST))
                 .andExpect(status().isUnauthorized());

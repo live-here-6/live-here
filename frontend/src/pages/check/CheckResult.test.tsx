@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -128,6 +129,39 @@ describe('B2 살펴보는 중 → B3 확인 결과', () => {
     );
     expect(screen.getByPlaceholderText('주소나 건물명')).toHaveValue('');
     expect(api.calls).toBe(0);
+  });
+
+  it('새로고침하면 위치는 빼고 금액과 면적만 되살려 주소를 다시 고르게 한다 (#157 E-01)', async () => {
+    saveMockCriteria(['SUBWAY']);
+    await submitHouse();
+    await screen.findByText(/^\d+점$/, {}, { timeout: 3000 });
+    const kept = sessionStorage.getItem('livehere:check-draft')!;
+    // 위치(주소, 좌표, 건물관리번호)는 저장하지 않는다 (#160)
+    expect(kept).not.toMatch(/location|lat|lng|bdMgtSn|푸르지오|봉천/);
+    expect(JSON.parse(kept)).toMatchObject({
+      depositText: '1000',
+      monthlyRentText: '61',
+    });
+
+    // 새로고침은 화면을 내리지 않고 페이지를 새로 연다. 테스트에서는 지운 뒤 되돌려 흉내 낸다
+    cleanup();
+    expect(sessionStorage.getItem('livehere:check-draft')).toBeNull();
+    sessionStorage.setItem('livehere:check-draft', kept);
+    const calls = api.calls;
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <MemoryRouter initialEntries={['/check/result']}>
+          <App />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      '새로고침하면 집 위치는 사라져요. 금액과 면적은 그대로 두었으니 주소를 다시 선택해 주세요.',
+    );
+    expect(screen.getByPlaceholderText('주소나 건물명')).toHaveValue('');
+    expect(screen.getByLabelText('생각하는 보증금')).toHaveValue('1000');
+    expect(screen.getByLabelText('생각하는 월세')).toHaveValue('61');
+    expect(api.calls).toBe(calls);
   });
 
   it('미저장 결과의 새로고침은 경고하고 저장 후에는 경고를 해제한다', async () => {

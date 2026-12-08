@@ -158,7 +158,7 @@ export default function HouseInputPage() {
 
   const handleSubmit = () => {
     if (!canSubmit || !buildingType) return;
-    update({ buildingType });
+    update({ buildingType, weights: null });
     navigate(CHECK_PATH.RESULT);
   };
 
@@ -180,8 +180,9 @@ export default function HouseInputPage() {
         {(routerLocation.state as { inputExpired?: boolean } | null)
           ?.inputExpired && (
           <p className={styles.note} role="status">
-            이전 입력을 불러올 수 없어요. 저장하지 않은 입력은 새로고침하면
-            사라져요. 집 조건을 다시 입력해 주세요.
+            {draft.depositText || draft.monthlyRentText
+              ? '새로고침하면 집 위치는 사라져요. 금액과 면적은 그대로 두었으니 주소를 다시 선택해 주세요.'
+              : '이전 입력을 불러올 수 없어요. 저장하지 않은 입력은 새로고침하면 사라져요. 집 조건을 다시 입력해 주세요.'}
           </p>
         )}
         <div className={styles.heading}>

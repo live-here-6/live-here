@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { Navigate, useNavigate } from 'react-router';
 import { getCriteria } from '../../api/criteria.ts';
+import { evaluateHouse, itemScores } from '../../api/evaluation.ts';
+import { calculateScore } from '../../utils/score.ts';
 import {
   recommendNeighborhoods,
   type NeighborhoodCandidate,
@@ -25,10 +27,24 @@ export default function NeighborhoodsPage() {
   const { draft } = useCheck();
   const check = draftToRequest(draft);
   const criteria = useQuery({ queryKey: ['criteria'], queryFn: getCriteria });
-  const recommendation = useQuery({
-    queryKey: ['neighborhoods', check, criteria.data],
-    queryFn: () => recommendNeighborhoods(check!),
+  // 지금 집 점수는 결과 화면(B3)과 같아야 한다 (#157 U-05). 결과 화면과 같은 키라 보통 다시 부르지 않는다
+  const evaluation = useQuery({
+    queryKey: ['evaluation', check, criteria.data],
+    queryFn: () => evaluateHouse(check!),
     enabled: check !== null && !!criteria.data,
+  });
+  // 결과 화면에서 중요도를 바꿨으면 그 중요도로 다시 계산한 점수가 화면 점수다 (ResultReport와 같은 계산)
+  const weights = draft.weights ?? null;
+  const resultScore = !evaluation.data
+    ? null
+    : weights
+      ? (calculateScore(itemScores(evaluation.data), weights)?.displayScore ??
+        null)
+      : evaluation.data.displayScore;
+  const recommendation = useQuery({
+    queryKey: ['neighborhoods', check, criteria.data, resultScore, weights],
+    queryFn: () => recommendNeighborhoods(check!, resultScore, weights),
+    enabled: check !== null && !!criteria.data && !!evaluation.data,
   });
 
   const backToResult = useBack(CHECK_PATH.RESULT);
@@ -40,10 +56,10 @@ export default function NeighborhoodsPage() {
 
   // 기준 조회가 실패하면 추천 조회가 시작되지 않으므로 둘 다 본다
   const criteriaFailed = criteria.isError && !criteria.isFetching;
-  if (
-    criteriaFailed ||
-    (recommendation.isError && !recommendation.isFetching)
-  ) {
+  const failedQuery = [criteria, evaluation, recommendation].find(
+    (query) => query.isError && !query.isFetching,
+  );
+  if (failedQuery) {
     return (
       <div className={styles.screen}>
         <ResultNav
@@ -65,9 +81,7 @@ export default function NeighborhoodsPage() {
           <button
             type="button"
             className={styles.primary}
-            onClick={() =>
-              void (criteriaFailed ? criteria : recommendation).refetch()
-            }
+            onClick={() => void failedQuery.refetch()}
           >
             다시 시도
           </button>

@@ -2,6 +2,7 @@ import { useOutletContext } from 'react-router';
 import { houseName, isPinned, type HouseLocation } from '../../api/address.ts';
 import type { AreaBand } from '../../constants/area.ts';
 import type { BuildingType } from '../../constants/building.ts';
+import type { Weights } from '../../constants/score.ts';
 import {
   DEFAULT_AREA,
   isAreaInRange,
@@ -11,7 +12,8 @@ import {
 } from '../../utils/house.ts';
 
 // 집 확인하기 입력값. B1에서 받아 B2(로딩), B3(결과)로 넘기고,
-// 결과 화면에서 ‹를 누르면 값이 채워진 B1로 돌아온다 (PRD 9.2). 메모리에만 둔다
+// 결과 화면에서 ‹를 누르면 값이 채워진 B1로 돌아온다 (PRD 9.2).
+// 위치는 메모리에만 두고, 나머지는 새로고침에 대비해 sessionStorage에도 둔다 (keepDraft)
 export interface CheckDraft {
   location: HouseLocation | null;
   // 검색 시작점일 뿐 실제 집 위치가 아니다. 좌표는 메모리에만 둔다.
@@ -30,6 +32,9 @@ export interface CheckDraft {
   areaError: string | null;
   areaBand: AreaBand;
   unit: AreaUnit;
+  // 결과 화면에서 이 결과에만 바꾼 중요도 (B3W). 더 나은 동네(C3, C4)도 이 중요도로 본다.
+  // 확인하기를 새로 누르면 지운다. null이면 나의 기준 중요도
+  weights?: Weights | null;
 }
 
 export interface CheckContext {
@@ -52,6 +57,45 @@ export const INITIAL_CHECK_DRAFT: CheckDraft = {
   areaBand: 'SMALL',
   unit: 'SQM',
 };
+
+// 새로고침해도 되살리는 입력 (#157 E-01). 위치(주소, 핀, 동 좌표)와 카카오 결과는 저장하지 않는다 (#160).
+// 집 확인하기를 떠나면 지운다 (CheckLayout)
+const KEPT_DRAFT_KEY = 'livehere:check-draft';
+const KEPT_FIELDS = [
+  'buildingType',
+  'depositText',
+  'monthlyRentText',
+  'areaMode',
+  'exclusiveArea',
+  'areaBand',
+  'unit',
+] as const;
+
+export function keepDraft(draft: CheckDraft) {
+  const kept = Object.fromEntries(KEPT_FIELDS.map((key) => [key, draft[key]]));
+  sessionStorage.setItem(KEPT_DRAFT_KEY, JSON.stringify(kept));
+}
+
+export function forgetDraft() {
+  sessionStorage.removeItem(KEPT_DRAFT_KEY);
+}
+
+export function restoredDraft(): CheckDraft {
+  try {
+    const kept: Record<string, unknown> = JSON.parse(
+      sessionStorage.getItem(KEPT_DRAFT_KEY) ?? '{}',
+    );
+    // 모양이 다른 값(이전 버전 등)은 버리고 기본값을 쓴다
+    const valid = KEPT_FIELDS.filter((key) =>
+      key === 'buildingType'
+        ? typeof kept[key] === 'string' || kept[key] === null
+        : typeof kept[key] === typeof INITIAL_CHECK_DRAFT[key],
+    ).map((key) => [key, kept[key]]);
+    return { ...INITIAL_CHECK_DRAFT, ...Object.fromEntries(valid) };
+  } catch {
+    return INITIAL_CHECK_DRAFT;
+  }
+}
 
 export const CHECK_PATH = {
   INPUT: '/check',
