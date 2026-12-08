@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { BrowserRouter, MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
 import { ApiError } from '../../api/client.ts';
 import * as criteriaApi from '../../api/criteria.ts';
@@ -73,13 +73,21 @@ function saveMockCriteria() {
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
 // mock 추천은 월세 70 이상이면 두 곳, 아니면 추천 없음(C3N)
-async function openResult(monthlyRent: string) {
+// browser: 방문 기록 칸 번호가 있는 BrowserRouter (되살리기는 칸 번호로 판단한다)
+async function openResult(monthlyRent: string, browser = false) {
   const client = createQueryClient();
+  if (browser) window.history.replaceState(null, '', '/check');
   render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={['/check']}>
-        <App />
-      </MemoryRouter>
+      {browser ? (
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      ) : (
+        <MemoryRouter initialEntries={['/check']}>
+          <App />
+        </MemoryRouter>
+      )}
     </QueryClientProvider>,
   );
   await screen.findByRole('radio', { name: '빌라, 원룸 건물', checked: true });
@@ -190,13 +198,6 @@ describe('C3 더 나은 동네', () => {
         { timeout: 3000 },
       ),
     );
-    // 원래 결과를 저장하지 않았으면 사라진다고 먼저 묻는다
-    expect(
-      screen.getByRole('alertdialog', {
-        name: '저장하지 않은 결과는 사라져요',
-      }),
-    ).toBeInTheDocument();
-    fireEvent.click(button('그냥 진행'));
     // 그 동에서 본 집의 주소와 가격을 새로 넣게 비운다
     expect(await screen.findByPlaceholderText('주소나 건물명')).toHaveValue('');
     expect(screen.getByPlaceholderText('주소나 건물명')).toHaveValue('');
@@ -208,6 +209,126 @@ describe('C3 더 나은 동네', () => {
       ),
     ).toBeInTheDocument();
     // mock 지연(결과, 추천, C4 평가)을 두 번 거쳐 기본 5초를 넘길 수 있다
+  }, 10_000);
+
+  it('이 동네에서 집 확인하기 뒤 뒤로 가면 원래 입력을 되살려 다른 추천과 원래 결과로 돌아온다', async () => {
+    await openResult('75', true);
+    const openReport = async (dong: RegExp) => {
+      fireEvent.click(
+        await screen.findByRole('button', { name: dong }, { timeout: 3000 }),
+      );
+      fireEvent.click(
+        await screen.findByRole(
+          'button',
+          { name: '이 동네에서 집 확인하기' },
+          { timeout: 3000 },
+        ),
+      );
+      expect(await screen.findByPlaceholderText('주소나 건물명')).toHaveValue(
+        '',
+      );
+    };
+    const back = async () => {
+      window.history.back();
+      await new Promise((r) => setTimeout(r, 50));
+    };
+
+    fireEvent.click(button('더 나은 동네 보기'));
+    await openReport(/신림동/);
+
+    // 두 번째로 이어 간다: 새 집 결과 → 더 나은 동네 → 리포트 → 새 B1
+    fireEvent.change(screen.getByPlaceholderText('주소나 건물명'), {
+      target: { value: '봉천' },
+    });
+    fireEvent.click(
+      await screen.findByRole('button', { name: /관악 푸르지오/ }),
+    );
+    fireEvent.change(screen.getByLabelText('생각하는 보증금'), {
+      target: { value: '500' },
+    });
+    fireEvent.change(screen.getByLabelText('생각하는 월세'), {
+      target: { value: '80' },
+    });
+    fireEvent.click(
+      await screen.findByRole('button', { name: '내 기준으로 확인하기' }),
+    );
+    await screen.findByText(/^\d+점$/, {}, { timeout: 3000 });
+    fireEvent.click(button('더 나은 동네 보기'));
+    await openReport(/신림동/);
+
+    // 뒤로 가면 두 번째 입력(월세 80)의 리포트, 목록, 결과로 돌아온다
+    await back();
+    expect(
+      await screen.findByText('대안 동네 리포트', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    await back();
+    expect(
+      await screen.findByRole('heading', { name: /더 잘 맞는 동네가 있어요/ }),
+    ).toBeInTheDocument();
+    expect(api.recommended.at(-1)).toMatchObject({ monthlyRent: 80 });
+
+    // 결과에서 휴대폰 뒤로 가기는 나가기 확인이라, ‹로 결과를 거쳐 그 B1까지 간다. 두 번째 입력이 그대로 있다
+    const tap = async (name: string) => {
+      fireEvent.click(await screen.findByRole('button', { name }));
+      await new Promise((r) => setTimeout(r, 50));
+    };
+    await tap('확인 결과로 돌아가기');
+    await tap('입력 화면으로 돌아가기');
+    expect(await screen.findByLabelText('생각하는 월세')).toHaveValue('80');
+
+    // 한 칸 더 가면 첫 번째 입력(월세 75)이 되살아나 원래 추천 목록을 다시 볼 수 있다
+    await tap('뒤로 가기');
+    expect(
+      await screen.findByText('대안 동네 리포트', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    await back();
+    expect(
+      await screen.findByRole('heading', { name: /더 잘 맞는 동네가 있어요/ }),
+    ).toBeInTheDocument();
+    // 원래 입력의 목록이라 캐시에서 바로 보여 주고, 현재 점수도 원래 결과(66점)다
+    expect(screen.getByText('66점')).toBeInTheDocument();
+    expect(api.recommendCalls).toBe(2);
+  }, 20_000);
+
+  it('되살린 뒤 앞으로 가면 새 동네에서 넣던 입력을 그대로 되살린다', async () => {
+    await openResult('75', true);
+    fireEvent.click(button('더 나은 동네 보기'));
+    fireEvent.click(
+      await screen.findByRole('button', { name: /신림동/ }, { timeout: 3000 }),
+    );
+    fireEvent.click(
+      await screen.findByRole(
+        'button',
+        { name: '이 동네에서 집 확인하기' },
+        { timeout: 3000 },
+      ),
+    );
+    fireEvent.change(await screen.findByLabelText('생각하는 월세'), {
+      target: { value: '80' },
+    });
+    const go = async (move: () => void) => {
+      move();
+      await new Promise((r) => setTimeout(r, 50));
+    };
+
+    await go(() => window.history.back());
+    expect(
+      await screen.findByText('대안 동네 리포트', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    await go(() => window.history.forward());
+    expect(await screen.findByLabelText('생각하는 월세')).toHaveValue('80');
+    expect(
+      screen.getByText(
+        '관악구 신림동에서 집을 찾고 있어요. 실제 집 주소를 선택해 주세요.',
+      ),
+    ).toBeInTheDocument();
+
+    // 다시 뒤로 가도 원래 입력(월세 75)의 리포트다
+    await go(() => window.history.back());
+    expect(
+      await screen.findByText('대안 동네 리포트', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(api.evaluated.at(-1)).toMatchObject({ monthlyRent: 75 });
   }, 10_000);
 
   it('내 기준 조회가 실패하면 비교 중에 멈추지 않고 오류와 다시 시도를 보여 준다', async () => {

@@ -71,7 +71,7 @@ export default function SaveResult({
   onCancelExit,
   onExit,
 }: Props) {
-  const { draft, update, markSaved } = useCheck();
+  const { draft, update } = useCheck();
   const navigate = useNavigate();
   const routerLocation = useLocation();
   const location = draft.location;
@@ -99,16 +99,12 @@ export default function SaveResult({
         appliedPreset: appliedPreset(weights, customWeights, criteria),
       }),
     onSuccess: () => {
-      markSaved();
       showToast('saved');
       void queryClient.invalidateQueries({ queryKey: SAVED_QUERY_KEY });
     },
     onError: (error) => {
       const kind = saveError(error);
-      if (kind === 'duplicate') {
-        markSaved();
-        showToast('duplicate');
-      }
+      if (kind === 'duplicate') showToast('duplicate');
       if (kind === 'full') setFull('dialog');
     },
     onSettled: () => setPicking(false),

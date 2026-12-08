@@ -14,58 +14,70 @@ export default function CheckLayout() {
   const [draft, setDraft] = useState<CheckDraft>(INITIAL_CHECK_DRAFT);
   const update = (patch: Partial<CheckDraft>) =>
     setDraft((prev) => ({ ...prev, ...patch }));
-  // 결과를 저장했을 때의 입력. 입력이 바뀌면(새 객체) 저장 안 한 결과다
-  const [savedDraft, setSavedDraft] = useState<CheckDraft | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
 
-  // B1의 방문 기록 칸. 결과, C3, C4에서 B1로 돌아갈 때 새 칸을 쌓지 않고 이 칸으로 되돌아간다.
-  // 새 칸을 쌓으면 그 아래 칸(입력이 바뀐 결과, C3, C4)이 뒤로 가기마다 B1로 튕긴다 (#165)
+  // B1의 방문 기록 칸. "나가기"는 이 칸 바로 앞(보통 홈)으로 간다
   const inputIndex = useRef<number | null>(null);
-  // B1로 되돌아간 뒤 넣을 입력. 먼저 바꾸면 떠나는 화면(C4)이 입력이 비었다며 B1을 한 칸 더 쌓는다.
-  // B1이 그리기 전에 넣어야 주소 칸 글자가 옛 값으로 시작하지 않아서 렌더 중에 넣는다
+  // C4 "이 동네에서 집 확인하기"로 이어 갈 때마다 단계를 하나 쌓는다 (#170).
+  // index: 그 단계가 시작하는 기록 칸(새 B1), draft: 그 단계의 입력(떠날 때 저장).
+  // 뒤로 가면 앞 단계 입력을, 다시 앞으로 가면 뒤 단계 입력을 되살린다.
+  // 입력을 버리면 그 칸들(결과, C3, C4)이 입력이 비었다며 B1로 튕긴다 (#165)
+  const [levels, setLevels] = useState<{ index: number; draft: CheckDraft }[]>([
+    { index: -Infinity, draft: INITIAL_CHECK_DRAFT },
+  ]);
+  // 마지막으로 그린 위치와 그때의 단계. 위치가 바뀐 뒤에만 단계를 바꾼다.
+  // 기록 칸(history.state)은 라우터가 새 위치를 그리기 전에 먼저 바뀌어서,
+  // 그때 바꾸면 떠나는 화면(C4)이 새 입력(빈 주소)으로 그려져 B1을 한 칸 더 쌓는다
+  const [at, setAt] = useState({ key: location.key, level: 0 });
+  // MemoryRouter(테스트)처럼 기록 칸 번호가 없을 때 새 B1에 넣을 입력
   const [pending, setPending] = useState<Partial<CheckDraft> | null>(null);
-  if (pending && location.pathname === CHECK_PATH.INPUT) {
-    setPending(null);
-    setDraft((prev) => ({ ...prev, ...pending }));
-  }
-  useLayoutEffect(() => {
-    if (location.pathname === CHECK_PATH.INPUT)
-      inputIndex.current = historyIndex();
-  }, [location]);
-
-  // 지금 칸에서 B1 칸까지 몇 칸 뒤로 가야 하는지. 모르면(MemoryRouter, B1 없이 들어옴) null
-  const stepsToInput = () => {
-    const now = historyIndex();
-    const input = inputIndex.current;
-    return now !== null && input !== null && input < now ? input - now : null;
-  };
-
-  // B1을 바꾼 입력으로 다시 연다 (C4 "이 동네에서 집 확인하기")
-  const restartInput = (patch: Partial<CheckDraft>) => {
-    const steps = stepsToInput();
-    leaveGuard(location);
-    if (steps === null) {
-      update(patch);
-      navigate(CHECK_PATH.INPUT);
-      return;
+  const now = historyIndex();
+  if (location.key !== at.key) {
+    // 화면이 옛 입력으로 그려지기 전에 렌더 중에 바꾼다
+    let level = at.level;
+    if (now !== null) level = levels.findLastIndex((l) => l.index <= now);
+    if (level !== at.level) {
+      setLevels(levels.map((l, i) => (i === at.level ? { ...l, draft } : l)));
+      setDraft(levels[level].draft);
+    } else if (pending && location.pathname === CHECK_PATH.INPUT) {
+      setDraft({ ...draft, ...pending });
     }
-    setPending(patch);
-    skipGuard();
-    navigate(steps);
+    if (pending) setPending(null);
+    setAt({ key: location.key, level });
+  }
+  // 이어 간 B1은 적지 않아서, 나가기는 맨 처음 B1 앞으로 간다
+  useLayoutEffect(() => {
+    if (location.pathname === CHECK_PATH.INPUT && at.level === 0)
+      inputIndex.current = historyIndex();
+  }, [location, at.level]);
+
+  // B1을 바꾼 입력으로 새로 연다 (C4 "이 동네에서 집 확인하기")
+  const restartInput = (patch: Partial<CheckDraft>) => {
+    leaveGuard(location);
+    if (now === null) {
+      setPending(patch);
+    } else {
+      // 새 기록 칸을 쌓으면 앞으로 가기 기록은 사라지니 그 뒤 단계도 버린다
+      const kept = levels
+        .slice(0, at.level + 1)
+        .map((l, i) => (i === at.level ? { ...l, draft } : l));
+      setLevels([...kept, { index: now + 1, draft: { ...draft, ...patch } }]);
+    }
+    navigate(CHECK_PATH.INPUT);
   };
 
-  // 집 확인하기를 떠나 B1을 열기 전 화면(보통 홈)으로 간다 ("나가기").
+  // 집 확인하기를 떠나 맨 처음 B1을 열기 전 화면(보통 홈)으로 간다 ("나가기").
   // 홈을 새로 쌓으면 홈에서 뒤로 가기로 입력이 사라진 결과에 다시 들어간다 (#165)
   const exit = () => {
-    const steps = stepsToInput();
+    const first = inputIndex.current;
     const { replace } = leaveGuard(location);
-    if (steps === null || inputIndex.current === 0) {
+    if (now === null || first === null || first === 0 || first >= now) {
       navigate('/', { replace });
       return;
     }
     skipGuard();
-    navigate(steps - 1);
+    navigate(first - now - 1);
   };
 
   return (
@@ -74,8 +86,6 @@ export default function CheckLayout() {
         {
           draft,
           update,
-          saved: savedDraft === draft,
-          markSaved: () => setSavedDraft(draft),
           restartInput,
           exit,
         } satisfies CheckContext
