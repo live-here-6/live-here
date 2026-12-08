@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { SavedSummary } from '../../api/evaluation.ts';
 import { ChevronLeftIcon } from '../../components/icons.tsx';
-import { savedAgo, savedMoney, savedTitle } from '../../utils/saved.ts';
+import { savedDate, savedMoney, savedTitle } from '../../utils/saved.ts';
 import resultStyles from '../check/Result.module.css';
 import styles from './Saved.module.css';
 import { savedDetailPath, type useSavedList } from './savedList.ts';
@@ -39,9 +39,11 @@ export function SavedNav({
 function RowText({ item }: { item: SavedSummary }) {
   return (
     <span className={styles.rowText}>
-      <span className={styles.rowTitle}>{savedTitle(item.house)}</span>
+      <span className={styles.rowTitle}>
+        {item.nickname || savedTitle(item.house)}
+      </span>
       <span className={styles.rowDetail}>
-        {savedMoney(item.house)} / {savedAgo(item.createdAt)}
+        {savedMoney(item.house)} / {savedDate(item.createdAt)}
       </span>
     </span>
   );
@@ -52,29 +54,42 @@ export function SavedRows({
   items,
   selected,
   onToggle,
+  onEditNickname,
 }: {
   items: SavedSummary[];
   // 있으면 고르는 목록 (H2S, S2S)
   selected?: Set<string>;
   onToggle?: (id: string) => void;
+  onEditNickname?: (item: SavedSummary) => void;
 }) {
   return (
     <ul className={styles.rows}>
       {items.map((item) => (
         <li key={item.id}>
           {selected && onToggle ? (
-            <label
-              className={styles.row}
-              data-selected={selected.has(item.id) || undefined}
-            >
-              <input
-                type="checkbox"
-                className={styles.checkbox}
-                checked={selected.has(item.id)}
-                onChange={() => onToggle(item.id)}
-              />
-              <RowText item={item} />
-            </label>
+            <div className={styles.editRow}>
+              <label
+                className={styles.row}
+                data-selected={selected.has(item.id) || undefined}
+              >
+                <input
+                  type="checkbox"
+                  className={styles.checkbox}
+                  checked={selected.has(item.id)}
+                  onChange={() => onToggle(item.id)}
+                />
+                <RowText item={item} />
+              </label>
+              {onEditNickname && (
+                <button
+                  type="button"
+                  className={styles.nicknameButton}
+                  onClick={() => onEditNickname(item)}
+                >
+                  {item.nickname ? '별명 수정' : '별명 추가'}
+                </button>
+              )}
+            </div>
           ) : (
             <Link className={styles.row} to={savedDetailPath(item.id)}>
               <RowText item={item} />

@@ -195,7 +195,9 @@ export default function SavedDetailPage() {
               시세가 바뀌었을 수 있어요.
             </p>
             <section className={resultStyles.verdict} aria-label="저장한 집">
-              <h1 className={resultStyles.place}>{savedTitle(house)}</h1>
+              <h1 className={resultStyles.place}>
+                {saved.data.nickname || savedTitle(house)}
+              </h1>
               <p className={resultStyles.basis}>
                 {house.buildingName ?? house.address} 기준
               </p>

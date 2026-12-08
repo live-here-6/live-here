@@ -43,6 +43,17 @@ import org.hibernate.type.SqlTypes;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Evaluation extends BaseCreatedEntity {
 
+    @Column(length = 20)
+    private String nickname;
+
+    public void updateNickname(String nickname) {
+        String normalized = nickname == null || nickname.strip().isEmpty() ? null : nickname.strip();
+        if (normalized != null && normalized.length() > 20) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
+        }
+        this.nickname = normalized;
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
