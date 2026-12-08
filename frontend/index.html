@@ -8,8 +8,40 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <title>여기살각</title>
+    <style>
+      /* 진입 화면: 체크 없는 집 로고. 시작 화면(StartPage) 첫 장면과 같은 크기와 자리라 걷어 내도 이어져 보이고, 체크는 시작 화면에서 그려진다 */
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        transition: opacity 0.3s;
+      }
+      #splash.hide {
+        opacity: 0;
+      }
+    </style>
   </head>
   <body>
+    <div id="splash" aria-hidden="true">
+      <svg
+        viewBox="0 0 60 52"
+        width="54"
+        height="47"
+        fill="none"
+        stroke="#1f2933"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M33 46h-20a4 4 0 0 1-4-4v-19.5l18-15.5 15.5 13"
+          stroke-width="6"
+        />
+      </svg>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
