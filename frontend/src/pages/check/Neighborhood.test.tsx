@@ -290,6 +290,47 @@ describe('C3 더 나은 동네', () => {
     expect(api.recommendCalls).toBe(2);
   }, 20_000);
 
+  it('되살린 뒤 앞으로 가면 새 동네에서 넣던 입력을 그대로 되살린다', async () => {
+    await openResult('75', true);
+    fireEvent.click(button('더 나은 동네 보기'));
+    fireEvent.click(
+      await screen.findByRole('button', { name: /신림동/ }, { timeout: 3000 }),
+    );
+    fireEvent.click(
+      await screen.findByRole(
+        'button',
+        { name: '이 동네에서 집 확인하기' },
+        { timeout: 3000 },
+      ),
+    );
+    fireEvent.change(await screen.findByLabelText('생각하는 월세'), {
+      target: { value: '80' },
+    });
+    const go = async (move: () => void) => {
+      move();
+      await new Promise((r) => setTimeout(r, 50));
+    };
+
+    await go(() => window.history.back());
+    expect(
+      await screen.findByText('대안 동네 리포트', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    await go(() => window.history.forward());
+    expect(await screen.findByLabelText('생각하는 월세')).toHaveValue('80');
+    expect(
+      screen.getByText(
+        '관악구 신림동에서 집을 찾고 있어요. 실제 집 주소를 선택해 주세요.',
+      ),
+    ).toBeInTheDocument();
+
+    // 다시 뒤로 가도 원래 입력(월세 75)의 리포트다
+    await go(() => window.history.back());
+    expect(
+      await screen.findByText('대안 동네 리포트', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(api.evaluated.at(-1)).toMatchObject({ monthlyRent: 75 });
+  }, 10_000);
+
   it('내 기준 조회가 실패하면 비교 중에 멈추지 않고 오류와 다시 시도를 보여 준다', async () => {
     const client = await openResult('75');
     api.criteriaFails = true;
