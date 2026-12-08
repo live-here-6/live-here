@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import {
   houseName,
   isPinned,
@@ -63,6 +63,7 @@ const sliderPercent = (sqm: number) =>
 // B1 집 확인하기 (+ B1S 크기 구간 선택, E1 입력 확인)
 export default function HouseInputPage() {
   const navigate = useNavigate();
+  const routerLocation = useLocation();
   const back = useBack('/');
   const { draft, update } = useCheck();
   const { data: criteria } = useQuery({
@@ -110,7 +111,7 @@ export default function HouseInputPage() {
     try {
       const location = await locateHouse(house);
       if (id !== latestLocate.current) return;
-      if (location) update({ location });
+      if (location) update({ location, neighborhood: null });
       else
         setLocateError(
           '이 주소의 위치를 찾지 못했어요. 다른 주소로 찾아 주세요.',
@@ -131,6 +132,7 @@ export default function HouseInputPage() {
     setTouched((prev) => ({ ...prev, [field]: true }));
 
   const missing = missingFields(draft);
+  const addressUnselected = draft.location === null && query.trim().length > 0;
   const missingCount = missing.length + (buildingType ? 0 : 1);
   const invalid = invalidFields(draft);
   const showError = (field: 'location' | 'deposit' | 'monthlyRent') =>
@@ -175,6 +177,13 @@ export default function HouseInputPage() {
       </header>
 
       <main className={styles.body}>
+        {(routerLocation.state as { inputExpired?: boolean } | null)
+          ?.inputExpired && (
+          <p className={styles.note} role="status">
+            이전 입력을 불러올 수 없어요. 저장하지 않은 입력은 새로고침하면
+            사라져요. 집 조건을 다시 입력해 주세요.
+          </p>
+        )}
         <div className={styles.heading}>
           <h1 className={styles.title}>
             마음에 든 집의{'\n'}조건을 알려주세요
@@ -186,6 +195,12 @@ export default function HouseInputPage() {
 
         {/* 위치 */}
         <div className={styles.location}>
+          {draft.neighborhood && (
+            <p className={styles.note}>
+              {draft.neighborhood.name}에서 집을 찾고 있어요. 실제 집 주소를
+              선택해 주세요.
+            </p>
+          )}
           <label className={styles.field}>
             <span className={styles.label}>위치 (주소나 건물명)</span>
             <span
@@ -258,7 +273,11 @@ export default function HouseInputPage() {
             </p>
           )}
           {showError('location') && !locateError && (
-            <p className={styles.error}>주소나 건물명을 넣어 주세요</p>
+            <p className={styles.error}>
+              {addressUnselected
+                ? '검색 결과에서 주소를 선택해 주세요'
+                : '주소나 건물명을 넣어 주세요'}
+            </p>
           )}
           <button
             type="button"
@@ -346,13 +365,15 @@ export default function HouseInputPage() {
           disabled={!canSubmit}
           onClick={handleSubmit}
         >
-          {missingCount > 0
-            ? `빈 칸 ${missingCount}개를 채워 주세요`
-            : invalid.length > 0
-              ? '금액을 다시 확인해 주세요'
-              : !areaValid
-                ? '면적을 다시 확인해 주세요'
-                : '내 기준으로 확인하기'}
+          {addressUnselected
+            ? '검색 결과에서 주소를 선택해 주세요'
+            : missingCount > 0
+              ? `빈 칸 ${missingCount}개를 채워 주세요`
+              : invalid.length > 0
+                ? '금액을 다시 확인해 주세요'
+                : !areaValid
+                  ? '면적을 다시 확인해 주세요'
+                  : '내 기준으로 확인하기'}
         </button>
       </footer>
     </div>
