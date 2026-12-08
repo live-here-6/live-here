@@ -77,6 +77,9 @@
 }
 
 .description {
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   margin: 0;
   font-size: 12px;
   line-height: 1.5;
@@ -249,6 +252,8 @@
 }
 
 .empty {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -571,7 +576,8 @@
 .total {
   display: flex;
   align-items: center;
-  gap: 42px;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   margin: 0;
 }
 
@@ -581,6 +587,9 @@
 }
 
 .total span {
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   font-size: 10px;
   color: var(--color-text-tertiary);
 }

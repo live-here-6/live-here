@@ -70,7 +70,7 @@ export default function WeightsPage() {
   const isTotalValid = total === 100;
   const canSave = isValidWeights(weights, hasAmenities) && !save.isPending;
   const totalHint = isTotalValid
-    ? '5% 단위, 합계가 100%면 시작할 수 있어요'
+    ? '중요도는 5%씩 조절할 수 있어요.\n합계가 100%로 맞춰졌어요.'
     : total < 100
       ? `${100 - total}% 더 나눠 주세요`
       : `${total - 100}% 줄여 주세요`;
@@ -84,7 +84,7 @@ export default function WeightsPage() {
       title="무엇을 더 중요하게 볼까요?"
       description={
         edit
-          ? '바꾼 기준은 다음 확인부터 적용돼요. 저장한 집은 그대로예요.'
+          ? '바꾼 기준은 새로 확인하는 집에 적용돼요.\n저장한 집은 저장 당시 기준으로 다시 확인해요.'
           : '추천 기준을 내 생활에 맞춰 조절해요.'
       }
       footer={

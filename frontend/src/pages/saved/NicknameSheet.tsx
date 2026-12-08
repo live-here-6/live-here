@@ -68,7 +68,9 @@ export default function NicknameSheet({
           />
           <span>{value.length}/20</span>
         </label>
-        <p className={styles.note}>비워두면 원래 집 이름으로 표시해요.</p>
+        <p className={styles.note}>
+          별명을 지우면 동네, 집 종류, 면적으로 표시해요.
+        </p>
         {update.isError && (
           <p role="alert" className={resultStyles.saveError}>
             저장하지 못했어요. 다시 시도해 주세요.

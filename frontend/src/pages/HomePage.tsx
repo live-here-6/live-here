@@ -163,8 +163,7 @@ function RecentSaved() {
         </div>
       ) : items.length === 0 ? (
         <p className={styles.savedNote}>
-          아직 저장한 집이 없어요.{'\n'}확인한 집의 결과를 저장하면 여기서 다시
-          볼 수 있어요.
+          아직 저장한 집이 없어요.{'\n'}집을 확인한 뒤 저장해 보세요.
         </p>
       ) : (
         <SavedRows items={items.slice(0, RECENT_SAVED)} />

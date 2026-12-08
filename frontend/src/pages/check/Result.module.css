@@ -65,7 +65,8 @@
   font-size: 13px;
   line-height: 1.6;
   white-space: pre-line;
-  word-break: break-all;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .shareOption {
@@ -107,6 +108,8 @@
 }
 
 .title {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   margin: 0;
   font-size: 22px;
   font-weight: 700;
@@ -115,6 +118,8 @@
 }
 
 .subtitle {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   margin: 0;
   font-size: 12px;
   line-height: 1.5;
@@ -153,6 +158,8 @@
 }
 
 .infoBox {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   margin: 0;
   padding: 18px 16px;
   border-radius: 8px;

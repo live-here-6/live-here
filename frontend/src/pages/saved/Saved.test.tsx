@@ -289,7 +289,7 @@ describe('H3 저장한 집 상세', () => {
     await openDetail();
     fireEvent.click(button('지금 시세로 다시 확인하기'));
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      '집 위치 조회가 잠시 막혔어요.',
+      '집 위치를 불러오지 못했어요.',
     );
     expect(
       screen.getByRole('region', { name: '저장한 조건' }),

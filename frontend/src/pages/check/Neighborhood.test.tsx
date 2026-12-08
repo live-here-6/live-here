@@ -411,7 +411,7 @@ describe('C3 더 나은 동네', () => {
     expect(
       await screen.findByRole(
         'heading',
-        { name: /더 나은 곳이 없어요/ },
+        { name: /추천 조건에 맞는 동네를 찾지 못했어요/ },
         { timeout: 3000 },
       ),
     ).toBeInTheDocument();

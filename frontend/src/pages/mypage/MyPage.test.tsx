@@ -285,7 +285,7 @@ describe('마이페이지', () => {
     renderAt('/mypage/criteria/weights');
     expect(
       await screen.findByText(
-        '바꾼 기준은 다음 확인부터 적용돼요. 저장한 집은 그대로예요.',
+        '바꾼 기준은 새로 확인하는 집에 적용돼요. 저장한 집은 저장 당시 기준으로 다시 확인해요.',
       ),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: '출퇴근' }));

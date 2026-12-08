@@ -93,7 +93,7 @@ export default function NeighborhoodReportPage() {
         />
         <main className={styles.message}>
           <div className={styles.heading}>
-            <h1 className={styles.title}>잠시 연결이{'\n'}불안정해요</h1>
+            <h1 className={styles.title}>정보를 불러오지 못했어요</h1>
             <p className={styles.subtitle} role="alert">
               {dongName} 평가 정보를 받아 오지 못했어요.
             </p>
