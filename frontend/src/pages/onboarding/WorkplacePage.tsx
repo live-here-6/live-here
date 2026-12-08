@@ -85,8 +85,9 @@ export default function WorkplacePage() {
             &apos;{keyword}&apos; 검색 결과가 없어요
           </p>
           <p className={styles.emptyText}>
-            건물명이나 도로명 주소로 다시 찾아보세요. 회사 이름으로는 아직 찾을
-            수 없어요.
+            회사 이름 대신
+            <br />
+            건물명이나 도로명 주소를 입력해 주세요.
           </p>
         </div>
       ) : (

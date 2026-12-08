@@ -32,7 +32,8 @@ export default function CleanupSheet({
   return (
     <BottomSheet title="지울 기록을 골라 주세요" onClose={close}>
       <p className={resultStyles.lead}>
-        저장한 집 {total} / {SAVED_LIMIT}. 지우면 보던 결과를 바로 저장해요.
+        저장한 집 {total} / {SAVED_LIMIT}개<br />
+        선택한 기록을 지우고 이 집을 저장해요.
       </p>
       {query.isError && (
         <p className={resultStyles.saveError} role="alert">

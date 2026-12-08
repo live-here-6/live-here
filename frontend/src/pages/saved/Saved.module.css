@@ -1,4 +1,12 @@
 /* H2 저장한 집, H2S 선택 삭제, H2E 기록 없음, H3 상세: livehere.pen 기준 (왼쪽 25px, 오른쪽 24px) */
+.readable,
+.body,
+.note,
+.errorBox {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
 .body {
   display: flex;
   flex: 1;
@@ -244,6 +252,7 @@
 }
 
 .inputRow dd {
+  min-width: 0;
   margin: 0;
 }
 

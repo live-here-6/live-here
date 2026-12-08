@@ -69,7 +69,7 @@ export default function NeighborhoodsPage() {
         />
         <main className={styles.message}>
           <div className={styles.heading}>
-            <h1 className={styles.title}>잠시 연결이{'\n'}불안정해요</h1>
+            <h1 className={styles.title}>정보를 불러오지 못했어요</h1>
             <p className={styles.subtitle} role="alert">
               {criteriaFailed
                 ? '내 기준을 불러오지 못했어요.'
@@ -219,7 +219,7 @@ function Recommended({
         </ol>
         <p className={n.rule}>
           출퇴근은 지하철 기준 예상 시간, 생활 시설은 동 중심 기준이에요.
-          {'\n'}동네를 누르면 실제 경로와 시설로 다시 확인해요.
+          {'\n'}동네를 누르면 출퇴근 경로와 생활 시설을 자세히 확인해요.
         </p>
       </main>
     </div>
@@ -310,7 +310,9 @@ function NoBetter({
       <main className={styles.message}>
         <div className={styles.heading}>
           <h1 className={styles.title}>
-            주변 3km 안에는{'\n'}더 나은 곳이 없어요
+            {data.comparedCount > 0
+              ? '주변 3km에서\n추천 조건에 맞는 동네를 찾지 못했어요'
+              : '비교할 거래 자료가 부족해요'}
           </h1>
           <p className={styles.subtitle}>
             {data.comparedCount > 0

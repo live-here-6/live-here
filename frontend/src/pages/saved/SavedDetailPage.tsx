@@ -72,7 +72,7 @@ function reevaluateError(error: unknown): {
   }
   if (error instanceof ApiError && error.status === 503) {
     return {
-      text: '집 위치 조회가 잠시 막혔어요.\n잠시 후 다시 시도해 주세요.',
+      text: '집 위치를 불러오지 못했어요.\n잠시 후 다시 시도해 주세요.',
       retry: true,
     };
   }
@@ -211,10 +211,10 @@ export default function SavedDetailPage() {
       <div hidden={nearby}>
         <div className={resultStyles.screen}>
           {nav}
-          <main className={resultStyles.body}>
+          <main className={`${resultStyles.body} ${styles.readable}`}>
             <p className={styles.dateBanner}>
-              {savedDate(saved.data.createdAt)}에 저장한 조건이에요. 그 사이
-              시세가 바뀌었을 수 있어요.
+              {savedDate(saved.data.createdAt)}에 저장한 조건이에요.
+              <br />그 사이 시세가 바뀌었을 수 있어요.
             </p>
             <section className={resultStyles.verdict} aria-label="저장한 집">
               <h1 className={resultStyles.place}>
@@ -431,8 +431,9 @@ function Inputs({ saved }: { saved: SavedEvaluation }) {
         ))}
       </dl>
       <p className={styles.note}>
-        점수는 저장하지 않아요. 저장할 때의 회사, 시설, 중요도로 지금 시세를
-        다시 확인해요.
+        점수는 저장하지 않아요.
+        <br />
+        저장할 때의 회사, 시설, 중요도로 지금 시세를 다시 확인해요.
       </p>
     </section>
   );

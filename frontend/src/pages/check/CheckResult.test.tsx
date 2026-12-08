@@ -215,7 +215,7 @@ describe('B2 살펴보는 중 → B3 확인 결과', () => {
     await submitHouse();
 
     expect(
-      screen.getByRole('heading', { name: '집의 조건을 살펴보고 있어요' }),
+      screen.getByRole('heading', { name: '집 조건을 확인하고 있어요' }),
     ).toBeInTheDocument();
     expect(screen.getByText('강남역까지 대중교통 경로')).toBeInTheDocument();
 
