@@ -61,6 +61,9 @@ const PYEONG_PRESETS = [6, 9, 12, 15];
 const sliderPercent = (sqm: number) =>
   ((sqm - AREA_MIN) / (AREA_MAX - AREA_MIN)) * 100;
 
+// 손잡이 가운데가 움직이는 범위: 막대 안쪽 12px + 손잡이 반 11px (CSS .ticks와 같다)
+const THUMB_INSET = 23;
+
 // B1 집 확인하기 (+ B1S 크기 구간 선택, E1 입력 확인)
 export default function HouseInputPage() {
   const navigate = useNavigate();
@@ -462,6 +465,23 @@ function AreaExact() {
   };
   const unitLabel = isPyeong ? '평' : '㎡';
   const [low, high] = compareRange(sqm);
+  const trackRef = useRef<HTMLDivElement>(null);
+  // 손잡이를 끄는 중인지. 누르기만 하면 값은 그대로다
+  const dragging = useRef(false);
+  const dragTo = (clientX: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const rect = track.getBoundingClientRect();
+    const ratio = Math.min(
+      1,
+      Math.max(
+        0,
+        (clientX - rect.left - THUMB_INSET) / (rect.width - THUMB_INSET * 2),
+      ),
+    );
+    const next = Math.round(AREA_MIN + ratio * (AREA_MAX - AREA_MIN));
+    if (next !== sqm) confirmArea(next);
+  };
 
   const rangeMessage = `전용면적은 ${AREA_MIN}에서 ${AREA_MAX}㎡ 사이로 넣어 주세요.`;
 
@@ -538,7 +558,7 @@ function AreaExact() {
           {editing ? (
             <span className={styles.valueEdit}>
               <input
-                // 안내를 누르면 바로 입력할 수 있게 한다
+                // 숫자를 누르면 바로 입력할 수 있게 한다
                 // eslint-disable-next-line jsx-a11y/no-autofocus
                 autoFocus
                 className={styles.valueInput}
@@ -553,25 +573,27 @@ function AreaExact() {
               <span className={styles.valueUnit}>{unitLabel}</span>
             </span>
           ) : (
-            <span className={styles.value}>
+            // 숫자와 연필을 한 버튼으로 두어 숫자를 누르면 바로 입력이 열린다
+            <button
+              type="button"
+              className={styles.value}
+              aria-label={`전용면적 ${shown}${unitLabel}, 눌러서 직접 입력`}
+              onClick={startEditing}
+            >
               <span className={styles.valueNumber}>{shown}</span>
               <span className={styles.valueUnit}>{unitLabel}</span>
-            </span>
+              <PencilIcon
+                className={styles.valuePencil}
+                width={16}
+                height={16}
+              />
+            </button>
           )}
-          {/* 숫자는 눌러도 된다는 게 잘 안 보여서, 입력은 이 안내 하나로만 연다 */}
-          <button
-            type="button"
-            className={styles.editHint}
-            aria-label={`전용면적 ${shown}${unitLabel}, 눌러서 직접 입력`}
-            disabled={editing}
-            onClick={startEditing}
-          >
-            <PencilIcon width={12} height={12} />
-            여기를 눌러 직접 입력
-          </button>
         </div>
 
-        <div className={styles.trackArea}>
+        {/* 폰에서 막대를 치거나 막대 위에서 스크롤하면 면적이 튀어서, 슬라이더 자체는
+            손가락을 받지 않고 손잡이 위 44px 영역으로만 끈다. 키보드와 화면 읽기는 그대로 슬라이더가 받는다 */}
+        <div className={styles.trackArea} ref={trackRef}>
           <input
             type="range"
             className={styles.range}
@@ -583,6 +605,24 @@ function AreaExact() {
             aria-valuetext={`${shown}${unitLabel}`}
             style={{ '--fill': `${sliderPercent(sqm)}%` } as CSSProperties}
             onChange={(e) => confirmArea(Number(e.target.value))}
+          />
+          <span
+            className={styles.thumbHandle}
+            style={{ '--pos': sliderPercent(sqm) / 100 } as CSSProperties}
+            aria-hidden="true"
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              dragging.current = true;
+            }}
+            onPointerMove={(e) => {
+              if (dragging.current) dragTo(e.clientX);
+            }}
+            onPointerUp={() => {
+              dragging.current = false;
+            }}
+            onPointerCancel={() => {
+              dragging.current = false;
+            }}
           />
           <div className={styles.ticks} aria-hidden="true">
             {TICKS.map((tick) => (
