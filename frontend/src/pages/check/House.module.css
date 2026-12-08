@@ -241,9 +241,10 @@
   font-weight: 700;
 }
 
-/* 5, 7, 10평 바로 고르기 (#153) */
+/* 6, 9, 12, 15평 바로 고르기 (#153). 슬라이더를 돕는 보조 선택이라 .chip의 44px보다 낮게 둔다 */
 .presets .chip {
   flex: 1;
+  min-height: 34px;
   height: 34px;
 }
 
