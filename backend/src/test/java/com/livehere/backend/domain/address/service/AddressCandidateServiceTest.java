@@ -2,6 +2,7 @@ package com.livehere.backend.domain.address.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.mock;
@@ -108,6 +109,20 @@ class AddressCandidateServiceTest {
         when(juso.search("서울 관악구 봉천동 산1")).thenReturn(List.of(juso("산 1", "", "m", "관악구", "봉천동", "1", "1", "0")));
 
         assertThat(service.findNear(37.48, 126.94)).extracting(AddressCandidate::bdMgtSn).containsExactly("m");
+    }
+
+    @Test
+    void searchesParcelsAroundWhenPinIsOnRoadParcel() {
+        // 골목 필지(구의동 229-47처럼 도로명 주소 없음)에는 건물이 없어 둘레 필지의 건물을 준다
+        Addresses alley = new Addresses("서울 관악구 봉천동 1522-1", null, new Parcel("관악구", "봉천동", false, 1522, 1));
+        when(kakao.coordToAddress(anyDouble(), anyDouble())).thenReturn(Optional.of(PIN));
+        when(kakao.coordToAddress(37.48, 126.94)).thenReturn(Optional.of(alley));
+        when(juso.search(JIBUN)).thenReturn(List.of(
+                juso("장군봉3길 33", "OO빌라", "villa", "관악구", "봉천동", "0", "1522", "22")));
+
+        assertThat(service.findNear(37.48, 126.94)).extracting(AddressCandidate::bdMgtSn).containsExactly("villa");
+        // 8방향이 모두 같은 필지라 행안부는 한 번만 부른다
+        verify(juso, times(1)).search(JIBUN);
     }
 
     @Test
