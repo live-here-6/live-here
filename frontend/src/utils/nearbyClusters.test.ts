@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ComparedDeal } from '../api/evaluation.ts';
 import {
-  clusterDeals,
-  overviewClusters,
+  quadrantClusters,
   individualDeals,
   type ProjectedGroup,
 } from './nearbyClusters.ts';
@@ -39,7 +38,7 @@ describe('지도 거래 묶음', () => {
       ...point(String(index), (index % 10) * 30, 2),
       y: Math.floor(index / 10) * 30,
     }));
-    const result = overviewClusters(points);
+    const result = quadrantClusters(points, { lat: 37, lng: 127 });
     expect(result.length).toBeLessThanOrEqual(4);
     expect(result.reduce((sum, cluster) => sum + cluster.count, 0)).toBe(160);
     expect(
@@ -51,30 +50,35 @@ describe('지도 거래 묶음', () => {
     ).toBe(80);
   });
   it('주소 수 대신 거래 수를 합산한다', () => {
-    const clusters = clusterDeals([point('A', 0, 2), point('B', 80, 5)]);
+    const clusters = quadrantClusters([point('A', 0, 2), point('B', 80, 5)], {
+      lat: 37,
+      lng: 127,
+    });
     expect(clusters).toHaveLength(1);
     expect(clusters[0].count).toBe(7);
   });
-  it('확대하면 다른 주소는 분리하고 같은 주소의 거래는 유지한다', () => {
+  it('필터로 대표 주소가 바뀌면 배지 id와 위치도 갱신한다', () => {
     const points = [point('A', 0, 2), point('B', 80, 5)];
-    expect(clusterDeals(points)).toHaveLength(1);
-    expect(
-      clusterDeals(points.map((p) => ({ ...p, x: p.x * 3 }))).map(
-        (c) => c.count,
-      ),
-    ).toEqual([2, 5]);
+    points[1].lng += 0.001;
+    const before = quadrantClusters(points, { lat: 37, lng: 127 })[0];
+    const after = quadrantClusters(points.slice(1), { lat: 37, lng: 127 })[0];
+    expect(after.id).not.toBe(before.id);
+    expect(after.anchor).toBe(points[1]);
+    expect(after.count).toBe(5);
   });
   it('지도 이동만으로 묶음이 바뀌지 않는다', () => {
     const points = [point('A', 0, 2), point('B', 80, 5), point('C', 300, 1)];
     expect(
-      clusterDeals(
+      quadrantClusters(
         points.map((p) => ({ ...p, x: p.x - 165, y: p.y + 77 })),
+        { lat: 37, lng: 127 },
       ).map((c) => c.id),
-    ).toEqual(clusterDeals(points).map((c) => c.id));
+    ).toEqual(quadrantClusters(points, { lat: 37, lng: 127 }).map((c) => c.id));
   });
   it('같은 위치의 600개 주소를 거래 손실 없이 묶는다', () => {
-    const clusters = clusterDeals(
+    const clusters = quadrantClusters(
       Array.from({ length: 600 }, (_, i) => point(String(i), 10, 2)),
+      { lat: 37, lng: 127 },
     );
     expect(clusters).toHaveLength(1);
     expect(clusters[0].count).toBe(1200);

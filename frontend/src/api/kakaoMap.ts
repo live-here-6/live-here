@@ -36,13 +36,6 @@ export interface KakaoLatLng {
 }
 
 export interface KakaoMap {
-  setBounds(
-    bounds: KakaoLatLngBounds,
-    top?: number,
-    right?: number,
-    bottom?: number,
-    left?: number,
-  ): void;
   getCenter(): KakaoLatLng;
   setCenter(latLng: KakaoLatLng): void;
   panTo(latLng: KakaoLatLng | KakaoLatLngBounds, padding?: number): void;
@@ -77,14 +70,6 @@ export interface KakaoCustomOverlay {
 }
 
 export interface KakaoMaps {
-  Polygon: new (options: {
-    path: KakaoLatLng[];
-    strokeWeight: number;
-    strokeColor: string;
-    strokeOpacity: number;
-    fillColor: string;
-    fillOpacity: number;
-  }) => { setMap(map: KakaoMap | null): void };
   LatLngBounds: new () => KakaoLatLngBounds;
   load: (callback: () => void) => void;
   LatLng: new (lat: number, lng: number) => KakaoLatLng;

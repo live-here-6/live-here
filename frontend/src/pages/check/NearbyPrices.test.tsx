@@ -37,6 +37,8 @@ vi.mock('../../api/evaluation.ts', async (importActual) => {
 // 가짜 지도에서 빈 곳을 누른 것처럼 지도 click 이벤트를 부른다
 let tapMap = () => {};
 let idleMap = () => {};
+let mapLevel = 3;
+const overlayCreated = vi.fn();
 
 function fakeMaps(): KakaoMaps {
   let container: HTMLElement;
@@ -65,7 +67,7 @@ function fakeMaps(): KakaoMaps {
         container = element;
       }
       getLevel() {
-        return 3;
+        return mapLevel;
       }
       setLevel() {
         idleMap();
@@ -88,6 +90,7 @@ function fakeMaps(): KakaoMaps {
       private content: HTMLElement;
       constructor(options: { content: HTMLElement }) {
         this.content = options.content;
+        overlayCreated(options);
       }
       setMap(map: unknown) {
         if (map) container.append(this.content);
@@ -106,6 +109,7 @@ function fakeMaps(): KakaoMaps {
 }
 
 beforeEach(() => {
+  mapLevel = 3;
   setAccessToken('test-token');
   apiCalls = 0;
   sessionStorage.setItem(
@@ -166,6 +170,83 @@ async function openResult(keyword = '봉천', name = /관악 푸르지오/) {
 }
 
 describe('C1 주변 가격', () => {
+  it('저장한 집 재평가에서도 지도 목록을 열고 상세로 돌아온다', async () => {
+    await evaluation.saveEvaluation({
+      address: '서울특별시 관악구 봉천로 123 (봉천동)',
+      buildingName: '관악 푸르지오',
+      bdMgtSn: '1162010100117140000000001',
+      buildingType: 'VILLA',
+      deposit: 1000,
+      monthlyRent: 61,
+      exclusiveArea: 24,
+      areaBand: null,
+      appliedWeights: { price: 40, commute: 35, amenity: 25 },
+      appliedPreset: 'BALANCED',
+    });
+    const { items } = await evaluation.getSavedEvaluations(0);
+    const id = items[0].id;
+    try {
+      render(
+        <QueryClientProvider client={createQueryClient()}>
+          <MemoryRouter initialEntries={[`/saved/${id}`]}>
+            <App />
+          </MemoryRouter>
+        </QueryClientProvider>,
+      );
+      fireEvent.click(
+        await screen.findByRole('button', {
+          name: '지금 시세로 다시 확인하기',
+        }),
+      );
+      fireEvent.click(
+        await screen.findByRole('button', { name: '주변 거래 지도 보기' }),
+      );
+      await screen.findByRole('button', { name: /363-4 거래 2건$/ });
+      fireEvent.click(button('목록 보기'));
+      expect(
+        within(
+          screen.getByRole('region', { name: '주변 거래 목록' }),
+        ).getAllByRole('listitem'),
+      ).toHaveLength(14);
+      fireEvent.click(button('목록 닫기'));
+      fireEvent.click(button('결과 화면으로 돌아가기'));
+      expect(
+        await screen.findByRole('button', { name: '주변 거래 지도 보기' }),
+      ).toBeVisible();
+    } finally {
+      await evaluation.deleteSavedEvaluations([id]);
+    }
+  });
+  it('가격 필터로 대표 주소가 빠지면 이전 묶음 배지를 제거하고 새 위치에 만든다', async () => {
+    mapLevel = 5;
+    let index = 0;
+    geocode.mockImplementation(async () => ({
+      lat: 37.48,
+      lng: 126.94 + index++ * 0.00001,
+      dongName: '봉천동',
+    }));
+    await openResult();
+    fireEvent.click(button('주변 거래 지도 보기'));
+    await screen.findByRole('button', { name: '거래 14건' });
+    const oldOverlay = overlayCreated.mock.calls
+      .map(([options]) => options)
+      .findLast((options) => options.content.querySelector('button'));
+    expect(oldOverlay).toBeDefined();
+    fireEvent.click(button('필터 ▾'));
+    const panel = screen.getByRole('dialog', { name: '거래 필터' });
+    fireEvent.click(within(panel).getByRole('radio', { name: '비쌈' }));
+    fireEvent.click(within(panel).getByRole('button', { name: '적용' }));
+    await screen.findByRole('button', { name: /거래 \d+건/ });
+    expect(oldOverlay.content.isConnected).toBe(false);
+    const newOverlay = overlayCreated.mock.calls
+      .map(([options]) => options)
+      .findLast(
+        (options) =>
+          options.content.isConnected &&
+          options.content.querySelector('button'),
+      );
+    expect(newOverlay.position.getLng()).not.toBe(oldOverlay.position.getLng());
+  });
   it('필터를 취소하면 유지하고 적용하면 지도와 하단 목록에 함께 반영한다', async () => {
     await openResult();
     fireEvent.click(button('주변 거래 지도 보기'));
@@ -316,7 +397,7 @@ describe('C1 주변 가격', () => {
     expect(screen.getByText(/회사.*38분/)).toBeInTheDocument();
   });
 
-  it('가격표를 누르면 C2 거래 상세를 열고, 같은 지번 거래를 최근 계약부터 보여 준다', async () => {
+  it('가격표를 누르면 하단 목록에 같은 지번 거래를 최근 계약부터 보여 준다', async () => {
     await openResult();
     fireEvent.click(button('주변 거래 지도 보기'));
     fireEvent.click(

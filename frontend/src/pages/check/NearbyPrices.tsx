@@ -10,7 +10,6 @@ import {
   addressToCoord,
   loadKakaoMaps,
   type KakaoCustomOverlay,
-  type KakaoLatLng,
   type KakaoMap,
   type KakaoMaps,
 } from '../../api/kakaoMap.ts';
@@ -63,7 +62,7 @@ interface Props {
   onBack: () => void;
 }
 
-// C1 주변 가격: 가격 비교에 쓴 실거래를 지도에 가격표로 보여 준다. 가격표를 누르면 C2 거래 상세.
+// 가격 비교에 쓴 실거래를 지도에 표시하고, 선택한 거래는 하단 목록에서 확인한다.
 // 거래에는 좌표가 없어 지번 주소를 카카오로 그때그때 좌표로 바꾼다. 바꾼 좌표는 저장하지 않는다 (카카오 정책, 보안각서)
 // 시설 위치와 이름은 총평가 응답(카카오 장소 검색)을 그대로 보여 주기만 한다. 저장하지 않는다
 export default function NearbyPrices({
@@ -104,11 +103,9 @@ export default function NearbyPrices({
   );
   const [status, setStatus] = useState<MapStatus>('loading');
   const [retryKey, setRetryKey] = useState(0);
-  const [selected, setSelected] = useState<string | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const overlays = useRef(new Map<string, KakaoCustomOverlay>());
   // 거래 상세를 열면 그 가격표를 지도 가운데에 둔다 (지도 높이가 바뀌어도)
-  const focus = useRef<KakaoLatLng | null>(null);
 
   // 못 찾은 주소(null)나 카카오 오류(undefined)는 지도에만 빠지고 목록 수에는 남는다.
   // 오류가 섞인 결과는 캐시로 계속 쓰지 않고, 다시 열거나 "다시 시도"하면 새로 찾는다
@@ -237,8 +234,6 @@ export default function NearbyPrices({
 
         // 거래 상세는 가격표 바깥(지도 빈 곳)을 누르면 닫는다. 가격표는 clickable이라 여기로 오지 않는다
         const closeOnMap = () => {
-          focus.current = null;
-          setSelected(null);
           setSelectedDealGroup(null);
           setListScope('all');
           setListOpen(false);
@@ -285,14 +280,6 @@ export default function NearbyPrices({
         if (typeof ResizeObserver !== 'undefined') {
           const observer = new ResizeObserver(() => {
             kakaoMap.relayout();
-            if (focus.current) {
-              const current = kakaoMap.getCenter();
-              if (
-                current.getLat() !== focus.current.getLat() ||
-                current.getLng() !== focus.current.getLng()
-              )
-                kakaoMap.setCenter(focus.current);
-            }
             refreshView();
           });
           observer.observe(element);
@@ -457,25 +444,8 @@ export default function NearbyPrices({
     return () => cancelAnimationFrame(frame);
   }, [map, anchors, places, viewRevision]);
 
-  // 고른 가격표가 다른 가격표에 가리지 않게 올린다
-  useEffect(() => {
-    for (const cluster of clusters) {
-      overlays.current
-        .get(cluster.id)
-        ?.setZIndex(
-          cluster.members.some((member) => member.group.address === selected)
-            ? 3
-            : 2,
-        );
-    }
-  }, [selected, map, clusters, anchors]);
-
-  const selectedGroup = groups.find((group) => group.address === selected);
-
   const openCluster = (cluster: DealCluster) => {
     setSelectedDealGroup(maxZoom ? cluster.anchor.group : null);
-    focus.current = null;
-    setSelected(null);
     const sameLocation = cluster.members.every(
       (member) =>
         Math.abs(member.lat - cluster.anchor.lat) < 0.000001 &&
@@ -509,8 +479,6 @@ export default function NearbyPrices({
   };
   const closeDetail = () => {
     setSelectedDealGroup(null);
-    focus.current = null;
-    setSelected(null);
     setListOpen(false);
   };
   const placedDeals = coords.data
@@ -523,15 +491,9 @@ export default function NearbyPrices({
     <div className={styles.screen}>
       <div className={styles.navWrap}>
         <ResultNav
-          title={selectedGroup ? '거래 상세' : '주변 가격'}
-          onBack={selectedGroup || listOpen ? closeDetail : onBack}
-          backLabel={
-            selectedGroup
-              ? '거래 상세 닫기'
-              : listOpen
-                ? '거래 목록 닫기'
-                : '결과 화면으로 돌아가기'
-          }
+          title={'주변 가격'}
+          onBack={listOpen ? closeDetail : onBack}
+          backLabel={listOpen ? '거래 목록 닫기' : '결과 화면으로 돌아가기'}
         />
         <button
           type="button"
@@ -553,8 +515,6 @@ export default function NearbyPrices({
             setSelectedDealGroup(null);
             setListScope('all');
             setFilterOpen(false);
-            setSelected(null);
-            focus.current = null;
           }}
         />
       )}
@@ -627,7 +587,6 @@ export default function NearbyPrices({
                 <PriceTag
                   group={group}
                   myRent={myRent}
-                  selected={group.address === selected}
                   onSelect={() => openCluster(cluster)}
                 />
               ),
@@ -638,9 +597,7 @@ export default function NearbyPrices({
         })}
       </div>
 
-      {selectedGroup ? (
-        <DealDetail group={selectedGroup} myRent={myRent} />
-      ) : listOpen ? (
+      {listOpen ? (
         <TradeList
           key={`${filter.contract}-${filter.cheaper}-${JSON.stringify(listScope)}`}
           groups={selectedDealGroup ? [selectedDealGroup] : listedGroups}
@@ -787,12 +744,10 @@ function FilterPanel({
 function PriceTag({
   group,
   myRent,
-  selected,
   onSelect,
 }: {
   group: DealGroup;
   myRent: number;
-  selected: boolean;
   onSelect: () => void;
 }) {
   const [latest] = group.deals;
@@ -802,7 +757,6 @@ function PriceTag({
       className={styles.tag}
       data-tone={groupTone(group, myRent)}
       data-contract={latest.contractType}
-      aria-pressed={selected}
       aria-label={`${tagLabel(group, myRent).replace('\n', ' ')}, ${shortAddress(group.address)} 거래 ${group.deals.length}건`}
       title="환산 월세(만원) · 같은 주소의 가격 범위와 총 거래 건수"
       onClick={onSelect}
@@ -952,30 +906,6 @@ function TradeList({
             더 보기
           </button>
         )}
-      </div>
-    </section>
-  );
-}
-
-// C2 거래 상세. 같은 지번의 거래가 여러 건이면 최근 계약부터 모두 보여 준다
-function DealDetail({ group, myRent }: { group: DealGroup; myRent: number }) {
-  const place = shortAddress(group.address);
-  return (
-    <section className={styles.detail} aria-label="거래 상세">
-      <div className={styles.deals}>
-        <p className={styles.dealTag}>
-          {group.deals[0].buildingName
-            ? `${place} ${group.deals[0].buildingName}`
-            : place}
-          {group.deals.length > 1 && `, 거래 ${group.deals.length}건`}
-        </p>
-        <ul className={styles.dealList}>
-          {group.deals.map((deal, index) => (
-            <li key={index} className={styles.deal}>
-              <DealItem deal={deal} myRent={myRent} />
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );
