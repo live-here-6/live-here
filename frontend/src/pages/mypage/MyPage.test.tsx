@@ -1,10 +1,18 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import { MemoryRouter, useLocation, useNavigate } from 'react-router';
 import App from '../../App.tsx';
 import * as auth from '../../api/auth.ts';
+import * as criteriaApi from '../../api/criteria.ts';
 import { getCriteria, saveCriteria } from '../../api/criteria.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
+import { MOCK_TERMS_AGREED_KEY } from '../../api/mock.ts';
 import {
   getSessionStatus,
   resetSessionForTest,
@@ -57,11 +65,97 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   gate.wait = null;
   resetSessionForTest();
 });
 
 describe('마이페이지', () => {
+  it('중간 저장을 연속 눌러도 한 번 요청하고 화면을 떠난 뒤 늦은 성공으로 이동하지 않는다', async () => {
+    const originalSave = saveCriteria;
+    let finish = () => {};
+    const pending = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const save = vi
+      .spyOn(criteriaApi, 'saveCriteria')
+      .mockImplementationOnce(async (request) => {
+        await pending;
+        return originalSave(request);
+      });
+    renderAt('/mypage/criteria/building-type');
+    const saveButton = await screen.findByRole('button', {
+      name: '저장하고 나가기',
+    });
+    fireEvent.click(saveButton);
+    fireEvent.click(saveButton);
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    click('다음');
+    await act(async () => {
+      finish();
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    });
+    expect(
+      screen.getByRole('heading', { name: '집 근처에 꼭 필요한 곳은?' }),
+    ).toBeInTheDocument();
+  });
+
+  it('중간 저장 실패는 편집 상태를 유지하고 재시도로 저장한다', async () => {
+    vi.spyOn(criteriaApi, 'saveCriteria').mockRejectedValueOnce(
+      new Error('offline'),
+    );
+    renderAt('/mypage/criteria/building-type');
+    fireEvent.click(await screen.findByRole('radio', { name: '오피스텔' }));
+    click('저장하고 나가기');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '저장하지 못했어요',
+    );
+    expect(screen.getByRole('radio', { name: '오피스텔' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    click('저장하고 나가기');
+    await screen.findByText('중요도: 균형형');
+    expect(await getCriteria()).toMatchObject({ buildingType: 'OFFICETEL' });
+  });
+
+  it.each(['중간', '최종'])(
+    '%s 저장 후 앱·브라우저 뒤로가기가 완료한 편집을 다시 열지 않는다',
+    async (step) => {
+      sessionStorage.setItem(MOCK_TERMS_AGREED_KEY, '1');
+      function History() {
+        const location = useLocation();
+        const navigate = useNavigate();
+        return (
+          <>
+            <output data-testid="path">{location.pathname}</output>
+            <button onClick={() => navigate(-1)}>브라우저 뒤로</button>
+          </>
+        );
+      }
+      render(
+        <QueryClientProvider client={createQueryClient()}>
+          <MemoryRouter initialEntries={['/', '/mypage']}>
+            <App />
+            <History />
+          </MemoryRouter>
+        </QueryClientProvider>,
+      );
+      fireEvent.click(
+        await screen.findByRole('link', { name: '나의 기준 수정' }),
+      );
+      fireEvent.click(await screen.findByRole('button', { name: '다음' }));
+      click('다음');
+      if (step === '최종') click('선택 완료');
+      click(step === '최종' ? '저장' : '저장하고 나가기');
+      await screen.findByText('중요도: 균형형');
+      click(step === '최종' ? '브라우저 뒤로' : '뒤로 가기');
+      await waitFor(() =>
+        expect(screen.getByTestId('path')).toHaveTextContent(/^\/$/),
+      );
+    },
+  );
+
   it('나의 기준을 보여 준다 (M1)', async () => {
     renderAt('/mypage');
     expect(await screen.findByText('강남역')).toBeInTheDocument();

@@ -165,7 +165,16 @@ export default function NeighborhoodReportPage() {
         candidate,
         // 동 중심 좌표는 실제 집이 아니라 저장하지 않는다. 그 동에서 본 집의 주소와 가격으로 B1부터 다시 확인한다
         onFindHouse: () => {
-          update({ location: null, depositText: '', monthlyRentText: '' });
+          update({
+            location: null,
+            depositText: '',
+            monthlyRentText: '',
+            neighborhood: {
+              name: `${sggName} ${dongName}`,
+              lat: dongCheck.lat,
+              lng: dongCheck.lng,
+            },
+          });
           navigate(CHECK_PATH.INPUT);
         },
       }}

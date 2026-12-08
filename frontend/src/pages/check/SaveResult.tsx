@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import {
   candidateAddress,
   getAddressCandidates,
@@ -14,12 +14,12 @@ import type { Weights } from '../../constants/score.ts';
 import { appliedPreset } from '../../utils/weights.ts';
 import CleanupSheet from '../saved/CleanupSheet.tsx';
 import { SAVED_PATH, SAVED_QUERY_KEY } from '../saved/savedList.ts';
-import { useCheck, type CheckRequest } from './checkState.ts';
+import { CHECK_PATH, useCheck, type CheckRequest } from './checkState.ts';
 import houseStyles from './House.module.css';
 import styles from './Result.module.css';
 import { BottomSheet } from './ResultSheets.tsx';
 import ModalLayer from '../../components/ModalLayer.tsx';
-import { useBackGuard } from '../../hooks/useBackGuard.ts';
+import { leaveGuard, useBackGuard } from '../../hooks/useBackGuard.ts';
 
 // S1 저장 완료 안내. 이미 저장한 집도 같은 자리에 알린다
 const SAVED_TOAST = {
@@ -71,7 +71,9 @@ export default function SaveResult({
   onCancelExit,
   onExit,
 }: Props) {
-  const { draft } = useCheck();
+  const { draft, update } = useCheck();
+  const navigate = useNavigate();
+  const routerLocation = useLocation();
   const location = draft.location;
   const [picking, setPicking] = useState(false);
   const [toast, setToast] = useState<keyof typeof SAVED_TOAST | null>(null);
@@ -117,6 +119,17 @@ export default function SaveResult({
   const error = save.isError ? saveError(save.error) : null;
   // 저장했거나 이미 있으면 다시 누를 필요가 없다
   const done = save.isSuccess || error === 'duplicate';
+
+  // 메모리 전용 결과이므로 새로고침·탭 닫기 전에 브라우저 기본 경고를 요청한다.
+  useEffect(() => {
+    if (done) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [done]);
 
   // 저장하기 전에는 휴대폰 뒤로 가기를 D4로 받는다. 그 위에 열린 창이 있으면 창이 먼저 받는다
   useBackGuard(!done && !hidden, onAskExit);
@@ -283,6 +296,10 @@ export default function SaveResult({
           saving={save.isPending}
           onPick={(house) => save.mutate(house)}
           onClose={() => setPicking(false)}
+          onSearch={() => {
+            update({ location: null });
+            navigate(CHECK_PATH.INPUT, leaveGuard(routerLocation));
+          }}
         />
       )}
     </>
@@ -296,12 +313,14 @@ function AddressPicker({
   saving,
   onPick,
   onClose,
+  onSearch,
 }: {
   lat: number;
   lng: number;
   saving: boolean;
   onPick: (house: HouseAddress) => void;
   onClose: () => void;
+  onSearch: () => void;
 }) {
   const candidates = useQuery({
     queryKey: ['address-candidates', lat, lng],
@@ -323,10 +342,15 @@ function AddressPicker({
         </p>
       )}
       {candidates.data?.length === 0 && (
-        <p className={styles.lead} role="status">
-          근처에서 저장할 수 있는 주소를 찾지 못했어요.{'\n'}주소로 검색해서
-          다시 확인하면 저장할 수 있어요.
-        </p>
+        <>
+          <p className={styles.lead} role="status">
+            근처에서 저장할 수 있는 주소를 찾지 못했어요.{'\n'}주소로 검색해서
+            다시 확인하면 저장할 수 있어요.
+          </p>
+          <button type="button" className={styles.primary} onClick={onSearch}>
+            주소로 다시 검색하기
+          </button>
+        </>
       )}
       {!!candidates.data?.length && (
         <ul className={houseStyles.suggestions} aria-label="주소 후보">

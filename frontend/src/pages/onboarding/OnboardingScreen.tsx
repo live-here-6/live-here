@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useNavigate } from 'react-router';
 import { useBack } from '../../hooks/useBack.ts';
 import { ChevronLeftIcon } from '../../components/icons.tsx';
 import styles from './Onboarding.module.css';
@@ -31,15 +32,15 @@ export default function OnboardingScreen({
   footer,
 }: Props) {
   const { edit, paths } = useOnboarding();
+  const navigate = useNavigate();
   // 주소로 바로 들어왔으면 앞 단계(1단계면 홈이나 마이페이지)를 연다
-  const back = useBack(
-    [
-      edit ? MYPAGE_PATH : '/',
-      paths.WORKPLACE,
-      paths.BUILDING_TYPE,
-      paths.AMENITIES,
-    ][step - 1],
-  );
+  const previous = [
+    edit ? MYPAGE_PATH : '/',
+    paths.WORKPLACE,
+    paths.BUILDING_TYPE,
+    paths.AMENITIES,
+  ][step - 1];
+  const back = useBack(previous);
 
   return (
     <div className={styles.screen}>
@@ -47,7 +48,7 @@ export default function OnboardingScreen({
         <button
           type="button"
           className={styles.back}
-          onClick={back}
+          onClick={edit ? () => navigate(previous, { replace: true }) : back}
           aria-label="뒤로 가기"
         >
           <ChevronLeftIcon width={22} height={22} />

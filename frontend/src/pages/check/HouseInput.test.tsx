@@ -77,6 +77,20 @@ afterEach(() => {
 });
 
 describe('B1 집 확인하기', () => {
+  it('입력만 한 주소는 빈 칸이 아니라 검색 결과 선택이 필요하다고 안내한다', async () => {
+    saveMockCriteria();
+    renderCheck();
+    await screen.findByRole('radio', { name: '오피스텔', checked: true });
+    fireEvent.change(screen.getByPlaceholderText('주소나 건물명'), {
+      target: { value: '봉천' },
+    });
+    fireEvent.blur(screen.getByPlaceholderText('주소나 건물명'));
+    expect(
+      screen.getByText('검색 결과에서 주소를 선택해 주세요', { selector: 'p' }),
+    ).toBeInTheDocument();
+    expect(button('검색 결과에서 주소를 선택해 주세요')).toBeDisabled();
+  });
+
   it('나의 기준의 건물 종류를 미리 고른다', async () => {
     saveMockCriteria();
     renderCheck();
@@ -114,7 +128,7 @@ describe('B1 집 확인하기', () => {
         '이 주소의 위치를 찾지 못했어요. 다른 주소로 찾아 주세요.',
       ),
     ).toBeInTheDocument();
-    expect(button('빈 칸 3개를 채워 주세요')).toBeDisabled();
+    expect(button('검색 결과에서 주소를 선택해 주세요')).toBeDisabled();
   });
 
   it('좌표 변환이 실패하면 결과 없음이 아니라 다시 고르라고 안내한다', async () => {
@@ -126,7 +140,7 @@ describe('B1 집 확인하기', () => {
     expect(
       screen.getByText('위치를 확인하지 못했어요. 잠시 후 다시 골라 주세요.'),
     ).toBeInTheDocument();
-    expect(button('빈 칸 3개를 채워 주세요')).toBeDisabled();
+    expect(button('검색 결과에서 주소를 선택해 주세요')).toBeDisabled();
   });
 
   it('좌표를 찾는 중에 입력을 지우면, 늦게 온 이전 좌표로 위치를 채우지 않는다', async () => {

@@ -42,6 +42,16 @@
 
 body {
   margin: 0;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
 }
 
 /* 모바일 화면(390px) 기준. 넓은 화면에서는 가운데에 둔다 */
