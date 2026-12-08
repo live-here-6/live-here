@@ -36,6 +36,7 @@ vi.mock('../../api/evaluation.ts', async (importActual) => {
 
 // 가짜 지도에서 빈 곳을 누른 것처럼 지도 click 이벤트를 부른다
 let tapMap = () => {};
+let idleMap = () => {};
 
 function fakeMaps(): KakaoMaps {
   let container: HTMLElement;
@@ -56,9 +57,25 @@ function fakeMaps(): KakaoMaps {
   return {
     load: (done: () => void) => done(),
     LatLng,
+    LatLngBounds: class {
+      extend() {}
+    },
     Map: class {
       constructor(element: HTMLElement) {
         container = element;
+      }
+      getLevel() {
+        return 3;
+      }
+      setLevel() {
+        idleMap();
+      }
+      setMaxLevel() {}
+      getCenter() {
+        return new LatLng(37.48, 126.94);
+      }
+      getProjection() {
+        return { containerPointFromCoords: () => ({ x: 100, y: 100 }) };
       }
       relayout() {}
       setCenter() {}
@@ -79,8 +96,10 @@ function fakeMaps(): KakaoMaps {
       setZIndex() {}
     },
     event: {
+      removeListener() {},
       addListener(_target: unknown, type: string, handler: () => void) {
         if (type === 'click') tapMap = handler;
+        if (type === 'idle') idleMap = handler;
       },
     },
   } as unknown as KakaoMaps;
@@ -147,28 +166,101 @@ async function openResult(keyword = '봉천', name = /관악 푸르지오/) {
 }
 
 describe('C1 주변 가격', () => {
+  it('필터를 취소하면 유지하고 적용하면 지도와 하단 목록에 함께 반영한다', async () => {
+    await openResult();
+    fireEvent.click(button('주변 거래 지도 보기'));
+    await screen.findByRole('button', { name: /892-30 거래 2건$/ });
+    const calls = geocode.mock.calls.length;
+    fireEvent.click(button('필터 ▾'));
+    let panel = screen.getByRole('dialog', { name: '거래 필터' });
+    fireEvent.click(within(panel).getByRole('radio', { name: '갱신 계약' }));
+    fireEvent.click(within(panel).getByRole('button', { name: '필터 닫기' }));
+    expect(button('필터 ▾')).toBeInTheDocument();
+    fireEvent.click(button('필터 ▾'));
+    panel = screen.getByRole('dialog', { name: '거래 필터' });
+    expect(
+      within(panel).getAllByRole('radio', { name: '전체' })[0],
+    ).toBeChecked();
+    fireEvent.click(within(panel).getByRole('radio', { name: '갱신 계약' }));
+    fireEvent.click(within(panel).getByRole('button', { name: '적용' }));
+    expect(
+      screen.queryByRole('button', { name: /892-30 거래 2건$/ }),
+    ).not.toBeInTheDocument();
+    // 같은 주소의 과거 갱신 계약은 남아야 한다.
+    const tag = screen
+      .getAllByRole('button')
+      .find((el) => el.getAttribute('aria-label')?.includes('892-30'))!;
+    expect(tag).toHaveAttribute('data-contract', 'RENEWAL');
+    fireEvent.click(button('목록 보기'));
+    const list = screen.getByRole('region', { name: '주변 거래 목록' });
+    for (const row of within(list).getAllByRole('listitem'))
+      expect(row).toHaveTextContent('갱신');
+    expect(geocode).toHaveBeenCalledTimes(calls);
+    fireEvent.click(button('필터 · 갱신 ▾'));
+    panel = screen.getByRole('dialog', { name: '거래 필터' });
+    fireEvent.click(within(panel).getByRole('button', { name: '초기화' }));
+    fireEvent.click(within(panel).getByRole('button', { name: '적용' }));
+    expect(
+      within(
+        screen.getByRole('region', { name: '주변 거래 목록' }),
+      ).getAllByRole('listitem'),
+    ).toHaveLength(14);
+  });
+
+  it('전체 거래를 하단 목록에서 확인하고 닫아도 지도 조회를 반복하지 않는다', async () => {
+    await openResult();
+    fireEvent.click(button('주변 거래 지도 보기'));
+    const tag = await screen.findByRole('button', { name: /892-30 거래 2건$/ });
+    expect(tag.textContent).toMatch(/^저렴 .*만원 · 외 1건$/);
+    const calls = geocode.mock.calls.length;
+    fireEvent.click(button('목록 보기'));
+    const list = screen.getByRole('region', { name: '주변 거래 목록' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(14);
+    // 지도에 표시할 수 없는 주소도 전체 목록에서는 확인할 수 있다.
+    expect(within(list).getByRole('heading', { name: /900-6/ })).toBeVisible();
+    fireEvent.click(within(list).getByRole('button', { name: '목록 닫기' }));
+    expect(
+      screen.queryByRole('region', { name: '주변 거래 목록' }),
+    ).not.toBeInTheDocument();
+    expect(button('목록 보기')).toBeVisible();
+    expect(geocode).toHaveBeenCalledTimes(calls);
+  });
+
+  it('지도 SDK 오류여도 하단에서 전체 거래 목록을 열 수 있다', async () => {
+    loadMaps.mockRejectedValueOnce(new Error('SDK 오류'));
+    await openResult();
+    fireEvent.click(button('주변 거래 지도 보기'));
+    await screen.findByRole('alert');
+    fireEvent.click(button('목록 보기'));
+    expect(
+      within(
+        screen.getByRole('region', { name: '주변 거래 목록' }),
+      ).getAllByRole('listitem'),
+    ).toHaveLength(14);
+    fireEvent.click(button('거래 목록 닫기'));
+    expect(button('목록 보기')).toBeVisible();
+  });
+
   it('결과 화면에서 열면 비교한 거래를 가격표로 보여 주고, 위치를 못 찾은 거래 수를 알려 준다', async () => {
     await openResult();
     fireEvent.click(button('주변 거래 지도 보기'));
 
     expect(
       await screen.findByRole('heading', {
-        name: '비슷한 거래 14건 (지도에 13건)',
+        name: '주변 실거래 14건 (지도에 13건)',
       }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/반경 500m, 전용 19~29㎡ 빌라, 최근 1년/),
-    ).toHaveTextContent(
-      '주소로 위치를 찾지 못한 거래 1건은 지도에 나오지 않아요.',
-    );
+    ).toHaveTextContent('위치 미확인 1건');
     // 주소는 거래마다가 아니라 지번마다 한 번만 찾는다 (14건, 지번 13곳)
     expect(geocode).toHaveBeenCalledTimes(13);
 
     // 892-30의 최근 거래: 1,000/55 → 58.8만원, 내 집(64.8만원)보다 저렴. 같은 지번 거래가 1건 더 있다
-    const tag = button(/^저렴 59 \+1,/);
+    const tag = button(/892-30 거래 2건$/);
     expect(tag).toHaveAttribute('data-contract', 'NEW');
     // 875-3 갱신 1,500/63 → 68.75만원, 비쌈
-    expect(button(/^비쌈 69, 봉천동 875-3/)).toHaveAttribute(
+    expect(button(/^비쌈 69만원, 봉천동 875-3/)).toHaveAttribute(
       'data-contract',
       'RENEWAL',
     );
@@ -196,17 +288,17 @@ describe('C1 주변 가격', () => {
       '일부 거래 위치를 불러오지 못했어요',
     );
     expect(
-      screen.queryByRole('button', { name: /^저렴 59 \+1,/ }),
+      screen.queryByRole('button', { name: /892-30 거래 2건$/ }),
     ).not.toBeInTheDocument();
 
     fireEvent.click(button('다시 시도'));
     expect(
-      await screen.findByRole('button', { name: /^저렴 59 \+1,/ }),
+      await screen.findByRole('button', { name: /892-30 거래 2건$/ }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     // 위치가 없는 900-6은 오류가 아니라 다시 찾아도 안 나온다
     expect(
-      screen.getByRole('heading', { name: '비슷한 거래 14건 (지도에 13건)' }),
+      screen.getByRole('heading', { name: '주변 실거래 14건 (지도에 13건)' }),
     ).toBeInTheDocument();
   });
 
@@ -221,36 +313,35 @@ describe('C1 주변 가격', () => {
     expect(
       screen.getByLabelText('3순위 공원 예시, 걸어서 13분'),
     ).toBeInTheDocument();
-    expect(screen.getByText('회사 강남역, 38분 →')).toBeInTheDocument();
-    expect(
-      screen.getByText(/숫자는 내 1~3순위 시설까지 도보 시간이에요/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/회사.*38분/)).toBeInTheDocument();
   });
 
   it('가격표를 누르면 C2 거래 상세를 열고, 같은 지번 거래를 최근 계약부터 보여 준다', async () => {
     await openResult();
     fireEvent.click(button('주변 거래 지도 보기'));
     fireEvent.click(
-      await screen.findByRole('button', { name: /^저렴 59 \+1,/ }),
+      await screen.findByRole('button', { name: /892-30 거래 2건$/ }),
     );
 
-    const detail = screen.getByRole('region', { name: '거래 상세' });
-    expect(within(detail).getByText('봉천동 892-30, 거래 2건')).toBeVisible();
+    const detail = screen.getByRole('region', { name: '주변 거래 목록' });
+    expect(
+      within(detail).getByRole('heading', { name: /892-30 · 거래 2건/ }),
+    ).toBeVisible();
     const deals = within(detail).getAllByRole('listitem');
     expect(deals[0]).toHaveTextContent('보증금 1,000 / 월세 55');
     expect(deals[0]).toHaveTextContent('2026.08 계약, 신규, 3층, 전용 23.1㎡');
     expect(deals[0]).toHaveTextContent(
-      '월세로 치면 58.8만원, 내 집보다 6만원 저렴',
+      '환산 월세 58.8만원 · 내 집보다 6만원 낮음',
     );
     expect(deals[1]).toHaveTextContent('2026.03 계약, 갱신, 2층');
 
-    // 따로 닫기 버튼 없이 지도 빈 곳을 누르면 상세가 닫힌다
+    // 지도 빈 곳을 누르면 목록이 닫힌다
     expect(
-      within(detail).queryByRole('button', { name: /닫/ }),
-    ).not.toBeInTheDocument();
+      within(detail).getByRole('button', { name: '목록 닫기' }),
+    ).toBeInTheDocument();
     act(() => tapMap());
     expect(
-      screen.getByRole('heading', { name: /^비슷한 거래 14건/ }),
+      screen.getByRole('heading', { name: /^주변 실거래 14건/ }),
     ).toBeInTheDocument();
   });
 
@@ -265,7 +356,7 @@ describe('C1 주변 가격', () => {
     expect(screen.getByText('66점')).toBeInTheDocument();
 
     fireEvent.click(button('주변 거래 지도 보기'));
-    await screen.findByRole('heading', { name: /^비슷한 거래/ });
+    await screen.findByRole('heading', { name: /^주변 실거래/ });
     fireEvent.click(button('결과 화면으로 돌아가기'));
 
     expect(screen.getByText('66점')).toBeInTheDocument();
@@ -277,7 +368,7 @@ describe('C1 주변 가격', () => {
     fireEvent.click(button('주변 거래 지도 보기'));
 
     // 숨겨 둔 결과 화면에도 같은 안내가 있어 주변 가격 영역 안에서 찾는다
-    const info = await screen.findByRole('region', { name: /^비슷한 거래/ });
+    const info = await screen.findByRole('region', { name: /^주변 실거래/ });
     expect(
       within(info).getByText('비교 범위를 1km로 넓혔어요'),
     ).toBeInTheDocument();
@@ -294,12 +385,12 @@ describe('C1 주변 가격', () => {
     );
     // 지도가 없어도 거래 수와 범위는 보여 준다
     expect(
-      screen.getByRole('heading', { name: '비슷한 거래 14건' }),
+      screen.getByRole('heading', { name: '주변 실거래 14건' }),
     ).toBeInTheDocument();
 
     fireEvent.click(button('다시 시도'));
     expect(
-      await screen.findByRole('button', { name: /^저렴 59 \+1,/ }),
+      await screen.findByRole('button', { name: /892-30 거래 2건$/ }),
     ).toBeInTheDocument();
   });
 });

@@ -36,16 +36,38 @@ export interface KakaoLatLng {
 }
 
 export interface KakaoMap {
+  setBounds(
+    bounds: KakaoLatLngBounds,
+    top?: number,
+    right?: number,
+    bottom?: number,
+    left?: number,
+  ): void;
   getCenter(): KakaoLatLng;
   setCenter(latLng: KakaoLatLng): void;
-  panTo(latLng: KakaoLatLng): void;
-  setLevel(level: number): void;
+  panTo(latLng: KakaoLatLng | KakaoLatLngBounds, padding?: number): void;
+  setLevel(
+    level: number,
+    options?: {
+      animate?: boolean | { duration: number };
+      anchor?: KakaoLatLng;
+    },
+  ): void;
+  getLevel(): number;
+  setMaxLevel(level: number): void;
+  getProjection(): {
+    containerPointFromCoords(latLng: KakaoLatLng): { x: number; y: number };
+  };
   relayout(): void;
 }
 
 export interface KakaoCircle {
   setPosition(latLng: KakaoLatLng): void;
   setMap(map: KakaoMap | null): void;
+}
+
+export interface KakaoLatLngBounds {
+  extend(point: KakaoLatLng): void;
 }
 
 // 지도 위에 띄우는 HTML (C1 가격표)
@@ -55,6 +77,15 @@ export interface KakaoCustomOverlay {
 }
 
 export interface KakaoMaps {
+  Polygon: new (options: {
+    path: KakaoLatLng[];
+    strokeWeight: number;
+    strokeColor: string;
+    strokeOpacity: number;
+    fillColor: string;
+    fillOpacity: number;
+  }) => { setMap(map: KakaoMap | null): void };
+  LatLngBounds: new () => KakaoLatLngBounds;
   load: (callback: () => void) => void;
   LatLng: new (lat: number, lng: number) => KakaoLatLng;
   Map: new (
@@ -82,6 +113,7 @@ export interface KakaoMaps {
   }) => KakaoCustomOverlay;
   event: {
     addListener(target: KakaoMap, type: string, handler: () => void): void;
+    removeListener(target: KakaoMap, type: string, handler: () => void): void;
   };
   services: {
     Geocoder: new () => {
