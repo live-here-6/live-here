@@ -26,6 +26,7 @@ import {
   TermsPage,
 } from './pages/policy/policyDocs.tsx';
 import TermsAgreementPage from './pages/policy/TermsAgreementPage.tsx';
+import SamplePage from './pages/SamplePage.tsx';
 import StartPage from './pages/StartPage.tsx';
 import BackGuardRoot from './components/BackGuardRoot.tsx';
 
@@ -36,6 +37,7 @@ export default function App() {
       <BackGuardRoot />
       <Routes>
         <Route path="start" element={<StartPage />} />
+        <Route path="sample" element={<SamplePage />} />
         <Route path="auth/callback" element={<AuthCallbackPage />} />
         {/* 정책 문서는 로그인 전에도 볼 수 있다 */}
         <Route path="policies/terms" element={<TermsPage />} />

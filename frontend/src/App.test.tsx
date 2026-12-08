@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from './App.tsx';
 import { MOCK_TERMS_AGREED_KEY } from './api/mock.ts';
@@ -85,6 +85,24 @@ describe('로그인 (S0)', () => {
     expect(screen.getByRole('status')).toHaveTextContent(
       '로그인이 만료됐어요. 다시 로그인하면 이어서 쓸 수 있어요.',
     );
+  });
+});
+
+describe('샘플 결과 (#154)', () => {
+  it('로그인 전에 샘플 결과를 보고 시작 화면으로 돌아온다', async () => {
+    renderAt('/start');
+    fireEvent.click(
+      screen.getByRole('link', { name: '로그인 전에 샘플 결과 보기' }),
+    );
+    expect(screen.getByText('샘플 예시예요')).toBeInTheDocument();
+    expect(screen.getByLabelText('판정')).toHaveTextContent('살각81점');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: '로그인하고 내 집 확인하기' }),
+    );
+    expect(
+      screen.getByRole('button', { name: '카카오로 시작하기' }),
+    ).toBeInTheDocument();
   });
 });
 

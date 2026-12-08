@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Navigate, useLocation } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import {
   LOGIN_PROVIDER_LABEL,
   startLogin,
@@ -96,6 +96,9 @@ export default function StartPage() {
           <GoogleLogo width={18} height={18} />
           Google로 시작하기
         </button>
+        <Link to="/sample" className={styles.sample}>
+          로그인 전에 샘플 결과 보기
+        </Link>
       </footer>
     </div>
   );
