@@ -9,7 +9,8 @@
     />
     <title>여기살각</title>
     <style>
-      /* 진입 화면: 체크 없는 집 로고. 시작 화면(StartPage) 첫 장면과 같은 크기와 자리라 걷어 내도 이어져 보이고, 체크는 시작 화면에서 그려진다 */
+      /* 진입 화면: 집 로고. 시작 화면(StartPage) 첫 장면과 같은 크기와 자리라 걷어 내도 이어져 보인다.
+         시작 화면으로 갈 때는 체크 없이 두고 체크는 시작 화면에서 그려진다 */
       #splash {
         position: fixed;
         inset: 0;
@@ -22,6 +23,27 @@
       }
       #splash.hide {
         opacity: 0;
+      }
+      /* 시작 화면이 아닌 곳으로 들어오면 체크까지 있는 전체 로고를 보여 준다.
+         시작 화면은 체크를 직접 그리므로 체크 없이 둔다 */
+      #splash .check {
+        opacity: 0;
+      }
+      #splash.full .check {
+        opacity: 1;
+      }
+      /* 홈(/)처럼 로그인 확인 뒤에 갈 곳이 정해지면, 정해진 뒤 체크를 그린다 */
+      #splash.draw .check {
+        stroke-dasharray: 46 60;
+        animation: splash-check 0.35s ease-out both;
+      }
+      @keyframes splash-check {
+        from {
+          stroke-dashoffset: 46;
+        }
+        to {
+          stroke-dashoffset: 0;
+        }
       }
     </style>
   </head>
@@ -40,8 +62,19 @@
           d="M33 46h-20a4 4 0 0 1-4-4v-19.5l18-15.5 15.5 13"
           stroke-width="6"
         />
+        <path
+          class="check"
+          d="M20 30.5l9 9 22-23.5"
+          stroke="#00c89d"
+          stroke-width="7"
+        />
       </svg>
     </div>
+    <script>
+      if (!['/', '/start'].includes(location.pathname)) {
+        document.getElementById('splash').classList.add('full');
+      }
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
