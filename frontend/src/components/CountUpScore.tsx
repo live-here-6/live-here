@@ -1,0 +1,43 @@
+import { useEffect, useRef, useState } from 'react';
+
+const DURATION_MS = 600;
+
+// 모션을 줄이라는 설정이거나 matchMedia가 없으면(테스트 환경) 바로 최종값을 보인다
+function canAnimate(): boolean {
+  return (
+    typeof window.matchMedia === 'function' &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+// 결과 화면의 큰 점수. 처음엔 0부터, 값이 바뀌면 이전 값부터 세어 올라간다.
+// 움직이는 동안 숫자는 스크린리더에서 숨기고 최종값만 읽힌다.
+export default function CountUpScore({ value }: { value: number }) {
+  const [shown, setShown] = useState(0);
+  // 값이 바뀌면 지금 보이는 숫자부터 다시 움직인다
+  const shownRef = useRef(0);
+
+  useEffect(() => {
+    const from = shownRef.current;
+    if (from === value || !canAnimate()) return;
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min((now - start) / DURATION_MS, 1);
+      const eased = 1 - (1 - t) ** 3; // 끝에서 천천히 멈춘다 (ease-out)
+      shownRef.current = Math.round(from + (value - from) * eased);
+      setShown(shownRef.current);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+
+  if (shown === value || !canAnimate()) return <>{value}</>;
+  return (
+    <>
+      <span aria-hidden="true">{shown}</span>
+      <span className="sr-only">{value}</span>
+    </>
+  );
+}
