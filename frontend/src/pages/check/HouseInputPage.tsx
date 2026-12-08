@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
 import {
   houseName,
+  isPinned,
   locateHouse,
   searchHouseAddresses,
   type HouseAddress,
@@ -10,6 +11,7 @@ import {
 import { getCriteria } from '../../api/criteria.ts';
 import {
   ChevronLeftIcon,
+  CircleCheckIcon,
   InfoIcon,
   PencilIcon,
 } from '../../components/icons.tsx';
@@ -49,6 +51,9 @@ import type { PinPageState } from './PinPage.tsx';
 
 // 10에서 85㎡를 같은 간격으로 나눈 눈금
 const TICKS = [10, 35, 60, 85];
+
+// 원룸, 투룸을 찾을 때 많이 말하는 크기 (#153)
+const PYEONG_PRESETS = [5, 7, 10];
 
 // 슬라이더 위치(%): 10㎡이 0%, 85㎡이 100%
 const sliderPercent = (sqm: number) =>
@@ -225,6 +230,16 @@ export default function HouseInputPage() {
             </ul>
           )}
           {locating && <p className={styles.note}>위치를 확인하고 있어요</p>}
+          {draft.location && (
+            <p className={styles.chosen} role="status">
+              <CircleCheckIcon width={14} height={14} />
+              {/* 핀 좌표는 그 주소의 집이 아니라 동 일대로 말한다 */}
+              {isPinned(draft.location)
+                ? `찍은 위치(${draft.location.dongName} 일대)`
+                : draft.location.address}{' '}
+              기준으로 확인해요
+            </p>
+          )}
           {locateError && (
             <p className={styles.error} role="alert">
               {locateError}
@@ -287,6 +302,8 @@ export default function HouseInputPage() {
           <MoneyInput
             label="생각하는 보증금"
             text={draft.depositText}
+            placeholder="없으면 0"
+
             error={moneyError('deposit', '보증금을 넣어 주세요. 없으면 0')}
             onChange={(depositText) => update({ depositText })}
             onBlur={() => touch('deposit')}
@@ -294,6 +311,8 @@ export default function HouseInputPage() {
           <MoneyInput
             label="생각하는 월세"
             text={draft.monthlyRentText}
+            placeholder="전세면 0"
+
             error={moneyError('monthlyRent', '월세를 넣어 주세요. 없으면 0')}
             onChange={(monthlyRentText) => update({ monthlyRentText })}
             onBlur={() => touch('monthlyRent')}
@@ -342,6 +361,7 @@ export default function HouseInputPage() {
 interface MoneyInputProps {
   label: string;
   text: string;
+  placeholder: string;
   error: string | null;
   onChange: (text: string) => void;
   onBlur: () => void;
@@ -349,7 +369,14 @@ interface MoneyInputProps {
 
 // 만원 단위 금액 칸. 입력한 글자는 그대로 두고(붙여넣기 포함), 칸을 벗어날 때
 // 올바른 금액이면 1,000처럼 쉼표를 붙여 보여 준다. 잘못된 입력은 바꾸지 않고 오류로 알린다
-function MoneyInput({ label, text, error, onChange, onBlur }: MoneyInputProps) {
+function MoneyInput({
+  label,
+  text,
+  placeholder,
+  error,
+  onChange,
+  onBlur,
+}: MoneyInputProps) {
   const id = useId();
   const errorId = useId();
   return (
@@ -364,6 +391,7 @@ function MoneyInput({ label, text, error, onChange, onBlur }: MoneyInputProps) {
             className={styles.input}
             inputMode="numeric"
             value={text}
+            placeholder={placeholder}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
             onChange={(e) => onChange(e.target.value)}
@@ -537,6 +565,25 @@ function AreaExact() {
               </span>
             ))}
           </div>
+        </div>
+
+        <div
+          className={`${styles.chips} ${styles.presets}`}
+          role="radiogroup"
+          aria-label="자주 찾는 크기"
+        >
+          {PYEONG_PRESETS.map((pyeong) => (
+            <button
+              key={pyeong}
+              type="button"
+              role="radio"
+              aria-checked={sqm === toSqm(pyeong)}
+              className={styles.chip}
+              onClick={() => confirmArea(toSqm(pyeong))}
+            >
+              {pyeong}평
+            </button>
+          ))}
         </div>
       </div>
 
