@@ -41,6 +41,10 @@ export default function OnboardingScreen({
     paths.AMENITIES,
   ][step - 1];
   const back = useBack(previous);
+  // 단계끼리는 기록 한 칸을 바꿔 가며 움직인다. 그래야 끝낸 뒤 뒤로 가기로 지난 단계가 다시 열리지 않는다 (#160, #165).
+  // 1단계 ‹는 들어온 화면(홈, 마이페이지, 더 나은 동네)으로 한 칸 뒤로 간다
+  const onBack =
+    step === 1 ? back : () => navigate(previous, { replace: true });
 
   return (
     <div className={styles.screen}>
@@ -48,7 +52,7 @@ export default function OnboardingScreen({
         <button
           type="button"
           className={styles.back}
-          onClick={edit ? () => navigate(previous, { replace: true }) : back}
+          onClick={onBack}
           aria-label="뒤로 가기"
         >
           <ChevronLeftIcon width={22} height={22} />

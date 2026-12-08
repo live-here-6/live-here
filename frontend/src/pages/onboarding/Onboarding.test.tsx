@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useLocation } from 'react-router';
 import App from '../../App.tsx';
 import { ApiError } from '../../api/client.ts';
 import { saveCriteria } from '../../api/criteria.ts';
@@ -19,11 +19,20 @@ vi.mock('../../api/places.ts', async (importOriginal) => {
   return { searchPlaces: vi.fn(actual.searchPlaces) };
 });
 
-function renderAt(path: string) {
+function Path() {
+  return <output data-testid="path">{useLocation().pathname}</output>;
+}
+
+// entries: 앞에 쌓인 방문 기록. 마지막이 path다
+function renderAt(path: string, before: string[] = []) {
   return render(
     <QueryClientProvider client={createQueryClient()}>
-      <MemoryRouter initialEntries={[path]}>
+      <MemoryRouter
+        initialEntries={[...before, path]}
+        initialIndex={before.length}
+      >
         <App />
+        <Path />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -33,8 +42,8 @@ const click = (name: string | RegExp) =>
   fireEvent.click(screen.getByRole('button', { name }));
 
 // A1에서 강남파이낸스센터를 고르고 A2에서 오피스텔을 골라 A3까지 간다
-async function goToAmenities() {
-  renderAt('/onboarding');
+async function goToAmenities(before: string[] = []) {
+  renderAt('/onboarding', before);
   fireEvent.change(screen.getByLabelText('회사 위치 검색'), {
     target: { value: '테헤란로 152' },
   });
@@ -64,7 +73,7 @@ afterEach(() => {
 
 describe('온보딩', () => {
   it('A1~A4를 거쳐 나의 기준을 한 번 저장하고 B1 집 확인하기로 간다', async () => {
-    await goToAmenities();
+    await goToAmenities(['/']);
 
     click('지하철역');
     click('마트');
@@ -100,6 +109,11 @@ describe('온보딩', () => {
     expect(
       await screen.findByRole('heading', { name: /마음에 든 집의/ }),
     ).toBeInTheDocument();
+    // 단계는 기록 한 칸을 바꿔 가며 움직여서, B1의 ‹는 끝낸 온보딩이 아니라 홈으로 간다 (#165)
+    click('뒤로 가기');
+    await waitFor(() =>
+      expect(screen.getByTestId('path')).toHaveTextContent(/^\/$/),
+    );
   });
 
   it('시설을 건너뛰면 생활 시설 0%, 가격과 출퇴근을 직접 맞춰 합계 100이어야 시작할 수 있다 (A4S)', async () => {

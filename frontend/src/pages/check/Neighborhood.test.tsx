@@ -190,7 +190,15 @@ describe('C3 더 나은 동네', () => {
         { timeout: 3000 },
       ),
     );
+    // 원래 결과를 저장하지 않았으면 사라진다고 먼저 묻는다
+    expect(
+      screen.getByRole('alertdialog', {
+        name: '저장하지 않은 결과는 사라져요',
+      }),
+    ).toBeInTheDocument();
+    fireEvent.click(button('그냥 진행'));
     // 그 동에서 본 집의 주소와 가격을 새로 넣게 비운다
+    expect(await screen.findByPlaceholderText('주소나 건물명')).toHaveValue('');
     expect(screen.getByPlaceholderText('주소나 건물명')).toHaveValue('');
     expect(screen.getByLabelText('생각하는 보증금')).toHaveValue('');
     expect(screen.getByLabelText('생각하는 월세')).toHaveValue('');
