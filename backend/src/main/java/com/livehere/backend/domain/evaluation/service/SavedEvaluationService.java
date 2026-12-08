@@ -57,7 +57,7 @@ public class SavedEvaluationService {
         var entity = Evaluation.builder().user(user).address(request.address())
                 .buildingName(request.buildingName()).buildingManagementNo(request.bdMgtSn())
                 .buildingType(request.buildingType()).deposit(request.deposit()).monthlyRent(request.monthlyRent())
-                .exclusiveArea(request.exclusiveArea()).areaBand(request.areaBand())
+                .exclusiveArea(request.exclusiveArea())
                 .workplaceAddress(workplace.address()).workplaceBuildingName(workplace.buildingName())
                 .workplaceBuildingManagementNo(workplace.bdMgtSn()).preset(request.appliedPreset())
                 .weightPrice(weights.price()).weightCommute(weights.commute()).weightAmenity(weights.amenity())

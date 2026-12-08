@@ -51,7 +51,6 @@ class CommonEnumTest {
                 Arguments.of(BuildingType.class, List.of("VILLA", "OFFICETEL", "APARTMENT")),
                 Arguments.of(AmenityType.class, List.of("CONVENIENCE_STORE", "MART", "DAISO",
                         "HOSPITAL", "PHARMACY", "PARK", "GYM", "LIBRARY", "SUBWAY")),
-                Arguments.of(AreaBand.class, List.of("SMALL", "MEDIUM", "LARGE")),
                 Arguments.of(Verdict.class, List.of("GOOD", "MAYBE", "PASS")),
                 Arguments.of(Preset.class, List.of("BALANCED", "VALUE", "COMMUTE", "LIFE", "CUSTOM")),
                 Arguments.of(LocationSource.class, List.of("ADDRESS", "BUILDING", "PIN")),
@@ -59,7 +58,7 @@ class CommonEnumTest {
     }
 
     private static Stream<Enum<?>> provideEnumValues() {
-        return Stream.of(BuildingType.values(), AmenityType.values(), AreaBand.values(),
+        return Stream.of(BuildingType.values(), AmenityType.values(),
                         Verdict.values(), Preset.values(), LocationSource.values(), Provider.values())
                 .flatMap(Arrays::stream);
     }

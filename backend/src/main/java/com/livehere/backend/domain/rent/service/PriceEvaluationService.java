@@ -40,7 +40,7 @@ public class PriceEvaluationService {
         LatLng center = buildingCenterService.findCenterByBuildingId(r.bdMgtSn())
                 .orElseGet(() -> new LatLng(r.lat(), r.lng()));
         RentComparison c = rentComparisonService.compare(center.lat(), center.lng(), r.buildingType(),
-                r.exclusiveArea(), r.areaBand(), today);
+                r.exclusiveArea(), today);
         double input = r.monthlyRent()
                 + r.deposit() * RentComparisonService.conversionRate(r.buildingType()) / 100 / 12;
         // 중앙값 0(전부 보증금 0, 월세 0)은 실거래에 없지만 나눗셈을 막으려고 자료 부족으로 본다
@@ -52,10 +52,8 @@ public class PriceEvaluationService {
     }
 
     private static void validate(PriceEvaluationRequest r) {
-        boolean areaOk = r.exclusiveArea() != null
-                ? r.areaBand() == null && r.exclusiveArea().compareTo(AREA_MIN) >= 0
-                        && r.exclusiveArea().compareTo(AREA_MAX) <= 0
-                : r.areaBand() != null;
+        boolean areaOk = r.exclusiveArea() != null && r.exclusiveArea().compareTo(AREA_MIN) >= 0
+                && r.exclusiveArea().compareTo(AREA_MAX) <= 0;
         if (r.buildingType() == null || !areaOk || r.deposit() < 0 || r.monthlyRent() < 0
                 || !Double.isFinite(r.lat()) || !Double.isFinite(r.lng())
                 || Math.abs(r.lat()) > 90 || Math.abs(r.lng()) > 180) {

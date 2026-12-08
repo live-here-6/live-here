@@ -3,7 +3,6 @@ import {
   AMENITY_RANK_WEIGHTS,
   type AmenityType,
 } from '../constants/amenity.ts';
-import type { AreaBand } from '../constants/area.ts';
 import type { BuildingType } from '../constants/building.ts';
 import {
   SCORE_CURVE,
@@ -51,7 +50,7 @@ export interface PriceEvaluation {
   radiusMeters: number;
   areaMin: number;
   // LARGE 구간이면 위로 제한이 없어 null
-  areaMax: number | null;
+  areaMax: number;
   deals: ComparedDeal[];
 }
 
@@ -153,9 +152,7 @@ export function evaluateHouse(check: CheckRequest): Promise<TotalEvaluation> {
       buildingType: check.buildingType,
       deposit: check.deposit,
       monthlyRent: check.monthlyRent,
-      ...(check.exclusiveArea !== null
-        ? { exclusiveArea: check.exclusiveArea }
-        : { areaBand: check.areaBand }),
+      exclusiveArea: check.exclusiveArea,
     },
   });
 }
@@ -169,9 +166,7 @@ export interface SaveEvaluationRequest {
   buildingType: BuildingType;
   deposit: number;
   monthlyRent: number;
-  // 둘 중 하나만 보낸다
-  exclusiveArea: number | null;
-  areaBand: AreaBand | null;
+  exclusiveArea: number;
   // 빠진 항목을 다시 나누기 전의 원래 중요도
   appliedWeights: Weights;
   appliedPreset: Preset;
@@ -192,8 +187,7 @@ export interface SavedHouse {
   buildingType: BuildingType;
   deposit: number;
   monthlyRent: number;
-  exclusiveArea: number | null;
-  areaBand: AreaBand | null;
+  exclusiveArea: number;
 }
 
 export interface SavedSummary {
@@ -318,12 +312,8 @@ function mockPriceEvaluation(check: CheckRequest): PriceEvaluation {
     check.monthlyRent,
     check.buildingType,
   );
-  const [areaMin, areaMax] =
-    check.exclusiveArea !== null
-      ? [check.exclusiveArea * 0.8, check.exclusiveArea * 1.2]
-      : ({ SMALL: [0, 20], MEDIUM: [20, 33], LARGE: [33, null] } as const)[
-          check.areaBand ?? 'MEDIUM'
-        ];
+  const areaMin = check.exclusiveArea * 0.8;
+  const areaMax = check.exclusiveArea * 1.2;
   const enough = dealCount >= 5;
   const diffRate = enough
     ? Math.round(((input - MOCK_MEDIAN) / MOCK_MEDIAN) * 1000) / 10
@@ -648,7 +638,6 @@ function mockReevaluation({
     deposit: house.deposit,
     monthlyRent: house.monthlyRent,
     exclusiveArea: house.exclusiveArea,
-    areaBand: house.areaBand,
   });
   const commute = mockCommute();
   const amenity: AmenityResponse =

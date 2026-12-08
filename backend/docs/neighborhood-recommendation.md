@@ -4,7 +4,7 @@
 
 ## 요청
 
-`Authorization: Bearer <accessToken>`, `Content-Type: application/json`. 본문은 [총평가](total-evaluation.md)와 같다 (`lat`, `lng`, `bdMgtSn` 선택, `buildingType`, `deposit`, `monthlyRent`, `exclusiveArea` 또는 `areaBand`). 회사·시설 순위·비중은 내 기준에서 읽는다.
+`Authorization: Bearer <accessToken>`, `Content-Type: application/json`. 본문은 [총평가](total-evaluation.md)와 같다 (`lat`, `lng`, `bdMgtSn` 선택, `buildingType`, `deposit`, `monthlyRent`, `exclusiveArea`). 회사·시설 순위·비중은 내 기준에서 읽는다.
 
 ## 응답
 

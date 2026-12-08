@@ -9,7 +9,6 @@ const house: SavedHouse = {
   deposit: 1000,
   monthlyRent: 55,
   exclusiveArea: 24,
-  areaBand: null,
 };
 
 test('제목은 동 이름, 집 종류, 면적', () => {
@@ -18,10 +17,8 @@ test('제목은 동 이름, 집 종류, 면적', () => {
     savedTitle({
       ...house,
       address: '서울특별시 관악구 봉천로 1',
-      exclusiveArea: null,
-      areaBand: 'SMALL',
     }),
-  ).toMatch(/^관악 푸르지오 빌라 /);
+  ).toBe('관악 푸르지오 빌라 24㎡');
 });
 
 test('금액과 날짜', () => {

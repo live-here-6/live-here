@@ -193,7 +193,6 @@ describe('C1 주변 가격', () => {
       deposit: 1000,
       monthlyRent: 61,
       exclusiveArea: 24,
-      areaBand: null,
       appliedWeights: { price: 40, commute: 35, amenity: 25 },
       appliedPreset: 'BALANCED',
     });

@@ -72,9 +72,7 @@ export function recommendNeighborhoods(
         buildingType: check.buildingType,
         deposit: check.deposit,
         monthlyRent: check.monthlyRent,
-        ...(check.exclusiveArea !== null
-          ? { exclusiveArea: check.exclusiveArea }
-          : { areaBand: check.areaBand }),
+        exclusiveArea: check.exclusiveArea,
       },
     },
   );

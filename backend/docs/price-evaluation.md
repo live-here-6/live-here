@@ -11,7 +11,7 @@ PriceEvaluation result = priceEvaluationService.evaluate(new PriceEvaluationRequ
         lat, lng,          // 집 기준점 (카카오 좌표 또는 핀). 메모리에서만 쓴다
         bdMgtSn,           // 행안부 주소검색 건물관리번호 25자리, 핀 평가면 null
         BuildingType.OFFICETEL,
-        new BigDecimal("24"), null,   // 전용면적(10~85) 또는 AreaBand, 정확히 하나만
+        new BigDecimal("24"),         // 전용면적(10~85)
         1000, 52));        // 보증금, 월세 (만원, 0 이상)
 ```
 
@@ -25,7 +25,7 @@ PriceEvaluation result = priceEvaluationService.evaluate(new PriceEvaluationRequ
 GET /api/rent-comparisons?lat=37.5512&lng=127.1658&bdMgtSn=1162010100...&buildingType=OFFICETEL&deposit=1000&monthlyRent=52&exclusiveArea=24
 ```
 
-- 파라미터는 위 `PriceEvaluationRequest`와 같다. `bdMgtSn`은 선택 (주소로 정했을 때만), `exclusiveArea`와 `areaBand`는 하나만.
+- 파라미터는 위 `PriceEvaluationRequest`와 같다. `bdMgtSn`은 선택 (주소로 정했을 때만), `exclusiveArea`는 필수.
 - 응답은 아래 `PriceEvaluation` 그대로 (감싸지 않음). 가격 비교와 주변 가격 지도가 이 응답 하나를 같이 쓴다.
 - 규칙에 맞지 않으면 400 `INVALID_INPUT`, 로그인 안 했으면 401.
 
@@ -39,7 +39,7 @@ GET /api/rent-comparisons?lat=37.5512&lng=127.1658&bdMgtSn=1162010100...&buildin
 | diffRate | BigDecimal | 보통 가격보다 비싼 정도 %, 소수 한 자리. 자료 부족이면 null |
 | dealCount | int | 비교 거래 수 |
 | radiusMeters | int | 500, 넓혔으면 1000 (자료 부족도 1000) |
-| areaMin, areaMax | BigDecimal | 비교한 전용면적 범위. LARGE 구간이면 areaMax null |
+| areaMin, areaMax | BigDecimal | 비교한 전용면적 범위 (입력 ±20%) |
 | deals | List&lt;ComparedDeal&gt; | 비교 거래, 최근 계약 순. 자료 부족이어도 찾은 거래는 담긴다 |
 
 `ComparedDeal`: address(지번 주소, 예 "서울특별시 관악구 봉천동 123-45"), buildingName, floor, exclusiveArea,
@@ -51,7 +51,7 @@ contractType(NEW / RENEWAL / UNKNOWN), deposit, monthlyRent, convertedRent, cont
 ## 비교 규칙 (RentComparisonService)
 
 500m → 1km, 5건 이상이어야 중앙값. 최근 1년, 같은 집 종류(빌라 = 연립다세대, 단독다가구 제외),
-면적 ±20% 또는 구간 전체 (면적은 넓히지 않음). 전환율 아파트 4.8, 빌라 4.6, 오피스텔 6.1.
+면적 ±20% (면적은 넓히지 않음). 전환율 아파트 4.8, 빌라 4.6, 오피스텔 6.1.
 
 ## 지도 점 (FR-MAP-02/03)과 보안각서
 

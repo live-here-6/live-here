@@ -390,7 +390,6 @@ describe('S1 결과 저장', () => {
       deposit: 1000,
       monthlyRent: 61,
       exclusiveArea: 24,
-      areaBand: null,
       appliedWeights: { price: 60, commute: 25, amenity: 15 },
       appliedPreset: 'VALUE',
     });

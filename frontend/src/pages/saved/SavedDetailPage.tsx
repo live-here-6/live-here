@@ -19,7 +19,6 @@ import {
 } from '../../api/evaluation.ts';
 import { addressToCoord } from '../../api/kakaoMap.ts';
 import { AMENITY_LABEL } from '../../constants/amenity.ts';
-import { AREA_BAND_INFO } from '../../constants/area.ts';
 import { BUILDING_TYPE_LABEL } from '../../constants/building.ts';
 import {
   SCORE_ITEMS,
@@ -402,10 +401,7 @@ function SavedNearby({
 // 저장한 입력과 저장 당시 기준. 외부 API 없이 보여 줄 수 있다
 function Inputs({ saved }: { saved: SavedEvaluation }) {
   const { house, criteria } = saved;
-  const area =
-    house.exclusiveArea !== null
-      ? `전용 ${house.exclusiveArea}㎡`
-      : `${AREA_BAND_INFO[house.areaBand ?? 'MEDIUM'].title} (${AREA_BAND_INFO[house.areaBand ?? 'MEDIUM'].range})`;
+  const area = `전용 ${house.exclusiveArea}㎡`;
   const weights = SCORE_ITEMS.filter((item) => criteria.weights[item] > 0)
     .map((item) => `${SCORE_ITEM_SHORT[item]} ${criteria.weights[item]}%`)
     .join(', ');

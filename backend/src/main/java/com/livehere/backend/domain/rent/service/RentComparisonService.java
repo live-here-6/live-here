@@ -1,7 +1,6 @@
 package com.livehere.backend.domain.rent.service;
 
 import com.livehere.backend.domain.rent.entity.RentSourceType;
-import com.livehere.backend.global.common.enums.AreaBand;
 import com.livehere.backend.global.common.enums.BuildingType;
 import java.math.BigDecimal;
 import java.sql.Date;
@@ -45,12 +44,10 @@ public class RentComparisonService {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    /**
-     * @param area 전용면적 ㎡. "잘 모르겠어요"면 null이고 areaBand 구간 전체로 비교
-     */
+    /** @param area 전용면적 ㎡ (10~85) */
     public RentComparison compare(double lat, double lng, BuildingType buildingType,
-            BigDecimal area, AreaBand areaBand, LocalDate today) {
-        BigDecimal[] areaRange = areaRange(area, areaBand);
+            BigDecimal area, LocalDate today) {
+        BigDecimal[] areaRange = areaRange(area);
         RentComparison result = null;
         for (int radius : RADII_METERS) {
             List<ComparedDeal> deals = deals(lat, lng, radius, buildingType, areaRange, today.minusYears(1));
@@ -82,7 +79,7 @@ public class RentComparisonService {
                   AND d.source_type = ?
                   AND d.deal_date >= ?
                   AND d.exclusive_area >= ?
-                  AND (CAST(? AS numeric) IS NULL OR d.exclusive_area <= ?)
+                  AND d.exclusive_area <= ?
                 ORDER BY d.deal_date DESC, d.id DESC
                 """, (rs, i) -> new ComparedDeal(
                         address(rs.getString("sgg_code"), rs.getString("umd_name"), rs.getString("jibun")),
@@ -94,7 +91,7 @@ public class RentComparisonService {
                 lng - dLng, lat - dLat, lng + dLng, lat + dLat,
                 lat, lat, lng, radius,
                 sourceType(buildingType).name(), Date.valueOf(from),
-                areaRange[0], areaRange[1], areaRange[1]);
+                areaRange[0], areaRange[1]);
     }
 
     /** 서울 구 이름. 서울 밖 코드면 null */
@@ -115,21 +112,10 @@ public class RentComparisonService {
         return "갱신".equals(raw) ? "RENEWAL" : "UNKNOWN";
     }
 
-    /** 전용면적 ±20%, 모르면 면적 구간 전체. [min, max], max가 null이면 위로 제한 없음 */
-    static BigDecimal[] areaRange(BigDecimal area, AreaBand areaBand) {
-        return area != null
-                ? new BigDecimal[] {area.multiply(BigDecimal.ONE.subtract(AREA_TOLERANCE)),
-                        area.multiply(BigDecimal.ONE.add(AREA_TOLERANCE))}
-                : bandRange(areaBand);
-    }
-
-    // SMALL ~20 / MEDIUM 20~33 / LARGE 33~ (경계값 20, 33은 두 구간 모두에 들어감)
-    static BigDecimal[] bandRange(AreaBand band) {
-        return switch (band) {
-            case SMALL -> new BigDecimal[] {BigDecimal.ZERO, new BigDecimal("20")};
-            case MEDIUM -> new BigDecimal[] {new BigDecimal("20"), new BigDecimal("33")};
-            case LARGE -> new BigDecimal[] {new BigDecimal("33"), null};
-        };
+    /** 전용면적 ±20%. [min, max] */
+    static BigDecimal[] areaRange(BigDecimal area) {
+        return new BigDecimal[] {area.multiply(BigDecimal.ONE.subtract(AREA_TOLERANCE)),
+                area.multiply(BigDecimal.ONE.add(AREA_TOLERANCE))};
     }
 
     // 전월세전환율(%). 한국부동산원 서울 2026년 9월 (12/3 결정). 프론트 집 입력 미리보기와 같은 값이어야 한다

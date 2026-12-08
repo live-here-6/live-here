@@ -86,7 +86,7 @@ class TotalEvaluationApiTest {
                 .andExpect(jsonPath("$.weights.price").value(40))
                 .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-store")));
         verify(price).evaluate(new PriceEvaluationRequest(37.5665, 126.978, "1".repeat(25),
-                BuildingType.OFFICETEL, new BigDecimal("24"), null, 1000, 52));
+                BuildingType.OFFICETEL, new BigDecimal("24"), 1000, 52));
         verify(commute).evaluate(37.5665, 126.978, "테스트 회사 주소");
         verify(amenity).evaluate(37.5665, 126.978, List.of(AmenityType.MART));
         assertThat(evaluations.count()).isEqualTo(count);
@@ -188,22 +188,12 @@ class TotalEvaluationApiTest {
     }
 
     @Test
-    void bothAreaInputsAreRejected() throws Exception {
-        String request = REQUEST.replace("\"exclusiveArea\":24", "\"exclusiveArea\":24,\"areaBand\":\"SMALL\"");
+    void missingAreaIsRejected() throws Exception {
+        String request = REQUEST.replace(",\"exclusiveArea\":24", "");
         mvc.perform(post("/api/evaluations").header("Authorization", token)
                 .contentType(MediaType.APPLICATION_JSON).content(request))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[*].field").value(org.hamcrest.Matchers.hasItems("exclusiveArea", "areaBand")));
+                .andExpect(jsonPath("$.errors[*].field").value(org.hamcrest.Matchers.hasItem("exclusiveArea")));
         verifyNoInteractions(price, commute, amenity);
-    }
-
-    @Test
-    void areaBandAlternativeIsPassedToPriceService() throws Exception {
-        saveCriteria();
-        scores(56, 79, 83);
-        mvc.perform(post("/api/evaluations").header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
-                .content(REQUEST.replace("\"exclusiveArea\":24", "\"areaBand\":\"MEDIUM\"")))
-                .andExpect(status().isOk());
-        verify(price).evaluate(argThat(r -> r.exclusiveArea() == null && r.areaBand() == AreaBand.MEDIUM));
     }
 }

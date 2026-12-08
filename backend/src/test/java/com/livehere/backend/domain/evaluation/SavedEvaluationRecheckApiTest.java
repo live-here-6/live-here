@@ -88,7 +88,7 @@ class SavedEvaluationRecheckApiTest {
         jdbc.update("INSERT INTO building_centers (bd_mgt_sn, lat, lng, source_ym, created_at) VALUES (?, ?, ?, '202610', CURRENT_TIMESTAMP)",
                 BUILDING, NAVI_LAT, NAVI_LNG);
         when(geo.addressToCoord(HOME)).thenReturn(Optional.of(new KakaoGeoClient.LatLng(KAKAO_LAT, KAKAO_LNG)));
-        when(comparison.compare(anyDouble(), anyDouble(), any(), any(), any(), any()))
+        when(comparison.compare(anyDouble(), anyDouble(), any(), any(), any()))
                 .thenReturn(new RentComparison(500, BigDecimal.TEN, new BigDecimal("85"), List.of(), null));
         when(commute.evaluate(anyDouble(), anyDouble(), anyString())).thenReturn(new Commute(40, 5, 1, 79));
         when(amenity.evaluate(anyDouble(), anyDouble(), anyList())).thenReturn(new AmenityResponse(83, 1, 1, List.of()));
@@ -124,7 +124,7 @@ class SavedEvaluationRecheckApiTest {
                 .andExpect(header().string("Cache-Control", containsString("no-store")));
         verify(geo).addressToCoord(HOME);
         verify(comparison).compare(eq(NAVI_LAT), eq(NAVI_LNG), eq(BuildingType.OFFICETEL),
-                argThat(area -> area.compareTo(new BigDecimal("24")) == 0), isNull(), any());
+                argThat(area -> area.compareTo(new BigDecimal("24")) == 0), any());
         verify(commute).evaluate(KAKAO_LAT, KAKAO_LNG, WORK);
         verify(amenity).evaluate(KAKAO_LAT, KAKAO_LNG, List.of(AmenityType.MART));
         verifyNoMoreInteractions(geo, commute, amenity);
@@ -142,7 +142,7 @@ class SavedEvaluationRecheckApiTest {
     void priceFallsBackToKakaoOnlyWhenNaviBuildingIsMissing() throws Exception {
         jdbc.update("DELETE FROM building_centers WHERE bd_mgt_sn = ?", BUILDING);
         mvc.perform(post(url()).header("Authorization", token)).andExpect(status().isOk());
-        verify(comparison).compare(eq(KAKAO_LAT), eq(KAKAO_LNG), any(), any(), any(), any());
+        verify(comparison).compare(eq(KAKAO_LAT), eq(KAKAO_LNG), any(), any(), any());
         verify(commute).evaluate(KAKAO_LAT, KAKAO_LNG, WORK);
     }
 
