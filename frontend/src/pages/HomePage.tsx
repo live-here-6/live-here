@@ -4,6 +4,7 @@ import { getMe } from '../api/auth.ts';
 import {
   ArrowRightIcon,
   ChevronRightIcon,
+  LogoMark,
   UserRoundIcon,
 } from '../components/icons.tsx';
 import emptyHouse from '../assets/empty-house.png';
@@ -49,7 +50,10 @@ export default function HomePage() {
   return (
     <div className={styles.screen}>
       <header className={styles.header}>
-        <h1 className={styles.wordmark}>여기살각</h1>
+        <h1 className={styles.wordmark}>
+          <LogoMark className={styles.logo} />
+          여기살각
+        </h1>
         <Link to="/mypage" className={styles.myPage} aria-label="마이페이지">
           <UserRoundIcon width={22} height={22} />
         </Link>
@@ -68,7 +72,10 @@ function HomeSkeleton() {
   return (
     <div className={styles.screen} aria-busy="true">
       <header className={styles.header}>
-        <h1 className={styles.wordmark}>여기살각</h1>
+        <h1 className={styles.wordmark}>
+          <LogoMark className={styles.logo} />
+          여기살각
+        </h1>
       </header>
       <main className={styles.body}>
         <p className="sr-only" role="status">
