@@ -656,3 +656,46 @@
 .dealCompare[data-tone='PRICIER'] {
   color: var(--color-text-secondary);
 }
+
+/* 접힌 시트: 손잡이와 "주변 실거래 N건 ⌃" 한 줄. 탭하거나 위로 쓸어 올리면 펼친다 */
+.collapsed {
+  flex-shrink: 0;
+  background: var(--color-bg);
+  box-shadow: 0 -2px 8px rgb(31 41 51 / 8%);
+}
+
+.collapsedBar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 24px calc(var(--safe-bottom) - 16px);
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-border);
+}
+
+.collapsedTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.collapsedIcon {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1;
+}

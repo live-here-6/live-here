@@ -108,6 +108,8 @@ export default function NearbyPrices({
   const [status, setStatus] = useState<MapStatus>('loading');
   const [retryKey, setRetryKey] = useState(0);
   const [listOpen, setListOpen] = useState(false);
+  // 지도 빈 곳을 탭하면 아래 시트를 한 줄로 접어 지도를 넓게 본다
+  const [collapsed, setCollapsed] = useState(false);
   const overlays = useRef(new Map<string, KakaoCustomOverlay>());
   // 거래 상세를 열면 그 가격표를 지도 가운데에 둔다 (지도 높이가 바뀌어도)
 
@@ -214,10 +216,12 @@ export default function NearbyPrices({
         homeOverlay.setMap(kakaoMap);
         cleanups.push(() => homeOverlay.setMap(null));
 
-        // 거래 상세는 가격표 바깥(지도 빈 곳)을 누르면 닫는다. 가격표는 clickable이라 여기로 오지 않는다
+        // 지도 빈 곳을 짧게 탭하면 시트를 한 줄로 접는다. 열린 거래 목록도 닫는다.
+        // 드래그와 핀치는 카카오가 click을 보내지 않는다. 가격표는 clickable이라 여기로 오지 않는다
         const closeOnMap = () => {
           setListScope('all');
           setListOpen(false);
+          setCollapsed(true);
         };
         const refreshView = () => {
           setViewport({
@@ -449,6 +453,7 @@ export default function NearbyPrices({
     }
     setListScope(cluster.members.map((member) => member.group.address));
     setListOpen(true);
+    setCollapsed(false);
   };
   const closeDetail = () => {
     setListOpen(false);
@@ -579,7 +584,12 @@ export default function NearbyPrices({
         })}
       </div>
 
-      {listOpen ? (
+      {collapsed ? (
+        <CollapsedSheet
+          title={infoTitle(filteredDeals.length, dealLabel, filterLabel)}
+          onExpand={() => setCollapsed(false)}
+        />
+      ) : listOpen ? (
         <TradeList
           key={`${filter.contract}-${filter.priceTone}-${JSON.stringify(listScope)}`}
           groups={listedGroups}
@@ -725,6 +735,60 @@ function FilterPanel({
   );
 }
 
+function infoTitle(total: number, dealLabel: string, filterLabel: string) {
+  if (total > 0) return `${dealLabel} ${total}건`;
+  return filterLabel ? '조건에 맞는 거래가 없어요' : `${dealLabel}가 없어요`;
+}
+
+// 위로 이만큼 쓸어 올리면 펼친다 (px)
+const SWIPE_UP_DISTANCE = 24;
+
+// 접힌 시트. 탭하거나 위로 쓸어 올리면 펼친다
+function CollapsedSheet({
+  title,
+  onExpand,
+}: {
+  title: string;
+  onExpand: () => void;
+}) {
+  const startY = useRef<number | null>(null);
+  return (
+    <section className={styles.collapsed} aria-label="주변 거래 요약">
+      <button
+        type="button"
+        className={styles.collapsedBar}
+        aria-expanded={false}
+        aria-label={`${title}, 펼치기`}
+        onClick={onExpand}
+        onPointerDown={(event) => {
+          startY.current = event.clientY;
+        }}
+        onPointerMove={(event) => {
+          if (startY.current === null) return;
+          if (startY.current - event.clientY >= SWIPE_UP_DISTANCE) {
+            startY.current = null;
+            onExpand();
+          }
+        }}
+        onPointerUp={() => {
+          startY.current = null;
+        }}
+        onPointerCancel={() => {
+          startY.current = null;
+        }}
+      >
+        <span className={styles.handle} aria-hidden="true" />
+        <span className={styles.collapsedTitle}>
+          {title}
+          <span className={styles.collapsedIcon} aria-hidden="true">
+            ⌃
+          </span>
+        </span>
+      </button>
+    </section>
+  );
+}
+
 // C1 아래 정보. placedDeals는 지도에 찍은 거래 수 (아직 찾는 중이면 null)
 function Info({
   check,
@@ -764,11 +828,7 @@ function Info({
       )}
       <div className={styles.infoHeading}>
         <h1 id="nearby-title" className={styles.title}>
-          {total > 0
-            ? `${dealLabel} ${total}건`
-            : filterLabel
-              ? '조건에 맞는 거래가 없어요'
-              : `${dealLabel}가 없어요`}
+          {infoTitle(total, dealLabel, filterLabel)}
           {(missing > 0 || filterLabel) &&
             ` (${[missing > 0 && `지도에 ${placedDeals}건`, filterLabel].filter(Boolean).join(', ')})`}
         </h1>
