@@ -35,12 +35,9 @@ export interface CheckDraft {
 export interface CheckContext {
   draft: CheckDraft;
   update: (patch: Partial<CheckDraft>) => void;
-  // 지금 입력의 결과를 저장했는지
-  saved: boolean;
-  markSaved: () => void;
-  // 원래 B1 기록 칸으로 돌아가 입력을 바꾼다 (CheckLayout)
+  // 지금 입력을 보관하고 바꾼 입력으로 B1을 새로 연다. 뒤로 가면 되살린다 (CheckLayout)
   restartInput: (patch: Partial<CheckDraft>) => void;
-  // 집 확인하기를 떠나 B1 전 화면(보통 홈)으로 간다
+  // 집 확인하기를 떠나 맨 처음 B1 전 화면(보통 홈)으로 간다
   exit: () => void;
 }
 
