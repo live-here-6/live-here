@@ -490,6 +490,7 @@ describe('넘기는 값 (평가 API 요청)', () => {
       bdMgtSn: '1162010100115220022028589',
       locationSource: 'ADDRESS',
       placeName: '서울특별시 관악구 장군봉3길 33 (봉천동)',
+      buildingName: null,
       dongName: '봉천동',
       buildingType: 'VILLA',
       deposit: 1000,

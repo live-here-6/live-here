@@ -44,6 +44,25 @@
   cursor: pointer;
 }
 
+/* 공유: 나가기 왼쪽 */
+.share {
+  position: absolute;
+  right: 66px;
+  display: flex;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+/* 공유 버튼을 누르면 상단 바 바로 아래에 뜬다 */
+.navToast {
+  z-index: 1;
+  top: calc(100% + 3px);
+  bottom: auto;
+}
+
 /* B2, E2, E3: 제목과 설명이 있는 화면 */
 .message {
   display: flex;

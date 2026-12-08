@@ -33,6 +33,7 @@ import {
   withAnd,
 } from '../../utils/result.ts';
 import { calculateScore, type ScoreResult } from '../../utils/score.ts';
+import { shareText } from '../../utils/share.ts';
 import { CHECK_PATH, useCheck, type CheckRequest } from './checkState.ts';
 import ResultNav from './ResultNav.tsx';
 import styles from './Result.module.css';
@@ -99,6 +100,19 @@ export default function ResultReport(props: Props) {
   const askExit = alternative ? onExit : () => setExiting(true);
   const navTitle = alternative ? '대안 동네 리포트' : '확인 결과';
   const backLabel = alternative ? '더 나은 동네로 돌아가기' : undefined;
+  // C4는 동 중심 기준이라 실제 집 결과가 아니어서 공유하지 않는다
+  const share = alternative
+    ? undefined
+    : shareText({
+        name: check.buildingName ?? placeTitle(check),
+        result,
+        deposit: check.deposit,
+        monthlyRent: check.monthlyRent,
+        workplace: workplaceName(props.criteria.workplace),
+        price,
+        commute: props.commute,
+        amenities: props.amenities,
+      });
 
   const sheets = (
     <ResultSheets
@@ -129,6 +143,7 @@ export default function ResultReport(props: Props) {
           onBack={onBack}
           onExit={askExit}
           backLabel={backLabel}
+          shareText={share}
         />
         <main className={styles.message}>
           <div className={styles.heading}>
@@ -198,6 +213,7 @@ export default function ResultReport(props: Props) {
         onBack={onBack}
         onExit={askExit}
         backLabel={backLabel}
+        shareText={share}
       />
       <main className={styles.body}>
         <section className={styles.verdict} aria-label="판정">
