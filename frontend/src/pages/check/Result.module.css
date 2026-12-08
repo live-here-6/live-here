@@ -504,6 +504,12 @@
   padding: 0 16px;
 }
 
+/* 기록 지우기 확인: 취소와 지우기를 같은 폭으로 */
+.dialog .evenRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
 /* D4 저장하고 나가기: 남은 폭을 채운다 */
 .dialog .primary {
   flex: 1;
