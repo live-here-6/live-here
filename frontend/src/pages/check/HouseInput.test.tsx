@@ -331,10 +331,34 @@ describe('B1 금액 입력 검사 (리뷰 반영 회귀 테스트)', () => {
     expect(button('전용면적 7.3평, 눌러서 직접 입력')).toBeInTheDocument();
   });
 
-  it('여기를 눌러 직접 입력 안내를 누르면 직접 입력이 열린다', async () => {
+  it('면적 숫자(연필 아이콘)를 누르면 직접 입력이 열린다', async () => {
     renderCheck();
-    fireEvent.click(await screen.findByText('여기를 눌러 직접 입력'));
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: '전용면적 24㎡, 눌러서 직접 입력',
+      }),
+    );
     expect(screen.getByLabelText('전용면적 (㎡)')).toHaveValue('24');
+  });
+
+  it('슬라이더 막대는 손가락을 받지 않고, 손잡이를 가로로 끌어야 값이 바뀐다', async () => {
+    renderCheck();
+    const slider = await screen.findByRole('slider');
+    const handle = slider.nextElementSibling as HTMLElement;
+    const track = slider.parentElement as HTMLElement;
+    track.getBoundingClientRect = () =>
+      ({ left: 0, width: 346, top: 0, height: 44 }) as DOMRect;
+    handle.setPointerCapture = () => {};
+
+    fireEvent.pointerDown(handle, { clientX: 70 });
+    expect(slider).toHaveValue('24');
+
+    fireEvent.pointerMove(handle, { clientX: 223 });
+    fireEvent.pointerUp(handle);
+    expect(slider).toHaveValue('60');
+
+    fireEvent.pointerMove(handle, { clientX: 23 });
+    expect(slider).toHaveValue('60');
   });
 
   it('㎡로 10보다 작게 넣으면 평인지 묻고 바꿔 준다', async () => {

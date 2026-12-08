@@ -36,7 +36,8 @@
   flex: 1;
   flex-direction: column;
   gap: 10px;
-  padding: 16px 24px 0 25px;
+  /* 아래 고정 버튼과 6/9/12/15평 버튼이 붙어 잘못 눌리지 않게 */
+  padding: 16px 24px 16px 25px;
 }
 
 .heading {
@@ -241,11 +242,9 @@
   font-weight: 700;
 }
 
-/* 6, 9, 12, 15평 바로 고르기 (#153). 슬라이더를 돕는 보조 선택이라 .chip의 44px보다 낮게 둔다 */
+/* 6, 9, 12, 15평 바로 고르기 (#153). 폰에서 손가락으로 누르기 쉽게 .chip과 같은 44px */
 .presets .chip {
   flex: 1;
-  min-height: 34px;
-  height: 34px;
 }
 
 /* 보증금, 월세 */
@@ -284,8 +283,9 @@
 }
 
 .unitOption {
-  width: 36px;
-  height: 26px;
+  position: relative;
+  width: 44px;
+  height: 32px;
   border: 1px solid transparent;
   border-radius: 6px;
   background: none;
@@ -294,6 +294,13 @@
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
+}
+
+/* 누를 수 있는 영역만 위아래 44px로 넓힌다 */
+.unitOption::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
 }
 
 .unitOption[aria-checked='true'] {
@@ -318,11 +325,19 @@
 }
 
 .value {
-  padding: 0;
+  padding: 8px 12px 8px 0;
+  margin: -8px -12px -8px 0;
   border: 0;
   background: none;
   color: var(--color-text-primary);
   font: inherit;
+  cursor: pointer;
+}
+
+.valuePencil {
+  margin-left: 4px;
+  align-self: center;
+  color: var(--color-text-tertiary);
 }
 
 .valueNumber {
@@ -347,22 +362,6 @@
   color: var(--color-text-secondary);
 }
 
-.editHint {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  /* 손가락으로 누르기 쉽게 누를 수 있는 영역만 넓힌다 */
-  padding: 8px 0 8px 8px;
-  margin: -8px 0 -8px -8px;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--color-text-tertiary);
-  cursor: pointer;
-}
-
 /* 숫자 줄과 슬라이더는 8px 간격 (시안 Area Slider) */
 .areaSlider {
   display: flex;
@@ -385,7 +384,20 @@
   margin: 0;
   background: transparent;
   appearance: none;
-  cursor: pointer;
+  /* 손가락과 마우스는 .thumbHandle이 받는다. 막대를 치거나 막대 위에서 스크롤해도 값이 바뀌지 않는다 */
+  pointer-events: none;
+}
+
+/* 손잡이 위 44px 누르는 영역. 가로로 끌면 값이 바뀌고, 세로로 밀면 화면이 스크롤된다 */
+.thumbHandle {
+  position: absolute;
+  top: -10px;
+  left: calc(23px + (100% - 46px) * var(--pos) - 22px);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  touch-action: pan-y;
+  cursor: grab;
 }
 
 .range::-webkit-slider-runnable-track {
