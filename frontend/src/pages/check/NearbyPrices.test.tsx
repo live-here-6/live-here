@@ -428,14 +428,60 @@ describe('C1 주변 가격', () => {
     );
     expect(deals[1]).toHaveTextContent('2026.03 계약, 갱신, 2층');
 
-    // 지도 빈 곳을 누르면 목록이 닫힌다
+    // 지도 빈 곳을 누르면 목록이 닫히고 시트가 한 줄로 접힌다
     expect(
       within(detail).getByRole('button', { name: '목록 닫기' }),
     ).toBeInTheDocument();
     act(() => tapMap());
     expect(
+      screen.queryByRole('region', { name: '주변 거래 목록' }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(button('주변 실거래 14건, 펼치기'));
+    expect(
       screen.getByRole('heading', { name: /^주변 실거래 14건/ }),
     ).toBeInTheDocument();
+  });
+
+  it('지도 빈 곳을 누르면 시트가 접히고, 위로 쓸어 올리면 다시 펼쳐진다', async () => {
+    await openResult();
+    fireEvent.click(button('주변 거래 지도 보기'));
+    await screen.findByRole('heading', { name: /^주변 실거래 14건/ });
+
+    act(() => tapMap());
+    expect(
+      screen.queryByRole('heading', { name: /^주변 실거래 14건/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '목록 보기' })).toBeNull();
+
+    // 접힌 상태에서 지도를 다시 눌러도 펼치지 않는다
+    act(() => tapMap());
+    const bar = button('주변 실거래 14건, 펼치기');
+    fireEvent.pointerDown(bar, { clientY: 700 });
+    fireEvent.pointerMove(bar, { clientY: 690 });
+    expect(
+      screen.queryByRole('heading', { name: /^주변 실거래 14건/ }),
+    ).not.toBeInTheDocument();
+    fireEvent.pointerMove(bar, { clientY: 660 });
+    expect(
+      screen.getByRole('heading', { name: /^주변 실거래 14건/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('접힌 상태에서 가격표를 누르면 시트가 펼쳐지며 그 거래를 보여 준다', async () => {
+    await openResult();
+    fireEvent.click(button('주변 거래 지도 보기'));
+    const badge = await screen.findByRole('button', {
+      name: /892-30 거래 2건$/,
+    });
+    act(() => tapMap());
+    fireEvent.click(badge);
+    const detail = screen.getByRole('region', { name: '주변 거래 목록' });
+    expect(
+      within(detail).getByRole('heading', { name: /892-30, 거래 2건/ }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: /펼치기$/ }),
+    ).not.toBeInTheDocument();
   });
 
   it('‹로 결과에 돌아오면 API를 다시 부르지 않고, 바꾼 중요도도 그대로다', async () => {
