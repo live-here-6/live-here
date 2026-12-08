@@ -251,14 +251,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
-  padding: 4px 12px;
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 9px;
   border: 1.5px solid var(--tone);
   border-radius: 999px;
   background: var(--tone);
   color: #fff;
   font: inherit;
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 20px;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -267,7 +269,7 @@
 .tag::after {
   content: '';
   position: absolute;
-  inset: -4px 0;
+  inset: -8px 0;
   border-radius: inherit;
 }
 
