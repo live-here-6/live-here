@@ -1,14 +1,15 @@
-// 생활 시설 9개 (API 명세 amenityType, 12/1 확정). 순서는 A3 화면 칩 순서
+// 생활 시설 9개 (API 명세 amenityType, 12/1 확정). 순서는 A3 화면 칩 순서.
+// 편의점은 앞, 공원은 뒤 (#154, 12/8 요청). 고른 시설의 우선순위는 고른 순서라 이 순서와 상관없다
 export const AMENITY_TYPES = [
   'SUBWAY',
-  'MART',
-  'PARK',
   'CONVENIENCE_STORE',
+  'MART',
   'DAISO',
   'HOSPITAL',
   'PHARMACY',
   'GYM',
   'LIBRARY',
+  'PARK',
 ] as const;
 
 export type AmenityType = (typeof AMENITY_TYPES)[number];

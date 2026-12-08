@@ -162,6 +162,15 @@
   color: var(--color-text-primary);
 }
 
+/* 로그인 전 샘플 결과 (#154) */
+.sample {
+  align-self: center;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  text-decoration: underline;
+}
+
 /* S0F, S0X 안내: 버튼 묶음 바로 위에 뜬다 */
 .toast {
   position: absolute;

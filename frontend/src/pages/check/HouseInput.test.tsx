@@ -183,6 +183,14 @@ describe('B1 집 확인하기', () => {
     expect(input).toHaveValue('');
   });
 
+  it('주소를 고르면 어느 주소로 확인하는지 알려 준다', async () => {
+    renderCheck();
+    await chooseLocation();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '서울특별시 관악구 봉천로 123 (봉천동) 기준으로 확인해요',
+    );
+  });
+
   it('기준이 없으면 건물 종류도 빈 칸으로 센다', async () => {
     renderCheck();
     expect(
@@ -318,6 +326,13 @@ describe('B1 금액 입력 검사 (리뷰 반영 회귀 테스트)', () => {
 
     fireEvent.click(button('면적 입력하기 ›'));
     expect(screen.getByText('전용 19~29㎡ 집과 비교해요')).toBeInTheDocument();
+  });
+
+  it('9평을 누르면 29.8㎡로 맞추고 그 버튼을 고른 것으로 보여 준다', async () => {
+    renderCheck();
+    fireEvent.click(await screen.findByRole('radio', { name: '9평' }));
+    expect(button('전용면적 29.8㎡, 눌러서 직접 입력')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: '9평' })).toBeChecked();
   });
 
   it('평으로 바꾸면 면적을 평으로 보여 준다', async () => {

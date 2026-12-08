@@ -157,7 +157,9 @@ export default function SavedListPage() {
                   지우지 못했어요. 잠시 후 다시 시도해 주세요.
                 </p>
               )}
-              <div className={resultStyles.secondaryRow}>
+              <div
+                className={`${resultStyles.secondaryRow} ${resultStyles.evenRow}`}
+              >
                 <button
                   type="button"
                   className={resultStyles.secondary}

@@ -152,8 +152,11 @@
 }
 
 .suggestions {
+  /* 후보가 많아도 아래 입력칸이 밀려나지 않게 4개 반 정도만 보이고 안에서 스크롤 (#153) */
+  max-height: 240px;
   margin: 0;
   padding: 0;
+  overflow-y: auto;
   border: 1px solid var(--color-border);
   border-radius: 8px;
   list-style: none;
@@ -186,6 +189,21 @@
 .suggestionDetail {
   font-size: 11px;
   color: var(--color-text-tertiary);
+}
+
+/* 고른 주소 (#153) */
+.chosen {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-primary);
+}
+
+.chosen svg {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 /* 건물 종류 */
@@ -221,6 +239,12 @@
   background: var(--color-mint-50);
   color: var(--color-text-primary);
   font-weight: 700;
+}
+
+/* 5, 7, 10평 바로 고르기 (#153) */
+.presets .chip {
+  flex: 1;
+  height: 34px;
 }
 
 /* 보증금, 월세 */
@@ -411,8 +435,9 @@
 .ticks {
   position: absolute;
   top: 28px;
-  left: 12px;
-  right: 12px;
+  /* 손잡이 가운데가 움직이는 범위(막대 안쪽 12px + 손잡이 반 11px)에 맞춰야 10, 85 눈금이 손잡이와 맞는다 (#153) */
+  left: 23px;
+  right: 23px;
   height: 16px;
 }
 
