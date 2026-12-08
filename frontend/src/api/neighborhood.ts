@@ -7,7 +7,9 @@ import { mockDelay, USE_MOCK } from './mock.ts';
 // 더 나은 동네 POST /api/neighborhood-recommendations. 총평가와 같은 입력을 보내면
 // 지금 집 반경 3km 안 법정동을 나의 기준으로 채점해, 지금보다 10점 이상 높은 곳을 최대 2곳 준다 (PRD FR-RC-02~04).
 // 출퇴근은 지하철 공식 추정, 생활은 동 중심 근처 기준이라 "예상 점수"로만 보여 주고 판정은 내지 않는다.
-// 좌표는 응답에 없다. 상세(C4)는 동 이름을 카카오로 바꿔 총평가를 한 번 더 부른다
+// 좌표는 응답에 없다. 상세(C4)는 동 이름을 카카오로 바꿔 총평가를 한 번 더 부른다.
+// resultScore(결과 화면 총점)를 주면 지금 집 점수로 그대로 보여 주고, 후보는 이 점수와
+// 같은 공식 예상 점수 둘 다보다 10점 이상 높아야 한다 (#157 U-05)
 
 export interface CurrentEstimate {
   estimatedScore: number | null;
@@ -45,10 +47,11 @@ export interface NeighborhoodRecommendation {
 
 export function recommendNeighborhoods(
   check: CheckRequest,
+  resultScore: number | null,
 ): Promise<NeighborhoodRecommendation> {
-  if (USE_MOCK) return mockDelay(mockRecommendation(check), 1500);
+  if (USE_MOCK) return mockDelay(mockRecommendation(check, resultScore), 1500);
   return request<NeighborhoodRecommendation>(
-    '/api/neighborhood-recommendations',
+    `/api/neighborhood-recommendations${resultScore === null ? '' : `?resultScore=${resultScore}`}`,
     {
       method: 'POST',
       body: {
@@ -72,10 +75,13 @@ export function dongAddress(sggName: string, dongName: string): string {
 }
 
 // mock: 월세가 70만원 이상이면 추천이 나오고, 아니면 추천 없음(C3N)
-function mockRecommendation(check: CheckRequest): NeighborhoodRecommendation {
+function mockRecommendation(
+  check: CheckRequest,
+  resultScore: number | null,
+): NeighborhoodRecommendation {
   const weights = { price: 40, commute: 35, amenity: 25 };
   const current = {
-    estimatedScore: 66,
+    estimatedScore: resultScore ?? 66,
     priceScore: 50,
     commuteMinutes: 41,
     commuteScore: 75,
@@ -102,7 +108,7 @@ function mockRecommendation(check: CheckRequest): NeighborhoodRecommendation {
         commuteScore: 79,
         amenityScore: 70,
         estimatedScore: 84,
-        scoreGain: 18,
+        scoreGain: 84 - current.estimatedScore,
       },
       {
         bjdCode: '1159010700',
@@ -117,7 +123,7 @@ function mockRecommendation(check: CheckRequest): NeighborhoodRecommendation {
         commuteScore: 71,
         amenityScore: 60,
         estimatedScore: 77,
-        scoreGain: 11,
+        scoreGain: 77 - current.estimatedScore,
       },
     ],
   };

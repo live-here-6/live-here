@@ -15,6 +15,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +25,7 @@ import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -56,7 +59,11 @@ public class NeighborhoodRecommendationController {
                     content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
     })
     public ResponseEntity<NeighborhoodRecommendationResponse> recommend(
-            @Parameter(hidden = true) @LoginUser Long userId, @Valid @RequestBody TotalEvaluationRequest request) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.recommend(userId, request));
+            @Parameter(hidden = true) @LoginUser Long userId, @Valid @RequestBody TotalEvaluationRequest request,
+            @Parameter(description = "결과 화면(B3) 총점. 주면 지금 집 점수로 그대로 보여 주고, 후보는 이 점수와 같은 공식 예상 점수 "
+                    + "둘 다보다 10점 이상 높아야 한다. 생략하면 같은 공식 예상 점수를 쓴다", example = "36")
+            @RequestParam(required = false) @Min(0) @Max(100) Integer resultScore) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(service.recommend(userId, request, resultScore));
     }
 }

@@ -122,6 +122,14 @@ class NeighborhoodRecommendationApiTest {
     }
 
     @Test
+    void resultScoreOutOfRangeIs400() throws Exception {
+        mvc.perform(post("/api/neighborhood-recommendations").param("resultScore", "101")
+                        .header("Authorization", token).contentType(MediaType.APPLICATION_JSON).content(REQUEST))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(amenity, kakaoGeo);
+    }
+
+    @Test
     void loginRequired() throws Exception {
         mvc.perform(post("/api/neighborhood-recommendations").contentType(MediaType.APPLICATION_JSON).content(REQUEST))
                 .andExpect(status().isUnauthorized());
