@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type {
   AmenityItem,
@@ -62,6 +62,8 @@ interface Props {
   geocode?: (address: string) => Promise<{ lat: number; lng: number } | null>;
   // 요약 제목 앞말. 샘플은 실거래가 아니라 "예시 거래"
   dealLabel?: string;
+  // "목록 보기" 아래에 둘 버튼. 샘플은 로그인으로 잇는다
+  action?: ReactNode;
 }
 
 // 가격 비교에 쓴 실거래를 지도에 표시하고, 선택한 거래는 하단 목록에서 확인한다.
@@ -75,6 +77,7 @@ export default function NearbyPrices({
   onBack,
   geocode = addressToCoord,
   dealLabel = '주변 실거래',
+  action,
 }: Props) {
   const myRent = price.inputConvertedRent;
   const [filter, setFilter] = useState<DealFilter>(DEFAULT_DEAL_FILTER);
@@ -590,6 +593,7 @@ export default function NearbyPrices({
           check={check}
           commuteLine={commuteLine}
           dealLabel={dealLabel}
+          action={action}
           price={{ ...price, deals: filteredDeals }}
           placedDeals={placedDeals}
           filterLabel={filterLabel}
@@ -731,8 +735,10 @@ function Info({
   filterLabel,
   onReset,
   dealLabel,
+  action,
 }: {
   dealLabel: string;
+  action?: ReactNode;
   check: Props['check'];
   commuteLine?: Props['commuteLine'];
   price: PriceEvaluation;
@@ -811,6 +817,7 @@ function Info({
           목록 보기
         </button>
       )}
+      {action}
     </section>
   );
 }
