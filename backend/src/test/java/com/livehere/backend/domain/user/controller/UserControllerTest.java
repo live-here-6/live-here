@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -88,6 +89,36 @@ class UserControllerTest {
 
         mockMvc.perform(get("/api/me").header("Authorization", token))
                 .andExpect(jsonPath("$.termsAgreed").value(true));
+    }
+
+    @Test
+    void changeNicknameStripsAndSaves() throws Exception {
+        User user = userRepository.save(User.builder()
+                .nickname("카카오닉네임").provider(Provider.KAKAO).providerUserId("kakao-nickname").build());
+        String token = "Bearer " + jwtProvider.createAccessToken(user.getId());
+
+        mockMvc.perform(patch("/api/me/nickname").header("Authorization", token)
+                        .contentType("application/json").content("{\"nickname\":\"  새 이름  \"}"))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/me").header("Authorization", token))
+                .andExpect(jsonPath("$.nickname").value("새 이름"));
+    }
+
+    @Test
+    void changeNicknameRejectsWrongLength() throws Exception {
+        User user = userRepository.save(User.builder()
+                .nickname("그대로").provider(Provider.KAKAO).providerUserId("kakao-nickname-bad").build());
+        String token = "Bearer " + jwtProvider.createAccessToken(user.getId());
+
+        for (String body : new String[] {"{\"nickname\":\" 가 \"}", "{\"nickname\":\"열세글자가넘는닉네임이에요\"}", "{}"}) {
+            mockMvc.perform(patch("/api/me/nickname").header("Authorization", token)
+                            .contentType("application/json").content(body))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+        }
+        mockMvc.perform(get("/api/me").header("Authorization", token))
+                .andExpect(jsonPath("$.nickname").value("그대로"));
     }
 
     @Test

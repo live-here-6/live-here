@@ -34,6 +34,13 @@ public class UserService {
                 .agreeTerms(LocalDateTime.now(SeoulDateTimeConverter.SEOUL_ZONE));
     }
 
+    @Transactional
+    public void changeNickname(Long userId, String nickname) {
+        userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED))
+                .changeNickname(nickname);
+    }
+
     /**
      * 회원 탈퇴. 나의 기준, 저장한 기록, refresh 토큰은 DB FK ON DELETE CASCADE로 함께 지워진다.
      * 이미 없는 사용자면 아무것도 하지 않는다 (다시 눌러도 204).
