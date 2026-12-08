@@ -285,8 +285,7 @@
   color: var(--color-text-tertiary);
 }
 
-.weightsLink,
-.bannerLink {
+.weightsLink {
   flex-shrink: 0;
   padding: 0;
   border: 0;
@@ -343,10 +342,6 @@
   font-size: 10px;
   line-height: 1.5;
   color: var(--color-text-secondary);
-}
-
-.bannerLink {
-  font-size: 11px;
 }
 
 .cards {

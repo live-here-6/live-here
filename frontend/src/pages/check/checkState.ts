@@ -24,13 +24,10 @@ export interface CheckDraft {
   // 그래서 잘못된 입력(60.5, -60 등)이 다른 금액으로 바뀌어 쓰이지 않는다
   depositText: string;
   monthlyRentText: string;
-  // EXACT: 전용면적 직접 입력, BAND: 크기 구간 (B1S)
-  areaMode: 'EXACT' | 'BAND';
   exclusiveArea: number;
   // 직접 입력한 면적이 범위(10에서 85㎡)를 벗어났거나 확인이 필요할 때의 안내.
   // 해결되기 전에는 이전 면적으로 조용히 넘어가지 않도록 다음 단계를 막는다
   areaError: string | null;
-  areaBand: AreaBand;
   unit: AreaUnit;
   // 결과 화면에서 이 결과에만 바꾼 중요도 (B3W). 더 나은 동네(C3, C4)도 이 중요도로 본다.
   // 확인하기를 새로 누르면 지운다. null이면 나의 기준 중요도
@@ -51,10 +48,8 @@ export const INITIAL_CHECK_DRAFT: CheckDraft = {
   buildingType: null,
   depositText: '',
   monthlyRentText: '',
-  areaMode: 'EXACT',
   exclusiveArea: DEFAULT_AREA,
   areaError: null,
-  areaBand: 'SMALL',
   unit: 'SQM',
 };
 
@@ -65,9 +60,7 @@ const KEPT_FIELDS = [
   'buildingType',
   'depositText',
   'monthlyRentText',
-  'areaMode',
   'exclusiveArea',
-  'areaBand',
   'unit',
 ] as const;
 
@@ -164,9 +157,8 @@ export function invalidFields(draft: CheckDraft): MoneyField[] {
   );
 }
 
-// 면적: 크기 구간이면 항상 통과, 직접 입력이면 안내가 없고 10에서 85㎡ 안이어야 한다
+// 면적: 안내가 없고 10에서 85㎡ 안이어야 한다
 export function isAreaValid(draft: CheckDraft): boolean {
-  if (draft.areaMode === 'BAND') return true;
   return draft.areaError === null && isAreaInRange(draft.exclusiveArea);
 }
 
@@ -189,8 +181,9 @@ export function toCheckRequest(
     buildingType,
     deposit,
     monthlyRent,
-    exclusiveArea: draft.areaMode === 'EXACT' ? draft.exclusiveArea : null,
-    areaBand: draft.areaMode === 'BAND' ? draft.areaBand : null,
+    exclusiveArea: draft.exclusiveArea,
+    // 크기 구간 입력은 없앴다 (#180). 저장한 집(H3)의 예전 구간 값만 API에 남는다
+    areaBand: null,
   };
 }
 

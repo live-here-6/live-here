@@ -9,6 +9,7 @@ import {
   toPyeong,
   toSqm,
   validateManwon,
+  limitAreaText,
 } from './house.ts';
 
 describe('월세로 치면 (환산월세, 집 종류별 전환율)', () => {
@@ -115,5 +116,16 @@ describe('금액 칸 검사 (validateManwon)', () => {
     expect(formatNumber(1000)).toBe('1,000');
     expect(formatNumber(0)).toBe('0');
     expect(formatNumber(null)).toBe('');
+  });
+});
+
+describe('면적 직접 입력 글자 제한 (#180)', () => {
+  it('정수 3자리, 소수 1자리, 점 하나까지만 남긴다', () => {
+    expect(limitAreaText('24.5')).toBe('24.5');
+    expect(limitAreaText('23.149')).toBe('23.1');
+    expect(limitAreaText('123456')).toBe('123');
+    expect(limitAreaText('12..3')).toBe('12.3');
+    expect(limitAreaText('㎡ 2a4,5')).toBe('245');
+    expect(limitAreaText('')).toBe('');
   });
 });

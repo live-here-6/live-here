@@ -51,6 +51,14 @@ export function isAreaInRange(sqm: number): boolean {
   return sqm >= AREA_MIN && sqm <= AREA_MAX;
 }
 
+// 면적 직접 입력 칸 글자 제한 (#180). 붙여넣기도 같다. 숫자와 점 하나만 남기고 정수 3자리, 소수 1자리까지.
+// 정수 3자리는 범위(85㎡, 25.7평)보다 넉넉하게 두어 151처럼 넘친 값도 범위 안내로 알려 준다
+export function limitAreaText(text: string): string {
+  const [whole, ...rest] = text.replace(/[^\d.]/g, '').split('.');
+  const decimal = rest.length > 0 ? `.${rest.join('').slice(0, 1)}` : '';
+  return whole.slice(0, 3) + decimal;
+}
+
 // ㎡로 10보다 작게 넣었으면 평으로 넣은 것일 수 있다 (예: 8 → 8평은 26.4㎡)
 export function looksLikePyeong(value: number, unit: AreaUnit): boolean {
   return unit === 'SQM' && value > 0 && value < AREA_MIN;

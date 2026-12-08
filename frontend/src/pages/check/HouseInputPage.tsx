@@ -15,7 +15,6 @@ import {
   InfoIcon,
   PencilIcon,
 } from '../../components/icons.tsx';
-import { AREA_BAND_INFO, AREA_BANDS } from '../../constants/area.ts';
 import {
   BUILDING_TYPE_LABEL,
   BUILDING_TYPES,
@@ -31,6 +30,7 @@ import {
   formatConvertedRent,
   formatNumber,
   isAreaInRange,
+  limitAreaText,
   looksLikePyeong,
   toPyeong,
   toSqm,
@@ -341,7 +341,7 @@ export default function HouseInputPage() {
         </div>
 
         {/* 전용면적 또는 크기 구간 */}
-        {draft.areaMode === 'EXACT' ? <AreaExact /> : <AreaBandPicker />}
+        <AreaExact />
 
         {/* 월세로 치면 */}
         {converted !== null && (
@@ -475,7 +475,7 @@ function AreaExact() {
   const commit = () => {
     setEditing(false);
     const value = Number(typed);
-    // 비우면 이전 값 그대로. 12..3처럼 숫자가 아니면 조용히 되돌리지 않고 안내를 남겨 다음 단계를 막는다
+    // 비우면 이전 값 그대로. 점만 넣는 등 숫자가 아니면 조용히 되돌리지 않고 안내를 남겨 다음 단계를 막는다
     if (!typed) return;
     if (Number.isNaN(value)) {
       setPyeongCandidate(null);
@@ -535,11 +535,10 @@ function AreaExact() {
                 autoFocus
                 className={styles.valueInput}
                 inputMode="decimal"
+                maxLength={5}
                 aria-label={`전용면적 (${unitLabel})`}
                 value={typed}
-                onChange={(e) =>
-                  setTyped(e.target.value.replace(/[^\d.]/g, ''))
-                }
+                onChange={(e) => setTyped(limitAreaText(e.target.value))}
                 onBlur={commit}
                 onKeyDown={(e) => e.key === 'Enter' && commit()}
               />
@@ -634,65 +633,6 @@ function AreaExact() {
           <InfoIcon width={12} height={12} />
           전용 {low}~{high}㎡ 집과 비교해요
         </span>
-        <button
-          type="button"
-          className={styles.link}
-          onClick={() => update({ areaMode: 'BAND' })}
-        >
-          잘 모르겠어요 ›
-        </button>
-      </div>
-    </div>
-  );
-}
-
-// B1S 크기 구간 선택
-function AreaBandPicker() {
-  const { draft, update } = useCheck();
-  const selected = AREA_BAND_INFO[draft.areaBand];
-
-  return (
-    <div className={styles.area}>
-      <span className={styles.label} id="area-band-label">
-        대략 어느 정도 크기인가요?
-      </span>
-      <div
-        className={styles.bands}
-        role="radiogroup"
-        aria-labelledby="area-band-label"
-      >
-        {AREA_BANDS.map((band) => {
-          const info = AREA_BAND_INFO[band];
-          return (
-            <button
-              key={band}
-              type="button"
-              role="radio"
-              aria-checked={draft.areaBand === band}
-              className={styles.band}
-              onClick={() => update({ areaBand: band })}
-            >
-              <span className={styles.bandText}>
-                <span className={styles.bandTitle}>{info.title}</span>
-                <span className={styles.bandDesc}>{info.description}</span>
-              </span>
-              <span className={styles.bandSize}>{info.size}</span>
-            </button>
-          );
-        })}
-      </div>
-      <div className={styles.hintRow}>
-        <span className={styles.compareHint}>
-          <InfoIcon width={12} height={12} />
-          {selected.compare} 전체와 비교해요
-        </span>
-        <button
-          type="button"
-          className={styles.link}
-          onClick={() => update({ areaMode: 'EXACT' })}
-        >
-          면적 입력하기 ›
-        </button>
       </div>
     </div>
   );
