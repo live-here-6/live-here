@@ -19,3 +19,15 @@ createRoot(document.getElementById('root')!).render(
     </QueryClientProvider>
   </StrictMode>,
 );
+
+// 진입 화면은 너무 빨리 스쳐 지나가지 않게 페이지를 연 뒤 최소 0.8초는 보여 준다
+const splash = document.getElementById('splash');
+if (splash) {
+  setTimeout(
+    () => {
+      splash.classList.add('hide');
+      setTimeout(() => splash.remove(), 300);
+    },
+    Math.max(0, 800 - performance.now()),
+  );
+}

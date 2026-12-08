@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import {
   LOGIN_PROVIDER_LABEL,
@@ -10,8 +10,9 @@ import {
   CircleAlertIcon,
   CircleCheckIcon,
   HourglassIcon,
+  GoogleLogo,
+  KakaoSymbol,
   LogoMark,
-  MessageCircleIcon,
 } from '../components/icons.tsx';
 import { useSessionStatus } from '../hooks/useSession.ts';
 import styles from './StartPage.module.css';
@@ -33,10 +34,17 @@ function noticeText(state: StartNotice) {
   return `${provider} 로그인을 마치지 못했어요.\n다시 시도해 주세요.`;
 }
 
+// 첫 진입 연출은 페이지를 연 뒤 한 번만. 로그아웃 등으로 다시 오면 바로 버튼을 보여 준다
+let introPlayed = false;
+
 // S0 시작 (+ S0F 로그인 실패, S0X 세션 만료, S0W 탈퇴 완료 안내)
 export default function StartPage() {
   const status = useSessionStatus();
   const state = useLocation().state as StartNotice | null;
+  const [intro] = useState(() => !introPlayed && !state?.notice);
+  useEffect(() => {
+    introPlayed = true;
+  }, []);
 
   // 이미 로그인해 있으면(refresh 쿠키가 살아 있으면) 바로 홈으로
   useEffect(() => {
@@ -46,15 +54,17 @@ export default function StartPage() {
   if (status === 'authenticated') return <Navigate to="/" replace />;
 
   return (
-    <div className={styles.screen}>
+    <div className={`${styles.screen} ${intro ? styles.intro : ''}`}>
       <main className={styles.body}>
-        <h1 className={styles.logo}>
-          <LogoMark width={54} height={47} />
-          여기살각
-        </h1>
-        <p className={styles.tagline}>
-          어느 앱에서 찾았든,{'\n'}계약 전에 30초 확인
-        </p>
+        <div className={styles.brand}>
+          <h1 className={styles.logo}>
+            <LogoMark width={54} height={47} />
+            <span className={styles.name}>여기살각</span>
+          </h1>
+          <p className={styles.tagline}>
+            어느 앱에서 찾았든,{'\n'}계약 전에 30초 확인
+          </p>
+        </div>
       </main>
 
       <footer className={styles.footer}>
@@ -75,7 +85,7 @@ export default function StartPage() {
           className={styles.kakao}
           onClick={() => startLogin('KAKAO')}
         >
-          <MessageCircleIcon width={18} height={18} />
+          <KakaoSymbol width={18} height={18} />
           카카오로 시작하기
         </button>
         <button
@@ -83,9 +93,7 @@ export default function StartPage() {
           className={styles.google}
           onClick={() => startLogin('GOOGLE')}
         >
-          <span className={styles.googleMark} aria-hidden="true">
-            G
-          </span>
+          <GoogleLogo width={18} height={18} />
           Google로 시작하기
         </button>
       </footer>
