@@ -9,6 +9,7 @@ import {
 } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router';
 import App from '../../App.tsx';
+import { savedDate } from '../../utils/saved.ts';
 import { ApiError } from '../../api/client.ts';
 import * as evaluation from '../../api/evaluation.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
@@ -112,6 +113,53 @@ afterEach(async () => {
 });
 
 describe('H2 저장한 집', () => {
+  it('별명 편집은 삭제 선택과 분리되며 별명만 지워도 집은 남는다', async () => {
+    await seed(2);
+    renderAt('/saved');
+    fireEvent.click(await screen.findByRole('button', { name: '편집' }));
+    fireEvent.click(screen.getAllByRole('button', { name: '별명 추가' })[0]);
+    const dialog = screen.getByRole('dialog', { name: '집 별명' });
+    fireEvent.change(within(dialog).getByRole('textbox'), {
+      target: { value: '  햇살집  ' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: '저장' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
+    expect(screen.getByText('햇살집')).toBeVisible();
+    expect(button('선택한 집 0개 삭제')).toBeDisabled();
+    const { items } = await evaluation.getSavedEvaluations(0);
+    expect(items.filter((item) => item.nickname === '햇살집')).toHaveLength(1);
+    const id = items.find((item) => item.nickname === '햇살집')!.id;
+    expect((await evaluation.getSavedEvaluation(id)).nickname).toBe('햇살집');
+    fireEvent.click(button('별명 수정'));
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: '별명만 지우기',
+      }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
+    expect(screen.queryByText('햇살집')).not.toBeInTheDocument();
+    expect((await evaluation.getSavedEvaluations(0)).items).toHaveLength(2);
+  });
+
+  it('별명 입력을 취소하면 저장하지 않는다', async () => {
+    await seed(1);
+    renderAt('/saved');
+    fireEvent.click(await screen.findByRole('button', { name: '편집' }));
+    fireEvent.click(button('별명 추가'));
+    const dialog = screen.getByRole('dialog');
+    fireEvent.change(within(dialog).getByRole('textbox'), {
+      target: { value: '취소할 별명' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: '취소' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(
+      (await evaluation.getSavedEvaluations(0)).items[0].nickname,
+    ).toBeFalsy();
+  });
   it('저장한 집이 없으면 집 확인하기로 안내한다 (H2E)', async () => {
     renderAt('/saved');
     expect(
@@ -128,13 +176,17 @@ describe('H2 저장한 집', () => {
       screen.getAllByRole('link', { name: /봉천동 빌라 24㎡/ }),
     ).toHaveLength(10);
     expect(
-      screen.getByText('보증금 1,011 / 월세 61 / 오늘'),
+      screen.getByText(
+        `보증금 1,011 / 월세 61 / ${savedDate(new Date().toISOString())}`,
+      ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/\d+점/)).not.toBeInTheDocument();
 
     fireEvent.click(button('10개 더 보기'));
     expect(
-      await screen.findByText('보증금 1,000 / 월세 61 / 오늘'),
+      await screen.findByText(
+        `보증금 1,000 / 월세 61 / ${savedDate(new Date().toISOString())}`,
+      ),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: '10개 더 보기' }),
@@ -145,12 +197,12 @@ describe('H2 저장한 집', () => {
     await seed(3);
     renderAt('/saved');
     fireEvent.click(await screen.findByRole('button', { name: '편집' }));
-    expect(button('0개 지우기')).toBeDisabled();
+    expect(button('선택한 집 0개 삭제')).toBeDisabled();
 
     const boxes = screen.getAllByRole('checkbox');
     fireEvent.click(boxes[0]!);
     fireEvent.click(boxes[2]!);
-    fireEvent.click(button('2개 지우기'));
+    fireEvent.click(button('선택한 집 2개 삭제'));
 
     // 되돌릴 수 없어 한 번 더 묻는다. 취소하면 그대로
     const dialog = screen.getByRole('alertdialog', {
@@ -162,7 +214,7 @@ describe('H2 저장한 집', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: '취소' }));
     expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(boxes[0]!.closest('[inert]')).toBeNull();
-    fireEvent.click(button('2개 지우기'));
+    fireEvent.click(button('선택한 집 2개 삭제'));
     const confirm = screen.getByRole('alertdialog');
     fireEvent.click(within(confirm).getByRole('button', { name: '지우기' }));
     // 지우는 중에는 취소해도 멈추지 않으니 누를 수 없다
@@ -174,7 +226,9 @@ describe('H2 저장한 집', () => {
 
     expect(await screen.findByText('1 / 100')).toBeInTheDocument();
     expect(
-      screen.getByText('보증금 1,001 / 월세 61 / 오늘'),
+      screen.getByText(
+        `보증금 1,001 / 월세 61 / ${savedDate(new Date().toISOString())}`,
+      ),
     ).toBeInTheDocument();
   });
 });

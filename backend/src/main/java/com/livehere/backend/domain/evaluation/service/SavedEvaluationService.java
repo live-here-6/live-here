@@ -80,6 +80,14 @@ public class SavedEvaluationService {
     }
 
     @Transactional
+    public SavedEvaluationResponse updateNickname(Long userId, UUID id, String nickname) {
+        lockUser(userId);
+        var saved = findOwned(userId, id);
+        saved.updateNickname(nickname);
+        return SavedEvaluationResponse.from(saved);
+    }
+
+    @Transactional
     public void delete(Long userId, List<UUID> ids) {
         if (ids == null || ids.isEmpty() || ids.size() > LIMIT || ids.stream().anyMatch(java.util.Objects::isNull)
                 || ids.stream().distinct().count() != ids.size()) {

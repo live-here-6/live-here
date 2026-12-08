@@ -12,14 +12,14 @@ import java.util.List;
 import java.util.UUID;
 
 @Schema(description = "저장 입력과 저장 당시 기준 사본. 평가 결과·좌표 없음")
-public record SavedEvaluationResponse(UUID id, LocalDateTime createdAt,
+public record SavedEvaluationResponse(UUID id, LocalDateTime createdAt, String nickname,
         House house, SavedCriteria criteria) {
     public record SavedCriteria(CriteriaResponse.Workplace workplace, Preset preset,
             CriteriaResponse.Weights weights, List<AmenityType> amenities) {
     }
 
     public static SavedEvaluationResponse from(Evaluation value) {
-        return new SavedEvaluationResponse(value.getPublicId(), value.getCreatedAt(),
+        return new SavedEvaluationResponse(value.getPublicId(), value.getCreatedAt(), value.getNickname(),
                 new House(value.getAddress(), value.getBuildingName(),
                         value.getBuildingManagementNo(), value.getBuildingType(), value.getDeposit(),
                         value.getMonthlyRent(), value.getExclusiveArea()),
@@ -42,10 +42,10 @@ public record SavedEvaluationResponse(UUID id, LocalDateTime createdAt,
     }
 
     public Summary summary() {
-        return new Summary(id, createdAt, house);
+        return new Summary(id, createdAt, house, nickname);
     }
 
-    public record Summary(UUID id, LocalDateTime createdAt, House house) {
+    public record Summary(UUID id, LocalDateTime createdAt, House house, String nickname) {
     }
 
     public record Page(List<Summary> items, int page, int size, long totalElements, int totalPages) {

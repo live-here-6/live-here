@@ -33,6 +33,40 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @Transactional
 class SavedEvaluationApiTest {
+    @Test
+    void nicknameCanBeUpdatedAndClearedWithoutDeletingHouse() throws Exception {
+        var saved = service.save(user.getId(), request(1000));
+        mvc.perform(patch("/api/me/evaluations/" + saved.id() + "/nickname")
+                        .header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nickname\":\"  햇살집  \"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.nickname").value("햇살집"));
+        em.flush();
+        em.clear();
+        mvc.perform(get("/api/me/evaluations").header("Authorization", token))
+                .andExpect(jsonPath("$.items[0].nickname").value("햇살집"));
+        mvc.perform(patch("/api/me/evaluations/" + saved.id() + "/nickname")
+                        .header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nickname\":null}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.nickname").isEmpty());
+        assertThat(repository.countByUserId(user.getId())).isEqualTo(1);
+        assertThat(service.get(user.getId(), saved.id()).house()).isEqualTo(saved.house());
+    }
+
+    @Test
+    void nicknameRejectsTooLongInputAndOtherUsersRecord() throws Exception {
+        var saved = service.save(user.getId(), request(1000));
+        mvc.perform(patch("/api/me/evaluations/" + saved.id() + "/nickname")
+                        .header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nickname\":\"" + "가".repeat(21) + "\"}"))
+                .andExpect(status().isBadRequest());
+        var other = users.save(User.builder().nickname("다른 사용자").provider(Provider.KAKAO)
+                .providerUserId("nickname-" + UUID.randomUUID()).build());
+        mvc.perform(patch("/api/me/evaluations/" + saved.id() + "/nickname")
+                        .header("Authorization", "Bearer " + jwt.createAccessToken(other.getId()))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"nickname\":\"변경\"}"))
+                .andExpect(status().isNotFound());
+        assertThat(service.get(user.getId(), saved.id()).nickname()).isNull();
+    }
     private static final String BODY = """
             {"address":"집 도로 1","bdMgtSn":"1111111111111111111111111","buildingType":"VILLA",
              "deposit":1000,"monthlyRent":50,"exclusiveArea":24,"appliedWeights":{"price":40,"commute":35,"amenity":25},"appliedPreset":"CUSTOM"}

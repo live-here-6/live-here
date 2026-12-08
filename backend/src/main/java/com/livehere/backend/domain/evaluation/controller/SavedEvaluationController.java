@@ -2,6 +2,7 @@ package com.livehere.backend.domain.evaluation.controller;
 
 import com.livehere.backend.domain.auth.resolver.LoginUser;
 import com.livehere.backend.domain.evaluation.dto.SavedEvaluationRequest;
+import com.livehere.backend.domain.evaluation.dto.SavedNicknameRequest;
 import com.livehere.backend.domain.evaluation.dto.SavedEvaluationRequestValidator;
 import org.springframework.web.bind.WebDataBinder;
 import com.livehere.backend.domain.evaluation.dto.SavedEvaluationResponse;
@@ -79,6 +80,15 @@ public class SavedEvaluationController {
     public ResponseEntity<Void> delete(@Parameter(hidden = true) @LoginUser Long userId, @PathVariable UUID id) {
         service.delete(userId, List.of(id));
         return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/nickname")
+    @Operation(summary = "저장한 집 별명 수정", description = "최대 20자. null/공백은 별명만 삭제하며 저장한 집과 기준은 유지합니다. 타인·없는 ID는 404.")
+    public ResponseEntity<SavedEvaluationResponse> updateNickname(
+            @Parameter(hidden = true) @LoginUser Long userId, @PathVariable UUID id,
+            @Valid @RequestBody SavedNicknameRequest request) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(service.updateNickname(userId, id, request.nickname()));
     }
 
     @DeleteMapping

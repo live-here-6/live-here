@@ -192,6 +192,7 @@ export interface SavedHouse {
 
 export interface SavedSummary {
   id: string;
+  nickname?: string | null;
   // 서울 시각, 시간대 없는 LocalDateTime (2026-12-04T16:20:00)
   createdAt: string;
   house: SavedHouse;
@@ -233,6 +234,23 @@ export function getSavedEvaluation(id: string): Promise<SavedEvaluation> {
     return saved ? mockDelay(saved) : Promise.reject(mockNotFound());
   }
   return request<SavedEvaluation>(`/api/me/evaluations/${id}`);
+}
+
+export function updateSavedNickname(
+  id: string,
+  nickname: string | null,
+): Promise<SavedEvaluation> {
+  if (USE_MOCK) {
+    const saved = MOCK_SAVED.get(id);
+    if (!saved) return Promise.reject(mockNotFound());
+    const updated = { ...saved, nickname: nickname?.trim() || null };
+    MOCK_SAVED.set(id, updated);
+    return mockDelay(updated);
+  }
+  return request<SavedEvaluation>(`/api/me/evaluations/${id}/nickname`, {
+    method: 'PATCH',
+    body: { nickname },
+  });
 }
 
 // 선택 삭제. 하나라도 없으면 404이고 전부 취소된다
@@ -612,7 +630,12 @@ function mockSavedPage(page: number): SavedPage {
   const all = [...MOCK_SAVED.values()].reverse();
   const items = all
     .slice(page * SAVED_PAGE_SIZE, (page + 1) * SAVED_PAGE_SIZE)
-    .map(({ id, createdAt, house }) => ({ id, createdAt, house }));
+    .map(({ id, createdAt, house, nickname }) => ({
+      id,
+      createdAt,
+      house,
+      nickname,
+    }));
   return {
     items,
     page,
