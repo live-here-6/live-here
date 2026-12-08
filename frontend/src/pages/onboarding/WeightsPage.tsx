@@ -97,7 +97,7 @@ export default function WeightsPage() {
             </p>
           )}
           {fix && (
-            <Link to={fix.path} replace={edit} className={styles.link}>
+            <Link to={fix.path} replace className={styles.link}>
               {fix.label}
             </Link>
           )}
@@ -175,7 +175,7 @@ export default function WeightsPage() {
         )}
 
         {!hasAmenities && (
-          <Link to={paths.AMENITIES} replace={edit} className={styles.link}>
+          <Link to={paths.AMENITIES} replace className={styles.link}>
             시설 고르러 가기 ›
           </Link>
         )}

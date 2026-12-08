@@ -187,11 +187,7 @@ function CriteriaCard({ criteria }: { criteria: Criteria }) {
           </dd>
         </div>
       </dl>
-      <Link
-        to={CRITERIA_EDIT_PATH.WORKPLACE}
-        replace
-        className={styles.cardLink}
-      >
+      <Link to={CRITERIA_EDIT_PATH.WORKPLACE} className={styles.cardLink}>
         나의 기준 수정
       </Link>
     </div>

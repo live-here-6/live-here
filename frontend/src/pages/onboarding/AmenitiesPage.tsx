@@ -49,7 +49,7 @@ export default function AmenitiesPage() {
   };
   const finish = (amenities: AmenityType[]) => {
     update({ ...patchFor(amenities), amenitiesDone: true });
-    navigate(paths.WEIGHTS, { replace: edit });
+    navigate(paths.WEIGHTS, { replace: true });
   };
 
   return (
