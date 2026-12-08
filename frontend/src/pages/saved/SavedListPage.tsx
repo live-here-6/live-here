@@ -1,7 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { deleteSavedEvaluations, SAVED_LIMIT } from '../../api/evaluation.ts';
+import {
+  deleteSavedEvaluations,
+  SAVED_LIMIT,
+  type SavedSummary,
+} from '../../api/evaluation.ts';
+import NicknameSheet from './NicknameSheet.tsx';
 import resultStyles from '../check/Result.module.css';
 import styles from './Saved.module.css';
 import { SAVED_QUERY_KEY, toggled, useSavedList } from './savedList.ts';
@@ -17,6 +22,9 @@ export default function SavedListPage() {
   // null이면 보기, Set이면 고르는 중 (H2S)
   const [selected, setSelected] = useState<Set<string> | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [editingNickname, setEditingNickname] = useState<SavedSummary | null>(
+    null,
+  );
 
   const remove = useMutation({
     mutationFn: deleteSavedEvaluations,
@@ -92,13 +100,15 @@ export default function SavedListPage() {
               className={resultStyles.exit}
               onClick={() => setSelected(null)}
             >
-              취소
+              완료
             </button>
           }
         />
         <main className={styles.body}>
           <div className={styles.listHead}>
-            <h1 className={styles.listTitle}>지울 기록을 골라 주세요</h1>
+            <h1 className={styles.listTitle}>
+              별명을 바꾸거나 지울 집을 선택하세요
+            </h1>
             <button
               type="button"
               className={styles.textButton}
@@ -115,22 +125,29 @@ export default function SavedListPage() {
             items={items}
             selected={selected}
             onToggle={(id) => setSelected(toggled(selected, id))}
+            onEditNickname={setEditingNickname}
           />
           <MoreButton query={query} />
         </main>
         <footer className={resultStyles.footer}>
           <button
             type="button"
-            className={styles.dark}
+            className={`${styles.dark} ${styles.deleteButton}`}
             disabled={selected.size === 0}
             onClick={() => {
               remove.reset();
               setConfirming(true);
             }}
           >
-            {`${selected.size}개 지우기`}
+            {`선택한 집 ${selected.size}개 삭제`}
           </button>
         </footer>
+        {editingNickname && (
+          <NicknameSheet
+            item={editingNickname}
+            onClose={() => setEditingNickname(null)}
+          />
+        )}
         {confirming && (
           <ModalLayer
             className={resultStyles.sheetLayer}
