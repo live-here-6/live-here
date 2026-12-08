@@ -94,3 +94,10 @@ export function validateManwon(text: string): ManwonResult {
 export function formatNumber(value: number | null): string {
   return value === null ? '' : value.toLocaleString('ko-KR');
 }
+
+// API 금액은 만원 단위. 큰 보증금은 억 단위로 나눠 읽기 쉽게 표시한다.
+export function formatDeposit(value: number): string {
+  if (value < 10_000) return formatNumber(value);
+  const remainder = value % 10_000;
+  return `${formatNumber(Math.floor(value / 10_000))}억${remainder ? ` ${formatNumber(remainder)}` : ''}`;
+}

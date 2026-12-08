@@ -33,7 +33,7 @@ import type { CheckRequest } from './checkState.ts';
 import styles from './Nearby.module.css';
 import ResultNav from './ResultNav.tsx';
 import { useModal } from '../../hooks/useModal.ts';
-import { formatNumber } from '../../utils/house.ts';
+import { formatDeposit, formatNumber } from '../../utils/house.ts';
 import { placeBadge } from '../../utils/mapBadgeLayout.ts';
 import { clampMapCenter } from '../../utils/mapPanLimit.ts';
 import {
@@ -483,9 +483,6 @@ export default function NearbyPrices({
 
       <div className={styles.mapArea}>
         <div ref={mapElement} className={styles.map} />
-        {status === 'ready' && commuteLine && (
-          <p className={styles.commute}>{commuteLine}</p>
-        )}
 
         {status === 'loading' && (
           <p className={styles.mapMessage}>지도를 불러오고 있어요</p>
@@ -585,6 +582,7 @@ export default function NearbyPrices({
       ) : (
         <Info
           check={check}
+          commuteLine={commuteLine}
           price={{ ...price, deals: filteredDeals }}
           placedDeals={placedDeals}
           filterLabel={filterLabel}
@@ -719,6 +717,7 @@ function FilterPanel({
 // C1 아래 정보. placedDeals는 지도에 찍은 거래 수 (아직 찾는 중이면 null)
 function Info({
   check,
+  commuteLine,
   price,
   placedDeals,
   onOpenList,
@@ -726,6 +725,7 @@ function Info({
   onReset,
 }: {
   check: Props['check'];
+  commuteLine?: Props['commuteLine'];
   price: PriceEvaluation;
   placedDeals: number | null;
   onOpenList: () => void;
@@ -747,15 +747,18 @@ function Info({
           </p>
         </div>
       )}
-      <h1 id="nearby-title" className={styles.title}>
-        {total > 0
-          ? `주변 실거래 ${total}건`
-          : filterLabel
-            ? '조건에 맞는 거래가 없어요'
-            : '주변 실거래가 없어요'}
-        {missing > 0 && ` (지도에 ${placedDeals}건)`}
-        {filterLabel && ` · ${filterLabel}`}
-      </h1>
+      <div className={styles.infoHeading}>
+        <h1 id="nearby-title" className={styles.title}>
+          {total > 0
+            ? `주변 실거래 ${total}건`
+            : filterLabel
+              ? '조건에 맞는 거래가 없어요'
+              : '주변 실거래가 없어요'}
+          {missing > 0 && ` (지도에 ${placedDeals}건)`}
+          {filterLabel && ` · ${filterLabel}`}
+        </h1>
+        {commuteLine && <p className={styles.commute}>{commuteLine}</p>}
+      </div>
       <p className={styles.body}>
         반경 {radius}, {areaRangeText(price)}{' '}
         {BUILDING_TYPE_SHORT[check.buildingType]}, 최근 1년.
@@ -892,10 +895,10 @@ function DealItem({ deal, myRent }: { deal: ComparedDeal; myRent: number }) {
     <>
       <div className={styles.dealHeading}>
         <p className={styles.dealPrice}>
-          {deal.monthlyRent !== 0 && `보증금 ${formatNumber(deal.deposit)} / `}
+          {deal.monthlyRent !== 0 && `보증금 ${formatDeposit(deal.deposit)} / `}
           <span className={styles.rentAmount}>
             {deal.monthlyRent === 0
-              ? `전세 ${formatNumber(deal.deposit)}`
+              ? `전세 ${formatDeposit(deal.deposit)}`
               : `월세 ${formatNumber(deal.monthlyRent)}`}
           </span>
         </p>

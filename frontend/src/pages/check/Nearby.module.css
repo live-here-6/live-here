@@ -408,20 +408,30 @@
   line-height: 1;
 }
 
-/* 회사까지 출퇴근 (지도 오른쪽 위) */
+/* 회사까지 출퇴근 (하단 주변 실거래 제목 옆) */
 .commute {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 2;
+  flex-shrink: 0;
+  max-width: 50%;
   margin: 0;
   padding: 5px 10px;
   border-radius: 6px;
-  background: var(--color-text-primary);
+  background: var(--color-primary);
   color: #fff;
   font-size: 11px;
   font-weight: 700;
-  white-space: nowrap;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.infoHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.infoHeading h1 {
+  min-width: 0;
 }
 
 /* 아래 정보 (C1) */
