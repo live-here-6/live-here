@@ -17,9 +17,57 @@
   margin: 0;
 }
 
+.nicknameRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .nickname {
   font-size: 18px;
   font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.editNickname {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+}
+
+.nicknameField {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  margin-top: 4px;
+  border-bottom: 2px solid var(--color-primary);
+}
+
+.nicknameInput {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 18px;
+}
+
+.counter {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
 }
 
 .provider,
@@ -222,7 +270,8 @@
 }
 
 .cancel,
-.confirm {
+.confirm,
+.save {
   flex: 1;
   height: 48px;
   border-radius: 8px;
@@ -244,10 +293,23 @@
   color: #fff;
 }
 
+.save {
+  border: 0;
+  background: var(--color-primary);
+  color: #fff;
+}
+
 .cancel:disabled,
-.confirm:disabled {
+.confirm:disabled,
+.save:disabled {
   cursor: not-allowed;
   opacity: 0.6;
+}
+
+/* 저장 버튼은 앱의 다른 주 버튼처럼 연한 민트로 막는다 */
+.save:disabled {
+  background: var(--color-disabled);
+  opacity: 1;
 }
 
 .dim {

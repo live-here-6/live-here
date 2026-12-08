@@ -54,7 +54,7 @@ export default function HomePage() {
       <header className={styles.header}>
         <h1 className={styles.wordmark}>여기살각</h1>
         <Link to="/mypage" className={styles.myPage} aria-label="마이페이지">
-          <UserRoundIcon width={20} height={20} />
+          <UserRoundIcon width={22} height={22} />
         </Link>
       </header>
       {me.hasCriteria ? (

@@ -44,12 +44,22 @@ export function ArrowRightIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+// 홈 마이페이지 버튼: 진한 머리 + 연한 몸의 두 톤 사람 (로고처럼 민트 한 색으로 칠한다)
 export function UserRoundIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <Icon {...props}>
-      <circle cx="12" cy="8" r="5" />
-      <path d="M20 21a8 8 0 0 0-16 0" />
-    </Icon>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      {...props}
+    >
+      <circle cx="12" cy="8" r="4.25" />
+      <path
+        opacity={0.45}
+        d="M4 19.3c0-3.3 3.6-5.55 8-5.55s8 2.25 8 5.55c0 .66-.54 1.2-1.2 1.2H5.2c-.66 0-1.2-.54-1.2-1.2z"
+      />
+    </svg>
   );
 }
 
