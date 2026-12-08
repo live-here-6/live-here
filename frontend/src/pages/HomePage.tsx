@@ -6,6 +6,7 @@ import {
   ChevronRightIcon,
   UserRoundIcon,
 } from '../components/icons.tsx';
+import emptyHouse from '../assets/empty-house.png';
 import StatusScreen from '../components/StatusScreen.tsx';
 import { CHECK_PATH } from './check/checkState.ts';
 import { TERMS_AGREEMENT_PATH } from './policy/policyPaths.ts';
@@ -187,9 +188,19 @@ function RecentSaved() {
           </button>
         </div>
       ) : items.length === 0 ? (
-        <p className={styles.savedNote}>
-          아직 저장한 집이 없어요.{'\n'}집을 확인한 뒤 저장해 보세요.
-        </p>
+        <div className={styles.savedEmpty}>
+          <img
+            src={emptyHouse}
+            alt=""
+            className={styles.savedEmptyArt}
+            width={128}
+            height={128}
+          />
+          <p className={styles.savedEmptyTitle}>아직 저장한 집이 없어요</p>
+          <p className={styles.savedEmptyText}>
+            집을 확인하고 결과를 저장하면{'\n'}여기서 다시 볼 수 있어요.
+          </p>
+        </div>
       ) : (
         <SavedRows items={items.slice(0, RECENT_SAVED)} />
       )}
