@@ -37,7 +37,13 @@ vi.mock('../../api/auth.ts', async (importActual) => {
 function renderAt(path: string) {
   return render(
     <QueryClientProvider client={createQueryClient()}>
-      <MemoryRouter initialEntries={[path]}>
+      {/* 기준 수정은 마이페이지에서 들어온다. 저장하면 한 칸 뒤(마이페이지)로 간다 */}
+      <MemoryRouter
+        initialEntries={
+          path.startsWith('/mypage/criteria') ? ['/mypage', path] : [path]
+        }
+        initialIndex={path.startsWith('/mypage/criteria') ? 1 : 0}
+      >
         <App />
       </MemoryRouter>
     </QueryClientProvider>,

@@ -12,7 +12,7 @@ export function useBack(parent: string) {
   return () => {
     // 화면이 막 뜬 직후에 누르면 가드를 쌓으려던 타이머가 떠나는 중에 돌아 이 화면을 다시 쌓는다. 먼저 취소한다
     leaveGuard(location);
-    if (baseKey(location) === 'default') {
+    if (baseKey(location) === 'default' || isFirstEntry()) {
       navigate(parent, { replace: true });
     } else if (isGuard(location)) {
       skipGuard();
@@ -21,4 +21,22 @@ export function useBack(parent: string) {
       navigate(-1);
     }
   };
+}
+
+// 브라우저 방문 기록에서 이 앱의 몇 번째 칸인지 (react-router가 history.state.idx에 적는다).
+// MemoryRouter(테스트)에서는 null
+export function historyIndex(): number | null {
+  const idx = (window.history.state as { idx?: unknown } | null)?.idx;
+  return typeof idx === 'number' ? idx : null;
+}
+
+// 주소로 바로 들어온 첫 칸인지. 바로 들어온 뒤 다른 화면으로 바뀌면(replace) key는 'default'가 아니어도 첫 칸이다.
+// 그때 뒤로 가면 앱 밖 이전 페이지로 나가거나(없으면) 아무 일도 안 일어난다 (#165)
+function isFirstEntry() {
+  const idx = historyIndex();
+  if (idx === null) return false;
+  const state = window.history.state as {
+    usr?: Record<string, unknown>;
+  } | null;
+  return idx - (state?.usr?.backGuard === true ? 1 : 0) <= 0;
 }

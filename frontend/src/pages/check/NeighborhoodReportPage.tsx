@@ -3,7 +3,6 @@ import { useState } from 'react';
 import {
   Navigate,
   useLocation,
-  useNavigate,
   useParams,
   useSearchParams,
 } from 'react-router';
@@ -24,6 +23,7 @@ import {
 import styles from './Result.module.css';
 import ResultNav from './ResultNav.tsx';
 import ResultReport from './ResultReport.tsx';
+import ModalLayer from '../../components/ModalLayer.tsx';
 import { useBack } from '../../hooks/useBack.ts';
 
 // C4 대안 동네 리포트: 추천받은 동의 주소를 카카오로 바꾼 좌표(동 중심 근처)에서 같은 조건으로 총평가를 한 번 부른다.
@@ -31,7 +31,6 @@ import { useBack } from '../../hooks/useBack.ts';
 // 가격은 C3 카드가 이미 낸 비교(그 동 보통 가격 vs 지금 내는 금액)를 그대로 쓴다. 입력 금액을 동 중심에서 다시 재면
 // C3 예상 점수와 크게 어긋나서다 (12/7)
 export default function NeighborhoodReportPage() {
-  const navigate = useNavigate();
   const { bjdCode } = useParams();
   const [searchParams] = useSearchParams();
   const sggName = searchParams.get('sgg') ?? '';
@@ -39,7 +38,9 @@ export default function NeighborhoodReportPage() {
   const candidate = (
     useLocation().state as { candidate?: NeighborhoodCandidate } | null
   )?.candidate;
-  const { draft, update } = useCheck();
+  const { draft, saved, restartInput, exit } = useCheck();
+  // 저장 안 한 원래 결과를 두고 이 동네에서 새로 찾을 때 묻는다 (D4와 같은 확인)
+  const [confirming, setConfirming] = useState(false);
   const check = draftToRequest(draft);
 
   const criteria = useQuery({ queryKey: ['criteria'], queryFn: getCriteria });
@@ -145,39 +146,84 @@ export default function NeighborhoodReportPage() {
     amenity: amenities?.amenityScore ?? null,
   };
 
+  // 동 중심 좌표는 실제 집이 아니라 저장하지 않는다. 그 동에서 본 집의 주소와 가격으로 B1부터 다시 확인한다.
+  // 원래 B1 기록 칸으로 되돌아가므로 원래 결과는 사라진다 (12/8 결정, #165)
+  const findHouse = () =>
+    restartInput({
+      location: null,
+      depositText: '',
+      monthlyRentText: '',
+      neighborhood: {
+        name: `${sggName} ${dongName}`,
+        lat: dongCheck.lat,
+        lng: dongCheck.lng,
+      },
+    });
+
   return (
-    <ResultReport
-      check={dongCheck}
-      criteria={criteria.data}
-      price={price}
-      commute={commute}
-      amenities={amenities}
-      amenityFailed={hasAmenities && !amenities}
-      scores={scores}
-      // 가격 점수를 C3 것으로 바꿨으니 총점도 그 점수로 다시 계산한다
-      serverResult={calculateScore(scores, evaluation.data.weights)}
-      customWeights={weights !== null}
-      weights={weights ?? evaluation.data.weights}
-      onChangeWeights={setWeights}
-      onBack={backToList}
-      onExit={() => navigate('/')}
-      alternative={{
-        candidate,
-        // 동 중심 좌표는 실제 집이 아니라 저장하지 않는다. 그 동에서 본 집의 주소와 가격으로 B1부터 다시 확인한다
-        onFindHouse: () => {
-          update({
-            location: null,
-            depositText: '',
-            monthlyRentText: '',
-            neighborhood: {
-              name: `${sggName} ${dongName}`,
-              lat: dongCheck.lat,
-              lng: dongCheck.lng,
-            },
-          });
-          navigate(CHECK_PATH.INPUT);
-        },
-      }}
-    />
+    <>
+      <ResultReport
+        check={dongCheck}
+        criteria={criteria.data}
+        price={price}
+        commute={commute}
+        amenities={amenities}
+        amenityFailed={hasAmenities && !amenities}
+        scores={scores}
+        // 가격 점수를 C3 것으로 바꿨으니 총점도 그 점수로 다시 계산한다
+        serverResult={calculateScore(scores, evaluation.data.weights)}
+        customWeights={weights !== null}
+        weights={weights ?? evaluation.data.weights}
+        onChangeWeights={setWeights}
+        onBack={backToList}
+        onExit={exit}
+        alternative={{
+          candidate,
+          onFindHouse: saved ? findHouse : () => setConfirming(true),
+        }}
+      />
+      {confirming && (
+        <ModalLayer
+          className={styles.sheetLayer}
+          onClose={() => setConfirming(false)}
+        >
+          <div
+            className={styles.dim}
+            onClick={() => setConfirming(false)}
+            aria-hidden="true"
+          />
+          <div
+            className={styles.dialog}
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="find-house-title"
+          >
+            <h2 id="find-house-title" className={styles.sheetTitle}>
+              저장하지 않은 결과는 사라져요
+            </h2>
+            <p className={styles.lead}>
+              원래 집 결과를 남기려면 확인 결과로 돌아가 저장해 주세요.
+            </p>
+            <div className={`${styles.secondaryRow} ${styles.evenRow}`}>
+              <button
+                type="button"
+                className={styles.secondary}
+                onClick={() => setConfirming(false)}
+                data-autofocus
+              >
+                취소
+              </button>
+              <button
+                type="button"
+                className={styles.primary}
+                onClick={findHouse}
+              >
+                그냥 진행
+              </button>
+            </div>
+          </div>
+        </ModalLayer>
+      )}
+    </>
   );
 }
