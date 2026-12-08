@@ -63,6 +63,10 @@ public class User extends BaseCreatedEntity {
         this.lastLoginAt = loginAt;
     }
 
+    public void changeNickname(String nickname) {
+        this.nickname = nickname;
+    }
+
     // 다시 눌러도 처음 동의한 시각을 남긴다
     public void agreeTerms(LocalDateTime agreedAt) {
         if (termsAgreedAt == null) {

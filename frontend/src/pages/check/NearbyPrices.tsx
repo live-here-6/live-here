@@ -58,6 +58,10 @@ interface Props {
   // "회사 강남역, 38분". 경로가 없으면 숨긴다
   commuteLine?: string | null;
   onBack: () => void;
+  // 거래 주소를 좌표로 바꾼다. 샘플(/sample)은 카카오를 부르지 않고 예시 좌표를 준다
+  geocode?: (address: string) => Promise<{ lat: number; lng: number } | null>;
+  // 요약 제목 앞말. 샘플은 실거래가 아니라 "예시 거래"
+  dealLabel?: string;
 }
 
 // 가격 비교에 쓴 실거래를 지도에 표시하고, 선택한 거래는 하단 목록에서 확인한다.
@@ -69,6 +73,8 @@ export default function NearbyPrices({
   places = [],
   commuteLine,
   onBack,
+  geocode = addressToCoord,
+  dealLabel = '주변 실거래',
 }: Props) {
   const myRent = price.inputConvertedRent;
   const [filter, setFilter] = useState<DealFilter>(DEFAULT_DEAL_FILTER);
@@ -108,7 +114,7 @@ export default function NearbyPrices({
     queryKey: ['deal-coords', addresses],
     queryFn: () =>
       mapLimit(addresses, GEOCODE_CONCURRENCY, (address) =>
-        addressToCoord(address).catch(() => undefined),
+        geocode(address).catch(() => undefined),
       ),
     enabled: status === 'ready',
     staleTime: (query) =>
@@ -583,6 +589,7 @@ export default function NearbyPrices({
         <Info
           check={check}
           commuteLine={commuteLine}
+          dealLabel={dealLabel}
           price={{ ...price, deals: filteredDeals }}
           placedDeals={placedDeals}
           filterLabel={filterLabel}
@@ -723,7 +730,9 @@ function Info({
   onOpenList,
   filterLabel,
   onReset,
+  dealLabel,
 }: {
+  dealLabel: string;
   check: Props['check'];
   commuteLine?: Props['commuteLine'];
   price: PriceEvaluation;
@@ -750,10 +759,10 @@ function Info({
       <div className={styles.infoHeading}>
         <h1 id="nearby-title" className={styles.title}>
           {total > 0
-            ? `주변 실거래 ${total}건`
+            ? `${dealLabel} ${total}건`
             : filterLabel
               ? '조건에 맞는 거래가 없어요'
-              : '주변 실거래가 없어요'}
+              : `${dealLabel}가 없어요`}
           {(missing > 0 || filterLabel) &&
             ` (${[missing > 0 && `지도에 ${placedDeals}건`, filterLabel].filter(Boolean).join(', ')})`}
         </h1>

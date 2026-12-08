@@ -1,0 +1,79 @@
+import type { ComparedDeal, PriceEvaluation } from '../api/evaluation.ts';
+import { convertedRent } from '../utils/house.ts';
+
+// 샘플(/sample) 주변 거래 지도의 예시 값. 실제 거래가 아니고, 카카오 주소 검색도 부르지 않는다.
+// 지도 가운데만 실제 동네(봉천동 근처)라 지도 위에 실제 길이 보인다
+export const SAMPLE_CENTER = { lat: 37.4836, lng: 126.9472 };
+
+// [주소, 위도 차이, 경도 차이, 보증금, 월세, 전용면적, 층, 계약, 계약일]. 모두 반경 500m 안
+const DEALS: [
+  string,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  ComparedDeal['contractType'],
+  string,
+][] = [
+  ['예시동 1-1', 0.0012, 0.0008, 1000, 60, 23.1, 3, 'NEW', '2026-10-14'],
+  ['예시동 1-1', 0.0012, 0.0008, 500, 68, 22.8, 2, 'RENEWAL', '2026-06-02'],
+  ['예시동 2-4', -0.0015, 0.0021, 1000, 67, 25.4, 4, 'NEW', '2026-09-21'],
+  ['예시동 3-7', 0.0026, -0.0013, 2000, 58, 24.0, 2, 'NEW', '2026-08-30'],
+  ['예시동 5-2', -0.0024, -0.0019, 500, 72, 20.5, 1, 'UNKNOWN', '2026-07-11'],
+  ['예시동 6-9', 0.0005, 0.0034, 1000, 70, 27.9, 5, 'NEW', '2026-11-03'],
+  ['예시동 8-3', -0.0031, 0.0006, 3000, 55, 26.2, 3, 'RENEWAL', '2026-05-19'],
+  ['예시동 9-1', 0.0033, 0.0027, 1000, 68, 21.7, 2, 'NEW', '2026-04-08'],
+  ['예시동 11-5', -0.0008, -0.0036, 500, 75, 28.4, 4, 'NEW', '2026-03-25'],
+  ['예시동 12-8', 0.0019, -0.0031, 1000, 66, 19.8, 1, 'NEW', '2026-02-16'],
+  ['예시동 14-2', -0.0036, 0.0029, 2000, 64, 23.6, 3, 'RENEWAL', '2026-01-07'],
+  ['예시동 15-6', 0.0038, 0.0002, 1000, 69, 24.9, 6, 'NEW', '2025-12-20'],
+];
+
+const deals: ComparedDeal[] = DEALS.map(
+  ([
+    address,
+    ,
+    ,
+    deposit,
+    monthlyRent,
+    exclusiveArea,
+    floor,
+    contractType,
+    contractDate,
+  ]) => ({
+    address,
+    buildingName: null,
+    floor,
+    exclusiveArea,
+    contractType,
+    deposit,
+    monthlyRent,
+    convertedRent: convertedRent(deposit, monthlyRent, 'VILLA'),
+    contractDate,
+  }),
+);
+
+// 샘플 가격 카드와 같은 값 (월세로 치면 65만원, 보통 가격 71만원, 8% 낮음, 12건)
+export const SAMPLE_PRICE: PriceEvaluation = {
+  priceScore: 85,
+  medianConvertedRent: 71,
+  inputConvertedRent: 65,
+  diffRate: -8,
+  dealCount: deals.length,
+  radiusMeters: 500,
+  areaMin: 19,
+  areaMax: 29,
+  deals,
+};
+
+const COORDS = new Map(
+  DEALS.map(([address, dLat, dLng]) => [
+    address,
+    { lat: SAMPLE_CENTER.lat + dLat, lng: SAMPLE_CENTER.lng + dLng },
+  ]),
+);
+
+export const sampleGeocode = (address: string) =>
+  Promise.resolve(COORDS.get(address) ?? null);

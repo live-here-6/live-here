@@ -1,6 +1,7 @@
 import { request } from './client.ts';
 import {
   MOCK_HAS_CRITERIA_KEY,
+  MOCK_NICKNAME_KEY,
   MOCK_TERMS_AGREED_KEY,
   mockDelay,
   USE_MOCK,
@@ -64,13 +65,29 @@ export function getMe(): Promise<Me> {
   if (USE_MOCK) {
     return mockDelay({
       id: 1,
-      nickname: '지은',
+      nickname: sessionStorage.getItem(MOCK_NICKNAME_KEY) ?? '지은',
       provider: getLastLoginProvider() ?? 'KAKAO',
       hasCriteria: sessionStorage.getItem(MOCK_HAS_CRITERIA_KEY) === '1',
       termsAgreed: sessionStorage.getItem(MOCK_TERMS_AGREED_KEY) === '1',
     });
   }
   return request<Me>('/api/me');
+}
+
+// 닉네임 규칙: 앞뒤 공백을 지운 뒤 2~12자, 다른 사람과 같아도 된다 (서버도 같은 규칙으로 검사)
+export const NICKNAME_LENGTH = { min: 2, max: 12 } as const;
+
+// 닉네임 변경 (PATCH /api/me/nickname)
+export async function changeNickname(nickname: string): Promise<void> {
+  if (USE_MOCK) {
+    await mockDelay(undefined);
+    sessionStorage.setItem(MOCK_NICKNAME_KEY, nickname.trim());
+    return;
+  }
+  await request<void>('/api/me/nickname', {
+    method: 'PATCH',
+    body: { nickname },
+  });
 }
 
 // 이용약관, 개인정보 처리방침 동의 (POST /api/me/terms-agreement). 서버가 동의 시각을 기록한다

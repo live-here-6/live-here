@@ -45,6 +45,8 @@ import resultStyles from '../check/Result.module.css';
 import ResultNav from '../check/ResultNav.tsx';
 import { Card, RadiusBanner, VerdictWord } from '../check/ResultReport.tsx';
 import { WeightsSheet } from '../check/ResultSheets.tsx';
+import ShareButton from '../check/ShareButton.tsx';
+import type { ShareInput } from '../../utils/share.ts';
 import styles from './Saved.module.css';
 import { SAVED_PATH, SAVED_QUERY_KEY } from './savedList.ts';
 import { SavedNav } from './SavedRows.tsx';
@@ -97,6 +99,22 @@ export default function SavedDetailPage() {
   // 주변 가격 주소로 바로 들어왔으면 상세로 바꾼다
   const closeNearby = useBack(routerLocation.pathname);
   const toList = () => navigate(SAVED_PATH, { replace: true });
+  const savedShare = (
+    data: SavedEvaluation,
+    result: TotalEvaluation,
+  ): ShareInput => {
+    const { amenities, scored } = recheckScore(result, weights);
+    return {
+      name: data.house.buildingName ?? savedTitle(data.house),
+      result: scored,
+      deposit: data.house.deposit,
+      monthlyRent: data.house.monthlyRent,
+      workplace: workplaceName(data.criteria.workplace),
+      price: result.price,
+      commute: result.commute,
+      amenities,
+    };
+  };
 
   const saved = useQuery({
     queryKey: [...SAVED_QUERY_KEY, id],
@@ -119,13 +137,18 @@ export default function SavedDetailPage() {
       onBack={back}
       right={
         saved.data && (
-          <button
-            type="button"
-            className={resultStyles.exit}
-            onClick={() => setConfirming(true)}
-          >
-            삭제
-          </button>
+          <>
+            {recheck.data && (
+              <ShareButton input={savedShare(saved.data, recheck.data)} />
+            )}
+            <button
+              type="button"
+              className={resultStyles.exit}
+              onClick={() => setConfirming(true)}
+            >
+              삭제
+            </button>
+          </>
         )
       }
     />
@@ -417,6 +440,23 @@ function Inputs({ saved }: { saved: SavedEvaluation }) {
   );
 }
 
+// 다시 확인한 항목 점수와 총점. 바꾼 중요도가 없으면 서버가 저장한 중요도로 계산한 총점을 쓴다
+function recheckScore(result: TotalEvaluation, weights: Weights | null) {
+  const amenities = scoredAmenities(result.amenity);
+  const scores = {
+    price: result.price.priceScore,
+    commute: result.commute.commuteScore,
+    amenity: amenities?.amenityScore ?? null,
+  };
+  const scored =
+    weights !== null
+      ? calculateScore(scores, weights)
+      : result.displayScore !== null && result.verdict !== null
+        ? { displayScore: result.displayScore, verdict: result.verdict }
+        : null;
+  return { amenities, scores, scored };
+}
+
 // 다시 확인한 결과. 이 화면에서만 보여 주고 저장하지 않는다
 function Recheck({
   saved,
@@ -432,18 +472,7 @@ function Recheck({
 }) {
   const [sheet, setSheet] = useState(false);
   const { price, commute } = result;
-  const amenities = scoredAmenities(result.amenity);
-  const scores = {
-    price: price.priceScore,
-    commute: commute.commuteScore,
-    amenity: amenities?.amenityScore ?? null,
-  };
-  const scored =
-    weights !== null
-      ? calculateScore(scores, weights)
-      : result.displayScore !== null && result.verdict !== null
-        ? { displayScore: result.displayScore, verdict: result.verdict }
-        : null;
+  const { amenities, scores, scored } = recheckScore(result, weights);
   const shownWeights = weights ?? result.weights;
   return (
     <>

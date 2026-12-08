@@ -1,12 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import {
+  changeNickname,
   getMe,
   LOGIN_PROVIDER_LABEL,
   logout,
+  NICKNAME_LENGTH,
   withdraw,
 } from '../../api/auth.ts';
+import { PencilIcon } from '../../components/icons.tsx';
 import {
   getCriteria,
   workplaceName,
@@ -31,7 +34,9 @@ export default function MyPage() {
   const queryClient = useQueryClient();
   const me = useQuery({ queryKey: ['me'], queryFn: getMe });
   const criteria = useQuery({ queryKey: ['criteria'], queryFn: getCriteria });
-  const [dialog, setDialog] = useState<'logout' | 'withdraw' | null>(null);
+  const [dialog, setDialog] = useState<
+    'nickname' | 'logout' | 'withdraw' | null
+  >(null);
 
   const signOut = useMutation({
     // 서버 호출이 실패해도 이 기기의 로그인은 지운다 (logout이 finally로 지움)
@@ -46,7 +51,17 @@ export default function MyPage() {
       <main className={styles.body}>
         {me.data && (
           <section className={styles.profile}>
-            <p className={styles.nickname}>{me.data.nickname}님</p>
+            <div className={styles.nicknameRow}>
+              <p className={styles.nickname}>{me.data.nickname}님</p>
+              <button
+                type="button"
+                className={styles.editNickname}
+                aria-label="닉네임 수정"
+                onClick={() => setDialog('nickname')}
+              >
+                <PencilIcon width={14} height={14} />
+              </button>
+            </div>
             <p className={styles.provider}>
               {LOGIN_PROVIDER_LABEL[me.data.provider]}로 로그인했어요
             </p>
@@ -128,6 +143,12 @@ export default function MyPage() {
         </section>
       </main>
 
+      {dialog === 'nickname' && me.data && (
+        <NicknameDialog
+          current={me.data.nickname}
+          onClose={() => setDialog(null)}
+        />
+      )}
       {dialog === 'logout' && (
         <ConfirmDialog
           title="로그아웃할까요?"
@@ -190,6 +211,98 @@ function CriteriaCard({ criteria }: { criteria: Criteria }) {
       <Link to={CRITERIA_EDIT_PATH.WORKPLACE} className={styles.cardLink}>
         나의 기준 수정
       </Link>
+    </div>
+  );
+}
+
+// 닉네임 수정 창. 앞뒤 공백을 지운 뒤 2~12자면 저장할 수 있다
+function NicknameDialog({
+  current,
+  onClose,
+}: {
+  current: string;
+  onClose: () => void;
+}) {
+  const queryClient = useQueryClient();
+  const [value, setValue] = useState(current);
+  const nickname = value.trim();
+  const valid =
+    nickname.length >= NICKNAME_LENGTH.min &&
+    nickname.length <= NICKNAME_LENGTH.max;
+  const save = useMutation({
+    mutationFn: () => changeNickname(nickname),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['me'] });
+      onClose();
+    },
+  });
+  const close = () => {
+    if (!save.isPending) onClose();
+  };
+  const layer = useModal<HTMLDivElement>(close);
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!valid || save.isPending) return;
+    if (nickname === current) onClose();
+    else save.mutate();
+  };
+
+  return (
+    <div ref={layer} className={styles.layer}>
+      <div className={styles.dim} onClick={close} aria-hidden="true" />
+      <form
+        className={styles.dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="nickname-title"
+        onSubmit={submit}
+      >
+        <h2 id="nickname-title" className={styles.dialogTitle}>
+          닉네임 수정
+        </h2>
+        <div className={styles.nicknameField}>
+          <input
+            className={styles.nicknameInput}
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            aria-label="새 닉네임"
+            aria-describedby="nickname-hint"
+            autoComplete="off"
+            data-autofocus
+          />
+          <span className={styles.counter} aria-hidden="true">
+            {nickname.length}/{NICKNAME_LENGTH.max}
+          </span>
+        </div>
+        <p
+          id="nickname-hint"
+          className={valid || !value ? styles.dialogText : styles.error}
+        >
+          {NICKNAME_LENGTH.min}~{NICKNAME_LENGTH.max}자로 정해 주세요.
+        </p>
+        {save.isError && (
+          <p className={styles.error} role="alert">
+            닉네임을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.
+          </p>
+        )}
+        <div className={styles.dialogButtons}>
+          <button
+            type="button"
+            className={styles.cancel}
+            onClick={onClose}
+            disabled={save.isPending}
+          >
+            취소
+          </button>
+          <button
+            type="submit"
+            className={styles.save}
+            disabled={!valid || save.isPending}
+          >
+            {save.isPending ? '저장하는 중…' : '저장'}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

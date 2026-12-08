@@ -234,6 +234,25 @@ describe('마이페이지', () => {
     ).toBeInTheDocument();
   });
 
+  it('닉네임을 앞뒤 공백 없이 2~12자로 바꾼다', async () => {
+    renderAt('/mypage');
+    fireEvent.click(await screen.findByRole('button', { name: '닉네임 수정' }));
+    const input = screen.getByRole('textbox', { name: '새 닉네임' });
+    const save = screen.getByRole('button', { name: '저장' });
+
+    fireEvent.change(input, { target: { value: ' 가 ' } });
+    expect(save).toBeDisabled();
+    fireEvent.change(input, {
+      target: { value: '열세글자가넘는닉네임이에요' },
+    });
+    expect(save).toBeDisabled();
+
+    fireEvent.change(input, { target: { value: '  집구하는중 ' } });
+    fireEvent.click(save);
+    expect(await screen.findByText('집구하는중님')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('기준이 없으면 만들기로 안내한다 (M1N)', async () => {
     sessionStorage.clear();
     renderAt('/mypage');
