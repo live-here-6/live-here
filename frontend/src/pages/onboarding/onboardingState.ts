@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
 import { useNavigate, useOutletContext } from 'react-router';
 import {
   saveCriteria,
@@ -77,13 +78,25 @@ export function useSaveCriteria() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { draft, edit } = useOnboarding();
+  const submitting = useRef(false);
+  const active = useRef(true);
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
   const save = useMutation({
     mutationFn: saveCriteria,
     onSuccess: async () => {
       // 홈이 "기준 있음"으로 바뀌고 B1, 마이페이지가 새 기준을 쓰도록 다시 받는다
       await queryClient.invalidateQueries({ queryKey: ['me'] });
       await queryClient.invalidateQueries({ queryKey: ['criteria'] });
-      navigate(edit ? MYPAGE_PATH : '/check', { replace: true });
+      if (active.current)
+        navigate(edit ? MYPAGE_PATH : '/check', { replace: true });
+    },
+    onSettled: () => {
+      submitting.current = false;
     },
   });
   // patch: 아직 draft에 넣지 않은 이 화면의 입력
@@ -92,7 +105,8 @@ export function useSaveCriteria() {
       ...draft,
       ...patch,
     };
-    if (!workplace || !buildingType) return;
+    if (!workplace || !buildingType || submitting.current) return;
+    submitting.current = true;
     save.mutate({ workplace, buildingType, amenities, preset, weights });
   };
   return { save, saveDraft };

@@ -117,6 +117,8 @@
 
 .link,
 .inlineLink {
+  min-height: 44px;
+  min-width: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -129,8 +131,6 @@
 
 .link {
   align-self: flex-start;
-  /* 손가락으로 누르기 쉽게 위아래 터치 영역을 32px로 늘린다. 위 입력칸을 덮지 않게 바깥 여백은 4px만 당긴다 */
-  margin: -4px 0;
   padding: 8px 0;
 }
 
@@ -221,7 +221,7 @@
 .chip {
   /* 기본 96px, 320px처럼 좁은 화면에서는 글자 너비까지 줄어 한 줄에 들어간다 */
   flex: 0 1 96px;
-  height: 42px;
+  min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--color-border);
   border-radius: 8px;
@@ -241,9 +241,10 @@
   font-weight: 700;
 }
 
-/* 5, 7, 10평 바로 고르기 (#153) */
+/* 6, 9, 12, 15평 바로 고르기 (#153). 슬라이더를 돕는 보조 선택이라 .chip의 44px보다 낮게 둔다 */
 .presets .chip {
   flex: 1;
+  min-height: 34px;
   height: 34px;
 }
 

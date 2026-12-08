@@ -1,6 +1,8 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Routes, Route, Outlet } from 'react-router';
+import PinPage from './PinPage.tsx';
+import { INITIAL_CHECK_DRAFT } from './checkState.ts';
 import App from '../../App.tsx';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
@@ -41,6 +43,7 @@ let listeners: Record<string, () => void> = {};
 // deferSearch면 장소 검색 응답을 여기 쌓아 두고 테스트가 순서를 정해 돌려준다. centers는 지도를 옮긴 자리
 let pendingSearches: Record<string, () => void> = {};
 let centers: number[] = [];
+let initialCenter: number[] = [];
 // 카카오 통신 오류를 흉내 낸다. region이면 핀 위치 조회, 검색어에 "오류"가 들어가면 장소 검색이 실패한다
 const kakaoError = { region: false };
 
@@ -71,6 +74,7 @@ function fakeMaps({ deferSearch = false } = {}): KakaoMaps {
     Map: class {
       constructor(_: HTMLElement, options: { center: LatLng }) {
         center = options.center;
+        initialCenter = [center.getLat(), center.getLng()];
       }
       getCenter() {
         return center;
@@ -217,6 +221,30 @@ async function pinAndCheck() {
 }
 
 describe('B1P 위치 찍기', () => {
+  it('추천 동네 중심에서 지도를 열되 확정 전에는 실제 집 위치에 넣지 않는다', async () => {
+    loadMaps.mockResolvedValue(fakeMaps());
+    const update = vi.fn();
+    const draft = {
+      ...INITIAL_CHECK_DRAFT,
+      neighborhood: { name: '관악구 신림동', lat: 37.4842, lng: 126.9296 },
+    };
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <MemoryRouter initialEntries={['/check/pin']}>
+          <Routes>
+            <Route element={<Outlet context={{ draft, update }} />}>
+              <Route path="/check/pin" element={<PinPage />} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await screen.findByLabelText('지도에서 찾을 곳');
+    expect(initialCenter).toEqual([37.4842, 126.9296]);
+    expect(update).not.toHaveBeenCalled();
+    expect(draft.location).toBeNull();
+  });
+
   it('B1에 적은 검색어로 지도를 옮기고, 동이면 핀이 필요하다고 알려 준다', async () => {
     loadMaps.mockResolvedValue(fakeMaps());
     await openPin();
@@ -299,6 +327,11 @@ describe('B1P 위치 찍기', () => {
       await screen.findByText(/근처에서 저장할 수 있는 주소를 찾지 못했어요/),
     ).toBeInTheDocument();
     expect(evaluation.saveEvaluation).not.toHaveBeenCalled();
+    fireEvent.click(button('주소로 다시 검색하기'));
+    expect(await screen.findByPlaceholderText('주소나 건물명')).toHaveValue('');
+    expect(screen.getByLabelText('생각하는 보증금')).toHaveValue('1000');
+    expect(screen.getByLabelText('생각하는 월세')).toHaveValue('61');
+    expect(screen.getByRole('slider')).toHaveValue('24');
   });
 
   it('지도가 움직이는 동안에는 위치를 정할 수 없고, 멈추면 다시 찾는다', async () => {

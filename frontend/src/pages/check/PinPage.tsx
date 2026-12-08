@@ -113,7 +113,7 @@ export default function PinPage() {
       .then((maps) => {
         if (cancelled || !element) return;
         // B1에서 고른 위치(전에 찍은 핀 포함)가 있으면 거기서 시작한다
-        const start = draft.location ?? DEFAULT_CENTER;
+        const start = draft.location ?? draft.neighborhood ?? DEFAULT_CENTER;
         const map = new maps.Map(element, {
           center: new maps.LatLng(start.lat, start.lng),
           level: MAP_LEVEL,
@@ -169,7 +169,7 @@ export default function PinPage() {
 
   const handleConfirm = () => {
     if (!pin || locating || searchingPlace) return;
-    update({ location: pin });
+    update({ location: pin, neighborhood: null });
     backToInput();
   };
 

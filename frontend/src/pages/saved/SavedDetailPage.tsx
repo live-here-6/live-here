@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import CountUpScore from '../../components/CountUpScore.tsx';
 import { useState } from 'react';
 import {
   useLocation,
@@ -33,7 +34,6 @@ import {
   priceBasis,
   priceTitle,
   reasonLine,
-  scoreTone,
   transferText,
   usedWeights,
   weightsText,
@@ -278,7 +278,9 @@ export default function SavedDetailPage() {
                     지우지 못했어요. 잠시 후 다시 시도해 주세요.
                   </p>
                 )}
-                <div className={resultStyles.secondaryRow}>
+                <div
+                  className={`${resultStyles.secondaryRow} ${resultStyles.evenRow}`}
+                >
                   <button
                     type="button"
                     className={resultStyles.secondary}
@@ -451,9 +453,9 @@ function Recheck({
             <VerdictWord verdict={scored.verdict} />
             <strong
               className={resultStyles.totalScore}
-              data-tone={scoreTone(scored.displayScore)}
+              data-verdict={scored.verdict}
             >
-              {scored.displayScore}점
+              <CountUpScore value={scored.displayScore} />점
             </strong>
           </div>
         )}

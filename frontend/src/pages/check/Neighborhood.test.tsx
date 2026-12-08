@@ -13,6 +13,7 @@ import type { CheckRequest } from './checkState.ts';
 
 const api = {
   evaluated: [] as CheckRequest[],
+  recommended: [] as CheckRequest[],
   recommendCalls: 0,
   good: false,
   criteriaFails: false,
@@ -45,6 +46,7 @@ vi.mock('../../api/neighborhood.ts', async (importActual) => {
   return {
     ...actual,
     recommendNeighborhoods: (check: CheckRequest) => {
+      api.recommended.push(check);
       api.recommendCalls += 1;
       return actual.recommendNeighborhoods(check);
     },
@@ -104,6 +106,7 @@ beforeEach(() => {
   saveMockCriteria();
   Object.assign(api, {
     evaluated: [],
+    recommended: [],
     recommendCalls: 0,
     good: false,
     criteriaFails: false,
@@ -131,6 +134,8 @@ describe('C3 더 나은 동네', () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getByText('66점')).toBeInTheDocument();
+    // 추천의 현재 점수는 추천 API 응답이며, 집 조건은 B3 요청과 동일하다.
+    expect(api.recommended[0]).toEqual(api.evaluated[0]);
     const first = button(/신림동/);
     expect(first).toHaveTextContent('+18점');
     expect(first).toHaveTextContent('예상 84점');
@@ -189,6 +194,11 @@ describe('C3 더 나은 동네', () => {
     expect(screen.getByPlaceholderText('주소나 건물명')).toHaveValue('');
     expect(screen.getByLabelText('생각하는 보증금')).toHaveValue('');
     expect(screen.getByLabelText('생각하는 월세')).toHaveValue('');
+    expect(
+      screen.getByText(
+        '관악구 신림동에서 집을 찾고 있어요. 실제 집 주소를 선택해 주세요.',
+      ),
+    ).toBeInTheDocument();
     // mock 지연(결과, 추천, C4 평가)을 두 번 거쳐 기본 5초를 넘길 수 있다
   }, 10_000);
 

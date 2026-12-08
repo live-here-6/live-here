@@ -14,6 +14,8 @@ import {
 // 결과 화면에서 ‹를 누르면 값이 채워진 B1로 돌아온다 (PRD 9.2). 메모리에만 둔다
 export interface CheckDraft {
   location: HouseLocation | null;
+  // 검색 시작점일 뿐 실제 집 위치가 아니다. 좌표는 메모리에만 둔다.
+  neighborhood?: { name: string; lat: number; lng: number } | null;
   // null이면 나의 기준에 저장한 건물 종류를 쓴다
   buildingType: BuildingType | null;
   // 금액은 입력한 글자 그대로 두고, 숫자는 항상 validateManwon으로 검사해서 꺼낸다.

@@ -52,7 +52,10 @@ export default function CheckResultPage() {
   const backToInput = useBack(CHECK_PATH.INPUT);
   // 주변 가격 주소로 바로 들어왔으면 결과 화면으로 바꾼다
   const closeNearby = useBack(CHECK_PATH.RESULT);
-  if (!check) return <Navigate to={CHECK_PATH.INPUT} replace />;
+  if (!check)
+    return (
+      <Navigate to={CHECK_PATH.INPUT} replace state={{ inputExpired: true }} />
+    );
   if (criteria.isSuccess && criteria.data === null) {
     return <Navigate to="/onboarding" replace />;
   }

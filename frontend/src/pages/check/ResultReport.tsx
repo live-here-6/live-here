@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import CountUpScore from '../../components/CountUpScore.tsx';
 import { useNavigate } from 'react-router';
 import { workplaceName, type Criteria } from '../../api/criteria.ts';
 import type {
@@ -153,9 +154,9 @@ export default function ResultReport(props: Props) {
                 <VerdictWord verdict={result.verdict} />
                 <strong
                   className={styles.shortageScore}
-                  data-tone={scoreTone(result.displayScore)}
+                  data-verdict={result.verdict}
                 >
-                  {result.displayScore}점
+                  <CountUpScore value={result.displayScore} />점
                 </strong>
               </div>
               <p className={styles.shortageText}>
@@ -207,9 +208,9 @@ export default function ResultReport(props: Props) {
               <VerdictWord verdict={result.verdict} />
               <strong
                 className={styles.totalScore}
-                data-tone={scoreTone(result.displayScore)}
+                data-verdict={result.verdict}
               >
-                {result.displayScore}점
+                <CountUpScore value={result.displayScore} />점
               </strong>
             </div>
           )}
@@ -428,7 +429,10 @@ export function Card({ tag, title, lines, score, onInfo }: CardProps) {
         <p className={styles.cardLines}>{lines}</p>
         {score !== null && (
           <span className={styles.cardScore} data-tone={scoreTone(score)}>
-            <strong>{score}</strong>점
+            <strong>
+              <CountUpScore value={score} />
+            </strong>
+            점
           </span>
         )}
       </div>

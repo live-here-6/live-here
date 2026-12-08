@@ -1,11 +1,7 @@
 import { PRESET_WEIGHTS, type ItemScores } from '../constants/score.ts';
+import CountUpScore from '../components/CountUpScore.tsx';
 import { useBack } from '../hooks/useBack.ts';
-import {
-  reasonLine,
-  scoreTone,
-  usedWeights,
-  weightsText,
-} from '../utils/result.ts';
+import { reasonLine, usedWeights, weightsText } from '../utils/result.ts';
 import { calculateScore } from '../utils/score.ts';
 import ResultNav from './check/ResultNav.tsx';
 import { Card, VerdictWord } from './check/ResultReport.tsx';
@@ -41,11 +37,8 @@ export default function SamplePage() {
           <p className={styles.basis}>예시 주소 기준</p>
           <div className={styles.scoreRow}>
             <VerdictWord verdict={result.verdict} />
-            <strong
-              className={styles.totalScore}
-              data-tone={scoreTone(result.displayScore)}
-            >
-              {result.displayScore}점
+            <strong className={styles.totalScore} data-verdict={result.verdict}>
+              <CountUpScore value={result.displayScore} />점
             </strong>
           </div>
           <p className={styles.reason}>{reasonLine(SCORES)}</p>

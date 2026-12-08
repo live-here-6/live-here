@@ -31,7 +31,7 @@ export default function WorkplacePage() {
   const noResults =
     keyword.length > 0 && !isFetching && !isError && places.length === 0;
 
-  const goNext = () => navigate(paths.BUILDING_TYPE);
+  const goNext = () => navigate(paths.BUILDING_TYPE, { replace: edit });
 
   // 목록에서 고르면 따로 '다음'을 누르지 않아도 바로 다음 단계로 넘어간다
   const choose = (place: Workplace) => {
