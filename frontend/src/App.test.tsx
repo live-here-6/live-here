@@ -45,7 +45,10 @@ describe('App', () => {
 
   it('없는 주소는 안내 화면을 보여 준다', () => {
     renderAt('/nope');
-    expect(screen.getByText('페이지를 찾을 수 없어요')).toBeInTheDocument();
+    expect(screen.getByRole('heading')).toHaveTextContent(
+      '페이지를 찾을 수 없어요',
+    );
+    expect(screen.getByRole('button', { name: '홈으로' })).toBeInTheDocument();
   });
 });
 

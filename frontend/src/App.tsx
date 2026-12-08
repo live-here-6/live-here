@@ -29,6 +29,7 @@ import TermsAgreementPage from './pages/policy/TermsAgreementPage.tsx';
 import SamplePage from './pages/SamplePage.tsx';
 import StartPage from './pages/StartPage.tsx';
 import BackGuardRoot from './components/BackGuardRoot.tsx';
+import ErrorBoundary from './components/ErrorBoundary.tsx';
 import ToastHost from './components/ToastHost.tsx';
 
 export default function App() {
@@ -36,52 +37,54 @@ export default function App() {
     <div className="app">
       <SessionExpiredListener />
       <BackGuardRoot />
-      <Routes>
-        <Route path="start" element={<StartPage />} />
-        <Route path="sample" element={<SamplePage />} />
-        <Route path="auth/callback" element={<AuthCallbackPage />} />
-        {/* 정책 문서는 로그인 전에도 볼 수 있다 */}
-        <Route path="policies/terms" element={<TermsPage />} />
-        <Route path="policies/privacy" element={<PrivacyPage />} />
-        <Route path="policies/data-sources" element={<DataSourcesPage />} />
+      <ErrorBoundary>
+        <Routes>
+          <Route path="start" element={<StartPage />} />
+          <Route path="sample" element={<SamplePage />} />
+          <Route path="auth/callback" element={<AuthCallbackPage />} />
+          {/* 정책 문서는 로그인 전에도 볼 수 있다 */}
+          <Route path="policies/terms" element={<TermsPage />} />
+          <Route path="policies/privacy" element={<PrivacyPage />} />
+          <Route path="policies/data-sources" element={<DataSourcesPage />} />
 
-        {/* 로그인 필수 (게스트 없음) */}
-        <Route element={<RequireAuth />}>
-          <Route path="/" element={<HomePage />} />
-          <Route path="terms" element={<TermsAgreementPage />} />
-          <Route path="check" element={<CheckLayout />}>
-            <Route index element={<HouseInputPage />} />
-            <Route path="pin" element={<PinPage />} />
-            <Route path="result" element={<CheckResultPage />} />
-            {/* C3 더 나은 동네 (C3L, C3N 포함), C4 대안 동네 리포트 */}
-            <Route path="neighborhoods" element={<NeighborhoodsPage />} />
-            <Route
-              path="neighborhoods/:bjdCode"
-              element={<NeighborhoodReportPage />}
-            />
+          {/* 로그인 필수 (게스트 없음) */}
+          <Route element={<RequireAuth />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="terms" element={<TermsAgreementPage />} />
+            <Route path="check" element={<CheckLayout />}>
+              <Route index element={<HouseInputPage />} />
+              <Route path="pin" element={<PinPage />} />
+              <Route path="result" element={<CheckResultPage />} />
+              {/* C3 더 나은 동네 (C3L, C3N 포함), C4 대안 동네 리포트 */}
+              <Route path="neighborhoods" element={<NeighborhoodsPage />} />
+              <Route
+                path="neighborhoods/:bjdCode"
+                element={<NeighborhoodReportPage />}
+              />
+            </Route>
+            <Route path="saved" element={<SavedListPage />} />
+            <Route path="saved/:id" element={<SavedDetailPage />} />
+            <Route path="onboarding" element={<OnboardingLayout />}>
+              <Route index element={<Navigate to="workplace" replace />} />
+              <Route path="workplace" element={<WorkplacePage />} />
+              <Route path="building-type" element={<BuildingTypePage />} />
+              <Route path="amenities" element={<AmenitiesPage />} />
+              <Route path="weights" element={<WeightsPage />} />
+            </Route>
+            <Route path="mypage" element={<MyPage />} />
+            {/* 나의 기준 수정 (M1E1~M1E4): 온보딩 화면을 수정 모드로 쓴다 */}
+            <Route path="mypage/criteria" element={<CriteriaEditLayout />}>
+              <Route index element={<Navigate to="workplace" replace />} />
+              <Route path="workplace" element={<WorkplacePage />} />
+              <Route path="building-type" element={<BuildingTypePage />} />
+              <Route path="amenities" element={<AmenitiesPage />} />
+              <Route path="weights" element={<WeightsPage />} />
+            </Route>
           </Route>
-          <Route path="saved" element={<SavedListPage />} />
-          <Route path="saved/:id" element={<SavedDetailPage />} />
-          <Route path="onboarding" element={<OnboardingLayout />}>
-            <Route index element={<Navigate to="workplace" replace />} />
-            <Route path="workplace" element={<WorkplacePage />} />
-            <Route path="building-type" element={<BuildingTypePage />} />
-            <Route path="amenities" element={<AmenitiesPage />} />
-            <Route path="weights" element={<WeightsPage />} />
-          </Route>
-          <Route path="mypage" element={<MyPage />} />
-          {/* 나의 기준 수정 (M1E1~M1E4): 온보딩 화면을 수정 모드로 쓴다 */}
-          <Route path="mypage/criteria" element={<CriteriaEditLayout />}>
-            <Route index element={<Navigate to="workplace" replace />} />
-            <Route path="workplace" element={<WorkplacePage />} />
-            <Route path="building-type" element={<BuildingTypePage />} />
-            <Route path="amenities" element={<AmenitiesPage />} />
-            <Route path="weights" element={<WeightsPage />} />
-          </Route>
-        </Route>
 
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </ErrorBoundary>
       <ToastHost />
     </div>
   );
