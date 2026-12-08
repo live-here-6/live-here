@@ -178,6 +178,16 @@ class TotalEvaluationApiTest {
     }
 
     @Test
+    void zeroDepositAndZeroRentAreRejected() throws Exception {
+        String request = REQUEST.replace("\"deposit\":1000", "\"deposit\":0")
+                .replace("\"monthlyRent\":52", "\"monthlyRent\":0");
+        mvc.perform(post("/api/evaluations").header("Authorization", token)
+                .contentType(MediaType.APPLICATION_JSON).content(request))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+        verifyNoInteractions(price, commute, amenity);
+    }
+
+    @Test
     void bothAreaInputsAreRejected() throws Exception {
         String request = REQUEST.replace("\"exclusiveArea\":24", "\"exclusiveArea\":24,\"areaBand\":\"SMALL\"");
         mvc.perform(post("/api/evaluations").header("Authorization", token)

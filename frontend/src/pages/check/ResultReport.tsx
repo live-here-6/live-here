@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import CountUpScore from '../../components/CountUpScore.tsx';
-import { useNavigate } from 'react-router';
 import { workplaceName, type Criteria } from '../../api/criteria.ts';
 import type {
   Amenities,
@@ -9,7 +8,6 @@ import type {
 } from '../../api/evaluation.ts';
 import type { NeighborhoodCandidate } from '../../api/neighborhood.ts';
 import { InfoIcon } from '../../components/icons.tsx';
-import { AREA_BAND_INFO } from '../../constants/area.ts';
 import {
   SCORE_ITEM_LABEL,
   type ItemScores,
@@ -34,7 +32,7 @@ import {
 } from '../../utils/result.ts';
 import { calculateScore, type ScoreResult } from '../../utils/score.ts';
 import type { ShareInput } from '../../utils/share.ts';
-import { CHECK_PATH, useCheck, type CheckRequest } from './checkState.ts';
+import type { CheckRequest } from './checkState.ts';
 import ResultNav from './ResultNav.tsx';
 import styles from './Result.module.css';
 import ResultSheets, { type SheetKind } from './ResultSheets.tsx';
@@ -366,36 +364,9 @@ export function VerdictWord({ verdict }: { verdict: Verdict }) {
   );
 }
 
-// 신뢰도를 낮추는 상황 안내 (B3A 크기 구간, B3R 범위 넓힘)
-function Banners({ check, price, alternative }: Props) {
-  const navigate = useNavigate();
-  const { update } = useCheck();
-  return (
-    <>
-      {check.areaBand && (
-        <div className={styles.banner}>
-          <strong className={styles.bannerTitle}>
-            대략적인 크기로 비교했어요
-          </strong>
-          <p className={styles.bannerText}>
-            전용면적을 몰라 {AREA_BAND_INFO[check.areaBand].range} 구간 전체와
-            비교했어요. 신뢰도: 보통
-          </p>
-          <button
-            type="button"
-            className={styles.bannerLink}
-            onClick={() => {
-              update({ areaMode: 'EXACT' });
-              navigate(CHECK_PATH.INPUT);
-            }}
-          >
-            전용면적 넣고 다시 보기 ›
-          </button>
-        </div>
-      )}
-      {!alternative && <RadiusBanner price={price} />}
-    </>
-  );
+// 신뢰도를 낮추는 상황 안내 (B3R 범위 넓힘)
+function Banners({ price, alternative }: Props) {
+  return alternative ? null : <RadiusBanner price={price} />;
 }
 
 // B3R 범위 넓힘 안내. 저장한 집 다시 확인(H3)에서도 쓴다

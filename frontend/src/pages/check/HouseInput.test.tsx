@@ -310,22 +310,12 @@ describe('B1 금액 입력 검사 (리뷰 반영 회귀 테스트)', () => {
     expect(button('내 기준으로 확인하기')).toBeEnabled();
   });
 
-  it('잘 모르겠어요를 누르면 크기 구간을 고른다 (B1S)', async () => {
+  it('면적 크기 구간 선택(잘 모르겠어요)은 없다 (#180)', async () => {
     renderCheck();
-    fireEvent.click(
-      await screen.findByRole('button', { name: '잘 모르겠어요 ›' }),
-    );
-
+    await screen.findByRole('radio', { name: '9평' });
     expect(
-      screen.getByRole('radio', { name: /작은 원룸/, checked: true }),
-    ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('radio', { name: /보통 크기/ }));
-    expect(
-      screen.getByText('보통 크기(20~33㎡) 전체와 비교해요'),
-    ).toBeInTheDocument();
-
-    fireEvent.click(button('면적 입력하기 ›'));
-    expect(screen.getByText('전용 19~29㎡ 집과 비교해요')).toBeInTheDocument();
+      screen.queryByRole('button', { name: '잘 모르겠어요 ›' }),
+    ).not.toBeInTheDocument();
   });
 
   it('9평을 누르면 29.8㎡로 맞추고 그 버튼을 고른 것으로 보여 준다', async () => {
@@ -404,14 +394,43 @@ describe('B1 면적 범위 검사 (리뷰 반영 회귀 테스트)', () => {
     expect(button('면적을 다시 확인해 주세요')).toBeDisabled();
   });
 
-  it('12..3처럼 숫자가 아닌 면적은 이전 값으로 조용히 넘어가지 않고 막는다', async () => {
+  it('보증금과 월세가 둘 다 0이면 막고, 하나만 0이면 진행한다 (#180)', async () => {
     await renderFilled();
-    typeArea('12..3');
+    const deposit = screen.getByLabelText('생각하는 보증금');
+    const rent = screen.getByLabelText('생각하는 월세');
+    fireEvent.change(deposit, { target: { value: '0' } });
+    expect(button('내 기준으로 확인하기')).toBeEnabled();
+    fireEvent.change(rent, { target: { value: '0' } });
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      '보증금이나 월세 중 하나는 넣어 주세요',
+    );
+    expect(button('금액을 다시 확인해 주세요')).toBeDisabled();
+    fireEvent.change(deposit, { target: { value: '30000' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(button('내 기준으로 확인하기')).toBeEnabled();
+  });
+
+  it('점만 넣은 면적은 이전 값으로 조용히 넘어가지 않고 막는다', async () => {
+    await renderFilled();
+    typeArea('.');
 
     expect(screen.getByRole('alert')).toHaveTextContent(
       '면적은 숫자로 넣어 주세요. (예: 24.5)',
     );
     expect(button('면적을 다시 확인해 주세요')).toBeDisabled();
+  });
+
+  it('면적 칸은 붙여넣어도 정수 3자리, 소수 1자리까지만 받는다 (#180)', async () => {
+    await renderFilled();
+    fireEvent.click(
+      screen.getByRole('button', { name: /전용면적 .*눌러서 직접 입력/ }),
+    );
+    const input = screen.getByRole('textbox', { name: '전용면적 (㎡)' });
+    expect(input).toHaveAttribute('maxLength', '5');
+    fireEvent.change(input, { target: { value: '23.149' } });
+    expect(input).toHaveValue('23.1');
+    fireEvent.change(input, { target: { value: '123456' } });
+    expect(input).toHaveValue('123');
   });
 
   it('평 단위로 1평(3.3㎡)을 넣어도 거부한다', async () => {
@@ -448,13 +467,6 @@ describe('B1 면적 범위 검사 (리뷰 반영 회귀 테스트)', () => {
 
     fireEvent.change(screen.getByRole('slider'), { target: { value: '30' } });
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(button('내 기준으로 확인하기')).toBeEnabled();
-  });
-
-  it('크기 구간으로 바꾸면 면적 직접 입력 오류와 상관없이 진행할 수 있다', async () => {
-    await renderFilled();
-    typeArea('1');
-    fireEvent.click(button('잘 모르겠어요 ›'));
     expect(button('내 기준으로 확인하기')).toBeEnabled();
   });
 });
@@ -498,12 +510,6 @@ describe('넘기는 값 (평가 API 요청)', () => {
       exclusiveArea: 24,
       areaBand: null,
     });
-    expect(
-      toCheckRequest(
-        { ...draft, areaMode: 'BAND', areaBand: 'LARGE' },
-        'VILLA',
-      ),
-    ).toMatchObject({ exclusiveArea: null, areaBand: 'LARGE' });
   });
 
   it('잘못된 금액은 다른 금액으로 바뀌어 요청에 들어가지 않는다', () => {
@@ -520,6 +526,12 @@ describe('넘기는 값 (평가 API 요청)', () => {
     expect(
       toCheckRequest({ ...draft, monthlyRentText: '0' }, 'VILLA'),
     ).toMatchObject({ deposit: 1000, monthlyRent: 0 });
+    expect(
+      toCheckRequest(
+        { ...draft, depositText: '0', monthlyRentText: '0' },
+        'VILLA',
+      ),
+    ).toBeNull();
   });
 
   it('면적이 범위 밖이거나 안내가 남아 있으면 요청을 만들지 않는다', () => {
@@ -541,12 +553,5 @@ describe('넘기는 값 (평가 API 요청)', () => {
     expect(
       toCheckRequest({ ...draft, exclusiveArea: 26.4 }, 'VILLA'),
     ).toMatchObject({ exclusiveArea: 26.4 });
-    // 크기 구간이면 면적 직접 입력 값은 보내지 않는다
-    expect(
-      toCheckRequest(
-        { ...draft, areaMode: 'BAND', areaError: '범위 밖' },
-        'VILLA',
-      ),
-    ).toMatchObject({ exclusiveArea: null, areaBand: 'SMALL' });
   });
 });

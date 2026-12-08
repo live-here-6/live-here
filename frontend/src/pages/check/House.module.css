@@ -473,62 +473,6 @@
   color: var(--color-positive);
 }
 
-/* B1S 크기 구간 */
-.bands {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.band {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  /* 시안은 테두리를 안쪽에 그리므로 높이 58px 안에 테두리를 포함한다 */
-  height: 58px;
-  padding: 0 13px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-bg);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.band[aria-checked='true'] {
-  border-color: var(--color-primary);
-  background: var(--color-mint-50);
-}
-
-.bandText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.bandTitle {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--color-text-primary);
-}
-
-.bandDesc {
-  font-size: 11px;
-  color: var(--color-text-secondary);
-}
-
-.bandSize {
-  font-size: 11px;
-  color: var(--color-text-tertiary);
-  white-space: nowrap;
-}
-
-.band[aria-checked='true'] .bandSize {
-  font-weight: 700;
-  color: var(--color-primary);
-}
-
 /* 월세로 치면 */
 .converted {
   display: flex;

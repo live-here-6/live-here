@@ -36,4 +36,11 @@ public record SavedEvaluationRequest(
     public boolean isAreaSelectionValid() {
         return (exclusiveArea == null) != (areaBand == null);
     }
+
+    // 둘 다 0이면 환산 월세가 0원이라 가격 비교가 의미 없다 (#180)
+    @AssertTrue(message = "보증금이나 월세 중 하나는 넣어 주세요.")
+    @Schema(hidden = true)
+    public boolean isRentPresent() {
+        return deposit == null || monthlyRent == null || deposit > 0 || monthlyRent > 0;
+    }
 }
