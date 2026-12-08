@@ -32,6 +32,9 @@
   color: var(--color-text-primary);
   background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
+  /* 한글은 단어(어절) 단위로 줄바꿈. 칸보다 긴 단어만 글자 단위로 끊는다 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 *,
