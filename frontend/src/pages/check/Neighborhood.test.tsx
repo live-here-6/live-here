@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { BrowserRouter, MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
 import { ApiError } from '../../api/client.ts';
@@ -9,12 +9,14 @@ import { MOCK_TERMS_AGREED_KEY } from '../../api/mock.ts';
 import * as neighborhood from '../../api/neighborhood.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
+import type { Weights } from '../../constants/score.ts';
 import type { CheckRequest } from './checkState.ts';
 
 const api = {
   evaluated: [] as CheckRequest[],
   recommended: [] as CheckRequest[],
   resultScores: [] as (number | null)[],
+  weights: [] as (Weights | null)[],
   recommendCalls: 0,
   good: false,
   criteriaFails: false,
@@ -49,11 +51,13 @@ vi.mock('../../api/neighborhood.ts', async (importActual) => {
     recommendNeighborhoods: (
       check: CheckRequest,
       resultScore: number | null,
+      weights: Weights | null,
     ) => {
       api.recommended.push(check);
       api.resultScores.push(resultScore);
+      api.weights.push(weights);
       api.recommendCalls += 1;
-      return actual.recommendNeighborhoods(check, resultScore);
+      return actual.recommendNeighborhoods(check, resultScore, weights);
     },
   };
 });
@@ -121,6 +125,7 @@ beforeEach(() => {
     evaluated: [],
     recommended: [],
     resultScores: [],
+    weights: [],
     recommendCalls: 0,
     good: false,
     criteriaFails: false,
@@ -163,6 +168,31 @@ describe('C3 더 나은 동네', () => {
     expect(first).toHaveTextContent('지금보다 9% 저렴거래 38건 기준');
     expect(first).toHaveTextContent('현재 위치에서 1.2km');
     expect(button(/상도동/)).toHaveTextContent(`+${77 - resultScore}점`);
+  });
+
+  it('결과에서 중요도를 바꿨으면 추천도 그 중요도와 바꾼 점수로 본다', async () => {
+    await openResult('75');
+    fireEvent.click(button('중요도 바꿔 보기 ›'));
+    const sheet = screen.getByRole('dialog', { name: '중요도 바꿔 보기' });
+    fireEvent.click(within(sheet).getByRole('tab', { name: '가성비' }));
+    fireEvent.click(
+      within(sheet).getByRole('button', { name: '이 중요도로 보기' }),
+    );
+    const changed = parseInt(screen.getByText(/^\d+점$/).textContent!);
+
+    fireEvent.click(button('더 나은 동네 보기'));
+    await screen.findByRole(
+      'heading',
+      { name: /더 잘 맞는 동네가 있어요/ },
+      { timeout: 3000 },
+    );
+    expect(api.resultScores).toEqual([changed]);
+    expect(api.weights).toEqual([{ price: 60, commute: 25, amenity: 15 }]);
+    expect(screen.getByText(`${changed}점`)).toBeInTheDocument();
+
+    // 결과로 돌아와도 바꾼 중요도가 그대로다
+    fireEvent.click(button('확인 결과로 돌아가기'));
+    expect(await screen.findByText(`${changed}점`)).toBeInTheDocument();
   });
 
   it('추천 카드를 누르면 같은 조건으로 그 동을 평가하고(C4), 저장 대신 B1로 보낸다', async () => {

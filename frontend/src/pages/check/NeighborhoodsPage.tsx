@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { Navigate, useNavigate } from 'react-router';
 import { getCriteria } from '../../api/criteria.ts';
-import { evaluateHouse } from '../../api/evaluation.ts';
+import { evaluateHouse, itemScores } from '../../api/evaluation.ts';
+import { calculateScore } from '../../utils/score.ts';
 import {
   recommendNeighborhoods,
   type NeighborhoodCandidate,
@@ -32,10 +33,17 @@ export default function NeighborhoodsPage() {
     queryFn: () => evaluateHouse(check!),
     enabled: check !== null && !!criteria.data,
   });
-  const resultScore = evaluation.data?.displayScore ?? null;
+  // 결과 화면에서 중요도를 바꿨으면 그 중요도로 다시 계산한 점수가 화면 점수다 (ResultReport와 같은 계산)
+  const weights = draft.weights ?? null;
+  const resultScore = !evaluation.data
+    ? null
+    : weights
+      ? (calculateScore(itemScores(evaluation.data), weights)?.displayScore ??
+        null)
+      : evaluation.data.displayScore;
   const recommendation = useQuery({
-    queryKey: ['neighborhoods', check, criteria.data, resultScore],
-    queryFn: () => recommendNeighborhoods(check!, resultScore),
+    queryKey: ['neighborhoods', check, criteria.data, resultScore, weights],
+    queryFn: () => recommendNeighborhoods(check!, resultScore, weights),
     enabled: check !== null && !!criteria.data && !!evaluation.data,
   });
 

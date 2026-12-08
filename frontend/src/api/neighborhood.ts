@@ -48,10 +48,21 @@ export interface NeighborhoodRecommendation {
 export function recommendNeighborhoods(
   check: CheckRequest,
   resultScore: number | null,
+  // 결과 화면에서 바꾼 중요도. null이면 서버가 나의 기준 중요도를 쓴다
+  weights: Weights | null = null,
 ): Promise<NeighborhoodRecommendation> {
-  if (USE_MOCK) return mockDelay(mockRecommendation(check, resultScore), 1500);
+  if (USE_MOCK)
+    return mockDelay(mockRecommendation(check, resultScore, weights), 1500);
+  const params = new URLSearchParams({
+    ...(resultScore !== null && { resultScore: String(resultScore) }),
+    ...(weights && {
+      priceWeight: String(weights.price),
+      commuteWeight: String(weights.commute),
+      amenityWeight: String(weights.amenity),
+    }),
+  });
   return request<NeighborhoodRecommendation>(
-    `/api/neighborhood-recommendations${resultScore === null ? '' : `?resultScore=${resultScore}`}`,
+    `/api/neighborhood-recommendations${params.size > 0 ? `?${params}` : ''}`,
     {
       method: 'POST',
       body: {
@@ -78,8 +89,9 @@ export function dongAddress(sggName: string, dongName: string): string {
 function mockRecommendation(
   check: CheckRequest,
   resultScore: number | null,
+  customWeights: Weights | null,
 ): NeighborhoodRecommendation {
-  const weights = { price: 40, commute: 35, amenity: 25 };
+  const weights = customWeights ?? { price: 40, commute: 35, amenity: 25 };
   const current = {
     estimatedScore: resultScore ?? 66,
     priceScore: 50,

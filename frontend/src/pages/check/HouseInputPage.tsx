@@ -158,7 +158,7 @@ export default function HouseInputPage() {
 
   const handleSubmit = () => {
     if (!canSubmit || !buildingType) return;
-    update({ buildingType });
+    update({ buildingType, weights: null });
     navigate(CHECK_PATH.RESULT);
   };
 

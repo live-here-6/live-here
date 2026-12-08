@@ -2,6 +2,7 @@ import { useOutletContext } from 'react-router';
 import { houseName, isPinned, type HouseLocation } from '../../api/address.ts';
 import type { AreaBand } from '../../constants/area.ts';
 import type { BuildingType } from '../../constants/building.ts';
+import type { Weights } from '../../constants/score.ts';
 import {
   DEFAULT_AREA,
   isAreaInRange,
@@ -31,6 +32,9 @@ export interface CheckDraft {
   areaError: string | null;
   areaBand: AreaBand;
   unit: AreaUnit;
+  // 결과 화면에서 이 결과에만 바꾼 중요도 (B3W). 더 나은 동네(C3, C4)도 이 중요도로 본다.
+  // 확인하기를 새로 누르면 지운다. null이면 나의 기준 중요도
+  weights?: Weights | null;
 }
 
 export interface CheckContext {

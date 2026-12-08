@@ -64,10 +64,15 @@ public class NeighborhoodRecommendationService {
     private final AmenityService amenityService;
     private final KakaoGeoClient kakaoGeoClient;
 
+    /** weights: 결과 화면에서 이 결과에만 바꾼 중요도. 없으면 나의 기준 중요도 */
     public NeighborhoodRecommendationResponse recommend(Long userId, TotalEvaluationRequest request,
-            Integer resultScore) {
-        return recommend(criteriaService.get(userId), request, resultScore,
-                LocalDate.now(SeoulDateTimeConverter.SEOUL_ZONE));
+            Integer resultScore, Weights weights) {
+        CriteriaResponse criteria = criteriaService.get(userId);
+        if (weights != null) {
+            criteria = new CriteriaResponse(criteria.workplace(), criteria.buildingType(), criteria.amenities(),
+                    criteria.preset(), weights);
+        }
+        return recommend(criteria, request, resultScore, LocalDate.now(SeoulDateTimeConverter.SEOUL_ZONE));
     }
 
     NeighborhoodRecommendationResponse recommend(CriteriaResponse criteria, TotalEvaluationRequest request,

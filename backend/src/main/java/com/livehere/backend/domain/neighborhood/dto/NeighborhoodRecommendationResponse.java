@@ -13,7 +13,7 @@ public record NeighborhoodRecommendationResponse(
         int comparedCount,
         @Schema(description = "지금보다 예상 점수가 10점 이상 높은 동네, 높은 순 최대 2곳 (PRD FR-RC-04). 없으면 빈 배열")
         List<Candidate> candidates,
-        @Schema(description = "사용자의 원래 비중") Weights weights) {
+        @Schema(description = "계산에 쓴 중요도. 결과 화면에서 바꾼 중요도를 받았으면 그 값, 아니면 나의 기준") Weights weights) {
 
     public record Current(
             @Schema(description = "표시할 총점. resultScore를 받으면 그 값, 아니면 예상 총점. 평가할 항목이 없으면 null", nullable = true)

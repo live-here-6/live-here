@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { getCriteria, workplaceName } from '../../api/criteria.ts';
-import { evaluateHouse, scoredAmenities } from '../../api/evaluation.ts';
-import type { ItemScores, Weights } from '../../constants/score.ts';
+import {
+  evaluateHouse,
+  itemScores,
+  scoredAmenities,
+} from '../../api/evaluation.ts';
 import { commuteLine } from '../../utils/result.ts';
 import { CHECK_PATH, draftToRequest, useCheck } from './checkState.ts';
 import NearbyPrices from './NearbyPrices.tsx';
@@ -23,7 +25,7 @@ const NEARBY_VIEW = 'nearby';
 export default function CheckResultPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { draft, exit } = useCheck();
+  const { draft, update, exit } = useCheck();
   const check = draftToRequest(draft);
 
   const criteria = useQuery({ queryKey: ['criteria'], queryFn: getCriteria });
@@ -37,7 +39,8 @@ export default function CheckResultPage() {
   });
 
   // 중요도는 이 결과에만 적용한다 (B3W). 나의 기준은 바꾸지 않는다
-  const [weights, setWeights] = useState<Weights | null>(null);
+  // C3, C4로 가져가도록 입력과 같이 둔다 (#157)
+  const weights = draft.weights ?? null;
 
   const backToInput = useBack(CHECK_PATH.INPUT);
   // 주변 가격 주소로 바로 들어왔으면 결과 화면으로 바꾼다
@@ -81,11 +84,7 @@ export default function CheckResultPage() {
 
   const { price, commute, amenity } = evaluation.data;
   const amenities = scoredAmenities(amenity);
-  const scores: ItemScores = {
-    price: price.priceScore,
-    commute: commute.commuteScore,
-    amenity: amenities?.amenityScore ?? null,
-  };
+  const scores = itemScores(evaluation.data);
   const { totalScore, displayScore, verdict } = evaluation.data;
 
   const nearby = searchParams.get(VIEW_PARAM) === NEARBY_VIEW;
@@ -112,7 +111,7 @@ export default function CheckResultPage() {
           }
           customWeights={weights !== null}
           weights={weights ?? evaluation.data.weights}
-          onChangeWeights={setWeights}
+          onChangeWeights={(next) => update({ weights: next })}
           onBack={backToInput}
           onExit={exit}
           onOpenNearby={() => setSearchParams({ [VIEW_PARAM]: NEARBY_VIEW })}

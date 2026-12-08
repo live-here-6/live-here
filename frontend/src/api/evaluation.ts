@@ -5,7 +5,12 @@ import {
 } from '../constants/amenity.ts';
 import type { AreaBand } from '../constants/area.ts';
 import type { BuildingType } from '../constants/building.ts';
-import { SCORE_CURVE, type Preset, type Weights } from '../constants/score.ts';
+import {
+  SCORE_CURVE,
+  type ItemScores,
+  type Preset,
+  type Weights,
+} from '../constants/score.ts';
 import type { Verdict } from '../constants/verdict.ts';
 import type { CheckRequest } from '../pages/check/checkState.ts';
 import { convertedRent } from '../utils/house.ts';
@@ -106,6 +111,19 @@ export function scoredAmenities(amenity: AmenityResponse): Amenities | null {
     return null;
   }
   return { amenityScore, satisfiedCount, totalCount, items };
+}
+
+// 결과 화면이 총점에 쓰는 항목 점수. 중요도를 바꾸면 이 값으로 다시 계산한다
+export function itemScores({
+  price,
+  commute,
+  amenity,
+}: TotalEvaluation): ItemScores {
+  return {
+    price: price.priceScore,
+    commute: commute.commuteScore,
+    amenity: scoredAmenities(amenity)?.amenityScore ?? null,
+  };
 }
 
 export interface TotalEvaluation {
