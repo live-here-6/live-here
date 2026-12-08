@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import {
   AMENITY_LABEL,
@@ -8,6 +9,7 @@ import {
 } from '../../constants/amenity.ts';
 import { toggleAmenity } from '../../utils/amenity.ts';
 import { presetWeights } from '../../utils/weights.ts';
+import { showToast } from '../../hooks/useToast.ts';
 import styles from './Onboarding.module.css';
 import { useOnboarding, type OnboardingDraft } from './onboardingState.ts';
 import OnboardingScreen, { SaveExitButton } from './OnboardingScreen.tsx';
@@ -16,6 +18,8 @@ import OnboardingScreen, { SaveExitButton } from './OnboardingScreen.tsx';
 export default function AmenitiesPage() {
   const navigate = useNavigate();
   const { draft, update, edit, paths } = useOnboarding();
+
+  const [shaking, setShaking] = useState<AmenityType | null>(null);
 
   if (!draft.workplace) return <Navigate to={paths.WORKPLACE} replace />;
   if (!draft.buildingType) return <Navigate to={paths.BUILDING_TYPE} replace />;
@@ -94,7 +98,20 @@ export default function AmenitiesPage() {
               className={styles.chip}
               aria-pressed={isSelected}
               aria-disabled={!isSelected && isFull}
-              onClick={() => update(patchFor(toggleAmenity(selected, type)))}
+              data-shake={shaking === type || undefined}
+              onAnimationEnd={() => setShaking(null)}
+              onClick={() => {
+                // 3개를 다 고른 뒤 다른 칩을 누르면 칩을 흔들고 이유를 알려 준다
+                if (!isSelected && isFull) {
+                  setShaking(type);
+                  showToast(
+                    `최대 ${MAX_AMENITIES}개까지 고를 수 있어요.\n고른 시설을 눌러 빼고 다시 골라 주세요.`,
+                    'alert',
+                  );
+                  return;
+                }
+                update(patchFor(toggleAmenity(selected, type)));
+              }}
             >
               {isSelected && <span className={styles.chipRank}>{rank}</span>}
               {AMENITY_LABEL[type]}

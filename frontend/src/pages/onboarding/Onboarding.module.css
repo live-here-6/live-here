@@ -606,3 +606,26 @@
   color: var(--color-text-secondary);
   text-align: center;
 }
+
+/* 3개를 다 고른 뒤 다른 시설을 누르면 칩이 좌우로 짧게 흔들린다 */
+.chip[data-shake] {
+  animation: chip-shake 0.32s ease-in-out;
+}
+
+@keyframes chip-shake {
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip[data-shake] {
+    animation: none;
+  }
+}

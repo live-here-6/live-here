@@ -45,9 +45,14 @@ export default function SavedListPage() {
     return (
       <div className={resultStyles.screen}>
         <SavedNav title="저장한 집" backLabel="뒤로 가기" onBack={goHome} />
-        <p className={styles.center} role="status">
-          불러오는 중이에요
-        </p>
+        <div className={styles.skeletonList} aria-busy="true">
+          <p className="sr-only" role="status">
+            불러오는 중이에요
+          </p>
+          {[0, 1, 2, 3].map((row) => (
+            <span key={row} className={`skeleton ${styles.skeletonRow}`} />
+          ))}
+        </div>
       </div>
     );
   }
