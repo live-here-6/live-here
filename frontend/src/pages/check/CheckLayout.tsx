@@ -1,17 +1,23 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { historyIndex } from '../../hooks/useBack.ts';
 import { leaveGuard, skipGuard } from '../../hooks/useBackGuard.ts';
 import {
   CHECK_PATH,
+  forgetDraft,
   INITIAL_CHECK_DRAFT,
+  keepDraft,
+  restoredDraft,
   type CheckContext,
   type CheckDraft,
 } from './checkState.ts';
 
 // 집 확인하기(B1)부터 결과(B3), 더 나은 동네(C3, C4)까지 같이 쓰는 입력값을 들고 있는 틀
 export default function CheckLayout() {
-  const [draft, setDraft] = useState<CheckDraft>(INITIAL_CHECK_DRAFT);
+  const [draft, setDraft] = useState<CheckDraft>(restoredDraft);
+  // 새로고침은 이 틀을 내리지 않으므로 남고, 집 확인하기를 떠나면 지워진다 (#157 E-01)
+  useEffect(() => keepDraft(draft), [draft]);
+  useEffect(() => forgetDraft, []);
   const update = (patch: Partial<CheckDraft>) =>
     setDraft((prev) => ({ ...prev, ...patch }));
   const navigate = useNavigate();
