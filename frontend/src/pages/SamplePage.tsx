@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { PRESET_WEIGHTS, type ItemScores } from '../constants/score.ts';
 import CountUpScore from '../components/CountUpScore.tsx';
 import { useBack } from '../hooks/useBack.ts';
@@ -22,6 +22,7 @@ export default function SamplePage() {
   // 결과 화면처럼 주변 거래 지도는 ?view=nearby로 열어 휴대폰 뒤로 가기로 닫힌다
   const closeNearby = useBack('/sample');
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const nearby = searchParams.get('view') === 'nearby';
   const [weights, setWeights] = useState(WEIGHTS);
   const [sheet, setSheet] = useState(false);
@@ -35,6 +36,16 @@ export default function SamplePage() {
         commuteLine="회사 예시역, 38분"
         geocode={sampleGeocode}
         dealLabel="예시 거래"
+        action={
+          // 지도에서 ‹(back)는 샘플 결과로 돌아가므로 시작 화면으로 바로 보낸다
+          <button
+            type="button"
+            className={styles.primary}
+            onClick={() => navigate('/start')}
+          >
+            로그인하고 내 집 확인하기
+          </button>
+        }
         onBack={closeNearby}
       />
     );
