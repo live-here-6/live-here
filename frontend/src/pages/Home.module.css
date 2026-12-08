@@ -15,9 +15,18 @@
 }
 
 .wordmark {
+  display: flex;
+  gap: 6px;
+  align-items: center;
   margin: 0;
   font-size: 20px;
   font-weight: 800;
+}
+
+.logo {
+  flex: none;
+  width: 26px;
+  height: 23px;
 }
 
 .myPage {
