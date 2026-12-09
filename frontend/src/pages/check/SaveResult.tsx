@@ -72,7 +72,7 @@ export default function SaveResult({
   onCancelExit,
   onExit,
 }: Props) {
-  const { draft, update } = useCheck();
+  const { draft, update, leaveTo } = useCheck();
   const navigate = useNavigate();
   const routerLocation = useLocation();
   const location = draft.location;
@@ -162,7 +162,15 @@ export default function SaveResult({
         >
           <CircleCheckIcon width={16} height={16} />
           <p>{SAVED_TOAST[toast]}</p>
-          <Link to={SAVED_PATH} className={styles.toastLink}>
+          {/* 결과 위에 쌓지 않는다. 저장한 집에서 뒤로 가면 홈(집 확인하기 전 화면)으로 간다 */}
+          <Link
+            to={SAVED_PATH}
+            className={styles.toastLink}
+            onClick={(event) => {
+              event.preventDefault();
+              leaveTo(SAVED_PATH);
+            }}
+          >
             보기
           </Link>
         </div>

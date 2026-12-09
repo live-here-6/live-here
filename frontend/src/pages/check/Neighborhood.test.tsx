@@ -88,9 +88,18 @@ const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
 // mock 추천은 월세 70 이상이면 두 곳, 아니면 추천 없음(C3N)
 // browser: 방문 기록 칸 번호가 있는 BrowserRouter (되살리기는 칸 번호로 판단한다)
-async function openResult(monthlyRent: string, browser = false) {
+// fromHome: 홈 기록 위에 B1을 연다 (홈에서 집 확인하기로 들어온 것처럼)
+async function openResult(
+  monthlyRent: string,
+  browser = false,
+  fromHome = false,
+) {
   const client = createQueryClient();
   if (browser) window.history.replaceState(null, '', '/check');
+  if (fromHome) {
+    window.history.replaceState({ usr: null, key: 'home', idx: 0 }, '', '/');
+    window.history.pushState({ usr: null, key: 'check', idx: 1 }, '', '/check');
+  }
   render(
     <QueryClientProvider client={client}>
       {browser ? (
@@ -484,6 +493,28 @@ describe('C3 더 나은 동네', () => {
       ),
     );
     await exitFromNextResult();
+  }, 10_000);
+
+  // 결과를 저장하고 토스트 "보기"로 저장한 집을 연 뒤 뒤로 가면 B1이 아니라 홈으로 간다
+  const saveAndOpenSaved = async () => {
+    fireEvent.click(button('결과 저장'));
+    fireEvent.click(await screen.findByRole('link', { name: '보기' }));
+    await screen.findByRole('heading', { name: '저장한 집' });
+    expect(window.location.pathname).toBe('/saved');
+
+    fireEvent.click(button('뒤로 가기'));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(window.location.pathname).toBe('/');
+  };
+
+  it('저장 뒤 보기로 연 저장한 집에서 뒤로 가면 홈으로 간다', async () => {
+    await openResult('61', true, true);
+    await saveAndOpenSaved();
+  }, 10_000);
+
+  it('B1이 첫 기록이어도 저장한 집에서 뒤로 가면 홈으로 간다', async () => {
+    await openResult('61', true);
+    await saveAndOpenSaved();
   }, 10_000);
 
   it('살각이면 추천 버튼을 보여 주지 않는다', async () => {

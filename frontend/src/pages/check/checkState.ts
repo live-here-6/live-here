@@ -40,6 +40,8 @@ export interface CheckContext {
   restartInput: (patch: Partial<CheckDraft>) => void;
   // 집 확인하기를 떠나 맨 처음 B1 전 화면(보통 홈)으로 간다
   exit: () => void;
+  // 집 확인하기를 떠나 맨 처음 B1 전 화면 위에 이 화면을 연다 (결과 저장 뒤 "보기" → 저장한 집)
+  leaveTo: (to: string) => void;
   // exit가 홈으로 가면 true. 저장한 집에서 시작했으면 그 화면으로 돌아가서 false
   exitHome: boolean;
 }
