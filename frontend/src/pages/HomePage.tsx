@@ -145,7 +145,7 @@ function HomeWithCriteria({ nickname }: { nickname: string }) {
         </h2>
         <Link to={CHECK_PATH.INPUT} className={styles.cta}>
           <span className={styles.ctaDesc}>
-            매물 앱에서 본 집, 30초면 확인해요
+            내 기준으로 이 집의 입지 점수를 매겨요
           </span>
           <span className={styles.ctaRow}>
             <span className={styles.ctaTitle}>집 확인하기</span>
