@@ -200,13 +200,16 @@ function RecentSaved() {
         </div>
       ) : items.length === 0 ? (
         <div className={styles.savedEmpty}>
-          <img
-            src={emptyHouse}
-            alt=""
-            className={styles.savedEmptyArt}
-            width={128}
-            height={128}
-          />
+          <div className={styles.savedEmptyFigure} aria-hidden="true">
+            <span className={styles.savedEmptyShadow} />
+            <img
+              src={emptyHouse}
+              alt=""
+              className={styles.savedEmptyArt}
+              width={128}
+              height={128}
+            />
+          </div>
           <p className={styles.savedEmptyTitle}>아직 저장한 집이 없어요</p>
           <p className={styles.savedEmptyText}>
             집을 확인하고 결과를 저장하면{'\n'}여기서 다시 볼 수 있어요.
