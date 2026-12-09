@@ -1709,7 +1709,7 @@
                       "id": "U3c27o",
                       "name": "Desc",
                       "fill": "#FFFFFFCC",
-                      "content": "매물 앱에서 본 집, 30초면 확인해요",
+                      "content": "내 기준으로 이 집의 입지 점수를 매겨요",
                       "fontFamily": "$font",
                       "fontSize": 13,
                       "fontWeight": "normal"
