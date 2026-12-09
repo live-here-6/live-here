@@ -50,7 +50,8 @@ class CommonEnumTest {
         return Stream.of(
                 Arguments.of(BuildingType.class, List.of("VILLA", "OFFICETEL", "APARTMENT")),
                 Arguments.of(AmenityType.class, List.of("CONVENIENCE_STORE", "MART", "DAISO",
-                        "HOSPITAL", "PHARMACY", "PARK", "GYM", "LIBRARY", "SUBWAY")),
+                        "HOSPITAL", "PHARMACY", "PARK", "GYM", "LIBRARY", "SUBWAY",
+                        "BANK", "CAFE", "COIN_LAUNDRY", "BATHHOUSE", "BAKERY")),
                 Arguments.of(Verdict.class, List.of("GOOD", "MAYBE", "PASS")),
                 Arguments.of(Preset.class, List.of("BALANCED", "VALUE", "COMMUTE", "LIFE", "CUSTOM")),
                 Arguments.of(LocationSource.class, List.of("ADDRESS", "BUILDING", "PIN")),

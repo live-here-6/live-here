@@ -527,6 +527,11 @@ const MOCK_WALK_MINUTES: Record<AmenityType, number | null> = {
   PHARMACY: 5,
   GYM: 11,
   LIBRARY: null,
+  BANK: 3,
+  CAFE: 1,
+  COIN_LAUNDRY: 8,
+  BATHHOUSE: 14,
+  BAKERY: 2,
 };
 
 function amenityStatus(minutes: number | null): AmenityStatus {

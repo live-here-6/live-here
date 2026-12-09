@@ -93,7 +93,7 @@ GET은 같은 구조로 반환. 회사 주소 필수 255자 이하, 건물명 �
 ### 생활 시설
 `GET /api/amenities?lat=37.5665&lng=126.978&types=MART,GYM,LIBRARY`
 - types는 쉼표로 구분, 우선순위순 0~3개. 생략 가능.
-- 종류: CONVENIENCE_STORE, MART, DAISO, HOSPITAL, PHARMACY, PARK, GYM, LIBRARY, SUBWAY.
+- 종류: CONVENIENCE_STORE, MART, DAISO, HOSPITAL, PHARMACY, PARK, GYM, LIBRARY, SUBWAY, BANK, CAFE, COIN_LAUNDRY, BATHHOUSE, BAKERY.
 - 응답: amenityScore, satisfiedCount, totalCount, items.
 - items: rank, type, nearestWalkMinutes, status, countWithin500m, score, placeName, lat, lng.
 - placeName, lat, lng: 가장 가까운 시설. 지도 표시 전용이며 저장·저장 요청에 넣지 않는다. 1.5km 내 없으면 셋 다 null.

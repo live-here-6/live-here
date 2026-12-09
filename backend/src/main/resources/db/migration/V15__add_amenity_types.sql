@@ -1,0 +1,11 @@
+-- 생활시설 5개 추가 (#215): 은행, 카페, 코인세탁소, 목욕탕, 빵집. 기존 값은 그대로 둔다.
+ALTER TABLE user_criteria_amenities DROP CONSTRAINT ck_user_criteria_amenity_type;
+ALTER TABLE user_criteria_amenities ADD CONSTRAINT ck_user_criteria_amenity_type CHECK (amenity_type IN (
+    'CONVENIENCE_STORE', 'MART', 'DAISO', 'HOSPITAL', 'PHARMACY', 'PARK', 'GYM', 'LIBRARY', 'SUBWAY',
+    'BANK', 'CAFE', 'COIN_LAUNDRY', 'BATHHOUSE', 'BAKERY'
+));
+ALTER TABLE evaluation_amenities DROP CONSTRAINT ck_evaluation_amenity_type;
+ALTER TABLE evaluation_amenities ADD CONSTRAINT ck_evaluation_amenity_type CHECK (amenity_type IN (
+    'CONVENIENCE_STORE', 'MART', 'DAISO', 'HOSPITAL', 'PHARMACY', 'PARK', 'GYM', 'LIBRARY', 'SUBWAY',
+    'BANK', 'CAFE', 'COIN_LAUNDRY', 'BATHHOUSE', 'BAKERY'
+));

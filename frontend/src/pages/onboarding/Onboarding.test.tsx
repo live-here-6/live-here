@@ -76,7 +76,7 @@ describe('온보딩', () => {
     await goToAmenities(['/']);
 
     click('지하철역');
-    click('마트');
+    click('마트·슈퍼');
     expect(
       screen.getByText('2개 선택, 선택한 순서가 우선순위예요'),
     ).toBeInTheDocument();

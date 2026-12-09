@@ -34,25 +34,63 @@ public class KakaoAmenityClient {
         }
     }
 
+    // 카테고리 코드가 있으면 그대로 쓰고, 없으면 키워드로 찾은 뒤 업종 분류(category_name)에 filter가 든 곳만 남긴다.
+    private record Query(String category, String keyword, String filter) {
+        static Query category(String code) {
+            return new Query(code, null, null);
+        }
+
+        static Query keyword(String keyword, String filter) {
+            return new Query(null, keyword, filter);
+        }
+    }
+
+    private static List<Query> queries(AmenityType type) {
+        return switch (type) {
+            case CONVENIENCE_STORE -> List.of(Query.category("CS2"));
+            // 대형마트(MT1)에는 동네 슈퍼마켓이 없어 둘 중 가까운 곳을 쓴다.
+            case MART -> List.of(Query.category("MT1"), Query.keyword("슈퍼마켓", "슈퍼마켓"));
+            case HOSPITAL -> List.of(Query.category("HP8"));
+            case PHARMACY -> List.of(Query.category("PM9"));
+            case SUBWAY -> List.of(Query.category("SW8"));
+            case BANK -> List.of(Query.category("BK9"));
+            case CAFE -> List.of(Query.category("CE7"));
+            case DAISO -> List.of(Query.keyword("다이소", null));
+            case GYM -> List.of(Query.keyword("헬스장", null));
+            case PARK -> List.of(Query.keyword("공원", null));
+            case LIBRARY -> List.of(Query.keyword("도서관", "도서관"));
+            case COIN_LAUNDRY -> List.of(Query.keyword("빨래방", "셀프빨래방"));
+            case BATHHOUSE -> List.of(Query.keyword("목욕탕", "목욕탕,사우나"));
+            case BAKERY -> List.of(Query.keyword("베이커리", "제과,베이커리"));
+        };
+    }
+
     private Nearby lookup(double lat, double lng, AmenityType type) {
-        Place nearest = nearest(lat, lng, type);
+        List<Query> queries = queries(type);
+        Place nearest = null;
+        for (Query query : queries) {
+            Place candidate = nearest(lat, lng, query);
+            if (candidate != null && (nearest == null || distance(candidate, 1500) < distance(nearest, 1500))) {
+                nearest = candidate;
+            }
+        }
         if (nearest == null) {
             return new Nearby(null, 0, null, null, null);
         }
         double placeLat = coordinate(nearest.y(), 90);
         double placeLng = coordinate(nearest.x(), 180);
-        int count = type == AmenityType.LIBRARY
-                ? libraryCount(lat, lng) : search(lat, lng, type, 500, 1).meta().totalCount();
+        int count = queries.size() == 1 && queries.get(0).filter() == null
+                ? search(lat, lng, queries.get(0), 500, 1).meta().totalCount() : filteredCount(lat, lng, queries);
         return new Nearby(distance(nearest, 1500), count, nearest.placeName(), placeLat, placeLng);
     }
 
-    private Place nearest(double lat, double lng, AmenityType type) {
+    private Place nearest(double lat, double lng, Query query) {
         for (int page = 1; page <= 45; page++) {
-            Response response = search(lat, lng, type, 1500, page);
+            Response response = search(lat, lng, query, 1500, page);
             // sort=distance여도 키워드 검색은 순서가 살짝 어긋날 때가 있어 페이지 안에서 가장 가까운 곳을 직접 고른다.
             Place nearest = null;
             for (Place place : response.documents()) {
-                if (accept(type, place) && (nearest == null || distance(place, 1500) < distance(nearest, 1500))) {
+                if (accept(query, place) && (nearest == null || distance(place, 1500) < distance(nearest, 1500))) {
                     nearest = place;
                 }
             }
@@ -70,45 +108,33 @@ public class KakaoAmenityClient {
         throw malformed();
     }
 
-    private int libraryCount(double lat, double lng) {
+    // 여러 검색에 같은 곳이 겹칠 수 있어(대형슈퍼 등) id로 한 번만 센다.
+    // shortcut: 키워드 검색은 최대 45곳까지만 읽을 수 있어 빵집이 몰린 곳은 45곳 언저리에서 멈춘다. 개수를 화면에 보여 주게 되면 다시 본다.
+    private int filteredCount(double lat, double lng, List<Query> queries) {
         Set<String> ids = new HashSet<>();
-        for (int page = 1; page <= 45; page++) {
-            Response response = search(lat, lng, AmenityType.LIBRARY, 500, page);
-            requireComplete(response);
-            for (Place place : response.documents()) {
-                if (accept(AmenityType.LIBRARY, place)) {
-                    ids.add(place.id());
+        for (Query query : queries) {
+            for (int page = 1; page <= 45; page++) {
+                Response response = search(lat, lng, query, 500, page);
+                for (Place place : response.documents()) {
+                    if (accept(query, place)) {
+                        ids.add(place.id());
+                    }
+                }
+                if (response.meta().isEnd()) {
+                    break;
                 }
             }
-            if (response.meta().isEnd()) {
-                return ids.size();
-            }
         }
-        throw malformed();
+        return ids.size();
     }
 
-    private Response search(double lat, double lng, AmenityType type, int radius, int page) {
-        String category = switch (type) {
-            case CONVENIENCE_STORE -> "CS2";
-            case MART -> "MT1";
-            case HOSPITAL -> "HP8";
-            case PHARMACY -> "PM9";
-            case SUBWAY -> "SW8";
-            default -> null;
-        };
-        String keyword = switch (type) {
-            case DAISO -> "다이소";
-            case GYM -> "헬스장";
-            case PARK -> "공원";
-            case LIBRARY -> "도서관";
-            default -> null;
-        };
+    private Response search(double lat, double lng, Query query, int radius, int page) {
         Response response = restClient.get().uri(uri -> {
-            uri.path(category == null ? "/v2/local/search/keyword.json" : "/v2/local/search/category.json")
+            uri.path(query.category() == null ? "/v2/local/search/keyword.json" : "/v2/local/search/category.json")
                     .queryParam("x", lng).queryParam("y", lat).queryParam("radius", radius)
                     .queryParam("sort", "distance").queryParam("size", 15).queryParam("page", page);
-            return category == null ? uri.queryParam("query", keyword).build()
-                    : uri.queryParam("category_group_code", category).build();
+            return query.category() == null ? uri.queryParam("query", query.keyword()).build()
+                    : uri.queryParam("category_group_code", query.category()).build();
         }).retrieve().body(Response.class);
         if (response == null || response.meta() == null || response.documents() == null
                 || response.meta().totalCount() == null || response.meta().totalCount() < 0
@@ -119,7 +145,7 @@ public class KakaoAmenityClient {
         }
         for (Place place : response.documents()) {
             if (place == null || place.id() == null || place.id().isBlank()
-                    || type == AmenityType.LIBRARY && place.categoryName() == null) {
+                    || query.filter() != null && place.categoryName() == null) {
                 throw malformed();
             }
             distance(place, radius);
@@ -130,8 +156,10 @@ public class KakaoAmenityClient {
         return response;
     }
 
-    private static boolean accept(AmenityType type, Place place) {
-        return type != AmenityType.LIBRARY || place.categoryName().contains("도서관");
+    // 슈퍼마켓 분류에는 아이스크림 할인점도 들어 있어 이름으로 뺀다.
+    private static boolean accept(Query query, Place place) {
+        return query.filter() == null || place.categoryName().contains(query.filter())
+                && !(place.placeName() != null && place.placeName().contains("아이스크림"));
     }
 
     private static double distance(Place place, int radius) {

@@ -92,7 +92,7 @@ class AmenityApiTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"CONVENIENCE_STORE,CS2", "MART,MT1", "HOSPITAL,HP8", "PHARMACY,PM9", "SUBWAY,SW8"})
+    @CsvSource({"CONVENIENCE_STORE,CS2", "HOSPITAL,HP8", "PHARMACY,PM9", "SUBWAY,SW8", "BANK,BK9", "CAFE,CE7"})
     void categoryNearestAndCountUseDifferentRadii(String type, String category) throws Exception {
         upstream.expect(queryParam("radius", "1500")).andExpect(queryParam("category_group_code", category))
                 .andExpect(queryParam("x", "127.0")).andExpect(queryParam("y", "37.0"))
@@ -122,6 +122,45 @@ class AmenityApiTest {
                 .andExpect(jsonPath("$.items[0].placeName").isEmpty())
                 .andExpect(jsonPath("$.items[0].lat").isEmpty()).andExpect(jsonPath("$.items[0].lng").isEmpty())
                 .andExpect(jsonPath("$.items[0].status").value("FAR"));
+        upstream.verify();
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {"COIN_LAUNDRY|빨래방|가정,생활 > 세탁소 > 셀프빨래방",
+            "BATHHOUSE|목욕탕|가정,생활 > 목욕탕,사우나 > 찜질방",
+            "BAKERY|베이커리|음식점 > 간식 > 제과,베이커리 > 파리바게뜨", "LIBRARY|도서관|교육 > 도서관"})
+    void keywordTypesKeepOnlyMatchingCategory(String type, String keyword, String category) throws Exception {
+        String query = java.net.URLEncoder.encode(keyword, java.nio.charset.StandardCharsets.UTF_8);
+        String body = response(place("other", 30, "가정,생활 > 세탁소") + "," + place("hit", 400, category), 2);
+        upstream.expect(queryParam("radius", "1500")).andExpect(queryParam("query", query))
+                .andRespond(withSuccess(body, MediaType.APPLICATION_JSON));
+        upstream.expect(queryParam("radius", "500")).andExpect(queryParam("query", query))
+                .andRespond(withSuccess(body, MediaType.APPLICATION_JSON));
+        mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", type))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].placeName").value("hit 지점"))
+                .andExpect(jsonPath("$.items[0].countWithin500m").value(1));
+        upstream.verify();
+    }
+
+    @Test
+    void martUsesCloserOfLargeMartAndSupermarket() throws Exception {
+        String query = java.net.URLEncoder.encode("슈퍼마켓", java.nio.charset.StandardCharsets.UTF_8);
+        String supers = response(place("ice", 50, "가정,생활 > 슈퍼마켓").replace("ice 지점", "망원아이스크림") + ","
+                + place("super", 170, "가정,생활 > 슈퍼마켓") + ","
+                + place("big", 450, "가정,생활 > 슈퍼마켓 > 대형슈퍼"), 3);
+        upstream.expect(queryParam("radius", "1500")).andExpect(queryParam("category_group_code", "MT1"))
+                .andRespond(withSuccess(response(place("big", 450, "가정,생활 > 슈퍼마켓 > 대형슈퍼"), 1),
+                        MediaType.APPLICATION_JSON));
+        upstream.expect(queryParam("radius", "1500")).andExpect(queryParam("query", query))
+                .andRespond(withSuccess(supers, MediaType.APPLICATION_JSON));
+        upstream.expect(queryParam("radius", "500")).andExpect(queryParam("category_group_code", "MT1"))
+                .andRespond(withSuccess(response(place("big", 450, "가정,생활 > 슈퍼마켓 > 대형슈퍼"), 1),
+                        MediaType.APPLICATION_JSON));
+        upstream.expect(queryParam("radius", "500")).andExpect(queryParam("query", query))
+                .andRespond(withSuccess(supers, MediaType.APPLICATION_JSON));
+        mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", "MART"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].placeName").value("super 지점"))
+                .andExpect(jsonPath("$.items[0].countWithin500m").value(2));
         upstream.verify();
     }
 
@@ -194,14 +233,14 @@ class AmenityApiTest {
         mvc = MockMvcBuilders.standaloneSetup(new AmenityController(
                 new AmenityService(new KakaoAmenityClient(builder, "test-key")), new AmenityRequestValidator()))
                 .setControllerAdvice(new GlobalExceptionHandler()).build();
-        upstream.expect(queryParam("radius", "1500")).andExpect(queryParam("category_group_code", "MT1"))
+        upstream.expect(queryParam("radius", "1500")).andExpect(queryParam("category_group_code", "CS2"))
                 .andRespond(withSuccess(response(place("1", 200, "??"), 1), MediaType.APPLICATION_JSON));
-        upstream.expect(queryParam("radius", "500")).andExpect(queryParam("category_group_code", "MT1"))
+        upstream.expect(queryParam("radius", "500")).andExpect(queryParam("category_group_code", "CS2"))
                 .andRespond(withSuccess(response(place("1", 200, "??"), 1), MediaType.APPLICATION_JSON));
         upstream.expect(queryParam("radius", "1500"))
                 .andExpect(queryParam("query", java.net.URLEncoder.encode("헬스장", java.nio.charset.StandardCharsets.UTF_8)))
                 .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
-        mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", "MART,GYM"))
+        mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", "CONVENIENCE_STORE,GYM"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.amenityScore").isEmpty())
                 .andExpect(jsonPath("$.satisfiedCount").isEmpty()).andExpect(jsonPath("$.totalCount").isEmpty())
                 .andExpect(jsonPath("$.items").isEmpty());
@@ -213,7 +252,7 @@ class AmenityApiTest {
         upstream.expect(queryParam("radius", "1500")).andRespond(withSuccess(
                 response(place("1", 200, "??"), 1), MediaType.APPLICATION_JSON));
         upstream.expect(queryParam("radius", "500")).andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
-        mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", "MART"))
+        mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", "PHARMACY"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.amenityScore").isEmpty())
                 .andExpect(jsonPath("$.items").isEmpty());
         upstream.verify();
