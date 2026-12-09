@@ -95,10 +95,6 @@
   cursor: pointer;
 }
 
-.row[data-selected] {
-  background: var(--color-mint-50);
-}
-
 .checkbox {
   flex-shrink: 0;
   width: 18px;
