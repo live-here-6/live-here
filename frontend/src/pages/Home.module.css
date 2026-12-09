@@ -71,14 +71,24 @@
   white-space: pre-line;
 }
 
-/* 첫 방문: 나의 기준 4가지 안내 */
+/* 첫 방문: 집 그림 아래 나의 기준 4가지 안내. 박스 없이 얇은 줄로만 나눈다 */
+.introFigure {
+  display: flex;
+  justify-content: center;
+  margin: -8px 0 -24px;
+}
+
 .steps {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 20px;
-  border-radius: 16px;
-  background: var(--color-mint-50);
+  gap: 4px;
+}
+
+/* 키가 작은 폰에서는 집 그림을 숨겨 4단계와 버튼이 한 화면에 들어오게 한다 */
+@media (max-height: 700px) {
+  .introFigure {
+    display: none;
+  }
 }
 
 .stepsHeader {
@@ -102,7 +112,6 @@
 .stepList {
   display: flex;
   flex-direction: column;
-  gap: 18px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -112,6 +121,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .stepNo {
