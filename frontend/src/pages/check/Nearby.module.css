@@ -446,10 +446,6 @@
   inset: -10px -4px;
   border-radius: inherit;
 }
-.cluster[aria-pressed='true'] {
-  outline: 1.5px solid rgb(23 63 73 / 45%);
-  outline-offset: 2px;
-}
 /* 거래 목록에서 고른 주소의 가격표: 색(저렴/비쌈/혼합)은 그대로, 살짝 커지고
    꼬리 끝 실제 위치에 같은 색 동그라미가 퍼진다 */
 .cluster[data-focus] {
