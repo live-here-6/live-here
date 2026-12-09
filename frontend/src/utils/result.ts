@@ -93,12 +93,28 @@ export function manwon(value: number): string {
   return `${formatConvertedRent(value)}만원`;
 }
 
-// 가격 카드 근거: 최근 1년, 반경 500m, 전용 19~29㎡ 빌라 14건 (FR-RE-06)
+// 가격 카드 근거: 최근 1년, 반경 500m, 전용 19~29㎡ 빌라 14건 (FR-RE-06).
+// 범위를 넓혔으면(B3R) 그 이유를 대신 적는다
 export function priceBasis(
   price: PriceEvaluation,
   buildingType: BuildingType,
 ): string {
+  if (radiusWidened(price)) {
+    return `500m 안 거래가 적어 ${formatRadius(price.radiusMeters)}까지 넓혀 ${price.dealCount}건과 비교`;
+  }
   return `최근 1년, 반경 ${formatRadius(price.radiusMeters)}, ${areaRangeText(price)} ${BUILDING_TYPE_SHORT[buildingType]} ${price.dealCount}건`;
+}
+
+// B3R: 반경 500m 안 거래가 적어 비교 범위를 넓혔는지
+export function radiusWidened(price: PriceEvaluation): boolean {
+  return price.radiusMeters > 500;
+}
+
+// 가격 카드 태그: 1km로 넓힘
+export function radiusTag(price: PriceEvaluation): string | undefined {
+  return radiusWidened(price)
+    ? `${formatRadius(price.radiusMeters)}로 넓힘`
+    : undefined;
 }
 
 export function transferText(count: number): string {

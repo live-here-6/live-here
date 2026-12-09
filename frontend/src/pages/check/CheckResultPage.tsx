@@ -193,12 +193,11 @@ function ConnectionError({
         <div className={styles.heading}>
           <h1 className={styles.title}>정보를 불러오지 못했어요</h1>
           <p className={styles.subtitle} role="alert">
-            집 평가 정보를 받아 오지 못했어요.
+            {
+              '집 평가 정보를 받아 오지 못했어요.\n입력한 조건은 유지돼요.\n다시 시도하거나 조건을 수정해 주세요.'
+            }
           </p>
         </div>
-        <p className={styles.infoBox}>
-          입력한 조건은 유지돼요.{'\n'}다시 시도하거나 조건을 수정해 주세요.
-        </p>
       </main>
       <footer className={styles.footer}>
         <button type="button" className={styles.secondary} onClick={onBack}>

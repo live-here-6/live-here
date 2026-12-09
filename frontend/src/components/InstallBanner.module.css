@@ -20,8 +20,21 @@
   }
 }
 
+/* 닫을 땐 내려가며 사라진다 (closeLayer) */
+.banner[data-closing] {
+  animation: banner-out 0.18s ease-in both;
+}
+
+@keyframes banner-out {
+  to {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .banner {
+  .banner,
+  .banner[data-closing] {
     animation: none;
   }
 }

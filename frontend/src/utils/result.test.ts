@@ -11,6 +11,7 @@ import {
   placeTitle,
   priceBasis,
   priceTitle,
+  radiusTag,
   reasonLine,
   scoreTone,
   usedWeights,
@@ -75,6 +76,12 @@ describe('결과 제목과 근거 (시안 B3, B3A, B3R)', () => {
     expect(priceBasis(price, 'VILLA')).toBe(
       '최근 1년, 반경 500m, 전용 19~29㎡ 빌라 14건',
     );
+    const wide = { ...price, radiusMeters: 1000, dealCount: 9 };
+    expect(priceBasis(wide, 'VILLA')).toBe(
+      '500m 안 거래가 적어 1km까지 넓혀 9건과 비교',
+    );
+    expect(radiusTag(wide)).toBe('1km로 넓힘');
+    expect(radiusTag(price)).toBeUndefined();
     expect(areaRangeText({ ...price, areaMin: 19.2, areaMax: 28.8 })).toBe(
       '전용 19~29㎡',
     );

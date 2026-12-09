@@ -28,11 +28,16 @@ import {
   mapLimit,
   type DealGroup,
 } from '../../utils/nearby.ts';
-import { areaRangeText, formatRadius, walkText } from '../../utils/result.ts';
+import {
+  areaRangeText,
+  formatRadius,
+  radiusWidened,
+  walkText,
+} from '../../utils/result.ts';
 import type { CheckRequest } from './checkState.ts';
 import styles from './Nearby.module.css';
 import ResultNav from './ResultNav.tsx';
-import { useModal } from '../../hooks/useModal.ts';
+import { closeLayer, useModal } from '../../hooks/useModal.ts';
 import { formatDeposit, formatNumber } from '../../utils/house.ts';
 import { placeBadge } from '../../utils/mapBadgeLayout.ts';
 import { clampMapCenter } from '../../utils/mapPanLimit.ts';
@@ -629,20 +634,23 @@ function FilterPanel({
 }) {
   const [draft, setDraft] = useState(value);
   const layer = useModal<HTMLDivElement>(onClose);
+  // 닫을 때도 옅어지며 사라지게 한다 (closeLayer)
+  const close = () => closeLayer(layer.current, onClose);
   return (
     <div
       ref={layer}
       className={styles.filterLayer}
+      data-layer
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.stopPropagation();
-          onClose();
+          close();
         }
       }}
     >
       <div
         className={styles.filterBackdrop}
-        onClick={onClose}
+        onClick={close}
         aria-hidden="true"
       />
       <section
@@ -656,7 +664,7 @@ function FilterPanel({
           <h2 id="nearby-filter-title">거래 필터</h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={close}
             aria-label="필터 닫기"
             data-autofocus
           >
@@ -726,7 +734,10 @@ function FilterPanel({
           <button type="button" onClick={() => setDraft(DEFAULT_DEAL_FILTER)}>
             초기화
           </button>
-          <button type="button" onClick={() => onApply(draft)}>
+          <button
+            type="button"
+            onClick={() => closeLayer(layer.current, () => onApply(draft))}
+          >
             적용
           </button>
         </div>
@@ -816,16 +827,6 @@ function Info({
   const missing = placedDeals === null ? 0 : Math.max(total - placedDeals, 0);
   return (
     <section className={styles.info} aria-labelledby="nearby-title">
-      {price.radiusMeters > 500 && (
-        <div className={styles.banner}>
-          <strong className={styles.bannerTitle}>
-            비교 범위를 {radius}로 넓혔어요
-          </strong>
-          <p className={styles.bannerText}>
-            반경 500m 안의 비슷한 거래가 적어 {radius}까지 넓혔어요.
-          </p>
-        </div>
-      )}
       <div className={styles.infoHeading}>
         <h1 id="nearby-title" className={styles.title}>
           {infoTitle(total, dealLabel, filterLabel)}
@@ -835,6 +836,8 @@ function Info({
         {commuteLine && <p className={styles.commute}>{commuteLine}</p>}
       </div>
       <p className={styles.body}>
+        {radiusWidened(price) &&
+          `500m 안 거래가 적어 ${radius}까지 넓혔어요.\n`}
         반경 {radius}, {areaRangeText(price)}{' '}
         {BUILDING_TYPE_SHORT[check.buildingType]}, 최근 1년.
         {missing > 0 && ` 위치 미확인 ${missing}건.`}

@@ -97,7 +97,7 @@ describe('샘플 결과 (#154)', () => {
     fireEvent.click(
       screen.getByRole('link', { name: '로그인 전에 샘플 결과 보기' }),
     );
-    expect(screen.getByText('샘플 예시예요')).toBeInTheDocument();
+    expect(screen.getByText('샘플')).toBeInTheDocument();
     expect(screen.getByLabelText('판정')).toHaveTextContent('살각81점');
 
     fireEvent.click(

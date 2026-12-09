@@ -24,6 +24,7 @@ import {
   placeTitle,
   priceBasis,
   priceTitle,
+  radiusTag,
   reasonLine,
   scoreTone,
   transferText,
@@ -220,6 +221,11 @@ export default function ResultReport(props: Props) {
         <section className={styles.verdict} aria-label="판정">
           <h1 className={styles.place}>{placeTitle(check)}</h1>
           <p className={styles.basis}>{placeBasis(check)}</p>
+          {alternative && (
+            <p className={styles.basis}>
+              실제 집은 가격과 위치에 따라 점수가 달라질 수 있어요
+            </p>
+          )}
           {result && (
             <div className={styles.scoreRow}>
               <VerdictWord verdict={result.verdict} />
@@ -253,20 +259,6 @@ export default function ResultReport(props: Props) {
             </button>
           </div>
         </section>
-
-        {alternative && (
-          <div className={styles.banner}>
-            <strong className={styles.bannerTitle}>
-              동 중심 기준으로 확인했어요
-            </strong>
-            <p className={styles.bannerText}>
-              가격은 이 동네 보통 가격을 지금 내는 금액과 비교했고, 출퇴근과
-              생활 시설은 동 중심에서 확인했어요. 실제 집은 가격과 위치에 따라
-              점수가 달라질 수 있어요.
-            </p>
-          </div>
-        )}
-        <Banners {...props} />
 
         <div className={styles.cards}>
           {alternative ? (
@@ -361,31 +353,14 @@ function weightsLine(
 export function VerdictWord({ verdict }: { verdict: Verdict }) {
   return (
     <span className={styles.verdictWord} data-verdict={verdict}>
-      <span className={styles.verdictDot} aria-hidden="true" />
+      <span
+        key={verdict}
+        className={styles.verdictDot}
+        data-pop
+        aria-hidden="true"
+      />
       {VERDICT_LABEL[verdict]}
     </span>
-  );
-}
-
-// 신뢰도를 낮추는 상황 안내 (B3R 범위 넓힘)
-function Banners({ price, alternative }: Props) {
-  return alternative ? null : <RadiusBanner price={price} />;
-}
-
-// B3R 범위 넓힘 안내. 저장한 집 다시 확인(H3)에서도 쓴다
-export function RadiusBanner({ price }: { price: PriceEvaluation }) {
-  if (price.radiusMeters <= 500) return null;
-  return (
-    <div className={styles.banner}>
-      <strong className={styles.bannerTitle}>
-        비교 범위를 {formatRadius(price.radiusMeters)}로 넓혔어요
-      </strong>
-      <p className={styles.bannerText}>
-        반경 500m 안의 비슷한 거래가 {MIN_DEALS}건보다 적어{' '}
-        {formatRadius(price.radiusMeters)}까지 넓혀 {price.dealCount}건과
-        비교했어요.
-      </p>
-    </div>
   );
 }
 
@@ -396,9 +371,11 @@ interface CardProps {
   score: number | null;
   // 없으면 안내 버튼을 숨긴다
   onInfo?: () => void;
+  // 제목 옆 회색 태그 (B3R: 1km로 넓힘)
+  badge?: string;
 }
 
-export function Card({ tag, title, lines, score, onInfo }: CardProps) {
+export function Card({ tag, title, lines, score, onInfo, badge }: CardProps) {
   return (
     <article className={styles.card} aria-label={tag}>
       <div className={styles.cardTag}>
@@ -413,6 +390,7 @@ export function Card({ tag, title, lines, score, onInfo }: CardProps) {
             <InfoIcon width={14} height={14} />
           </button>
         )}
+        {badge && <span className={styles.cardBadge}>{badge}</span>}
       </div>
       <h2 className={styles.cardTitle}>{title}</h2>
       <div className={styles.cardBottom}>
@@ -437,6 +415,7 @@ function PriceCard({ price, check, onInfo }: Props & { onInfo: () => void }) {
   return (
     <Card
       tag="가격"
+      badge={radiusTag(price)}
       title={priceTitle(diffRate)}
       lines={`월세로 치면 ${manwon(price.inputConvertedRent)}, 보통 가격 ${manwon(medianConvertedRent)}\n${priceBasis(price, check.buildingType)}`}
       score={priceScore}
