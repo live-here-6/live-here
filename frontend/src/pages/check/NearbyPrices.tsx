@@ -500,12 +500,9 @@ export default function NearbyPrices({
     const cluster = clusters.find((item) =>
       item.members.some((member) => member.group.address === address),
     );
-    if (cluster && cluster.members.length > 1 && map.map.getLevel() > 1) {
-      map.map.setLevel(map.map.getLevel() - 1, {
-        animate: { duration: 300 },
-        anchor: target,
-      });
-    }
+    // 확대 모션과 이동 모션을 같이 걸면 서로 엉켜 초점이 빗나간다. 확대는 바로 하고 이동만 부드럽게 한다
+    if (cluster && cluster.members.length > 1 && map.map.getLevel() > 1)
+      map.map.setLevel(map.map.getLevel() - 1);
     map.map.panTo(target);
     setFocusedAddress(address);
   };

@@ -427,20 +427,22 @@
   border-radius: inherit;
 }
 .cluster[aria-pressed='true'] {
-  outline: 2px solid #173f49;
+  outline: 1.5px solid rgb(23 63 73 / 45%);
   outline-offset: 2px;
 }
 /* 거래 목록에서 고른 주소의 가격표: 진한 테두리 + 맨 앞으로 + 한 번 톡 튄다 */
 .cluster[data-focus] {
   z-index: 1;
-  outline: 2px solid #173f49;
+  outline: 3px solid #173f49;
   outline-offset: 2px;
+  transform: scale(1.12);
+  box-shadow: 0 4px 12px rgb(23 63 73 / 35%);
   animation: focus-pop 0.4s ease-out;
 }
 
 @keyframes focus-pop {
   40% {
-    transform: scale(1.18);
+    transform: scale(1.3);
   }
 }
 
