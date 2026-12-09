@@ -124,6 +124,7 @@
   font-size: 12px;
   line-height: 1.5;
   color: var(--color-text-secondary);
+  white-space: pre-line;
 }
 
 .steps {
@@ -154,19 +155,6 @@
   font-size: 10px;
   line-height: 1.5;
   color: var(--color-text-tertiary);
-  white-space: pre-line;
-}
-
-.infoBox {
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-  margin: 0;
-  padding: 18px 16px;
-  border-radius: 8px;
-  background: var(--color-surface);
-  font-size: 12px;
-  line-height: 1.7;
-  color: var(--color-text-secondary);
   white-space: pre-line;
 }
 

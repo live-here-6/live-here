@@ -669,7 +669,7 @@ describe('결과 상태별 화면', () => {
     await submitHouse();
     expect(
       await screen.findByText(
-        '집 평가 정보를 받아 오지 못했어요.',
+        /^집 평가 정보를 받아 오지 못했어요\./,
         {},
         { timeout: 4000 },
       ),
