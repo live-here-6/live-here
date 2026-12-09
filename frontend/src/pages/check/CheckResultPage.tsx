@@ -25,7 +25,7 @@ const NEARBY_VIEW = 'nearby';
 export default function CheckResultPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { draft, update, exit } = useCheck();
+  const { draft, update, exit, exitHome } = useCheck();
   const check = draftToRequest(draft);
 
   const criteria = useQuery({ queryKey: ['criteria'], queryFn: getCriteria });
@@ -114,6 +114,7 @@ export default function CheckResultPage() {
           onChangeWeights={(next) => update({ weights: next })}
           onBack={backToInput}
           onExit={exit}
+          exitHome={exitHome}
           onOpenNearby={() => setSearchParams({ [VIEW_PARAM]: NEARBY_VIEW })}
           onOpenNeighborhoods={() => navigate(CHECK_PATH.NEIGHBORHOODS)}
         />

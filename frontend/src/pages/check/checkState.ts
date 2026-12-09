@@ -40,7 +40,12 @@ export interface CheckContext {
   restartInput: (patch: Partial<CheckDraft>) => void;
   // 집 확인하기를 떠나 맨 처음 B1 전 화면(보통 홈)으로 간다
   exit: () => void;
+  // exit가 홈으로 가면 true. 저장한 집에서 시작했으면 그 화면으로 돌아가서 false
+  exitHome: boolean;
 }
+
+// 저장한 집에서 집 확인하기로 갈 때 붙이는 표시. 나가기가 홈이 아닌 저장한 집으로 돌아간다
+export const FROM_SAVED_STATE = { fromSaved: true };
 
 export const INITIAL_CHECK_DRAFT: CheckDraft = {
   location: null,

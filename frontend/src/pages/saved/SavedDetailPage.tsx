@@ -42,6 +42,7 @@ import { savedDate, savedMoney, savedTitle } from '../../utils/saved.ts';
 import { calculateScore } from '../../utils/score.ts';
 import NearbyPrices from '../check/NearbyPrices.tsx';
 import resultStyles from '../check/Result.module.css';
+import { CHECK_PATH, FROM_SAVED_STATE } from '../check/checkState.ts';
 import ResultNav from '../check/ResultNav.tsx';
 import { Card, VerdictWord } from '../check/ResultReport.tsx';
 import { WeightsSheet } from '../check/ResultSheets.tsx';
@@ -275,7 +276,9 @@ export default function SavedDetailPage() {
               <button
                 type="button"
                 className={resultStyles.primary}
-                onClick={() => navigate('/check')}
+                onClick={() =>
+                  navigate(CHECK_PATH.INPUT, { state: FROM_SAVED_STATE })
+                }
               >
                 주소 다시 검색하기
               </button>
