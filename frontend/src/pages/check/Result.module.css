@@ -1163,3 +1163,32 @@
     animation: none;
   }
 }
+
+/* 판정 점: 점수 카운트업이 끝날 즈음 한 번 톡 튄다. 판정이 바뀌면 다시 튄다 */
+.verdictDot[data-pop] {
+  animation: dot-pop 0.35s ease-out 0.55s both;
+}
+
+@keyframes dot-pop {
+  50% {
+    transform: scale(1.8);
+  }
+}
+
+/* 안내 시트 눈금: 이 집 마커가 왼쪽 끝에서 제자리로 미끄러져 온다 */
+.scaleMark {
+  animation: mark-slide 0.5s ease-out 0.2s both;
+}
+
+@keyframes mark-slide {
+  from {
+    left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verdictDot[data-pop],
+  .scaleMark {
+    animation: none;
+  }
+}

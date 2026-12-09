@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
+import CountUpScore from '../../components/CountUpScore.tsx';
 import {
   houseName,
   isPinned,
@@ -361,7 +362,13 @@ export default function HouseInputPage() {
         {converted !== null && (
           <section className={styles.converted} aria-live="polite">
             <h2 className={styles.convertedTitle}>
-              월세로 치면 {formatConvertedRent(converted)}만원
+              월세로 치면{' '}
+              <CountUpScore
+                value={Math.round(converted * 10)}
+                fromZero={false}
+                format={(tenths) => formatConvertedRent(tenths / 10)}
+              />
+              만원
             </h2>
             <p className={styles.convertedBody}>
               {formatNumber(monthlyRent)}만원 + {formatNumber(deposit)}만원 ×{' '}

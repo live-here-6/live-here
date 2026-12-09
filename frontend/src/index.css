@@ -122,8 +122,13 @@ input[type='checkbox']:focus-visible {
 }
 
 /* 버튼은 누르는 동안 살짝 작아진다 */
+/* 고른 칩, 토글은 색이 부드럽게 바뀐다 */
 button:not(:disabled) {
-  transition: transform 0.1s ease-out;
+  transition:
+    transform 0.1s ease-out,
+    background-color 0.15s ease-out,
+    border-color 0.15s ease-out,
+    color 0.15s ease-out;
 }
 
 button:not(:disabled):active {
@@ -131,6 +136,10 @@ button:not(:disabled):active {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  button:not(:disabled) {
+    transition: none;
+  }
+
   button:not(:disabled):active {
     transform: none;
   }

@@ -317,3 +317,63 @@
   height: 260px;
   border-radius: 12px;
 }
+
+/* 고른 줄은 색이 부드럽게 바뀐다 */
+.row {
+  transition:
+    background-color 0.15s ease-out,
+    border-color 0.15s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none;
+  }
+}
+
+/* 저장한 집 줄이 차례로 올라온다 */
+.rows > li {
+  animation: rise-in 0.35s ease-out both;
+}
+
+.rows > li:nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+.rows > li:nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+.rows > li:nth-child(4) {
+  animation-delay: 0.15s;
+}
+
+.rows > li:nth-child(n + 5) {
+  animation-delay: 0.2s;
+}
+
+/* 편집을 누르면 체크박스가 왼쪽에서 밀려 들어온다 */
+.editRow .checkbox {
+  animation: slide-in 0.2s ease-out both;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rows > li,
+  .editRow .checkbox {
+    animation: none;
+  }
+}

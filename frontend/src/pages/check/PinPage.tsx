@@ -53,6 +53,8 @@ export default function PinPage() {
   const [hint, setHint] = useState<SearchHint>(null);
   const [pin, setPin] = useState<HouseLocation | null>(null);
   const [locating, setLocating] = useState(false);
+  // 지도를 움직이는 동안 핀을 살짝 들어 올린다
+  const [moving, setMoving] = useState(false);
   // 핀 위치를 찾다가 통신 오류가 났는지. 동이 없는 곳(null)과 구분해 다시 시도를 보여 준다
   const [pinFailed, setPinFailed] = useState(false);
   // 장소를 찾는 동안에는 지금 핀으로 정하지 못하게 하고, 마지막 검색 결과만 지도에 쓴다
@@ -134,8 +136,12 @@ export default function PinPage() {
           circle.setPosition(map.getCenter());
           locateCount.current += 1;
           setLocating(true);
+          setMoving(true);
         });
-        maps.event.addListener(map, 'idle', () => locate(maps, map));
+        maps.event.addListener(map, 'idle', () => {
+          setMoving(false);
+          locate(maps, map);
+        });
 
         mapsRef.current = maps;
         mapRef.current = map;
@@ -218,7 +224,7 @@ export default function PinPage() {
                 </span>
               )}
             </form>
-            <PinMark />
+            <PinMark lifted={moving} />
           </>
         )}
 
@@ -282,10 +288,11 @@ export default function PinPage() {
 }
 
 // 지도 가운데에 고정한 핀. 핀 끝이 지도 중심을 가리킨다
-function PinMark() {
+function PinMark({ lifted }: { lifted: boolean }) {
   return (
     <svg
       className={styles.pin}
+      data-lifted={lifted || undefined}
       width="32"
       height="44"
       viewBox="0 0 32 44"

@@ -37,7 +37,7 @@ import {
 import type { CheckRequest } from './checkState.ts';
 import styles from './Nearby.module.css';
 import ResultNav from './ResultNav.tsx';
-import { useModal } from '../../hooks/useModal.ts';
+import { closeLayer, useModal } from '../../hooks/useModal.ts';
 import { formatDeposit, formatNumber } from '../../utils/house.ts';
 import { placeBadge } from '../../utils/mapBadgeLayout.ts';
 import { clampMapCenter } from '../../utils/mapPanLimit.ts';
@@ -634,20 +634,23 @@ function FilterPanel({
 }) {
   const [draft, setDraft] = useState(value);
   const layer = useModal<HTMLDivElement>(onClose);
+  // 닫을 때도 옅어지며 사라지게 한다 (closeLayer)
+  const close = () => closeLayer(layer.current, onClose);
   return (
     <div
       ref={layer}
       className={styles.filterLayer}
+      data-layer
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.stopPropagation();
-          onClose();
+          close();
         }
       }}
     >
       <div
         className={styles.filterBackdrop}
-        onClick={onClose}
+        onClick={close}
         aria-hidden="true"
       />
       <section
@@ -661,7 +664,7 @@ function FilterPanel({
           <h2 id="nearby-filter-title">거래 필터</h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={close}
             aria-label="필터 닫기"
             data-autofocus
           >
@@ -731,7 +734,10 @@ function FilterPanel({
           <button type="button" onClick={() => setDraft(DEFAULT_DEAL_FILTER)}>
             초기화
           </button>
-          <button type="button" onClick={() => onApply(draft)}>
+          <button
+            type="button"
+            onClick={() => closeLayer(layer.current, () => onApply(draft))}
+          >
             적용
           </button>
         </div>
