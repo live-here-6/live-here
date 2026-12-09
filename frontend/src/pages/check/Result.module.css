@@ -124,6 +124,7 @@
   font-size: 12px;
   line-height: 1.5;
   color: var(--color-text-secondary);
+  white-space: pre-line;
 }
 
 .steps {
@@ -154,19 +155,6 @@
   font-size: 10px;
   line-height: 1.5;
   color: var(--color-text-tertiary);
-  white-space: pre-line;
-}
-
-.infoBox {
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-  margin: 0;
-  padding: 18px 16px;
-  border-radius: 8px;
-  background: var(--color-surface);
-  font-size: 12px;
-  line-height: 1.7;
-  color: var(--color-text-secondary);
   white-space: pre-line;
 }
 
@@ -245,6 +233,7 @@
   margin: 0;
   font-size: 11px;
   color: var(--color-text-tertiary);
+  white-space: pre-line;
 }
 
 .scoreRow {
@@ -363,39 +352,16 @@
   cursor: pointer;
 }
 
-/* B3A, B3R 안내 */
-.banner {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  padding: 12px 14px;
-  border-radius: 8px;
-  background: var(--color-caution-50);
-}
-
-.bannerTitle {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--color-caution);
-}
-
-.bannerTitle::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-caution-dot);
-}
-
-.bannerText {
-  margin: 0;
+/* 카드 제목 옆 회색 태그 (B3R 1km로 넓힘, 샘플) */
+.cardBadge {
+  margin-left: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--color-surface);
   font-size: 10px;
-  line-height: 1.5;
+  font-weight: 400;
   color: var(--color-text-secondary);
+  vertical-align: middle;
 }
 
 .cards {
@@ -912,38 +878,40 @@
   text-align: right;
 }
 
-.verdictTable tr[data-here] td:first-child {
+/* 이 집 줄만 진하게, 나머지 줄은 흐리게 (배경색 없이 강조) */
+.verdictTable tr[data-here] td {
+  font-size: 15px;
   font-weight: 700;
 }
 
-.verdictTable tr[data-here='GOOD'] {
-  background: var(--color-mint-50);
+.verdictTable:has(tr[data-here]) tr:not([data-here]) td,
+.verdictTable:has(tr[data-here]) tr:not([data-here]) .verdictWord {
+  color: var(--color-text-tertiary);
 }
 
-.verdictTable tr[data-here='MAYBE'] {
-  background: var(--color-caution-50);
-}
-
-.verdictTable tr[data-here='PASS'] {
-  background: var(--color-negative-50);
+.verdictTable:has(tr[data-here]) tr:not([data-here]) .verdictDot {
+  background: var(--color-border);
 }
 
 .here {
   margin-right: 6px;
+  padding: 3px 7px;
+  border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
+  color: #fff;
 }
 
 [data-here='MAYBE'] .here {
-  color: var(--color-caution-text);
+  background: var(--color-caution-text);
 }
 
 [data-here='GOOD'] .here {
-  color: var(--color-positive);
+  background: var(--color-positive);
 }
 
 [data-here='PASS'] .here {
-  color: var(--color-negative);
+  background: var(--color-negative);
 }
 
 /* B3W 중요도 바꿔 보기 */

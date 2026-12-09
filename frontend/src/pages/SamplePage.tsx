@@ -59,17 +59,16 @@ export default function SamplePage() {
         backLabel="시작 화면으로 돌아가기"
       />
       <main className={styles.body}>
-        <div className={styles.banner}>
-          <strong className={styles.bannerTitle}>샘플 예시예요</strong>
-          <p className={styles.bannerText}>
-            실제 집이 아닌 예시 값으로 만든 화면이에요. 로그인하면 내 집 조건과
-            나의 기준으로 확인할 수 있어요.
-          </p>
-        </div>
-
         <section className={styles.verdict} aria-label="판정">
-          <h1 className={styles.place}>예시동 원룸 23㎡</h1>
-          <p className={styles.basis}>예시 주소 기준</p>
+          <h1 className={styles.place}>
+            예시동 원룸 23㎡
+            <span className={styles.cardBadge}>샘플</span>
+          </h1>
+          <p className={styles.basis}>
+            {
+              '실제 집이 아닌 예시 값이에요.\n로그인하면 내 집으로 확인할 수 있어요.'
+            }
+          </p>
           <div className={styles.scoreRow}>
             <VerdictWord verdict={result.verdict} />
             <strong className={styles.totalScore} data-verdict={result.verdict}>

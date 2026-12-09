@@ -258,9 +258,6 @@
 
 .errorBox {
   margin: 0;
-  padding: 14px 16px;
-  border-radius: 8px;
-  background: var(--color-negative-50);
   font-size: 13px;
   line-height: 1.5;
   color: var(--color-negative);
