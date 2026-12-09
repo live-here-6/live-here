@@ -1,5 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
 import type {
   AmenityItem,
@@ -274,12 +281,19 @@ export default function NearbyPrices({
 
         // 거래 상세를 열고 닫으면 지도 높이가 바뀐다
         if (typeof ResizeObserver !== 'undefined') {
+          // 시트가 접히고 펴지는 동안 매 프레임 크기가 바뀐다. 지도는 바로 맞추고,
+          // 가격표 다시 계산은 크기가 멈춘 뒤 한 번만 한다
+          let refreshTimer: number | undefined;
           const observer = new ResizeObserver(() => {
             kakaoMap.relayout();
-            refreshView();
+            window.clearTimeout(refreshTimer);
+            refreshTimer = window.setTimeout(refreshView, 120);
           });
           observer.observe(element);
-          cleanups.push(() => observer.disconnect());
+          cleanups.push(() => {
+            observer.disconnect();
+            window.clearTimeout(refreshTimer);
+          });
         }
 
         setMap({ maps, map: kakaoMap });
@@ -599,36 +613,88 @@ export default function NearbyPrices({
         })}
       </div>
 
-      {collapsed ? (
-        <CollapsedSheet
-          title={infoTitle(filteredDeals.length, dealLabel, filterLabel)}
-          onExpand={() => setCollapsed(false)}
-        />
-      ) : listOpen ? (
-        <TradeList
-          key={`${filter.contract}-${filter.priceTone}-${JSON.stringify(listScope)}`}
-          groups={listedGroups}
-          myRent={myRent}
-          onClose={closeDetail}
-          filterLabel={filterLabel}
-          scoped={Array.isArray(listScope)}
-        />
-      ) : (
-        <Info
-          check={check}
-          commuteLine={commuteLine}
-          dealLabel={dealLabel}
-          action={action}
-          price={{ ...price, deals: filteredDeals }}
-          placedDeals={placedDeals}
-          filterLabel={filterLabel}
-          onReset={() => setFilter(DEFAULT_DEAL_FILTER)}
-          onOpenList={() => {
-            setListScope('all');
-            setListOpen(true);
-          }}
-        />
-      )}
+      <SheetMotion mode={collapsed ? 'collapsed' : listOpen ? 'list' : 'info'}>
+        {collapsed ? (
+          <CollapsedSheet
+            title={infoTitle(filteredDeals.length, dealLabel, filterLabel)}
+            onExpand={() => setCollapsed(false)}
+          />
+        ) : listOpen ? (
+          <TradeList
+            key={`${filter.contract}-${filter.priceTone}-${JSON.stringify(listScope)}`}
+            groups={listedGroups}
+            myRent={myRent}
+            onClose={closeDetail}
+            filterLabel={filterLabel}
+            scoped={Array.isArray(listScope)}
+          />
+        ) : (
+          <Info
+            check={check}
+            commuteLine={commuteLine}
+            dealLabel={dealLabel}
+            action={action}
+            price={{ ...price, deals: filteredDeals }}
+            placedDeals={placedDeals}
+            filterLabel={filterLabel}
+            onReset={() => setFilter(DEFAULT_DEAL_FILTER)}
+            onOpenList={() => {
+              setListScope('all');
+              setListOpen(true);
+            }}
+          />
+        )}
+      </SheetMotion>
+    </div>
+  );
+}
+
+// 하단 시트 모션. 처음엔 아래에서 올라오고, 접기, 펼치기, 목록 열기처럼 내용이 바뀌면
+// 이전 높이에서 새 높이로 부드럽게 늘고 줄며 새 내용이 옅게 나타난다
+const SHEET_EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+
+function SheetMotion({
+  mode,
+  children,
+}: {
+  mode: 'collapsed' | 'list' | 'info';
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const lastHeight = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const sheet = ref.current;
+    if (!sheet) return;
+    const height = sheet.offsetHeight;
+    const from = lastHeight.current;
+    lastHeight.current = height;
+    const reduced =
+      typeof window.matchMedia !== 'function' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || typeof sheet.animate !== 'function') return;
+    if (from === null) {
+      sheet.animate(
+        [{ transform: 'translateY(100%)' }, { transform: 'none' }],
+        { duration: 320, easing: SHEET_EASE },
+      );
+      return;
+    }
+    if (from !== height) {
+      sheet.animate([{ height: `${from}px` }, { height: `${height}px` }], {
+        duration: 280,
+        easing: SHEET_EASE,
+      });
+    }
+    sheet.firstElementChild?.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 200,
+      delay: 60,
+      easing: 'ease-out',
+      fill: 'backwards',
+    });
+  }, [mode]);
+  return (
+    <div ref={ref} className={styles.sheet}>
+      {children}
     </div>
   );
 }

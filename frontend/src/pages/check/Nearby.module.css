@@ -215,6 +215,16 @@
   cursor: default;
 }
 
+/* 하단 시트: 지도 위로 옅은 그림자. 높이 모션 중엔 넘치는 내용을 가린다 (SheetMotion) */
+.sheet {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--color-bg);
+  box-shadow: 0 -2px 12px rgb(31 41 51 / 10%);
+}
+
 .mapArea {
   position: relative;
   flex: 1;
@@ -697,9 +707,7 @@
 
 /* 접힌 시트: 손잡이와 "주변 실거래 N건" 한 줄 (화살표 없음, 손잡이가 펼침 표시). 탭하거나 위로 쓸어 올리면 펼친다 */
 .collapsed {
-  flex-shrink: 0;
   background: var(--color-bg);
-  box-shadow: 0 -2px 8px rgb(31 41 51 / 8%);
 }
 
 .collapsedBar {
@@ -750,9 +758,6 @@
 }
 
 /* 거래 목록: 아래에서 올라온다 */
-.detail {
-  animation: slide-up 0.25s ease-out both;
-}
 
 @keyframes fade-in {
   from {
@@ -778,19 +783,11 @@
   }
 }
 
-@keyframes slide-up {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .filterBackdrop,
   .filterPanel,
   .filterLayer[data-closing] .filterBackdrop,
-  .filterLayer[data-closing] .filterPanel,
-  .detail {
+  .filterLayer[data-closing] .filterPanel {
     animation: none;
   }
 }
