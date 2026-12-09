@@ -76,7 +76,9 @@ describe('온보딩', () => {
     await goToAmenities(['/']);
 
     click('지하철역');
-    click('마트·슈퍼');
+    click('마트');
+    // 칩 이름은 짧게, 함께 찾는 범위는 고른 시설 카드에 한 줄로 보여 준다
+    expect(screen.getByText('동네 슈퍼 포함')).toBeInTheDocument();
     expect(
       screen.getByText('2개 선택, 선택한 순서가 우선순위예요'),
     ).toBeInTheDocument();

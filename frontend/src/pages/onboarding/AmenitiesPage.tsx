@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import {
   AMENITY_LABEL,
+  AMENITY_NOTE,
   AMENITY_RANK_WEIGHTS,
   AMENITY_TYPES,
   MAX_AMENITIES,
@@ -133,6 +134,11 @@ export default function AmenitiesPage() {
                   <span className={styles.priorityName}>
                     {AMENITY_LABEL[type]}
                   </span>
+                  {AMENITY_NOTE[type] && (
+                    <span className={styles.priorityDetail}>
+                      {AMENITY_NOTE[type]}
+                    </span>
+                  )}
                   <span className={styles.priorityDetail}>
                     도보 10분 이내면 충족, 반영 {rankWeights[index]}%
                   </span>
