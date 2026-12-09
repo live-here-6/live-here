@@ -699,3 +699,59 @@
   font-size: 14px;
   line-height: 1;
 }
+
+/* 필터 창: 오른쪽 위에서 살짝 커지며 나타나고, 닫을 땐 옅어진다 (closeLayer) */
+.filterBackdrop {
+  animation: fade-in 0.2s ease-out both;
+}
+
+.filterPanel {
+  transform-origin: top right;
+  animation: pop-in 0.2s ease-out both;
+}
+
+.filterLayer[data-closing] .filterBackdrop,
+.filterLayer[data-closing] .filterPanel {
+  animation: fade-out 0.18s ease-in both;
+}
+
+/* 거래 목록: 아래에서 올라온다 */
+.detail {
+  animation: slide-up 0.25s ease-out both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filterBackdrop,
+  .filterPanel,
+  .filterLayer[data-closing] .filterBackdrop,
+  .filterLayer[data-closing] .filterPanel,
+  .detail {
+    animation: none;
+  }
+}

@@ -629,3 +629,20 @@
     animation: none;
   }
 }
+
+/* 검색 후보는 짧게 페이드로 나타난다 */
+.results {
+  animation: fade-in 0.15s ease-out both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .results {
+    animation: none;
+  }
+}

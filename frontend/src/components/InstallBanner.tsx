@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import { closeLayer } from '../hooks/useModal.ts';
 import sheetStyles from '../pages/check/Result.module.css';
 import {
@@ -19,12 +19,13 @@ export default function InstallBanner() {
   const canPrompt = useSyncExternalStore(subscribeInstall, canPromptInstall);
   const [closed, setClosed] = useState(false);
   const [guide, setGuide] = useState(false);
+  const banner = useRef<HTMLElement>(null);
 
   if (closed || !shouldShowInstallBanner()) return null;
 
   const close = () => {
     dismissInstallBanner();
-    setClosed(true);
+    closeLayer(banner.current, () => setClosed(true));
   };
 
   const onAdd = async () => {
@@ -38,7 +39,12 @@ export default function InstallBanner() {
 
   return (
     <>
-      <aside className={styles.banner} aria-label="홈 화면에 추가">
+      <aside
+        ref={banner}
+        className={styles.banner}
+        aria-label="홈 화면에 추가"
+        data-layer
+      >
         <span className={styles.icon} aria-hidden="true">
           <LogoMark width={22} height={19} />
         </span>
