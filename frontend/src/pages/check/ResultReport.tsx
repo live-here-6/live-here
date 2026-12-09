@@ -345,19 +345,19 @@ function FindHouseButton({ onClick }: { onClick: () => void }) {
   );
 }
 
-// 가격 40%, 출퇴근 35%, 생활 25%. 빠진 항목이 있으면 남은 비중으로 다시 나눈 값과 이유
+// 가격 40%, 출퇴근 35%, 생활 25%. 빠진 항목이 있으면 이유 다음 줄에 남은 비중으로 다시 나눈 값
 function weightsLine(
   { amenities, amenityFailed, commute, alternative }: Props,
   used: ReturnType<typeof usedWeights>,
 ): string {
   const text = weightsText(used);
-  if (amenityFailed) return `생활 시설 정보를 찾지 못해 ${text}로 계산했어요`;
-  if (!amenities) return `생활 시설을 고르지 않아 ${text}로 계산했어요`;
+  if (amenityFailed) return `생활 시설 정보를 찾지 못해\n${text}로 계산했어요`;
+  if (!amenities) return `생활 시설을 고르지 않아\n${text}로 계산했어요`;
   if (commute.commuteScore === null) {
     const reason = alternative
       ? '출퇴근 시간을 예상하지 못해'
       : '출퇴근 경로를 찾지 못해';
-    return `${reason} ${text}로 계산했어요`;
+    return `${reason}\n${text}로 계산했어요`;
   }
   return text;
 }

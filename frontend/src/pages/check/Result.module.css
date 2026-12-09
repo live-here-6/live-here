@@ -343,6 +343,8 @@
   gap: 4px;
   font-size: 10px;
   color: var(--color-text-tertiary);
+  /* 이유가 붙으면 이유 뒤에서 줄을 바꾼다 */
+  white-space: pre-line;
 }
 
 .weightsLink {
