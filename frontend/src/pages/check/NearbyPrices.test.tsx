@@ -97,6 +97,9 @@ function fakeMaps(): KakaoMaps {
       relayout() {}
       setCenter() {}
       panTo() {}
+      setBounds() {
+        idleMap();
+      }
     },
     Circle: class {
       setMap() {}

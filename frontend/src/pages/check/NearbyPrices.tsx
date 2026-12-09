@@ -458,27 +458,30 @@ export default function NearbyPrices({
     return () => cancelAnimationFrame(frame);
   }, [map, anchors, places, viewRevision]);
 
+  // 묶음 가격표를 누르면 묶음 안 주소가 모두 화면에 들어오도록 확대하고 가운데로 옮긴다.
+  // 아래 목록이 열리며 지도 높이가 줄어드는 모션(SheetMotion)이 끝난 뒤 맞춘다
+  const fitTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(fitTimer.current), []);
   const openCluster = (cluster: DealCluster) => {
     const sameLocation = cluster.members.every(
       (member) =>
         Math.abs(member.lat - cluster.anchor.lat) < 0.000001 &&
         Math.abs(member.lng - cluster.anchor.lng) < 0.000001,
     );
-    if (
-      map &&
-      cluster.members.length > 1 &&
-      !sameLocation &&
-      map.map.getLevel() > 1
-    ) {
-      const target = new map.maps.LatLng(
-        cluster.anchor.lat,
-        cluster.anchor.lng,
+    if (map && cluster.members.length > 1 && !sameLocation) {
+      const bounds = new map.maps.LatLngBounds();
+      for (const member of cluster.members)
+        bounds.extend(new map.maps.LatLng(member.lat, member.lng));
+      window.clearTimeout(fitTimer.current);
+      fitTimer.current = window.setTimeout(
+        // 가격표(높이 24px, 건수 배지)가 가장자리에서 잘리지 않게 여백을 둔다
+        () => map.map.setBounds(bounds, 56, 48, 40, 48),
+        listOpen ? 0 : SHEET_MOTION_MS + 40,
       );
-      map.map.panTo(target);
-      map.map.setLevel(map.map.getLevel() - 1, {
-        animate: { duration: 300 },
-        anchor: target,
-      });
+    } else if (map) {
+      map.map.panTo(
+        new map.maps.LatLng(cluster.anchor.lat, cluster.anchor.lng),
+      );
     }
     setListScope(cluster.members.map((member) => member.group.address));
     setListOpen(true);
@@ -686,6 +689,7 @@ export default function NearbyPrices({
 // 하단 시트 모션. 처음엔 아래에서 올라오고, 접기, 펼치기, 목록 열기처럼 내용이 바뀌면
 // 이전 높이에서 새 높이로 부드럽게 늘고 줄며 새 내용이 옅게 나타난다
 const SHEET_EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+const SHEET_MOTION_MS = 280;
 
 function SheetMotion({
   mode,
@@ -715,7 +719,7 @@ function SheetMotion({
     }
     if (from !== height) {
       sheet.animate([{ height: `${from}px` }, { height: `${height}px` }], {
-        duration: 280,
+        duration: SHEET_MOTION_MS,
         easing: SHEET_EASE,
       });
     }
