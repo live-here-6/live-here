@@ -12,6 +12,7 @@ import {
 } from '../../api/kakaoMap.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
+import NearbyPrices from './NearbyPrices.tsx';
 
 // 테스트에서는 카카오 SDK를 불러오지 않는다. 가짜 지도는 가격표를 지도 칸 안에 그대로 붙인다
 vi.mock('../../api/kakaoMap.ts', async (importActual) => ({
@@ -349,7 +350,10 @@ describe('C1 주변 가격', () => {
     const tag = await screen.findByRole('button', { name: /892-30 거래 2건$/ });
     expect(tag.textContent).toMatch(/^\d+만2$/);
     const calls = geocode.mock.calls.length;
+    // 요약에는 끌어 올리라는 안내가 있고, 목록이 열리면 사라진다
+    expect(screen.getByText('위로 올려 목록 보기')).toBeInTheDocument();
     fireEvent.click(button('거래 목록 보기'));
+    expect(screen.queryByText('위로 올려 목록 보기')).toBeNull();
     const list = screen.getByRole('region', { name: '주변 거래 목록' });
     expect(within(list).getAllByRole('listitem')).toHaveLength(14);
     // 지도에 표시할 수 없는 주소도 전체 목록에서는 확인할 수 있다.
@@ -616,6 +620,30 @@ describe('C1 주변 가격', () => {
 
     expect(screen.getByText('66점')).toBeInTheDocument();
     expect(apiCalls).toBe(1);
+  });
+
+  it('거래가 0건이면 손잡이와 목록 안내가 없다', () => {
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <NearbyPrices
+          check={{ lat: 37.48, lng: 126.94, buildingType: 'VILLA' }}
+          price={{
+            priceScore: 50,
+            medianConvertedRent: 0,
+            inputConvertedRent: 65,
+            diffRate: 0,
+            dealCount: 0,
+            radiusMeters: 500,
+            areaMin: 0,
+            areaMax: 0,
+            deals: [],
+          }}
+          onBack={() => {}}
+        />
+      </QueryClientProvider>,
+    );
+    expect(screen.queryByRole('button', { name: '거래 목록 보기' })).toBeNull();
+    expect(screen.queryByText('위로 올려 목록 보기')).toBeNull();
   });
 
   it('1km로 넓혔으면 안내를 보여 준다 (C1R)', async () => {

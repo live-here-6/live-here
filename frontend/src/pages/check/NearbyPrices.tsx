@@ -871,6 +871,11 @@ function Peek({
             <span className={styles.handle} aria-hidden="true" />
           </button>
         )}
+        {total > 0 && (
+          <span className={styles.listHint} aria-hidden="true">
+            위로 올려 목록 보기
+          </span>
+        )}
         <div className={styles.infoHeading}>
           <h1 id="nearby-title" className={styles.title}>
             {infoTitle(total, dealLabel, filterLabel)}

@@ -406,6 +406,14 @@
   width: 40px;
 }
 
+.listHint {
+  align-self: center;
+  margin-top: -4px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--color-text-tertiary);
+}
+
 /* 내 집, 주변 중간값, 차이: 작은 칸 셋 */
 .compare {
   display: grid;
