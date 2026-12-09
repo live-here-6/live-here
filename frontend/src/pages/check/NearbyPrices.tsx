@@ -14,6 +14,7 @@ import {
   type KakaoMaps,
 } from '../../api/kakaoMap.ts';
 import {
+  ListIcon,
   RotateCcwIcon,
   SlidersHorizontalIcon,
   XIcon,
@@ -72,7 +73,7 @@ interface Props {
   geocode?: (address: string) => Promise<{ lat: number; lng: number } | null>;
   // 요약 제목 앞말. 샘플은 실거래가 아니라 "예시 거래"
   dealLabel?: string;
-  // "목록 보기" 아래에 둘 버튼. 샘플은 로그인으로 잇는다
+  // "거래 목록 보기" 아래에 둘 버튼. 샘플은 로그인으로 잇는다
   action?: ReactNode;
 }
 
@@ -807,12 +808,8 @@ function CollapsedSheet({
         }}
       >
         <span className={styles.handle} aria-hidden="true" />
-        <span className={styles.collapsedTitle}>
-          {title}
-          <span className={styles.collapsedIcon} aria-hidden="true">
-            ⌃
-          </span>
-        </span>
+        {/* 위의 손잡이가 펼칠 수 있다는 표시라 따로 화살표를 두지 않는다 */}
+        <span className={styles.collapsedTitle}>{title}</span>
       </button>
     </section>
   );
@@ -894,8 +891,13 @@ function Info({
         </p>
       )}
       {total > 0 && (
-        <button type="button" className={styles.retry} onClick={onOpenList}>
-          목록 보기
+        <button
+          type="button"
+          className={styles.listButton}
+          onClick={onOpenList}
+        >
+          <ListIcon width={16} height={16} aria-hidden="true" />
+          거래 목록 보기
         </button>
       )}
       {action}

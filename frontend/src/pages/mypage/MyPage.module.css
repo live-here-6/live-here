@@ -173,7 +173,9 @@
 
 .cardLink {
   align-self: center;
-  padding: 4px;
+  /* 누르는 영역 44px */
+  padding: 12px 16px;
+  margin: -8px 0;
   border: 0;
   background: none;
   color: var(--color-primary);

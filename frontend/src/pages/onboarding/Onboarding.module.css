@@ -19,9 +19,10 @@
 
 .back {
   position: absolute;
-  left: 18px;
+  /* 누르는 영역 44px (아이콘 22px + 여백). 아이콘 자리는 그대로 */
+  left: 11px;
   display: flex;
-  padding: 4px;
+  padding: 11px;
   border: 0;
   background: none;
   color: var(--color-text-primary);
@@ -371,9 +372,9 @@
   top: 10px;
   right: 10px;
   padding: 6px 10px;
-  border: 1px solid var(--color-border);
+  border: 0;
   border-radius: 8px;
-  background: var(--color-bg);
+  background: var(--color-surface);
   color: var(--color-text-secondary);
   font: inherit;
   font-size: 13px;
@@ -822,6 +823,18 @@
   animation: none;
 }
 
+/* 아래 고정 버튼 영역도 따로 떼어 둔다. 전환 중 순위 카드는 맨 위 층에 그려지는데,
+   이게 없으면 화면 아래 가려져 있던 회색 카드가 버튼 위로 잠깐 떴다가 사라진다.
+   DOM에서 카드보다 뒤에 있으므로 버튼 영역이 카드 위에 그려진다 */
+.footer {
+  view-transition-name: onboarding-footer;
+}
+
+:root::view-transition-old(onboarding-footer),
+:root::view-transition-new(onboarding-footer) {
+  animation: none;
+}
+
 /* 선택 완료 버튼이 켜질 때 색이 차오르며 살짝 커졌다 돌아온다 */
 .primaryButton[data-ready] {
   transition:
@@ -902,4 +915,11 @@
   .workplaceMapPin {
     animation: none;
   }
+}
+
+/* 회사 "변경": 누르는 영역을 44px로 넓힌다 */
+.pickedChange::after {
+  content: '';
+  position: absolute;
+  inset: -6px -4px;
 }

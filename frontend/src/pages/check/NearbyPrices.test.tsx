@@ -215,7 +215,7 @@ describe('C1 주변 가격', () => {
         await screen.findByRole('button', { name: '주변 거래 지도 보기' }),
       );
       await screen.findByRole('button', { name: /363-4 거래 2건$/ });
-      fireEvent.click(button('목록 보기'));
+      fireEvent.click(button('거래 목록 보기'));
       expect(
         within(
           screen.getByRole('region', { name: '주변 거래 목록' }),
@@ -295,7 +295,7 @@ describe('C1 주변 가격', () => {
       .getAllByRole('button')
       .find((el) => el.getAttribute('aria-label')?.includes('892-30'))!;
     expect(tag).toHaveAttribute('data-contract', 'RENEWAL');
-    fireEvent.click(button('목록 보기'));
+    fireEvent.click(button('거래 목록 보기'));
     const list = screen.getByRole('region', { name: '주변 거래 목록' });
     for (const row of within(list).getAllByRole('listitem'))
       expect(row).toHaveTextContent('갱신');
@@ -317,7 +317,7 @@ describe('C1 주변 가격', () => {
     const tag = await screen.findByRole('button', { name: /892-30 거래 2건$/ });
     expect(tag.textContent).toMatch(/^\d+만2$/);
     const calls = geocode.mock.calls.length;
-    fireEvent.click(button('목록 보기'));
+    fireEvent.click(button('거래 목록 보기'));
     const list = screen.getByRole('region', { name: '주변 거래 목록' });
     expect(within(list).getAllByRole('listitem')).toHaveLength(14);
     // 지도에 표시할 수 없는 주소도 전체 목록에서는 확인할 수 있다.
@@ -326,7 +326,7 @@ describe('C1 주변 가격', () => {
     expect(
       screen.queryByRole('region', { name: '주변 거래 목록' }),
     ).not.toBeInTheDocument();
-    expect(button('목록 보기')).toBeVisible();
+    expect(button('거래 목록 보기')).toBeVisible();
     expect(geocode).toHaveBeenCalledTimes(calls);
   });
 
@@ -335,14 +335,14 @@ describe('C1 주변 가격', () => {
     await openResult();
     fireEvent.click(button('주변 거래 지도 보기'));
     await screen.findByRole('alert');
-    fireEvent.click(button('목록 보기'));
+    fireEvent.click(button('거래 목록 보기'));
     expect(
       within(
         screen.getByRole('region', { name: '주변 거래 목록' }),
       ).getAllByRole('listitem'),
     ).toHaveLength(14);
     fireEvent.click(button('거래 목록 닫기'));
-    expect(button('목록 보기')).toBeVisible();
+    expect(button('거래 목록 보기')).toBeVisible();
   });
 
   it('결과 화면에서 열면 비교한 거래를 가격표로 보여 주고, 위치를 못 찾은 거래 수를 알려 준다', async () => {
@@ -461,7 +461,7 @@ describe('C1 주변 가격', () => {
     expect(
       screen.queryByRole('heading', { name: /^주변 실거래 14건/ }),
     ).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '목록 보기' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '거래 목록 보기' })).toBeNull();
 
     // 접힌 상태에서 지도를 다시 눌러도 펼치지 않는다
     act(() => tapMap());
