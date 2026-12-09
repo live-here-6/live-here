@@ -129,7 +129,8 @@ class AmenityApiTest {
     @CsvSource(delimiter = '|', value = {"COIN_LAUNDRY|빨래방|가정,생활 > 세탁소 > 셀프빨래방",
             "BATHHOUSE|목욕탕|가정,생활 > 목욕탕,사우나 > 찜질방",
             "BAKERY|베이커리|음식점 > 간식 > 제과,베이커리 > 파리바게뜨", "LIBRARY|도서관|교육 > 도서관",
-            "GYM|헬스장|스포츠,레저 > 스포츠시설 > 헬스클럽", "PARK|공원|여행 > 공원 > 도시근린공원"})
+            "GYM|헬스장|스포츠,레저 > 스포츠시설 > 헬스클럽", "PARK|공원|여행 > 공원 > 도시근린공원",
+            "ANIMAL_HOSPITAL|동물병원|의료,건강 > 동물병원"})
     void keywordTypesKeepOnlyMatchingCategory(String type, String keyword, String category) throws Exception {
         String query = java.net.URLEncoder.encode(keyword, java.nio.charset.StandardCharsets.UTF_8);
         String body = response(place("other", 30, "가정,생활 > 세탁소") + "," + place("hit", 400, category), 2);
