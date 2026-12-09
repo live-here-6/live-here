@@ -43,6 +43,29 @@
   box-sizing: border-box;
 }
 
+/* 앱처럼: 스크롤 끝에서 화면 전체가 튕기거나 당겨서 새로고침되지 않게 하고, 누를 때 회색 박스를 없앤다 */
+html,
+body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 두 번 탭 확대만 막는다. 두 손가락 확대는 접근성 때문에 그대로 둔다 */
+a,
+button,
+label,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+/* 화면 상단 바는 스크롤해도 위에 붙어 있다 */
+.app header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--color-bg);
+}
+
 body {
   margin: 0;
   -webkit-user-select: none;
