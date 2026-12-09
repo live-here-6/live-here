@@ -26,7 +26,11 @@ export function useModal<T extends HTMLElement>(onClose: () => void) {
         blocked.push(sibling);
       }
     }
-    layer.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+    // 시트는 화면 아래에서 올라오는 중이라, 그냥 focus하면 브라우저가 버튼을 보이게 하려고
+    // 페이지를 스크롤했다가 되돌아오며 화면이 흔들린다. 스크롤 없이 포커스만 옮긴다
+    layer
+      .querySelector<HTMLElement>('[data-autofocus]')
+      ?.focus({ preventScroll: true });
     // 창이 열려 있는 동안 뒤 화면이 스크롤되지 않게 한다
     const root = document.documentElement;
     const overflow = root.style.overflow;
@@ -34,7 +38,8 @@ export function useModal<T extends HTMLElement>(onClose: () => void) {
     return () => {
       root.style.overflow = overflow;
       for (const element of blocked) element.removeAttribute('inert');
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+      if (opener instanceof HTMLElement && opener.isConnected)
+        opener.focus({ preventScroll: true });
     };
   }, []);
 

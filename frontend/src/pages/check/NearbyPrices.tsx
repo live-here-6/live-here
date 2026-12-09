@@ -807,12 +807,8 @@ function CollapsedSheet({
         }}
       >
         <span className={styles.handle} aria-hidden="true" />
-        <span className={styles.collapsedTitle}>
-          {title}
-          <span className={styles.collapsedIcon} aria-hidden="true">
-            ⌃
-          </span>
-        </span>
+        {/* 위의 손잡이가 펼칠 수 있다는 표시라 따로 화살표를 두지 않는다 */}
+        <span className={styles.collapsedTitle}>{title}</span>
       </button>
     </section>
   );
