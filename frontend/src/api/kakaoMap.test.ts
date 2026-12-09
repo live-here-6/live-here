@@ -1,4 +1,8 @@
-import { addressToCoord, type GeocoderResult } from './kakaoMap.ts';
+import {
+  addressToCoord,
+  dealLocation,
+  type GeocoderResult,
+} from './kakaoMap.ts';
 
 // SDK는 한 번만 불러오므로 가짜 카카오 하나를 두고 응답 상태만 바꾼다
 let status: 'OK' | 'ZERO_RESULT' | 'ERROR' = 'OK';
@@ -22,7 +26,12 @@ beforeAll(() => {
                       x: '127.0364',
                       y: '37.5003',
                       address: { region_3depth_name: '역삼동' },
-                      road_address: null,
+                      road_address: {
+                        region_3depth_name: '역삼동',
+                        road_name: '테헤란로',
+                        main_building_no: '152',
+                        sub_building_no: '',
+                      },
                     },
                   ]
                 : [],
@@ -59,5 +68,16 @@ describe('addressToCoord', () => {
     await expect(addressToCoord('없는 주소')).resolves.toBeNull();
     status = 'ERROR';
     await expect(addressToCoord('테헤란로 152')).rejects.toThrow();
+  });
+});
+
+describe('dealLocation', () => {
+  it('같은 검색 결과에서 좌표와 짧은 도로명을 함께 돌려준다', async () => {
+    status = 'OK';
+    await expect(dealLocation('역삼동 737')).resolves.toEqual({
+      lat: 37.5003,
+      lng: 127.0364,
+      roadAddress: '테헤란로 152',
+    });
   });
 });

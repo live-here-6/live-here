@@ -25,49 +25,26 @@ export function groupDeals(deals: ComparedDeal[]): DealGroup[] {
   }));
 }
 
+// 전체 거래 목록 정렬. 거래 한 줄씩 줄 세운다
+export type DealSort = 'PRICE' | 'RECENT' | 'DISTANCE';
+
+// distanceOf: 내 집에서 그 거래 건물까지 거리 (좌표가 없으면 undefined, 맨 뒤로). 같은 거리면 최근 계약부터
+export function sortDeals(
+  deals: ComparedDeal[],
+  sort: DealSort,
+  distanceOf: (address: string) => number | undefined = () => undefined,
+): ComparedDeal[] {
+  const recent = (a: ComparedDeal, b: ComparedDeal) =>
+    b.contractDate.localeCompare(a.contractDate);
+  if (sort === 'PRICE')
+    return deals.toSorted((a, b) => a.convertedRent - b.convertedRent);
+  if (sort === 'RECENT') return deals.toSorted(recent);
+  const far = (deal: ComparedDeal) => distanceOf(deal.address) ?? Infinity;
+  return deals.toSorted((a, b) => far(a) - far(b) || recent(a, b));
+}
+
 // 내 집과 비교: 거래가 더 싸면 저렴, 비싸면 비쌈. 만원 단위로 같으면 비슷
 export type DealTone = 'CHEAPER' | 'PRICIER' | 'SIMILAR';
-
-export interface DealFilter {
-  contract: 'ALL' | 'NEW' | 'RENEWAL';
-  cheaper: boolean;
-  priceTone?: 'ALL' | DealTone;
-}
-
-export const DEFAULT_DEAL_FILTER: DealFilter = {
-  contract: 'ALL',
-  cheaper: false,
-};
-
-export function filterDeals(
-  deals: ComparedDeal[],
-  filter: DealFilter,
-  myRent: number,
-) {
-  return deals.filter(
-    (deal) =>
-      (filter.contract === 'ALL' || deal.contractType === filter.contract) &&
-      ((filter.priceTone ?? (filter.cheaper ? 'CHEAPER' : 'ALL')) === 'ALL' ||
-        dealTone(deal, myRent) === (filter.priceTone ?? 'CHEAPER')),
-  );
-}
-
-export function dealFilterLabel(filter: DealFilter) {
-  return [
-    filter.contract === 'NEW'
-      ? '신규'
-      : filter.contract === 'RENEWAL'
-        ? '갱신'
-        : '',
-    filter.priceTone && filter.priceTone !== 'ALL'
-      ? TONE_WORD[filter.priceTone]
-      : !filter.priceTone && filter.cheaper
-        ? '저렴'
-        : '',
-  ]
-    .filter(Boolean)
-    .join(', ');
-}
 
 export function dealTone(deal: ComparedDeal, myRent: number): DealTone {
   const diff = Math.round(deal.convertedRent) - Math.round(myRent);
@@ -75,23 +52,18 @@ export function dealTone(deal: ComparedDeal, myRent: number): DealTone {
   return diff < 0 ? 'CHEAPER' : 'PRICIER';
 }
 
-const TONE_WORD: Record<DealTone, string> = {
-  CHEAPER: '저렴',
-  PRICIER: '비쌈',
-  SIMILAR: '비슷',
-};
+// 가격표 숫자: 거래 환산월세의 중간값 (한두 건 튀는 값에 덜 흔들린다)
+export function medianRent(deals: ComparedDeal[]): number {
+  const rents = deals.map((deal) => deal.convertedRent).sort((a, b) => a - b);
+  const middle = Math.floor(rents.length / 2);
+  return rents.length % 2
+    ? rents[middle]
+    : (rents[middle - 1] + rents[middle]) / 2;
+}
 
-// 여러 계약은 대표 계약의 판정을 전체에 적용하지 않고 가격 범위와 총건수를 표시한다.
-export function groupTone(
-  group: DealGroup,
-  myRent: number,
-): DealTone | 'MIXED' {
-  const tones = new Set(
-    group.deals.map((deal) =>
-      dealTone(deal, myRent) === 'PRICIER' ? 'PRICIER' : 'CHEAPER',
-    ),
-  );
-  return tones.size === 1 ? [...tones][0] : 'MIXED';
+// 가격표 색: 중간값이 내 집보다 비싸면 비쌈, 아니면 저렴 (비슷도 저렴 색)
+export function rentTone(rent: number, myRent: number): 'CHEAPER' | 'PRICIER' {
+  return Math.round(rent) > Math.round(myRent) ? 'PRICIER' : 'CHEAPER';
 }
 // C2 거래 상세
 export function dealPrice(deal: ComparedDeal): string {

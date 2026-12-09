@@ -6,8 +6,9 @@ import {
   dealTone,
   groupDeals,
   mapLimit,
-  groupTone,
-  filterDeals,
+  medianRent,
+  rentTone,
+  sortDeals,
 } from './nearby.ts';
 
 const deal = (patch: Partial<ComparedDeal>): ComparedDeal => ({
@@ -23,85 +24,18 @@ const deal = (patch: Partial<ComparedDeal>): ComparedDeal => ({
   ...patch,
 });
 
-describe('거래 필터', () => {
-  it('같은 주소에 저렴한 계약과 비싼 계약이 있으면 혼합 가격표를 유지한다', () => {
-    const [group] = groupDeals([
+describe('가격표 숫자와 색', () => {
+  it('가격표는 환산월세 중간값이고, 색은 중간값을 내 집과 비교한다', () => {
+    const deals = [
       deal({ convertedRent: 56 }),
-      deal({ convertedRent: 68 }),
-    ]);
-    expect(groupTone(group, 60)).toBe('MIXED');
-    const [pricier] = groupDeals([
-      deal({ convertedRent: 68 }),
-      deal({ convertedRent: 68 }),
-    ]);
-    expect(groupTone(pricier, 60)).toBe('PRICIER');
-  });
-  it('가격 비교 필터는 계약 조건과 함께 적용하며 비슷은 표시 가격 기준이다', () => {
-    const samples = [
-      deal({ convertedRent: 50 }),
-      deal({ convertedRent: 60.1 }),
-      deal({ convertedRent: 70, contractType: 'RENEWAL' }),
+      deal({ convertedRent: 90 }),
+      deal({ convertedRent: 61 }),
     ];
-    expect(
-      filterDeals(
-        samples,
-        { contract: 'ALL', cheaper: false, priceTone: 'SIMILAR' },
-        60,
-      ),
-    ).toEqual([samples[1]]);
-    expect(
-      filterDeals(
-        samples,
-        { contract: 'ALL', cheaper: false, priceTone: 'PRICIER' },
-        60,
-      ),
-    ).toEqual([samples[2]]);
-    expect(
-      filterDeals(
-        samples,
-        { contract: 'NEW', cheaper: false, priceTone: 'PRICIER' },
-        60,
-      ),
-    ).toEqual([]);
-    expect(
-      filterDeals(
-        samples,
-        { contract: 'ALL', cheaper: false, priceTone: 'CHEAPER' },
-        60,
-      ),
-    ).toEqual([samples[0]]);
-  });
-  const deals = [
-    deal({ contractType: 'NEW', convertedRent: 55 }),
-    deal({ contractType: 'RENEWAL', convertedRent: 70 }),
-    deal({ contractType: 'UNKNOWN', convertedRent: 55 }),
-  ];
-  it('전체에는 계약 구분 미확인도 포함하고, 신규와 갱신은 각각 골라낸다', () => {
-    expect(
-      filterDeals(deals, { contract: 'ALL', cheaper: false }, 60),
-    ).toHaveLength(3);
-    expect(filterDeals(deals, { contract: 'NEW', cheaper: false }, 60)).toEqual(
-      [deals[0]],
-    );
-    expect(
-      filterDeals(deals, { contract: 'RENEWAL', cheaper: false }, 60),
-    ).toEqual([deals[1]]);
-  });
-  it('저렴 필터는 계약 구분과 AND 조건이며 가격표와 동일한 반올림 경계를 쓴다', () => {
-    expect(
-      filterDeals(deals, { contract: 'RENEWAL', cheaper: true }, 60),
-    ).toEqual([]);
-    expect(filterDeals(deals, { contract: 'ALL', cheaper: true }, 60)).toEqual([
-      deals[0],
-      deals[2],
-    ]);
-    expect(
-      filterDeals(
-        [deal({ convertedRent: 59.9 })],
-        { contract: 'ALL', cheaper: true },
-        60,
-      ),
-    ).toEqual([]);
+    expect(medianRent(deals)).toBe(61);
+    expect(medianRent(deals.slice(0, 2))).toBe(73);
+    expect(rentTone(61, 60)).toBe('PRICIER');
+    expect(rentTone(60.2, 60)).toBe('CHEAPER');
+    expect(rentTone(56, 60)).toBe('CHEAPER');
   });
 });
 
@@ -120,6 +54,28 @@ describe('groupDeals', () => {
       '2026-10-01',
       '2026-03-02',
     ]);
+  });
+});
+
+describe('sortDeals', () => {
+  const deals = [
+    deal({ address: 'A', convertedRent: 70, contractDate: '2026-09-01' }),
+    deal({ address: 'A', convertedRent: 50, contractDate: '2026-01-01' }),
+    deal({ address: 'B', convertedRent: 60, contractDate: '2026-10-01' }),
+    deal({ address: 'C', convertedRent: 80, contractDate: '2026-05-01' }),
+  ];
+  const rents = (list: typeof deals) => list.map((item) => item.convertedRent);
+  it('낮은 가격순은 환산월세가 낮은 거래부터', () => {
+    expect(rents(sortDeals(deals, 'PRICE'))).toEqual([50, 60, 70, 80]);
+  });
+  it('최신 계약순은 계약일이 늦은 거래부터', () => {
+    expect(rents(sortDeals(deals, 'RECENT'))).toEqual([60, 70, 80, 50]);
+  });
+  it('가까운 순은 같은 건물이면 최근 계약부터, 좌표 없는 주소는 맨 뒤', () => {
+    const distance = { A: 300, C: 100 } as Record<string, number>;
+    expect(
+      rents(sortDeals(deals, 'DISTANCE', (address) => distance[address])),
+    ).toEqual([80, 70, 50, 60]);
   });
 });
 
