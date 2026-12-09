@@ -128,7 +128,8 @@ class AmenityApiTest {
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {"COIN_LAUNDRY|빨래방|가정,생활 > 세탁소 > 셀프빨래방",
             "BATHHOUSE|목욕탕|가정,생활 > 목욕탕,사우나 > 찜질방",
-            "BAKERY|베이커리|음식점 > 간식 > 제과,베이커리 > 파리바게뜨", "LIBRARY|도서관|교육 > 도서관"})
+            "BAKERY|베이커리|음식점 > 간식 > 제과,베이커리 > 파리바게뜨", "LIBRARY|도서관|교육 > 도서관",
+            "GYM|헬스장|스포츠,레저 > 스포츠시설 > 헬스클럽", "PARK|공원|여행 > 공원 > 도시근린공원"})
     void keywordTypesKeepOnlyMatchingCategory(String type, String keyword, String category) throws Exception {
         String query = java.net.URLEncoder.encode(keyword, java.nio.charset.StandardCharsets.UTF_8);
         String body = response(place("other", 30, "가정,생활 > 세탁소") + "," + place("hit", 400, category), 2);
@@ -139,6 +140,18 @@ class AmenityApiTest {
         mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", type))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].placeName").value("hit 지점"))
                 .andExpect(jsonPath("$.items[0].countWithin500m").value(1));
+        upstream.verify();
+    }
+
+    @Test
+    void hospitalSkipsAnimalHospital() throws Exception {
+        upstream.expect(queryParam("radius", "1500")).andExpect(queryParam("category_group_code", "HP8"))
+                .andRespond(withSuccess(response(place("vet", 240, "의료,건강 > 동물병원") + ","
+                        + place("clinic", 280, "의료,건강 > 병원 > 내과"), 2), MediaType.APPLICATION_JSON));
+        upstream.expect(queryParam("radius", "500"))
+                .andRespond(withSuccess(response(place("vet", 240, "의료,건강 > 동물병원"), 7), MediaType.APPLICATION_JSON));
+        mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", "HOSPITAL"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].placeName").value("clinic 지점"));
         upstream.verify();
     }
 
@@ -207,7 +220,7 @@ class AmenityApiTest {
     @CsvSource({"abc,37", "127,NaN", "181,37", "127,91"})
     void malformedNearestCoordinateIsFailure(String x, String y) throws Exception {
         upstream.expect(queryParam("radius", "1500")).andRespond(withSuccess(
-                response(place("1", 200, "시설", x, y), 1), MediaType.APPLICATION_JSON));
+                response(place("1", 200, "스포츠,레저 > 스포츠시설 > 헬스클럽", x, y), 1), MediaType.APPLICATION_JSON));
         assertProviderFailure(500, "INTERNAL_ERROR");
     }
 

@@ -1,20 +1,20 @@
 // 생활 시설 14개 (API 명세 amenityType, 12/1 확정 9개 + #215 5개). 순서는 A3 화면 칩 순서.
-// 편의점은 앞, 공원은 뒤 (#154, 12/8 요청). 고른 시설의 우선순위는 고른 순서라 이 순서와 상관없다
+// 2030 사회초년생 기준 (#215, 12/9): 갤럽 조사 순위에 출퇴근·혼자 사는 생활을 반영. 고른 시설의 우선순위는 고른 순서라 이 순서와 상관없다
 export const AMENITY_TYPES = [
   'SUBWAY',
   'CONVENIENCE_STORE',
   'MART',
-  'DAISO',
+  'CAFE',
+  'GYM',
   'HOSPITAL',
   'PHARMACY',
-  'GYM',
-  'LIBRARY',
-  'PARK',
-  'BANK',
-  'CAFE',
   'COIN_LAUNDRY',
-  'BATHHOUSE',
+  'DAISO',
+  'BANK',
   'BAKERY',
+  'PARK',
+  'LIBRARY',
+  'BATHHOUSE',
 ] as const;
 
 export type AmenityType = (typeof AMENITY_TYPES)[number];
