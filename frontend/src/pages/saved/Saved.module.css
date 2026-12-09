@@ -95,6 +95,11 @@
   cursor: pointer;
 }
 
+/* 고른 줄은 연회색 배경 */
+.row[data-selected] {
+  background: var(--color-surface);
+}
+
 .checkbox {
   flex-shrink: 0;
   width: 18px;
