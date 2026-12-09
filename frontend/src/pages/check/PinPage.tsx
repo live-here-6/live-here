@@ -287,11 +287,17 @@ export default function PinPage() {
   );
 }
 
-// 지도 가운데에 고정한 핀. 핀 끝이 지도 중심을 가리킨다
-function PinMark({ lifted }: { lifted: boolean }) {
+// 지도 가운데에 고정한 핀. 핀 끝이 지도 중심을 가리킨다. 회사 위치 미리보기(A1)도 쓴다
+export function PinMark({
+  lifted = false,
+  className = styles.pin,
+}: {
+  lifted?: boolean;
+  className?: string;
+}) {
   return (
     <svg
-      className={styles.pin}
+      className={className}
       data-lifted={lifted || undefined}
       width="32"
       height="44"

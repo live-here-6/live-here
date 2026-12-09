@@ -8,6 +8,7 @@ import { useDebouncedValue } from '../../hooks/useDebouncedValue.ts';
 import styles from './Onboarding.module.css';
 import { useOnboarding } from './onboardingState.ts';
 import OnboardingScreen, { SaveExitButton } from './OnboardingScreen.tsx';
+import WorkplaceMap from './WorkplaceMap.tsx';
 
 // A1 회사 위치 (+ A1E 검색 결과 없음)
 export default function WorkplacePage() {
@@ -33,10 +34,10 @@ export default function WorkplacePage() {
 
   const goNext = () => navigate(paths.BUILDING_TYPE, { replace: true });
 
-  // 목록에서 고르면 따로 '다음'을 누르지 않아도 바로 다음 단계로 넘어간다
+  // 목록에서 고르면 검색을 접고, 고른 곳을 지도로 보여 준 뒤 '다음'으로 넘어간다
   const choose = (place: Workplace) => {
     update({ workplace: place });
-    goNext();
+    setQuery('');
   };
 
   return (
@@ -47,7 +48,7 @@ export default function WorkplacePage() {
       description="회사 건물명이나 도로명 주소로 검색해 주세요."
       footer={
         <>
-          {/* 처음엔 목록에서 고르면 바로 넘어가므로, 이미 고른 곳이 있을 때만 그대로 넘어갈 버튼을 보인다 */}
+          {/* 고른 곳이 있을 때만 넘어갈 버튼을 보인다 */}
           {selectedLabel && (
             <button
               type="button"
@@ -95,34 +96,47 @@ export default function WorkplacePage() {
           검색하는 중…
         </p>
       ) : (
-        <ul className={styles.results}>
-          {places.map((place) => (
-            <li key={place.bdMgtSn}>
-              <button
-                type="button"
-                className={styles.result}
-                onClick={() => choose(place)}
-              >
-                <span className={styles.resultTexts}>
-                  <span className={styles.resultName}>
-                    {place.buildingName ?? place.address}
+        places.length > 0 && (
+          <ul className={styles.results}>
+            {places.map((place) => (
+              <li key={place.bdMgtSn}>
+                <button
+                  type="button"
+                  className={styles.result}
+                  onClick={() => choose(place)}
+                >
+                  <span className={styles.resultTexts}>
+                    <span className={styles.resultName}>
+                      {place.buildingName ?? place.address}
+                    </span>
+                    {place.buildingName && (
+                      <span className={styles.resultDetail}>
+                        {place.address}
+                      </span>
+                    )}
                   </span>
-                  {place.buildingName && (
-                    <span className={styles.resultDetail}>{place.address}</span>
-                  )}
-                </span>
-                <span className={styles.resultAction}>선택</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+                  <span className={styles.resultAction}>선택</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )
       )}
 
-      {selectedLabel && (
-        <p className={styles.selectedHint}>
-          <span>선택한 위치</span>
-          <span>{selectedLabel}</span>
-        </p>
+      {/* 검색하는 동안에는 결과 목록에 자리를 내준다 */}
+      {current && query.trim() === '' && (
+        <section className={styles.picked}>
+          <WorkplaceMap key={current.bdMgtSn} address={current.address} />
+          <div className={styles.pickedBody}>
+            <p className={styles.selectedHint}>
+              <span>선택한 위치</span>
+              <span>{selectedLabel}</span>
+            </p>
+            {current.buildingName && (
+              <p className={styles.pickedAddress}>{current.address}</p>
+            )}
+          </div>
+        </section>
       )}
     </OnboardingScreen>
   );

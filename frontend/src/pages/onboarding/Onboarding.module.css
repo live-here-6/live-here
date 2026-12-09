@@ -293,6 +293,62 @@
   color: var(--color-text-secondary);
 }
 
+/* A1 고른 회사: 위에 작은 지도, 아래에 이름과 주소 */
+.picked {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+/* 보기만 하는 지도라 손가락이 닿아도 화면 스크롤이 그대로 된다 */
+.workplaceMap {
+  position: relative;
+  height: 160px;
+  border-radius: 0;
+  background: #eff1ee;
+  pointer-events: none;
+}
+
+.workplaceMapCanvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* 핀 끝(아래 꼭짓점)이 지도 가운데를 가리킨다 */
+.workplaceMapPin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  transform: translate(-50%, -39px);
+}
+
+.pickedBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px 16px;
+}
+
+.picked .selectedHint {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.picked .selectedHint > span + span {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.pickedAddress {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
 /* A3 "n개 선택" 안내: 시안은 굵지 않은 글씨 */
 .countHint {
   margin: 0;
