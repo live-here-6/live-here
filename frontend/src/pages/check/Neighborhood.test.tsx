@@ -14,6 +14,7 @@ import type { CheckRequest } from './checkState.ts';
 
 const api = {
   evaluated: [] as CheckRequest[],
+  amenityCalls: [] as { lat: number; lng: number; types: string[] }[],
   recommended: [] as CheckRequest[],
   resultScores: [] as (number | null)[],
   weights: [] as (Weights | null)[],
@@ -35,6 +36,10 @@ vi.mock('../../api/evaluation.ts', async (importActual) => {
   const actual = await importActual<typeof evaluation>();
   return {
     ...actual,
+    getAmenities: (lat: number, lng: number, types: string[]) => {
+      api.amenityCalls.push({ lat, lng, types });
+      return actual.getAmenities(lat, lng, types as never);
+    },
     evaluateHouse: async (check: CheckRequest) => {
       api.evaluated.push(check);
       const result = await actual.evaluateHouse(check);
@@ -123,6 +128,7 @@ beforeEach(() => {
   saveMockCriteria();
   Object.assign(api, {
     evaluated: [],
+    amenityCalls: [],
     recommended: [],
     resultScores: [],
     weights: [],
@@ -206,15 +212,19 @@ describe('C3 더 나은 동네', () => {
       await screen.findByText('대안 동네 리포트', {}, { timeout: 3000 }),
     ).toBeInTheDocument();
     await screen.findByText(/^\d+점$/, {}, { timeout: 3000 });
-    const dongCheck = api.evaluated.at(-1)!;
-    expect(dongCheck).toMatchObject({
-      bdMgtSn: null,
-      locationSource: 'DONG',
-      dongName: '신림동',
-      monthlyRent: 75,
-      deposit: 1000,
-    });
-    expect(screen.getByText('관악구 신림동 중심 기준')).toBeInTheDocument();
+    // C4는 총평가(카카오 경로)를 부르지 않고 동 중심에서 생활 시설만 조회한다
+    expect(api.evaluated).toHaveLength(1);
+    expect(api.amenityCalls).toEqual([
+      { lat: 37.4842, lng: 126.9297, types: ['SUBWAY', 'MART', 'PARK'] },
+    ]);
+    expect(
+      screen.getByText(/관악구 신림동 중심 기준 예상 점수예요/),
+    ).toHaveTextContent('정확한 점수는 실제 집 주소로 확인해요.');
+    // 출퇴근은 C3 카드와 같은 지하철 기준 예상 시간
+    const commute = screen.getByRole('article', { name: '출퇴근' });
+    expect(commute).toHaveTextContent('강남역까지 약 38분');
+    expect(commute).toHaveTextContent('동 중심에서 지하철 기준 예상 시간');
+    expect(commute).toHaveTextContent('79점');
     // 가격 칸은 C3 카드의 비교를 그대로 쓴다
     const price = screen.getByRole('article', { name: '가격' });
     expect(price).toHaveTextContent('보통 가격이 지금보다 9% 저렴해요');
