@@ -144,8 +144,8 @@
 }
 .chip input:checked + span {
   border-color: var(--color-primary);
-  background: var(--color-mint-50);
-  color: var(--color-positive);
+  background: var(--color-primary);
+  color: #fff;
   font-weight: 600;
 }
 .chip input:focus-visible + span {
