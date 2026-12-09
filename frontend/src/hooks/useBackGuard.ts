@@ -46,6 +46,11 @@ export function baseKey(location: Location) {
   return stateGuard(location) ? String(state?.[BASE_KEY]) : location.key;
 }
 
+// 가드를 걷으려고 건 뒤로 가기가 아직 끝나지 않았는지 (기록 칸 번호가 아직 가드 칸일 수 있다)
+export function removingGuard(location: Location) {
+  return pendingFor(location)?.guard === false;
+}
+
 // 앱의 ‹처럼 가드를 넘어 한 화면 뒤로 갈 때 쓴다 (useBack)
 export function skipGuard() {
   ignoreNextPop = true;

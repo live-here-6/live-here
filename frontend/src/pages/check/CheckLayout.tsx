@@ -1,7 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { historyIndex } from '../../hooks/useBack.ts';
-import { leaveGuard, skipGuard } from '../../hooks/useBackGuard.ts';
+import {
+  leaveGuard,
+  removingGuard,
+  skipGuard,
+} from '../../hooks/useBackGuard.ts';
 import {
   CHECK_PATH,
   forgetDraft,
@@ -85,15 +89,43 @@ export default function CheckLayout() {
   };
 
   // 집 확인하기를 떠나 맨 처음 B1을 열기 전 화면(보통 홈)으로 간다 ("나가기").
-  // 홈을 새로 쌓으면 홈에서 뒤로 가기로 입력이 사라진 결과에 다시 들어간다 (#165)
-  const exit = () => {
+  // 홈을 새로 쌓으면 홈에서 뒤로 가기로 입력이 사라진 결과에 다시 들어간다 (#165).
+  // to를 주면 그 화면 위에 to를 연다. 결과 위에 쌓으면 뒤로 갈 때 입력이 지워진 결과가 B1로 튕긴다
+  const leave = (to?: string) => {
     const first = inputIndex.current;
     const { replace } = leaveGuard(location);
-    if (now === null || first === null || first === 0 || first >= now) {
-      navigate('/', { replace });
+    if (
+      now === null ||
+      first === null ||
+      first >= now ||
+      (first === 0 && !to)
+    ) {
+      navigate(to ?? '/', { replace });
       return;
     }
     skipGuard();
+    if (to) {
+      // 맨 처음 B1이 첫 칸이면 그 칸을 바꾸고, 아니면 그 앞 화면 위에 쌓는다.
+      // 저장 직후에는 가드를 걷는 뒤로 가기가 아직 도는 중이라 그린 화면의 칸 번호가 맞지 않을 수 있어,
+      // 지금 기록의 칸 번호를 읽고, 칸이 바뀔 때마다 다시 읽어 목표 칸까지 간 뒤 연다
+      const target = first === 0 ? 0 : first - 1;
+      const onPop = () => {
+        const idx = historyIndex();
+        if (idx !== null && idx > target) {
+          navigate(target - idx);
+          return;
+        }
+        window.removeEventListener('popstate', onPop);
+        // 저장한 집에서 집 확인하기를 열었으면 그 화면이 이미 to라 다시 쌓지 않는다
+        if (window.location.pathname !== to)
+          navigate(to, { replace: first === 0 });
+      };
+      window.addEventListener('popstate', onPop);
+      // 가드를 걷는 뒤로 가기가 아직 안 끝났으면(칸 번호가 그대로면) 그 이동이 끝날 때 onPop이 이어 간다
+      const idx = historyIndex() ?? now;
+      if (!(removingGuard(location) && idx === now)) navigate(target - idx);
+      return;
+    }
     navigate(first - now - 1);
   };
 
@@ -104,7 +136,8 @@ export default function CheckLayout() {
           draft,
           update,
           restartInput,
-          exit,
+          exit: () => leave(),
+          leaveTo: leave,
           // 결과에서 새로고침하면 B1을 다시 거치지 않아 false로 남고, exit도 홈으로 간다
           exitHome: !fromSaved,
         } satisfies CheckContext
