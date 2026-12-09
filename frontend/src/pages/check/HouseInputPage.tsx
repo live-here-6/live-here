@@ -530,6 +530,7 @@ function AreaExact() {
           className={styles.unitToggle}
           role="radiogroup"
           aria-label="면적 단위"
+          data-unit={draft.unit}
         >
           {(['SQM', 'PYEONG'] as const).map((unit) => (
             <button
