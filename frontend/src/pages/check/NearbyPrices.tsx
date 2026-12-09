@@ -335,7 +335,8 @@ export default function NearbyPrices({
       const overlay = new map.maps.CustomOverlay({
         position: new map.maps.LatLng(cluster.anchor.lat, cluster.anchor.lng),
         content: anchor,
-        yAnchor: 1.2,
+        // 가격표 24px + 꼬리 6px: 꼬리 끝이 거래 위치에 오게
+        yAnchor: 1.25,
         zIndex: 2,
         clickable: true,
       });
@@ -440,6 +441,7 @@ export default function NearbyPrices({
           occupied,
         );
         anchor.style.transform = `translate(${layout.x}px, ${layout.y}px)`;
+        anchor.toggleAttribute('data-moved', layout.x !== 0 || layout.y !== 0);
         anchor.querySelector('[data-badge-leader]')?.remove();
         occupied.push({
           ...original,
@@ -602,6 +604,12 @@ export default function NearbyPrices({
             group.deals.reduce((sum, deal) => sum + deal.convertedRent, 0) /
               cluster.count,
           );
+          const focused =
+            listOpen &&
+            focusedAddress !== null &&
+            cluster.members.some(
+              (member) => member.group.address === focusedAddress,
+            );
           const anchor = anchors.get(cluster.id);
           return (
             anchor &&
@@ -620,17 +628,13 @@ export default function NearbyPrices({
                     listScope.includes(member.group.address),
                   )
                 }
-                data-focus={
-                  (listOpen &&
-                    focusedAddress !== null &&
-                    cluster.members.some(
-                      (member) => member.group.address === focusedAddress,
-                    )) ||
-                  undefined
-                }
+                data-focus={focused || undefined}
                 onClick={() => openCluster(cluster)}
               >
                 {averageRent}만
+                {focused && (
+                  <span className={styles.focusSpot} aria-hidden="true" />
+                )}
                 {cluster.count > 1 && (
                   <span className={styles.clusterCount} aria-hidden="true">
                     {cluster.count}
