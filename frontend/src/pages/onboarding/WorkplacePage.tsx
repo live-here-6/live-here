@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { Workplace } from '../../api/criteria.ts';
 import { searchPlaces } from '../../api/places.ts';
@@ -15,6 +15,7 @@ export default function WorkplacePage() {
   const navigate = useNavigate();
   const { draft, update, edit, paths } = useOnboarding();
   const [query, setQuery] = useState('');
+  const searchInput = useRef<HTMLInputElement>(null);
   const keyword = useDebouncedValue(query.trim());
 
   const {
@@ -65,6 +66,7 @@ export default function WorkplacePage() {
       <label className={styles.search}>
         <SearchIcon width={16} height={16} />
         <input
+          ref={searchInput}
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -128,6 +130,14 @@ export default function WorkplacePage() {
         <section className={styles.picked}>
           <WorkplaceMap key={current.bdMgtSn} address={current.address} />
           <div className={styles.pickedBody}>
+            {/* 다른 곳을 찾으려면 위 검색창으로 간다 */}
+            <button
+              type="button"
+              className={styles.pickedChange}
+              onClick={() => searchInput.current?.focus()}
+            >
+              변경
+            </button>
             <p className={styles.selectedHint}>
               <span>선택한 위치</span>
               <span>{selectedLabel}</span>
