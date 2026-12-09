@@ -13,7 +13,11 @@ import {
   type KakaoMap,
   type KakaoMaps,
 } from '../../api/kakaoMap.ts';
-import { SlidersHorizontalIcon } from '../../components/icons.tsx';
+import {
+  RotateCcwIcon,
+  SlidersHorizontalIcon,
+  XIcon,
+} from '../../components/icons.tsx';
 import { AMENITY_LABEL } from '../../constants/amenity.ts';
 import { BUILDING_TYPE_SHORT } from '../../constants/building.ts';
 import {
@@ -494,6 +498,8 @@ export default function NearbyPrices({
       {filterOpen && (
         <FilterPanel
           value={filter}
+          deals={price.deals}
+          myRent={myRent}
           onClose={() => setFilterOpen(false)}
           onApply={(next) => {
             setFilter(next);
@@ -626,19 +632,38 @@ export default function NearbyPrices({
   );
 }
 
+const CONTRACT_OPTIONS = [
+  ['ALL', '전체'],
+  ['NEW', '신규 계약'],
+  ['RENEWAL', '갱신 계약'],
+] as const;
+
+const PRICE_OPTIONS = [
+  ['ALL', '전체'],
+  ['CHEAPER', '저렴한 거래'],
+  ['PRICIER', '비싼 거래'],
+] as const;
+
+// 거래 필터: 아래에서 올라오는 시트. 고를 때마다 맞는 거래 수를 아래 버튼에 바로 보인다
 function FilterPanel({
   value,
+  deals,
+  myRent,
   onClose,
   onApply,
 }: {
   value: DealFilter;
+  deals: ComparedDeal[];
+  myRent: number;
   onClose: () => void;
   onApply: (value: DealFilter) => void;
 }) {
   const [draft, setDraft] = useState(value);
   const layer = useModal<HTMLDivElement>(onClose);
-  // 닫을 때도 옅어지며 사라지게 한다 (closeLayer)
   const close = () => closeLayer(layer.current, onClose);
+  const priceTone = draft.priceTone ?? (draft.cheaper ? 'CHEAPER' : 'ALL');
+  const count = filterDeals(deals, draft, myRent).length;
+  const isDefault = draft.contract === 'ALL' && priceTone === 'ALL';
   return (
     <div
       ref={layer}
@@ -663,22 +688,23 @@ function FilterPanel({
         aria-modal="true"
         aria-labelledby="nearby-filter-title"
       >
+        <div className={styles.filterHandle} aria-hidden="true" />
         <div className={styles.filterHeading}>
-          <h2 id="nearby-filter-title">거래 필터</h2>
+          <h2 id="nearby-filter-title">필터</h2>
           <button
             type="button"
             onClick={close}
             aria-label="필터 닫기"
             data-autofocus
           >
-            ×
+            <XIcon width={22} height={22} />
           </button>
         </div>
-        <fieldset className={styles.contractOptions}>
+        <fieldset className={styles.filterGroup}>
           <legend>계약 종류</legend>
-          <div>
-            {(['ALL', 'NEW', 'RENEWAL'] as const).map((contract) => (
-              <label key={contract}>
+          <div className={styles.chips}>
+            {CONTRACT_OPTIONS.map(([contract, label]) => (
+              <label key={contract} className={styles.chip}>
                 <input
                   type="radio"
                   name="nearby-contract"
@@ -686,62 +712,51 @@ function FilterPanel({
                   checked={draft.contract === contract}
                   onChange={() => setDraft((prev) => ({ ...prev, contract }))}
                 />
-                <span>
-                  {contract === 'ALL'
-                    ? '전체'
-                    : contract === 'NEW'
-                      ? '신규 계약'
-                      : '갱신 계약'}
-                </span>
+                <span>{label}</span>
               </label>
             ))}
           </div>
         </fieldset>
-        <fieldset
-          className={`${styles.contractOptions} ${styles.priceOptions}`}
-        >
-          <legend>내 집과 가격 비교</legend>
-          <div>
-            {(['ALL', 'CHEAPER', 'PRICIER'] as const).map((priceTone) => (
-              <label key={priceTone}>
+        <fieldset className={styles.filterGroup}>
+          <legend>내 집과 비교한 가격</legend>
+          <div className={styles.chips}>
+            {PRICE_OPTIONS.map(([tone, label]) => (
+              <label key={tone} className={styles.chip}>
                 <input
                   type="radio"
                   name="nearby-price"
-                  value={priceTone}
-                  checked={
-                    (draft.priceTone ?? (draft.cheaper ? 'CHEAPER' : 'ALL')) ===
-                    priceTone
-                  }
+                  value={tone}
+                  checked={priceTone === tone}
                   onChange={() =>
                     setDraft((prev) => ({
                       ...prev,
                       cheaper: false,
-                      priceTone,
+                      priceTone: tone,
                     }))
                   }
                 />
-                <span>
-                  {
-                    {
-                      ALL: '전체',
-                      CHEAPER: '저렴',
-                      PRICIER: '비쌈',
-                    }[priceTone]
-                  }
-                </span>
+                <span>{label}</span>
               </label>
             ))}
           </div>
         </fieldset>
         <div className={styles.filterActions}>
-          <button type="button" onClick={() => setDraft(DEFAULT_DEAL_FILTER)}>
+          <button
+            type="button"
+            className={styles.filterReset}
+            disabled={isDefault}
+            onClick={() => setDraft(DEFAULT_DEAL_FILTER)}
+          >
+            <RotateCcwIcon width={16} height={16} aria-hidden="true" />
             초기화
           </button>
           <button
             type="button"
+            className={styles.filterApply}
+            disabled={count === 0}
             onClick={() => closeLayer(layer.current, () => onApply(draft))}
           >
-            적용
+            {count === 0 ? '조건에 맞는 거래가 없어요' : `거래 ${count}건 보기`}
           </button>
         </div>
       </section>

@@ -246,9 +246,9 @@ describe('C1 주변 가격', () => {
       .findLast((options) => options.content.querySelector('button'));
     expect(oldOverlay).toBeDefined();
     fireEvent.click(button('필터'));
-    const panel = screen.getByRole('dialog', { name: '거래 필터' });
-    fireEvent.click(within(panel).getByRole('radio', { name: '비쌈' }));
-    fireEvent.click(within(panel).getByRole('button', { name: '적용' }));
+    const panel = screen.getByRole('dialog', { name: '필터' });
+    fireEvent.click(within(panel).getByRole('radio', { name: '비싼 거래' }));
+    fireEvent.click(within(panel).getByRole('button', { name: /건 보기$/ }));
     await screen.findByRole('button', { name: /거래 \d+건/ });
     expect(oldOverlay.content.isConnected).toBe(false);
     const newOverlay = overlayCreated.mock.calls
@@ -266,17 +266,27 @@ describe('C1 주변 가격', () => {
     await screen.findByRole('button', { name: /892-30 거래 2건$/ });
     const calls = geocode.mock.calls.length;
     fireEvent.click(button('필터'));
-    let panel = screen.getByRole('dialog', { name: '거래 필터' });
+    let panel = screen.getByRole('dialog', { name: '필터' });
     fireEvent.click(within(panel).getByRole('radio', { name: '갱신 계약' }));
     fireEvent.click(within(panel).getByRole('button', { name: '필터 닫기' }));
     expect(button('필터')).toBeInTheDocument();
     fireEvent.click(button('필터'));
-    panel = screen.getByRole('dialog', { name: '거래 필터' });
+    panel = screen.getByRole('dialog', { name: '필터' });
     expect(
       within(panel).getAllByRole('radio', { name: '전체' })[0],
     ).toBeChecked();
+    expect(
+      within(panel).getByRole('button', { name: '초기화' }),
+    ).toBeDisabled();
+    const allLabel = within(panel).getByRole('button', {
+      name: /건 보기$/,
+    }).textContent;
     fireEvent.click(within(panel).getByRole('radio', { name: '갱신 계약' }));
-    fireEvent.click(within(panel).getByRole('button', { name: '적용' }));
+    // 고르는 즉시 맞는 거래 수가 아래 버튼에 바뀌어 보인다
+    expect(
+      within(panel).getByRole('button', { name: /건 보기$/ }).textContent,
+    ).not.toBe(allLabel);
+    fireEvent.click(within(panel).getByRole('button', { name: /건 보기$/ }));
     expect(
       screen.queryByRole('button', { name: /892-30 거래 2건$/ }),
     ).not.toBeInTheDocument();
@@ -291,9 +301,9 @@ describe('C1 주변 가격', () => {
       expect(row).toHaveTextContent('갱신');
     expect(geocode).toHaveBeenCalledTimes(calls);
     fireEvent.click(button('필터(갱신)'));
-    panel = screen.getByRole('dialog', { name: '거래 필터' });
+    panel = screen.getByRole('dialog', { name: '필터' });
     fireEvent.click(within(panel).getByRole('button', { name: '초기화' }));
-    fireEvent.click(within(panel).getByRole('button', { name: '적용' }));
+    fireEvent.click(within(panel).getByRole('button', { name: /건 보기$/ }));
     expect(
       within(
         screen.getByRole('region', { name: '주변 거래 목록' }),
