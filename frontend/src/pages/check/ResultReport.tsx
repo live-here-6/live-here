@@ -105,7 +105,8 @@ export default function ResultReport(props: Props) {
   const share: ShareInput | undefined = alternative
     ? undefined
     : {
-        name: check.buildingName ?? placeTitle(check),
+        // 화면 제목과 같은 이름. 행안부 건물명은 가게 이름(약국 등)일 때가 있어 쓰지 않는다
+        name: placeTitle(check),
         result,
         deposit: check.deposit,
         monthlyRent: check.monthlyRent,

@@ -111,7 +111,8 @@ export default function SavedDetailPage() {
   ): ShareInput => {
     const { amenities, scored } = recheckScore(result, weights);
     return {
-      name: data.house.buildingName ?? savedTitle(data.house),
+      // 저장한 집 목록과 같은 이름 (별명이 있으면 별명)
+      name: data.nickname || savedTitle(data.house),
       result: scored,
       deposit: data.house.deposit,
       monthlyRent: data.house.monthlyRent,
