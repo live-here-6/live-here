@@ -96,15 +96,41 @@ function HomeSkeleton() {
   );
 }
 
+const INTRO_LINES = [
+  '먼저 나만의 기준을 만들어요.',
+  '같은 집도 기준에 따라 판정이 달라져요.',
+];
+
 function FirstVisit({ nickname }: { nickname: string }) {
+  const hello = `반가워요, ${nickname}님`;
   return (
     <>
       <main className={styles.body}>
         <div className={styles.greeting}>
-          <h2 className={styles.hello}>반가워요, {nickname}님</h2>
+          {/* 인사말은 한 글자씩 왼쪽부터, 설명은 한 줄씩 차례로 나타난다 */}
+          <h2 className={styles.hello} aria-label={hello}>
+            {Array.from(hello).map((char, index) => (
+              <span
+                // 글자는 바뀌지 않아 순서를 key로 쓴다
+                key={index}
+                className={styles.helloChar}
+                style={{ '--c': index } as CSSProperties}
+                aria-hidden="true"
+              >
+                {char === ' ' ? '\u00a0' : char}
+              </span>
+            ))}
+          </h2>
           <p className={styles.desc}>
-            먼저 나만의 기준을 만들어요.{'\n'}같은 집도 기준에 따라 판정이
-            달라져요.
+            {INTRO_LINES.map((line, index) => (
+              <span
+                key={line}
+                className={styles.descLine}
+                style={{ '--l': index } as CSSProperties}
+              >
+                {line}
+              </span>
+            ))}
           </p>
         </div>
         {/* 저장한 집 빈 카드와 같은 집 그림. 내려앉은 뒤 둥실 떠 있다 */}
