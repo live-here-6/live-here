@@ -361,7 +361,12 @@ function weightsLine(
 export function VerdictWord({ verdict }: { verdict: Verdict }) {
   return (
     <span className={styles.verdictWord} data-verdict={verdict}>
-      <span className={styles.verdictDot} aria-hidden="true" />
+      <span
+        key={verdict}
+        className={styles.verdictDot}
+        data-pop
+        aria-hidden="true"
+      />
       {VERDICT_LABEL[verdict]}
     </span>
   );

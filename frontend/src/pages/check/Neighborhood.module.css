@@ -182,3 +182,36 @@
     animation: none;
   }
 }
+
+/* +N점 배지: 카드가 올라온 뒤 톡 커지며 나타난다 */
+.gain {
+  animation: badge-pop 0.3s ease-out 0.35s both;
+}
+
+.list > :nth-child(2) .gain {
+  animation-delay: 0.43s;
+}
+
+.list > :nth-child(3) .gain {
+  animation-delay: 0.51s;
+}
+
+.list > :nth-child(n + 4) .gain {
+  animation-delay: 0.59s;
+}
+
+@keyframes badge-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  70% {
+    transform: scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gain {
+    animation: none;
+  }
+}

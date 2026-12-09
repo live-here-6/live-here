@@ -322,3 +322,21 @@
 .skeletonRow {
   height: 48px;
 }
+
+/* 빈 화면 집 그림이 살짝 떠오르며 나타난다 */
+.savedEmptyArt {
+  animation: float-up 0.5s ease-out both;
+}
+
+@keyframes float-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .savedEmptyArt {
+    animation: none;
+  }
+}

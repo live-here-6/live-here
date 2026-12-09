@@ -552,3 +552,39 @@
     animation: none;
   }
 }
+
+/* 월세로 치면: 아래에서 올라온다 */
+.converted {
+  animation: rise-in 0.3s ease-out both;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* 입력 오류가 생기면 그 칸이 살짝 좌우로 흔들린다 */
+.inputRow[data-error] {
+  animation: field-shake 0.32s ease-in-out;
+}
+
+@keyframes field-shake {
+  25% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .converted,
+  .inputRow[data-error] {
+    animation: none;
+  }
+}

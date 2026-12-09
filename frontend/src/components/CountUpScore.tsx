@@ -16,9 +16,12 @@ function canAnimate(): boolean {
 export default function CountUpScore({
   value,
   fromZero = true,
+  format = String,
 }: {
   value: number;
   fromZero?: boolean;
+  // 보일 글자로 바꾼다 (월세로 치면은 0.1만원 단위라 10배 값을 받아 나눈다)
+  format?: (value: number) => string;
 }) {
   const [shown, setShown] = useState(fromZero ? 0 : value);
   // 값이 바뀌면 지금 보이는 숫자부터 다시 움직인다
@@ -40,11 +43,11 @@ export default function CountUpScore({
     return () => cancelAnimationFrame(frame);
   }, [value]);
 
-  if (shown === value || !canAnimate()) return <>{value}</>;
+  if (shown === value || !canAnimate()) return <>{format(value)}</>;
   return (
     <>
-      <span aria-hidden="true">{shown}</span>
-      <span className="sr-only">{value}</span>
+      <span aria-hidden="true">{format(shown)}</span>
+      <span className="sr-only">{format(value)}</span>
     </>
   );
 }

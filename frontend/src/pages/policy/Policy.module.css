@@ -108,11 +108,58 @@
   font-weight: 700;
 }
 
+/* 체크하면 체크 표시가 그려지듯 나타난다 (시작 화면 체크와 맞춤) */
 .checkbox {
+  display: grid;
   flex-shrink: 0;
+  place-content: center;
   width: 20px;
   height: 20px;
   margin: 0;
+  border: 1.5px solid var(--color-text-tertiary);
+  border-radius: 4px;
+  appearance: none;
+  background: var(--color-bg);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease-out,
+    border-color 0.15s ease-out;
+}
+
+.checkbox:checked {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+.checkbox::after {
+  content: '';
+  width: 10px;
+  height: 5px;
+  border-bottom: 2px solid #fff;
+  border-left: 2px solid #fff;
+  transform: translateY(-1px) rotate(-45deg);
+  clip-path: inset(0 100% 0 0);
+}
+
+.checkbox:checked::after {
+  clip-path: inset(0);
+  animation: check-draw 0.25s ease-out;
+}
+
+@keyframes check-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checkbox {
+    transition: none;
+  }
+
+  .checkbox:checked::after {
+    animation: none;
+  }
 }
 
 .view {

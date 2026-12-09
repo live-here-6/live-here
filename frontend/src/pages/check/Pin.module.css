@@ -166,3 +166,18 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* 지도를 움직이는 동안 핀이 들려 있다가 멈추면 내려앉는다 */
+.pin {
+  transition: transform 0.15s ease-out;
+}
+
+.pin[data-lifted] {
+  transform: translate(-50%, -47px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin {
+    transition: none;
+  }
+}
