@@ -157,6 +157,18 @@ export function evaluateHouse(check: CheckRequest): Promise<TotalEvaluation> {
   });
 }
 
+// 생활 시설만 조회 GET /api/amenities. C4 대안 동네 리포트가 쓴다 (출퇴근 카카오 경로는 부르지 않는다)
+export function getAmenities(
+  lat: number,
+  lng: number,
+  types: AmenityType[],
+): Promise<AmenityResponse> {
+  if (USE_MOCK) return mockDelay(mockAmenities(types), 500);
+  const params = new URLSearchParams({ lat: String(lat), lng: String(lng) });
+  if (types.length > 0) params.set('types', types.join(','));
+  return request<AmenityResponse>(`/api/amenities?${params}`);
+}
+
 // 결과 저장 POST /api/me/evaluations (#105). 행안부 주소와 집 조건, 결과에 적용한 중요도만 보낸다.
 // 회사와 시설은 서버가 나의 기준에서 복사한다. 좌표, 점수, 판정은 보내지도 저장하지도 않는다 (카카오 정책)
 export interface SaveEvaluationRequest {

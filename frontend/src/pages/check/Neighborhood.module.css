@@ -87,16 +87,19 @@
   font-weight: 700;
 }
 
+/* 세 칸의 제목, 값, 안내를 같은 줄에 맞춘다. 좁은 화면에서 제목이 두 줄로 꺾여도 값 높이가 같다 */
 .metrics {
-  display: flex;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto auto auto auto;
+  gap: 2px 8px;
 }
 
 .metric {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  align-content: start;
   padding: 10px;
   border-radius: 8px;
   background: var(--color-surface);

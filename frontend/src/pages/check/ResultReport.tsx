@@ -221,11 +221,13 @@ export default function ResultReport(props: Props) {
       <main className={styles.body}>
         <section className={styles.verdict} aria-label="판정">
           <h1 className={styles.place}>{placeTitle(check)}</h1>
-          <p className={styles.basis}>{placeBasis(check)}</p>
-          {alternative && (
+          {alternative ? (
             <p className={styles.basis}>
-              실제 집은 가격과 위치에 따라 점수가 달라질 수 있어요
+              {placeBasis(check)} 예상 점수예요.{'\n'}정확한 점수는 실제 집
+              주소로 확인해요.
             </p>
+          ) : (
+            <p className={styles.basis}>{placeBasis(check)}</p>
           )}
           {result && (
             <div className={styles.scoreRow}>
@@ -270,7 +272,11 @@ export default function ResultReport(props: Props) {
           ) : (
             <PriceCard {...props} onInfo={() => setSheet('price')} />
           )}
-          <CommuteCard {...props} onInfo={() => setSheet('commute')} />
+          {alternative ? (
+            <DongCommuteCard {...props} />
+          ) : (
+            <CommuteCard {...props} onInfo={() => setSheet('commute')} />
+          )}
           {props.amenities ? (
             <AmenityCard
               amenities={props.amenities}
@@ -289,7 +295,9 @@ export default function ResultReport(props: Props) {
         </div>
 
         <p className={styles.source}>
-          실거래 국토교통부, 출퇴근과 시설 카카오맵 기준.
+          {alternative
+            ? '실거래 국토교통부, 출퇴근 서울교통공사, 시설 카카오맵 기준.'
+            : '실거래 국토교통부, 출퇴근과 시설 카카오맵 기준.'}
         </p>
       </main>
 
@@ -448,6 +456,29 @@ function dongPriceTitle(diffRate: number | null): string {
   const rate = Math.round(Math.abs(diffRate));
   if (rate === 0) return '보통 가격이 지금과 비슷해요';
   return `보통 가격이 지금보다 ${rate}% ${diffRate < 0 ? '저렴해요' : '비싸요'}`;
+}
+
+// C4 출퇴근 칸: C3 카드와 같은 지하철 기준 예상 시간. 동 중심은 실제 집이 아니라 경로를 조회하지 않는다
+function DongCommuteCard({ commute, criteria }: Props) {
+  const { totalMinutes, commuteScore } = commute;
+  if (totalMinutes === null) {
+    return (
+      <Card
+        tag="출퇴근"
+        title="출퇴근 시간을 예상하지 못했어요"
+        lines="출퇴근은 빼고 계산했어요"
+        score={null}
+      />
+    );
+  }
+  return (
+    <Card
+      tag="출퇴근"
+      title={`${workplaceName(criteria.workplace)}까지 약 ${totalMinutes}분`}
+      lines="동 중심에서 지하철 기준 예상 시간"
+      score={commuteScore}
+    />
+  );
 }
 
 function CommuteCard({

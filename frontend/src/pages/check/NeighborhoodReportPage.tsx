@@ -7,12 +7,18 @@ import {
   useSearchParams,
 } from 'react-router';
 import { getCriteria } from '../../api/criteria.ts';
-import { evaluateHouse, scoredAmenities } from '../../api/evaluation.ts';
+import {
+  getAmenities,
+  scoredAmenities,
+  type Commute,
+  type PriceEvaluation,
+} from '../../api/evaluation.ts';
 import {
   locateDong,
   type NeighborhoodCandidate,
 } from '../../api/neighborhood.ts';
 import type { ItemScores, Weights } from '../../constants/score.ts';
+import { convertedRent } from '../../utils/house.ts';
 import { calculateScore } from '../../utils/score.ts';
 import {
   CHECK_PATH,
@@ -25,10 +31,11 @@ import ResultNav from './ResultNav.tsx';
 import ResultReport from './ResultReport.tsx';
 import { useBack } from '../../hooks/useBack.ts';
 
-// C4 대안 동네 리포트: 추천받은 동의 주소를 카카오로 바꾼 좌표(동 중심 근처)에서 같은 조건으로 총평가를 한 번 부른다.
-// 출퇴근은 여기서 실제 카카오 경로로 다시 본다. 좌표는 메모리에만 두고, 저장은 B1에서 실제 주소로만 한다 (12/5)
-// 가격은 C3 카드가 이미 낸 비교(그 동 보통 가격 vs 지금 내는 금액)를 그대로 쓴다. 입력 금액을 동 중심에서 다시 재면
-// C3 예상 점수와 크게 어긋나서다 (12/7)
+// C4 대안 동네 리포트: 추천받은 동의 주소를 카카오로 바꾼 좌표(동 중심 근처)에서 생활 시설만 조회한다.
+// 가격과 출퇴근은 C3 카드 값을 그대로 쓴다. 가격은 그 동 보통 가격 vs 지금 내는 금액 (12/7),
+// 출퇴근은 동 중심에서 지하철 기준 예상 시간이다. 동 중심은 실제 집이 아니라 카카오 경로로 재도 정확하지 않고,
+// 하루 1000건인 대중교통 한도를 결과 화면에 남겨 두려고 경로를 부르지 않는다 (12/9). 그래서 목록과 점수가 같다.
+// 좌표는 메모리에만 두고, 저장은 B1에서 실제 주소로만 한다 (12/5)
 export default function NeighborhoodReportPage() {
   const { bjdCode } = useParams();
   const [searchParams] = useSearchParams();
@@ -59,10 +66,11 @@ export default function NeighborhoodReportPage() {
           dongName,
         }
       : null;
-  const evaluation = useQuery({
-    queryKey: ['evaluation', dongCheck, criteria.data],
-    queryFn: () => evaluateHouse(dongCheck!),
-    enabled: dongCheck !== null && !!criteria.data,
+  const amenityTypes = criteria.data?.amenities ?? [];
+  const amenity = useQuery({
+    queryKey: ['dong-amenities', point.data, amenityTypes],
+    queryFn: () => getAmenities(point.data!.lat, point.data!.lng, amenityTypes),
+    enabled: !!point.data && amenityTypes.length > 0,
   });
   // 결과 화면에서 바꾼 중요도로 시작한다 (#157). 여기서 바꾼 값은 이 리포트에만 쓴다
   const [weights, setWeights] = useState<Weights | null>(draft.weights ?? null);
@@ -81,7 +89,7 @@ export default function NeighborhoodReportPage() {
   }
 
   const failed =
-    [criteria, point, evaluation].some((q) => q.isError && !q.isFetching) ||
+    [criteria, point, amenity].some((q) => q.isError && !q.isFetching) ||
     (point.isSuccess && point.data === null);
   if (failed) {
     return (
@@ -104,7 +112,7 @@ export default function NeighborhoodReportPage() {
             type="button"
             className={styles.primary}
             onClick={() => {
-              for (const q of [criteria, point, evaluation]) {
+              for (const q of [criteria, point, amenity]) {
                 if (q.isError || q.data === null) void q.refetch();
               }
             }}
@@ -116,7 +124,8 @@ export default function NeighborhoodReportPage() {
     );
   }
 
-  if (!criteria.data || !evaluation.data || !dongCheck) {
+  const hasAmenities = !!criteria.data && criteria.data.amenities.length > 0;
+  if (!criteria.data || !dongCheck || (hasAmenities && !amenity.data)) {
     return (
       <div className={styles.screen}>
         <ResultNav
@@ -136,12 +145,33 @@ export default function NeighborhoodReportPage() {
     );
   }
 
-  const { price, commute, amenity } = evaluation.data;
-  const amenities = scoredAmenities(amenity);
-  const hasAmenities = criteria.data.amenities.length > 0;
+  const amenities = amenity.data ? scoredAmenities(amenity.data) : null;
+  // 가격 칸은 C3 카드의 비교를 보여 준다. 반경, 면적, 거래 목록은 쓰지 않는다
+  const price: PriceEvaluation = {
+    priceScore: candidate.priceScore,
+    medianConvertedRent: candidate.medianConvertedRent,
+    inputConvertedRent: convertedRent(
+      dongCheck.deposit,
+      dongCheck.monthlyRent,
+      dongCheck.buildingType,
+    ),
+    diffRate: candidate.priceDiffRate,
+    dealCount: candidate.dealCount,
+    radiusMeters: 0,
+    areaMin: 0,
+    areaMax: 0,
+    deals: [],
+  };
+  // 지하철 기준 예상이라 도보, 환승은 없다
+  const commute: Commute = {
+    totalMinutes: candidate.commuteMinutes,
+    walkMinutes: null,
+    transferCount: null,
+    commuteScore: candidate.commuteScore,
+  };
   const scores: ItemScores = {
     price: candidate.priceScore,
-    commute: commute.commuteScore,
+    commute: candidate.commuteScore,
     amenity: amenities?.amenityScore ?? null,
   };
 
@@ -168,10 +198,10 @@ export default function NeighborhoodReportPage() {
       amenities={amenities}
       amenityFailed={hasAmenities && !amenities}
       scores={scores}
-      // 가격 점수를 C3 것으로 바꿨으니 총점도 그 점수로 다시 계산한다
-      serverResult={calculateScore(scores, evaluation.data.weights)}
+      // 항목 점수가 모두 C3 값이라 총점도 화면에서 계산한다 (목록 예상 점수와 같다)
+      serverResult={calculateScore(scores, criteria.data.weights)}
       customWeights={weights !== null}
-      weights={weights ?? evaluation.data.weights}
+      weights={weights ?? criteria.data.weights}
       onChangeWeights={setWeights}
       onBack={backToList}
       onExit={exit}
