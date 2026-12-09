@@ -584,7 +584,9 @@ describe('결과 상태별 화면', () => {
     // (56 × 55 + 79 × 45) ÷ 100 = 66.35 → 66점
     await screen.findByText('66점', {}, { timeout: 3000 });
     expect(
-      screen.getByText('생활 시설을 고르지 않아 가격 55%, 출퇴근 45%로 계산'),
+      screen.getByText(
+        '생활 시설을 고르지 않아 가격 55%, 출퇴근 45%로 계산했어요',
+      ),
     ).toBeInTheDocument();
     expect(
       screen.getByText('생활 시설은 고르지 않았어요.'),
@@ -618,7 +620,7 @@ describe('결과 상태별 화면', () => {
     ).toHaveTextContent('생활 시설 정보를 찾지 못했어요');
     expect(
       screen.getByText(
-        '생활 시설 정보를 찾지 못해 가격 53%, 출퇴근 47%로 계산',
+        '생활 시설 정보를 찾지 못해 가격 53%, 출퇴근 47%로 계산했어요',
       ),
     ).toBeInTheDocument();
     expect(
