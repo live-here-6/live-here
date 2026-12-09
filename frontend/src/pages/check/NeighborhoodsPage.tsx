@@ -24,7 +24,7 @@ const MIN_SCORE_GAIN = 10;
 // 버튼을 눌렀을 때만 계산한다 (PRD 15장). 같은 입력이면 5분 동안 다시 부르지 않아 C4에서 돌아와도 그대로다
 export default function NeighborhoodsPage() {
   const navigate = useNavigate();
-  const { draft } = useCheck();
+  const { draft, restartInput } = useCheck();
   const check = draftToRequest(draft);
   const criteria = useQuery({ queryKey: ['criteria'], queryFn: getCriteria });
   // 지금 집 점수는 결과 화면(B3)과 같아야 한다 (#157 U-05). 결과 화면과 같은 키라 보통 다시 부르지 않는다
@@ -113,7 +113,9 @@ export default function NeighborhoodsPage() {
       data={data}
       dongName={check.dongName}
       onBack={backToResult}
-      onOtherHouse={() => navigate(CHECK_PATH.INPUT)}
+      // B1을 그냥 쌓으면 그 B1이 맨 처음 B1로 적혀 나가기가 홈이 아니라 여기로 돌아온다.
+      // C4처럼 단계를 하나 쌓아 B1을 연다. 입력은 그대로 두고, 뒤로 가면 지금 입력을 되살린다
+      onOtherHouse={() => restartInput({})}
       onCriteria={() => navigate(CRITERIA_EDIT_PATH.WORKPLACE)}
     />
   );
