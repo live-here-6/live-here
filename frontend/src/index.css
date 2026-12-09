@@ -95,19 +95,54 @@ textarea {
   padding: 24px 20px;
 }
 
-/* 기본 체크박스는 밝은 메인 컬러 위에 검정 체크를 그려서 직접 그린다 */
+/* 기본 체크박스: 체크하면 메인 컬러로 채워지고 흰 체크 표시가 그려지듯 나타난다 (약관 동의, 저장한 집 편집) */
 input[type='checkbox'] {
+  display: inline-grid;
+  place-content: center;
   appearance: none;
   border: 1.5px solid var(--color-text-tertiary);
-  border-radius: 50%;
-  background: var(--color-bg) center / 80% no-repeat;
+  border-radius: 4px;
+  background: var(--color-bg);
   cursor: pointer;
+  transition:
+    background-color 0.15s ease-out,
+    border-color 0.15s ease-out;
 }
 
 input[type='checkbox']:checked {
   border-color: var(--color-primary);
   background-color: var(--color-primary);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.2l2.6 2.6L11 4.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+input[type='checkbox']::after {
+  content: '';
+  width: 9px;
+  height: 4.5px;
+  border-bottom: 2px solid #fff;
+  border-left: 2px solid #fff;
+  transform: translateY(-1px) rotate(-45deg);
+  clip-path: inset(0 100% 0 0);
+}
+
+input[type='checkbox']:checked::after {
+  clip-path: inset(0);
+  animation: check-draw 0.25s ease-out;
+}
+
+@keyframes check-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input[type='checkbox'] {
+    transition: none;
+  }
+
+  input[type='checkbox']:checked::after {
+    animation: none;
+  }
 }
 
 input[type='checkbox']:focus-visible {
