@@ -1,7 +1,7 @@
 {
   "name": "여기살각",
   "short_name": "여기살각",
-  "description": "매물 앱에서 본 집, 나의 기준으로 30초 만에 확인해요",
+  "description": "출퇴근부터 생활 편의까지, 나에게 맞춘 입지 점수",
   "lang": "ko",
   "start_url": "/",
   "scope": "/",
