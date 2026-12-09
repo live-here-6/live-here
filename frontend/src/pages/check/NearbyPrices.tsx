@@ -1,5 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
 import type {
   AmenityItem,
@@ -15,6 +22,7 @@ import {
 } from '../../api/kakaoMap.ts';
 import {
   ListIcon,
+  MapPinIcon,
   RotateCcwIcon,
   SlidersHorizontalIcon,
   XIcon,
@@ -121,6 +129,8 @@ export default function NearbyPrices({
   const [listOpen, setListOpen] = useState(false);
   // 지도 빈 곳을 탭하면 아래 시트를 한 줄로 접어 지도를 넓게 본다
   const [collapsed, setCollapsed] = useState(false);
+  // 거래 목록에서 누른 주소. 지도가 그 위치로 가고 그 가격표를 강조한다
+  const [focusedAddress, setFocusedAddress] = useState<string | null>(null);
   const overlays = useRef(new Map<string, KakaoCustomOverlay>());
   // 거래 상세를 열면 그 가격표를 지도 가운데에 둔다 (지도 높이가 바뀌어도)
 
@@ -232,6 +242,7 @@ export default function NearbyPrices({
         const closeOnMap = () => {
           setListScope('all');
           setListOpen(false);
+          setFocusedAddress(null);
           setCollapsed(true);
         };
         const refreshView = () => {
@@ -274,12 +285,19 @@ export default function NearbyPrices({
 
         // 거래 상세를 열고 닫으면 지도 높이가 바뀐다
         if (typeof ResizeObserver !== 'undefined') {
+          // 시트가 접히고 펴지는 동안 매 프레임 크기가 바뀐다. 지도는 바로 맞추고,
+          // 가격표 다시 계산은 크기가 멈춘 뒤 한 번만 한다
+          let refreshTimer: number | undefined;
           const observer = new ResizeObserver(() => {
             kakaoMap.relayout();
-            refreshView();
+            window.clearTimeout(refreshTimer);
+            refreshTimer = window.setTimeout(refreshView, 120);
           });
           observer.observe(element);
-          cleanups.push(() => observer.disconnect());
+          cleanups.push(() => {
+            observer.disconnect();
+            window.clearTimeout(refreshTimer);
+          });
         }
 
         setMap({ maps, map: kakaoMap });
@@ -317,7 +335,8 @@ export default function NearbyPrices({
       const overlay = new map.maps.CustomOverlay({
         position: new map.maps.LatLng(cluster.anchor.lat, cluster.anchor.lng),
         content: anchor,
-        yAnchor: 1.2,
+        // 가격표 24px + 꼬리 6px: 꼬리 끝이 거래 위치에 오게
+        yAnchor: 1.25,
         zIndex: 2,
         clickable: true,
       });
@@ -422,6 +441,7 @@ export default function NearbyPrices({
           occupied,
         );
         anchor.style.transform = `translate(${layout.x}px, ${layout.y}px)`;
+        anchor.toggleAttribute('data-moved', layout.x !== 0 || layout.y !== 0);
         anchor.querySelector('[data-badge-leader]')?.remove();
         occupied.push({
           ...original,
@@ -440,27 +460,30 @@ export default function NearbyPrices({
     return () => cancelAnimationFrame(frame);
   }, [map, anchors, places, viewRevision]);
 
+  // 묶음 가격표를 누르면 묶음 안 주소가 모두 화면에 들어오도록 확대하고 가운데로 옮긴다.
+  // 아래 목록이 열리며 지도 높이가 줄어드는 모션(SheetMotion)이 끝난 뒤 맞춘다
+  const fitTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(fitTimer.current), []);
   const openCluster = (cluster: DealCluster) => {
     const sameLocation = cluster.members.every(
       (member) =>
         Math.abs(member.lat - cluster.anchor.lat) < 0.000001 &&
         Math.abs(member.lng - cluster.anchor.lng) < 0.000001,
     );
-    if (
-      map &&
-      cluster.members.length > 1 &&
-      !sameLocation &&
-      map.map.getLevel() > 1
-    ) {
-      const target = new map.maps.LatLng(
-        cluster.anchor.lat,
-        cluster.anchor.lng,
+    if (map && cluster.members.length > 1 && !sameLocation) {
+      const bounds = new map.maps.LatLngBounds();
+      for (const member of cluster.members)
+        bounds.extend(new map.maps.LatLng(member.lat, member.lng));
+      window.clearTimeout(fitTimer.current);
+      fitTimer.current = window.setTimeout(
+        // 가격표(높이 24px, 건수 배지)가 가장자리에서 잘리지 않게 여백을 둔다
+        () => map.map.setBounds(bounds, 56, 48, 40, 48),
+        listOpen ? 0 : SHEET_MOTION_MS + 40,
       );
-      map.map.panTo(target);
-      map.map.setLevel(map.map.getLevel() - 1, {
-        animate: { duration: 300 },
-        anchor: target,
-      });
+    } else if (map) {
+      map.map.panTo(
+        new map.maps.LatLng(cluster.anchor.lat, cluster.anchor.lng),
+      );
     }
     setListScope(cluster.members.map((member) => member.group.address));
     setListOpen(true);
@@ -468,6 +491,22 @@ export default function NearbyPrices({
   };
   const closeDetail = () => {
     setListOpen(false);
+    setFocusedAddress(null);
+  };
+  // 목록의 주소 카드를 누르면 지도를 그 주소로 옮긴다. 여러 주소가 한 가격표로 묶여 있으면
+  // 한 단계 확대해서 따로 보이게 한다. 좌표는 지도 이동에만 쓰고 화면에 보이지 않는다
+  const focusAddress = (address: string) => {
+    const coord = coordsByAddress.get(address);
+    if (!map || !coord) return;
+    const target = new map.maps.LatLng(coord.lat, coord.lng);
+    const cluster = clusters.find((item) =>
+      item.members.some((member) => member.group.address === address),
+    );
+    // 확대 모션과 이동 모션을 같이 걸면 서로 엉켜 초점이 빗나간다. 확대는 바로 하고 이동만 부드럽게 한다
+    if (cluster && cluster.members.length > 1 && map.map.getLevel() > 1)
+      map.map.setLevel(map.map.getLevel() - 1);
+    map.map.panTo(target);
+    setFocusedAddress(address);
   };
   const placedDeals = coords.data
     ? groups
@@ -565,6 +604,12 @@ export default function NearbyPrices({
             group.deals.reduce((sum, deal) => sum + deal.convertedRent, 0) /
               cluster.count,
           );
+          const focused =
+            listOpen &&
+            focusedAddress !== null &&
+            cluster.members.some(
+              (member) => member.group.address === focusedAddress,
+            );
           const anchor = anchors.get(cluster.id);
           return (
             anchor &&
@@ -583,9 +628,13 @@ export default function NearbyPrices({
                     listScope.includes(member.group.address),
                   )
                 }
+                data-focus={focused || undefined}
                 onClick={() => openCluster(cluster)}
               >
                 {averageRent}만
+                {focused && (
+                  <span className={styles.focusSpot} aria-hidden="true" />
+                )}
                 {cluster.count > 1 && (
                   <span className={styles.clusterCount} aria-hidden="true">
                     {cluster.count}
@@ -599,36 +648,92 @@ export default function NearbyPrices({
         })}
       </div>
 
-      {collapsed ? (
-        <CollapsedSheet
-          title={infoTitle(filteredDeals.length, dealLabel, filterLabel)}
-          onExpand={() => setCollapsed(false)}
-        />
-      ) : listOpen ? (
-        <TradeList
-          key={`${filter.contract}-${filter.priceTone}-${JSON.stringify(listScope)}`}
-          groups={listedGroups}
-          myRent={myRent}
-          onClose={closeDetail}
-          filterLabel={filterLabel}
-          scoped={Array.isArray(listScope)}
-        />
-      ) : (
-        <Info
-          check={check}
-          commuteLine={commuteLine}
-          dealLabel={dealLabel}
-          action={action}
-          price={{ ...price, deals: filteredDeals }}
-          placedDeals={placedDeals}
-          filterLabel={filterLabel}
-          onReset={() => setFilter(DEFAULT_DEAL_FILTER)}
-          onOpenList={() => {
-            setListScope('all');
-            setListOpen(true);
-          }}
-        />
-      )}
+      <SheetMotion mode={collapsed ? 'collapsed' : listOpen ? 'list' : 'info'}>
+        {collapsed ? (
+          <CollapsedSheet
+            title={infoTitle(filteredDeals.length, dealLabel, filterLabel)}
+            onExpand={() => setCollapsed(false)}
+          />
+        ) : listOpen ? (
+          <TradeList
+            key={`${filter.contract}-${filter.priceTone}-${JSON.stringify(listScope)}`}
+            groups={listedGroups}
+            myRent={myRent}
+            onClose={closeDetail}
+            filterLabel={filterLabel}
+            scoped={Array.isArray(listScope)}
+            focusedAddress={focusedAddress}
+            canFocus={(address) => Boolean(map && coordsByAddress.get(address))}
+            onFocus={focusAddress}
+          />
+        ) : (
+          <Info
+            check={check}
+            commuteLine={commuteLine}
+            dealLabel={dealLabel}
+            action={action}
+            price={{ ...price, deals: filteredDeals }}
+            placedDeals={placedDeals}
+            filterLabel={filterLabel}
+            onReset={() => setFilter(DEFAULT_DEAL_FILTER)}
+            onOpenList={() => {
+              setListScope('all');
+              setListOpen(true);
+            }}
+          />
+        )}
+      </SheetMotion>
+    </div>
+  );
+}
+
+// 하단 시트 모션. 처음엔 아래에서 올라오고, 접기, 펼치기, 목록 열기처럼 내용이 바뀌면
+// 이전 높이에서 새 높이로 부드럽게 늘고 줄며 새 내용이 옅게 나타난다
+const SHEET_EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+const SHEET_MOTION_MS = 280;
+
+function SheetMotion({
+  mode,
+  children,
+}: {
+  mode: 'collapsed' | 'list' | 'info';
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const lastHeight = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const sheet = ref.current;
+    if (!sheet) return;
+    const height = sheet.offsetHeight;
+    const from = lastHeight.current;
+    lastHeight.current = height;
+    const reduced =
+      typeof window.matchMedia !== 'function' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || typeof sheet.animate !== 'function') return;
+    if (from === null) {
+      sheet.animate(
+        [{ transform: 'translateY(100%)' }, { transform: 'none' }],
+        { duration: 320, easing: SHEET_EASE },
+      );
+      return;
+    }
+    if (from !== height) {
+      sheet.animate([{ height: `${from}px` }, { height: `${height}px` }], {
+        duration: SHEET_MOTION_MS,
+        easing: SHEET_EASE,
+      });
+    }
+    sheet.firstElementChild?.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 200,
+      delay: 60,
+      easing: 'ease-out',
+      fill: 'backwards',
+    });
+  }, [mode]);
+  return (
+    <div ref={ref} className={styles.sheet}>
+      {children}
     </div>
   );
 }
@@ -911,12 +1016,18 @@ function TradeList({
   onClose,
   filterLabel,
   scoped = false,
+  focusedAddress = null,
+  canFocus = () => false,
+  onFocus = () => {},
 }: {
   groups: DealGroup[];
   myRent: number;
   onClose: () => void;
   filterLabel: string;
   scoped?: boolean;
+  focusedAddress?: string | null;
+  canFocus?: (address: string) => boolean;
+  onFocus?: (address: string) => void;
 }) {
   const [limit, setLimit] = useState(20);
   return (
@@ -961,20 +1072,47 @@ function TradeList({
           </p>
         )}
         {groups.length === 0 && <p role="status">조건에 맞는 거래가 없어요</p>}
-        {groups.slice(0, limit).map((group) => (
-          <div key={group.address} className={styles.addressCard}>
-            <h3 className={styles.dealTag}>
-              {group.address}, 거래 {group.deals.length}건
-            </h3>
-            <ul className={styles.dealList}>
-              {group.deals.map((deal, index) => (
-                <li key={index} className={styles.deal}>
-                  <DealItem deal={deal} myRent={myRent} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        {groups.slice(0, limit).map((group) => {
+          const focusable = canFocus(group.address);
+          return (
+            <div
+              key={group.address}
+              className={styles.addressCard}
+              data-focusable={focusable || undefined}
+              data-focus={focusedAddress === group.address || undefined}
+              // 카드 어디를 눌러도 지도가 그 주소로 간다. 키보드는 제목 버튼으로 누른다
+              onClick={focusable ? () => onFocus(group.address) : undefined}
+            >
+              <h3 className={styles.dealTag}>
+                {focusable ? (
+                  <button
+                    type="button"
+                    className={styles.cardFocus}
+                    aria-pressed={focusedAddress === group.address}
+                    aria-label={`${group.address}, 거래 ${group.deals.length}건, 지도에서 보기`}
+                  >
+                    <span>
+                      {group.address}, 거래 {group.deals.length}건
+                    </span>
+                    <MapPinIcon width={14} height={14} aria-hidden="true" />
+                  </button>
+                ) : (
+                  <>
+                    {group.address}, 거래 {group.deals.length}건
+                    <span className={styles.noCoord}> (지도 위치 없음)</span>
+                  </>
+                )}
+              </h3>
+              <ul className={styles.dealList}>
+                {group.deals.map((deal, index) => (
+                  <li key={index} className={styles.deal}>
+                    <DealItem deal={deal} myRent={myRent} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
         {groups.length > limit && (
           <button
             type="button"

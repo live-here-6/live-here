@@ -48,6 +48,14 @@ export interface KakaoMap {
   ): void;
   getLevel(): number;
   setMaxLevel(level: number): void;
+  // 영역이 화면에 다 들어오도록 확대 수준과 중심을 맞춘다. 여백은 위, 오른쪽, 아래, 왼쪽 px
+  setBounds(
+    bounds: KakaoLatLngBounds,
+    paddingTop?: number,
+    paddingRight?: number,
+    paddingBottom?: number,
+    paddingLeft?: number,
+  ): void;
   getProjection(): {
     containerPointFromCoords(latLng: KakaoLatLng): { x: number; y: number };
   };

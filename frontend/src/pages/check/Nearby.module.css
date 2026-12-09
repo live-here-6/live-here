@@ -215,6 +215,16 @@
   cursor: default;
 }
 
+/* 하단 시트: 지도 위로 옅은 그림자. 높이 모션 중엔 넘치는 내용을 가린다 (SheetMotion) */
+.sheet {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--color-bg);
+  box-shadow: 0 -2px 12px rgb(31 41 51 / 10%);
+}
+
 .mapArea {
   position: relative;
   flex: 1;
@@ -380,15 +390,35 @@
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 1px 3px rgb(31 41 51 / 16%);
+  --tail: var(--color-primary);
 }
 .cluster[data-tone='PRICIER'] {
   background: var(--color-text-secondary);
   border-color: var(--color-text-secondary);
+  --tail: var(--color-text-secondary);
 }
 .cluster[data-tone='MIXED'] {
   background: #fff;
   color: #263746;
   border-color: transparent;
+  --tail: #fff;
+}
+/* 알약 아래 꼬리: 끝이 거래 위치를 가리킨다. 겹침을 피해 옆으로 옮긴 가격표는 위치가 어긋나니 숨긴다 */
+.cluster::before {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: -1px;
+  border: 6px solid transparent;
+  border-bottom: 0;
+  border-top-color: var(--tail);
+  transform: translateX(-50%);
+  filter: drop-shadow(0 1px 1px rgb(31 41 51 / 12%));
+  pointer-events: none;
+}
+[data-moved] > .cluster::before {
+  display: none;
 }
 .clusterCount {
   position: absolute;
@@ -417,9 +447,83 @@
   border-radius: inherit;
 }
 .cluster[aria-pressed='true'] {
-  outline: 2px solid #173f49;
+  outline: 1.5px solid rgb(23 63 73 / 45%);
   outline-offset: 2px;
 }
+/* 거래 목록에서 고른 주소의 가격표: 색(저렴/비쌈/혼합)은 그대로, 살짝 커지고
+   꼬리 끝 실제 위치에 같은 색 동그라미가 퍼진다 */
+.cluster[data-focus] {
+  z-index: 1;
+  transform: scale(1.15);
+  transform-origin: 50% calc(100% + 6px);
+  box-shadow: 0 4px 12px rgb(31 41 51 / 25%);
+  animation: focus-pop 0.35s ease-out;
+}
+.cluster[data-tone='MIXED'] {
+  /* 흰 가격표: 비쌈(회색)보다 연한 회색 */
+  --spot: #9ca3af;
+}
+/* 꼬리 끝 바로 아래 실제 위치: 바닥에 깔린 납작한 원(::before) 위에 점(::after).
+   점이 꼬리 끝을 덮지 않고, 원은 위로 번지지 않아 꼬리가 또렷하다 */
+.focusSpot {
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 50%;
+  z-index: -1;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.focusSpot::before,
+.focusSpot::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: var(--spot, var(--tail));
+}
+.focusSpot::before {
+  width: 28px;
+  height: 11px;
+  margin: -5.5px 0 0 -14px;
+  opacity: 0.28;
+  animation: spot-pulse 1.6s ease-out 2;
+}
+.focusSpot::after {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 2px rgb(31 41 51 / 25%);
+}
+[data-moved] .focusSpot {
+  display: none;
+}
+
+@keyframes spot-pulse {
+  0% {
+    transform: scale(0.3);
+    opacity: 0.5;
+  }
+  70% {
+    transform: scale(1.25);
+    opacity: 0.12;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.28;
+  }
+}
+
+@keyframes focus-pop {
+  0% {
+    transform: scale(1);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+}
+
 .cluster:focus-visible {
   outline: 3px solid #173f49;
   outline-offset: 3px;
@@ -636,6 +740,38 @@
   border-radius: 12px;
   background: var(--color-bg);
 }
+.addressCard[data-focusable] {
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease-out,
+    background-color 0.15s ease-out;
+}
+.addressCard[data-focus] {
+  border-color: var(--color-primary);
+  background: var(--color-mint-50);
+}
+.cardFocus {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cardFocus svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-primary);
+}
+.noCoord {
+  color: var(--color-text-tertiary);
+}
 .addressCard + .addressCard {
   margin-top: 14px;
 }
@@ -697,9 +833,7 @@
 
 /* 접힌 시트: 손잡이와 "주변 실거래 N건" 한 줄 (화살표 없음, 손잡이가 펼침 표시). 탭하거나 위로 쓸어 올리면 펼친다 */
 .collapsed {
-  flex-shrink: 0;
   background: var(--color-bg);
-  box-shadow: 0 -2px 8px rgb(31 41 51 / 8%);
 }
 
 .collapsedBar {
@@ -750,9 +884,6 @@
 }
 
 /* 거래 목록: 아래에서 올라온다 */
-.detail {
-  animation: slide-up 0.25s ease-out both;
-}
 
 @keyframes fade-in {
   from {
@@ -778,19 +909,13 @@
   }
 }
 
-@keyframes slide-up {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .filterBackdrop,
   .filterPanel,
   .filterLayer[data-closing] .filterBackdrop,
   .filterLayer[data-closing] .filterPanel,
-  .detail {
+  .cluster[data-focus],
+  .focusSpot::before {
     animation: none;
   }
 }
