@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { type CSSProperties, useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { getMe } from '../api/auth.ts';
 import {
@@ -95,15 +96,29 @@ function HomeSkeleton() {
   );
 }
 
+const INTRO_LINES = [
+  '먼저 나만의 기준을 만들어요.',
+  '같은 집도 기준에 따라 판정이 달라져요.',
+];
+
 function FirstVisit({ nickname }: { nickname: string }) {
+  const hello = `반가워요, ${nickname}님`;
   return (
     <>
       <main className={styles.body}>
         <div className={styles.greeting}>
-          <h2 className={styles.hello}>반가워요, {nickname}님</h2>
+          {/* 인사말은 한 글자씩 왼쪽부터, 설명은 한 줄씩 차례로 나타난다 */}
+          <TypedHello text={hello} />
           <p className={styles.desc}>
-            먼저 나만의 기준을 만들어요.{'\n'}같은 집도 기준에 따라 판정이
-            달라져요.
+            {INTRO_LINES.map((line, index) => (
+              <span
+                key={line}
+                className={styles.descLine}
+                style={{ '--l': index } as CSSProperties}
+              >
+                {line}
+              </span>
+            ))}
           </p>
         </div>
         {/* 저장한 집 빈 카드와 같은 집 그림. 내려앉은 뒤 둥실 떠 있다 */}
@@ -119,6 +134,7 @@ function FirstVisit({ nickname }: { nickname: string }) {
             />
           </div>
         </div>
+        {/* 집이 내려앉은 뒤 제목, 1~4번, 버튼 순서로 차례차례 올라온다 */}
         <section className={styles.steps} aria-labelledby="steps-title">
           <div className={styles.stepsHeader}>
             <h3 id="steps-title" className={styles.stepsTitle}>
@@ -128,7 +144,11 @@ function FirstVisit({ nickname }: { nickname: string }) {
           </div>
           <ol className={styles.stepList}>
             {CRITERIA_STEPS.map((step, index) => (
-              <li key={step.title} className={styles.step}>
+              <li
+                key={step.title}
+                className={styles.step}
+                style={{ '--i': index } as CSSProperties}
+              >
                 <span className={styles.stepNo} aria-hidden="true">
                   {index + 1}
                 </span>
@@ -142,7 +162,10 @@ function FirstVisit({ nickname }: { nickname: string }) {
         </section>
       </main>
       <footer className={styles.footer}>
-        <Link to={ONBOARDING_PATH} className={styles.primary}>
+        <Link
+          to={ONBOARDING_PATH}
+          className={`${styles.primary} ${styles.introCta}`}
+        >
           나의 기준 만들기
         </Link>
       </footer>
@@ -150,13 +173,50 @@ function FirstVisit({ nickname }: { nickname: string }) {
   );
 }
 
+// 인사말을 한 글자씩 왼쪽부터 보여 준다. 화면 읽기 프로그램은 aria-label로 한 번에 읽는다
+function TypedHello({ text, fast = false }: { text: string; fast?: boolean }) {
+  return (
+    <h2
+      className={`${styles.hello} ${fast ? styles.helloFast : ''}`}
+      aria-label={text}
+    >
+      {Array.from(text).map((char, index) =>
+        char === '\n' ? (
+          // 글자는 바뀌지 않아 순서를 key로 쓴다
+          <br key={index} />
+        ) : (
+          <span
+            key={index}
+            className={styles.helloChar}
+            style={{ '--c': index } as CSSProperties}
+            aria-hidden="true"
+          >
+            {char === ' ' ? '\u00a0' : char}
+          </span>
+        ),
+      )}
+    </h2>
+  );
+}
+
+// 기준 있는 홈은 자주 돌아오는 화면이라, 앱을 열거나 로그인한 뒤 처음 한 번만 움직인다.
+// 새로고침이나 로그인(카카오, 구글에서 돌아오며 새로 불러옴)하면 다시 처음이 된다
+let greetedThisLoad = false;
+
 function HomeWithCriteria({ nickname }: { nickname: string }) {
+  const [animate] = useState(() => !greetedThisLoad);
+  useEffect(() => {
+    greetedThisLoad = true;
+  }, []);
+  const hello = `${nickname}님,\n오늘 볼 집이 있나요?`;
   return (
     <>
-      <main className={styles.body}>
-        <h2 className={styles.hello}>
-          {nickname}님,{'\n'}오늘 볼 집이 있나요?
-        </h2>
+      <main className={`${styles.body} ${animate ? styles.greet : ''}`}>
+        {animate ? (
+          <TypedHello text={hello} fast />
+        ) : (
+          <h2 className={styles.hello}>{hello}</h2>
+        )}
         <Link to={CHECK_PATH.INPUT} className={styles.cta}>
           <span className={styles.ctaDesc}>
             내 기준으로 이 집의 입지 점수를 매겨요

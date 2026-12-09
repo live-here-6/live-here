@@ -118,11 +118,23 @@
 }
 
 .step {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 14px 0;
-  border-bottom: 1px solid var(--color-border);
+}
+
+/* 아래 구분선. 줄이 왼쪽에서 오른쪽으로 그어지도록 border 대신 가상 요소로 그린다 */
+.step::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: var(--color-border);
+  content: '';
+  transform-origin: left;
 }
 
 .stepNo {
@@ -437,6 +449,176 @@
 @media (prefers-reduced-motion: reduce) {
   .savedEmptyArt,
   .savedEmptyShadow {
+    animation: none;
+  }
+}
+
+/* 첫 방문 순차 등장: 집이 내려앉고(약 1.7초) 나면
+   제목 → 1번 → 2번 → 3번 → 4번 → 버튼 순서로 0.28초 간격을 두고 올라온다.
+   각 줄은 아래에서 살짝 튀어 오르고, 번호 원은 톡 커졌다 제자리로, 구분선은 왼쪽부터 그어진다. */
+.screen {
+  --intro-start: 1.75s;
+  --intro-gap: 0.28s;
+}
+
+/* 집 그림을 숨기는 낮은 화면에서는 기다리지 않고 바로 시작한다 */
+@media (max-height: 700px) {
+  .screen {
+    --intro-start: 0.9s;
+  }
+}
+
+/* 인사말: 한 글자씩 0.04초 간격으로 왼쪽부터 살짝 올라오며 또렷해진다 */
+.helloChar {
+  display: inline-block;
+  animation: intro-char 0.4s cubic-bezier(0.22, 1, 0.36, 1)
+    calc(0.1s + var(--c, 0) * 0.04s) both;
+}
+
+/* 기준 있는 홈: 더 빠르게(0.025초 간격) 인사말을 보여 주고,
+   집 확인하기 카드와 저장한 집이 차례로 살짝 올라온다 (앱을 열고 처음 한 번만) */
+.helloFast .helloChar {
+  animation-duration: 0.35s;
+  animation-delay: calc(0.05s + var(--c, 0) * 0.025s);
+}
+
+.greet > .cta {
+  animation: intro-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+}
+
+.greet > section {
+  animation: intro-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.6s both;
+}
+
+/* 설명: 인사말이 거의 끝날 때 한 줄씩 0.22초 간격으로 올라온다 */
+.descLine {
+  display: block;
+  animation: intro-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1)
+    calc(0.5s + var(--l, 0) * 0.22s) both;
+}
+
+/* 집은 설명 두 줄이 나온 뒤에 내려앉는다 (저장한 집 빈 카드의 집은 그대로) */
+.introFigure .savedEmptyArt {
+  animation:
+    house-land 0.75s ease-in 0.85s both,
+    house-float 3s ease-in-out 1.7s infinite;
+}
+
+.introFigure .savedEmptyShadow {
+  animation:
+    shadow-land 0.75s ease-in 0.85s both,
+    shadow-float 3s ease-in-out 1.7s infinite;
+}
+
+.stepsHeader {
+  animation: intro-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--intro-start)
+    both;
+}
+
+.stepsTime {
+  animation: intro-fade 0.5s ease-out calc(var(--intro-start) + 0.3s) both;
+}
+
+.step {
+  --step-delay: calc(var(--intro-start) + var(--intro-gap) * (var(--i, 0) + 1));
+
+  animation: intro-rise 0.75s cubic-bezier(0.34, 1.4, 0.64, 1) var(--step-delay)
+    both;
+}
+
+.step .stepNo {
+  animation: intro-pop 0.6s cubic-bezier(0.34, 1.8, 0.64, 1)
+    calc(var(--step-delay) + 0.1s) both;
+}
+
+.step .stepDesc {
+  animation: intro-fade 0.5s ease-out calc(var(--step-delay) + 0.2s) both;
+}
+
+.step::after {
+  animation: intro-line 0.7s cubic-bezier(0.22, 1, 0.36, 1)
+    calc(var(--step-delay) + 0.25s) both;
+}
+
+/* 버튼은 마지막에 올라오고, 자리 잡은 뒤 한 번 빛이 스치고 지나간다 */
+.introCta {
+  position: relative;
+  overflow: hidden;
+  animation: intro-rise 0.75s cubic-bezier(0.34, 1.3, 0.64, 1)
+    calc(var(--intro-start) + var(--intro-gap) * 5 + 0.1s) both;
+}
+
+.introCta::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgb(255 255 255 / 35%) 50%,
+    transparent 70%
+  );
+  content: '';
+  transform: translateX(-100%);
+  animation: intro-shine 0.9s ease-in-out
+    calc(var(--intro-start) + var(--intro-gap) * 5 + 0.9s) both;
+  pointer-events: none;
+}
+
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes intro-char {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(8px);
+  }
+}
+
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes intro-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes intro-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes intro-shine {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .greet > .cta,
+  .greet > section,
+  .helloChar,
+  .descLine,
+  .introFigure .savedEmptyArt,
+  .introFigure .savedEmptyShadow,
+  .stepsHeader,
+  .stepsTime,
+  .step,
+  .step .stepNo,
+  .step .stepDesc,
+  .step::after,
+  .introCta,
+  .introCta::after {
     animation: none;
   }
 }
