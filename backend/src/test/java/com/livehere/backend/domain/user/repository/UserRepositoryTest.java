@@ -83,6 +83,22 @@ class UserRepositoryTest {
         assertThat(refreshTokenRepository.findByTokenHash("inactive-token")).isEmpty();
     }
 
+    @Test
+    void findProviderUserIdsReturnsOnlyInactiveUsersOfThatProvider() {
+        LocalDateTime cutoff = LocalDateTime.now(SeoulDateTimeConverter.SEOUL_ZONE).minusYears(1);
+        User inactiveKakao = user(Provider.KAKAO, "old-kakao");
+        inactiveKakao.recordLogin(cutoff.minusDays(1));
+        User inactiveGoogle = user(Provider.GOOGLE, "old-google");
+        inactiveGoogle.recordLogin(cutoff.minusDays(1));
+        User activeKakao = user(Provider.KAKAO, "new-kakao");
+        activeKakao.recordLogin(cutoff.plusDays(1));
+        userRepository.saveAndFlush(inactiveKakao);
+        userRepository.saveAndFlush(inactiveGoogle);
+        userRepository.saveAndFlush(activeKakao);
+
+        assertThat(userRepository.findProviderUserIds(Provider.KAKAO, cutoff)).containsExactly("old-kakao");
+    }
+
     private User user(Provider provider, String providerUserId) {
         return User.builder()
                 .nickname("살각러1234")

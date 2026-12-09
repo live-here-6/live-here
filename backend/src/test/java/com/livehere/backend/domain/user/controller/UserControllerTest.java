@@ -1,6 +1,9 @@
 package com.livehere.backend.domain.user.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -12,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.livehere.backend.domain.auth.jwt.JwtProvider;
+import com.livehere.backend.domain.auth.oauth.KakaoUnlinkClient;
 import com.livehere.backend.domain.criteria.entity.UserCriteria;
 import com.livehere.backend.domain.criteria.repository.UserCriteriaRepository;
 import com.livehere.backend.domain.user.entity.User;
@@ -27,6 +31,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.TestConstructor;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +47,9 @@ class UserControllerTest {
     private final UserCriteriaRepository userCriteriaRepository;
     private final JdbcTemplate jdbcTemplate;
     private final EntityManager entityManager;
+
+    @MockitoBean
+    private KakaoUnlinkClient kakaoUnlinkClient;
 
     UserControllerTest(MockMvc mockMvc, JwtProvider jwtProvider, UserRepository userRepository,
             UserCriteriaRepository userCriteriaRepository, JdbcTemplate jdbcTemplate, EntityManager entityManager) {
@@ -184,6 +192,29 @@ class UserControllerTest {
         // 남은 access 토큰으로 다시 불러도 오류 없이 204, 내 정보는 401
         mockMvc.perform(delete("/api/me").header("Authorization", token)).andExpect(status().isNoContent());
         mockMvc.perform(get("/api/me").header("Authorization", token)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void withdrawUnlinksKakaoUser() throws Exception {
+        User user = userRepository.save(User.builder()
+                .nickname("카카오탈퇴").provider(Provider.KAKAO).providerUserId("kakao-unlink").build());
+
+        mockMvc.perform(delete("/api/me").header("Authorization", "Bearer " + jwtProvider.createAccessToken(user.getId())))
+                .andExpect(status().isNoContent());
+
+        verify(kakaoUnlinkClient).unlink("kakao-unlink");
+    }
+
+    @Test
+    void withdrawDoesNotCallKakaoForGoogleUser() throws Exception {
+        User user = userRepository.save(User.builder()
+                .nickname("구글탈퇴").provider(Provider.GOOGLE).providerUserId("google-unlink").build());
+
+        mockMvc.perform(delete("/api/me").header("Authorization", "Bearer " + jwtProvider.createAccessToken(user.getId())))
+                .andExpect(status().isNoContent());
+
+        assertThat(userRepository.findById(user.getId())).isEmpty();
+        verify(kakaoUnlinkClient, never()).unlink(any());
     }
 
     @Test

@@ -5,6 +5,7 @@ import com.livehere.backend.domain.auth.resolver.LoginUser;
 import com.livehere.backend.domain.user.dto.MeResponse;
 import com.livehere.backend.domain.user.dto.NicknameRequest;
 import com.livehere.backend.domain.user.service.UserService;
+import com.livehere.backend.domain.user.service.WithdrawalService;
 import com.livehere.backend.global.exception.ErrorResponseDto;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -38,6 +39,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class UserController {
 
     private final UserService userService;
+    private final WithdrawalService withdrawalService;
     private final RefreshTokenCookie refreshTokenCookie;
 
     @ApiResponse(responseCode = "200", content = @Content(mediaType = "application/json", schema = @Schema(implementation = MeResponse.class)))
@@ -70,9 +72,10 @@ public class UserController {
     @ApiResponse(responseCode = "204", description = "탈퇴 완료. refresh 쿠키도 만료")
     @DeleteMapping
     @Operation(summary = "회원 탈퇴", description = "로그인한 사용자와 나의 기준, 저장한 기록, refresh 토큰을 바로 지웁니다. "
+            + "카카오 사용자는 카카오 연결도 끊습니다(실패해도 탈퇴는 완료). "
             + "되돌릴 수 없습니다. 이미 탈퇴했으면 아무것도 하지 않고 204.")
     public ResponseEntity<Void> withdraw(@Parameter(hidden = true) @LoginUser Long userId) {
-        userService.withdraw(userId);
+        withdrawalService.withdraw(userId);
         return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, refreshTokenCookie.expire())
                 .build();
