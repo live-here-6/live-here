@@ -65,7 +65,9 @@ export default function SamplePage() {
             <span className={styles.cardBadge}>샘플</span>
           </h1>
           <p className={styles.basis}>
-            실제 집이 아닌 예시 값이에요. 로그인하면 내 집으로 확인할 수 있어요
+            {
+              '실제 집이 아닌 예시 값이에요.\n로그인하면 내 집으로 확인할 수 있어요.'
+            }
           </p>
           <div className={styles.scoreRow}>
             <VerdictWord verdict={result.verdict} />

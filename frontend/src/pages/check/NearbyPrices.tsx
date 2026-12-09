@@ -830,7 +830,8 @@ function Info({
         {commuteLine && <p className={styles.commute}>{commuteLine}</p>}
       </div>
       <p className={styles.body}>
-        {radiusWidened(price) && `500m 안 거래가 적어 ${radius}까지 넓혔어요. `}
+        {radiusWidened(price) &&
+          `500m 안 거래가 적어 ${radius}까지 넓혔어요.\n`}
         반경 {radius}, {areaRangeText(price)}{' '}
         {BUILDING_TYPE_SHORT[check.buildingType]}, 최근 1년.
         {missing > 0 && ` 위치 미확인 ${missing}건.`}
