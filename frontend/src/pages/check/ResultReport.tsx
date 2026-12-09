@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import CountUpScore from '../../components/CountUpScore.tsx';
 import { workplaceName, type Criteria } from '../../api/criteria.ts';
 import type {
@@ -8,7 +8,6 @@ import type {
 } from '../../api/evaluation.ts';
 import type { NeighborhoodCandidate } from '../../api/neighborhood.ts';
 import { InfoIcon } from '../../components/icons.tsx';
-import { markResultSeen } from '../../utils/installPrompt.ts';
 import {
   SCORE_ITEM_LABEL,
   type ItemScores,
@@ -64,6 +63,8 @@ interface Props extends ResultData {
   onChangeWeights: (weights: Weights) => void;
   onBack: () => void;
   onExit: () => void;
+  // 나가기가 홈으로 가는지 (아니면 저장한 집으로 돌아간다)
+  exitHome?: boolean;
   // 주변 가격을 여는 동안 숨겨 둔다. 그동안 휴대폰 뒤로 가기는 주변 가격이 받는다
   hidden?: boolean;
   // C1 주변 가격 지도. C4 대안 동네 리포트에는 없다
@@ -80,8 +81,6 @@ export default function ResultReport(props: Props) {
   const { check, price, scores, weights, onBack, onExit } = props;
   const [sheet, setSheet] = useState<SheetKind | null>(null);
   const [exiting, setExiting] = useState(false);
-  // 결과를 한 번 보면 홈에 "홈 화면에 추가" 배너를 띄운다
-  useEffect(markResultSeen, []);
   const result = props.customWeights
     ? calculateScore(scores, weights)
     : props.serverResult;
@@ -144,6 +143,7 @@ export default function ResultReport(props: Props) {
           title="자료 부족"
           onBack={onBack}
           onExit={askExit}
+          exitHome={props.exitHome}
           backLabel={backLabel}
           share={share}
         />
@@ -214,6 +214,7 @@ export default function ResultReport(props: Props) {
         title={navTitle}
         onBack={onBack}
         onExit={askExit}
+        exitHome={props.exitHome}
         backLabel={backLabel}
         share={share}
       />

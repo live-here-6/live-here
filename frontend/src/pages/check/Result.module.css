@@ -45,6 +45,18 @@
 }
 
 /* 공유: 나가기 왼쪽 */
+/* 결과 화면 나가기: 집(홈으로) 또는 X(저장한 집으로) 아이콘 */
+.exitIcon {
+  position: absolute;
+  right: 12px;
+  display: flex;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
 .share {
   position: absolute;
   right: 66px;
@@ -54,6 +66,11 @@
   background: none;
   color: var(--color-text-primary);
   cursor: pointer;
+}
+
+/* 나가기가 아이콘이면 글자보다 좁으니 공유 아이콘을 그만큼 붙인다 */
+.nav:has(.exitIcon) .share {
+  right: 50px;
 }
 
 /* 공유 미리보기: 카톡으로 나갈 문구 그대로 */

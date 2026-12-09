@@ -8,6 +8,7 @@ import {
 } from '../../api/evaluation.ts';
 import NicknameSheet from './NicknameSheet.tsx';
 import resultStyles from '../check/Result.module.css';
+import { CHECK_PATH, FROM_SAVED_STATE } from '../check/checkState.ts';
 import styles from './Saved.module.css';
 import { SAVED_QUERY_KEY, toggled, useSavedList } from './savedList.ts';
 import { MoreButton, SavedNav, SavedRows } from './SavedRows.tsx';
@@ -87,7 +88,9 @@ export default function SavedListPage() {
           <button
             type="button"
             className={`${resultStyles.primary} ${styles.emptyButton}`}
-            onClick={() => navigate('/check')}
+            onClick={() =>
+              navigate(CHECK_PATH.INPUT, { state: FROM_SAVED_STATE })
+            }
           >
             집 확인하기
           </button>

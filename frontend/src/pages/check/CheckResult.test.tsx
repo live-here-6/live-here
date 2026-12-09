@@ -437,7 +437,7 @@ describe('S1 결과 저장', () => {
     await submitHouse();
     await screen.findByText('확인 결과', {}, { timeout: 3000 });
 
-    fireEvent.click(button('나가기'));
+    fireEvent.click(button('홈으로'));
     const dialog = screen.getByRole('alertdialog', {
       name: '저장하지 않은 결과는 사라져요',
     });
@@ -502,7 +502,7 @@ describe('S1 결과 저장', () => {
     fireEvent.click(button('결과 저장'));
     await screen.findByRole('button', { name: '저장됨 ✓' });
 
-    fireEvent.click(button('나가기'));
+    fireEvent.click(button('홈으로'));
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     expect(
       await screen.findByRole('link', { name: '마이페이지' }),

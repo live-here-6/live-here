@@ -37,7 +37,7 @@ export default function NeighborhoodReportPage() {
   const candidate = (
     useLocation().state as { candidate?: NeighborhoodCandidate } | null
   )?.candidate;
-  const { draft, restartInput, exit } = useCheck();
+  const { draft, restartInput, exit, exitHome } = useCheck();
   // 저장 안 한 원래 결과를 두고 이 동네에서 새로 찾을 때 묻는다 (D4와 같은 확인)
   const check = draftToRequest(draft);
 
@@ -175,6 +175,7 @@ export default function NeighborhoodReportPage() {
       onChangeWeights={setWeights}
       onBack={backToList}
       onExit={exit}
+      exitHome={exitHome}
       alternative={{
         candidate,
         onFindHouse: findHouse,

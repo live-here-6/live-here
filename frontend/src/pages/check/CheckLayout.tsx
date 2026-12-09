@@ -25,6 +25,8 @@ export default function CheckLayout() {
 
   // B1의 방문 기록 칸. "나가기"는 이 칸 바로 앞(보통 홈)으로 간다
   const inputIndex = useRef<number | null>(null);
+  // 맨 처음 B1을 저장한 집에서 열었는지. 그러면 나가기가 저장한 집으로 돌아간다
+  const [fromSaved, setFromSaved] = useState(false);
   // C4 "이 동네에서 집 확인하기"로 이어 갈 때마다 단계를 하나 쌓는다 (#170).
   // index: 그 단계가 시작하는 기록 칸(새 B1), draft: 그 단계의 입력(떠날 때 저장).
   // 뒤로 가면 앞 단계 입력을, 다시 앞으로 가면 뒤 단계 입력을 되살린다.
@@ -52,6 +54,15 @@ export default function CheckLayout() {
     if (pending) setPending(null);
     setAt({ key: location.key, level });
   }
+  // 맨 처음 B1에서 어디서 왔는지 적는다 (렌더 중에 맞춘다)
+  const openedFromSaved =
+    (location.state as { fromSaved?: boolean } | null)?.fromSaved === true;
+  if (
+    location.pathname === CHECK_PATH.INPUT &&
+    at.level === 0 &&
+    openedFromSaved !== fromSaved
+  )
+    setFromSaved(openedFromSaved);
   // 이어 간 B1은 적지 않아서, 나가기는 맨 처음 B1 앞으로 간다
   useLayoutEffect(() => {
     if (location.pathname === CHECK_PATH.INPUT && at.level === 0)
@@ -94,6 +105,8 @@ export default function CheckLayout() {
           update,
           restartInput,
           exit,
+          // 결과에서 새로고침하면 B1을 다시 거치지 않아 false로 남고, exit도 홈으로 간다
+          exitHome: !fromSaved,
         } satisfies CheckContext
       }
     />
