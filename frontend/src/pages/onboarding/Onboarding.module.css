@@ -455,12 +455,19 @@
   gap: 6px;
 }
 
+.priorityTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
 .priorityName {
   font-size: 14px;
   font-weight: 500;
 }
 
-.priorityDetail {
+.priorityDetail,
+.priorityNote {
   font-size: 11px;
   color: var(--color-text-tertiary);
 }
@@ -607,9 +614,90 @@
   text-align: center;
 }
 
-/* 3개를 다 고른 뒤 다른 시설을 누르면 칩이 좌우로 짧게 흔들린다 */
+/* 생활 시설 화면에 들어오면 칩이 위 줄부터 차례로 올라온다.
+   backwards라 끝난 뒤 transform을 붙잡지 않아 누름 모션이 그대로 동작한다 */
+.chip {
+  animation: chip-in 0.3s ease-out calc(var(--row, 0) * 35ms) backwards;
+}
+
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* 3개를 다 고른 뒤 다른 시설을 누르면 칩이 좌우로 짧게 흔들린다.
+   등장 모션 이름을 같이 두어야 흔들림이 끝날 때 등장 모션이 다시 시작되지 않는다 */
 .chip[data-shake] {
-  animation: chip-shake 0.32s ease-in-out;
+  animation:
+    chip-in 0.3s ease-out calc(var(--row, 0) * 35ms) backwards,
+    chip-shake 0.32s ease-in-out;
+}
+
+/* 칩을 고르면 순위 숫자가 톡 튀어나온다 */
+.chipRank {
+  animation: rank-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes rank-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/* 고른 시설 카드는 밑에서 살짝 올라오고, 포함 범위 한 줄은 조금 늦게 옅게 뜬다 */
+.priority {
+  animation: card-rise 0.28s ease-out both;
+}
+
+.priorityNote {
+  animation: note-in 0.3s ease-out 0.15s both;
+}
+
+@keyframes card-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes note-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 카드가 빠지거나 순서가 바뀔 때 (View Transitions): 남은 카드는 빈자리로 미끄러지고,
+   화면 전체는 겹쳐 보이지 않게 바로 바꾼다 */
+::view-transition-group(*) {
+  animation-duration: 0.25s;
+  animation-timing-function: ease-out;
+}
+
+/* 전환 중에도 칩을 연달아 누를 수 있게 덮개가 터치를 가로채지 않는다 */
+::view-transition {
+  pointer-events: none;
+}
+
+:root::view-transition-old(root),
+:root::view-transition-new(root) {
+  animation: none;
+}
+
+/* 선택 완료 버튼이 켜질 때 색이 차오르며 살짝 커졌다 돌아온다 */
+.primaryButton[data-ready] {
+  transition:
+    transform 0.1s ease-out,
+    background-color 0.3s ease-out;
+  animation: button-ready 0.35s ease-out;
+}
+
+@keyframes button-ready {
+  50% {
+    transform: scale(1.02);
+  }
 }
 
 @keyframes chip-shake {
@@ -625,7 +713,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chip[data-shake] {
+  .chip,
+  .chip[data-shake],
+  .chipRank,
+  .priority,
+  .priorityNote,
+  .primaryButton[data-ready] {
     animation: none;
   }
 }
