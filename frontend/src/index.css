@@ -4,6 +4,10 @@
   --safe-bottom: max(35px, calc(env(safe-area-inset-bottom) + 12px));
   --color-primary: #00c89d;
   --color-mint-50: #e8fbf6;
+  /* 고른 칩을 누르는 동안의 한 톤 진한 민트 */
+  --color-primary-pressed: #00a885;
+  /* 안 고른 칩을 누르는 동안의 회색 */
+  --color-pressed: #eef0f2;
   --color-disabled: #a7e9da;
   --color-text-primary: #1f2933;
   --color-text-secondary: #6b7280;

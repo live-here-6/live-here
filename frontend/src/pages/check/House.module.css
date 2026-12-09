@@ -225,7 +225,7 @@
   min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: 999px;
   background: var(--color-bg);
   color: var(--color-text-secondary);
   font: inherit;
@@ -235,11 +235,29 @@
   cursor: pointer;
 }
 
+/* 고른 칸은 진한 민트에 흰 글씨 (주변 가격 지도 필터 칩과 같은 모양) */
 .chip[aria-checked='true'] {
   border-color: var(--color-primary);
-  background: var(--color-mint-50);
-  color: var(--color-text-primary);
-  font-weight: 700;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* 누르는 동안: 조금 더 작아지고 한 톤 진해진다 (안 고른 칩은 회색, 고른 칩은 진한 민트) */
+.chip:not(:disabled):active {
+  transform: scale(0.95);
+  background: var(--color-pressed);
+}
+
+.chip[aria-checked='true']:active {
+  border-color: var(--color-primary-pressed);
+  background: var(--color-primary-pressed);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip:not(:disabled):active {
+    transform: none;
+  }
 }
 
 /* 6, 9, 12, 15평 바로 고르기 (#153). 폰에서 손가락으로 누르기 쉽게 .chip과 같은 44px */
