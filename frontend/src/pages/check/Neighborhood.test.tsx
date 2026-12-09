@@ -10,7 +10,7 @@ import * as neighborhood from '../../api/neighborhood.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
 import type { Weights } from '../../constants/score.ts';
-import type { CheckRequest } from './checkState.ts';
+import { FROM_SAVED_STATE, type CheckRequest } from './checkState.ts';
 
 const api = {
   evaluated: [] as CheckRequest[],
@@ -88,17 +88,31 @@ const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
 // mock 추천은 월세 70 이상이면 두 곳, 아니면 추천 없음(C3N)
 // browser: 방문 기록 칸 번호가 있는 BrowserRouter (되살리기는 칸 번호로 판단한다)
-// fromHome: 홈 기록 위에 B1을 연다 (홈에서 집 확인하기로 들어온 것처럼)
+// from: 홈(또는 홈 → 저장한 집) 기록 위에 B1을 연다 (그 화면에서 집 확인하기로 들어온 것처럼)
 async function openResult(
   monthlyRent: string,
   browser = false,
-  fromHome = false,
+  from?: 'home' | 'saved',
 ) {
   const client = createQueryClient();
   if (browser) window.history.replaceState(null, '', '/check');
-  if (fromHome) {
+  if (from) {
     window.history.replaceState({ usr: null, key: 'home', idx: 0 }, '', '/');
-    window.history.pushState({ usr: null, key: 'check', idx: 1 }, '', '/check');
+    if (from === 'saved')
+      window.history.pushState(
+        { usr: null, key: 'saved', idx: 1 },
+        '',
+        '/saved',
+      );
+    window.history.pushState(
+      {
+        usr: from === 'saved' ? FROM_SAVED_STATE : null,
+        key: 'check',
+        idx: from === 'saved' ? 2 : 1,
+      },
+      '',
+      '/check',
+    );
   }
   render(
     <QueryClientProvider client={client}>
@@ -499,7 +513,11 @@ describe('C3 더 나은 동네', () => {
   const saveAndOpenSaved = async () => {
     fireEvent.click(button('결과 저장'));
     fireEvent.click(await screen.findByRole('link', { name: '보기' }));
-    await screen.findByRole('heading', { name: '저장한 집' });
+    await screen.findByRole(
+      'heading',
+      { name: '저장한 집' },
+      { timeout: 3000 },
+    );
     expect(window.location.pathname).toBe('/saved');
 
     fireEvent.click(button('뒤로 가기'));
@@ -508,13 +526,27 @@ describe('C3 더 나은 동네', () => {
   };
 
   it('저장 뒤 보기로 연 저장한 집에서 뒤로 가면 홈으로 간다', async () => {
-    await openResult('61', true, true);
+    await openResult('61', true, 'home');
     await saveAndOpenSaved();
   }, 10_000);
 
   it('B1이 첫 기록이어도 저장한 집에서 뒤로 가면 홈으로 간다', async () => {
     await openResult('61', true);
     await saveAndOpenSaved();
+  }, 10_000);
+
+  it('저장한 집에서 연 집 확인하기면 보기가 저장한 집을 두 번 쌓지 않는다', async () => {
+    await openResult('61', true, 'saved');
+    fireEvent.click(button('결과 저장'));
+    fireEvent.click(await screen.findByRole('link', { name: '보기' }));
+    await screen.findByRole(
+      'heading',
+      { name: '저장한 집' },
+      { timeout: 3000 },
+    );
+    await new Promise((r) => setTimeout(r, 50));
+    expect(window.location.pathname).toBe('/saved');
+    expect(window.history.state.idx).toBe(1);
   }, 10_000);
 
   it('살각이면 추천 버튼을 보여 주지 않는다', async () => {

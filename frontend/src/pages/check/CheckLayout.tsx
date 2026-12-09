@@ -106,8 +106,8 @@ export default function CheckLayout() {
     skipGuard();
     if (to) {
       // 맨 처음 B1이 첫 칸이면 그 칸을 바꾸고, 아니면 그 앞 화면 위에 쌓는다.
-      // 저장 직후에는 가드를 걷는 뒤로 가기가 아직 도는 중이라 지금 칸 번호가 맞지 않을 수 있어,
-      // 칸이 바뀔 때마다 번호를 다시 읽어 목표 칸까지 간 뒤 연다
+      // 저장 직후에는 가드를 걷는 뒤로 가기가 아직 도는 중이라 그린 화면의 칸 번호가 맞지 않을 수 있어,
+      // 지금 기록의 칸 번호를 읽고, 칸이 바뀔 때마다 다시 읽어 목표 칸까지 간 뒤 연다
       const target = first === 0 ? 0 : first - 1;
       const onPop = () => {
         const idx = historyIndex();
@@ -116,10 +116,14 @@ export default function CheckLayout() {
           return;
         }
         window.removeEventListener('popstate', onPop);
-        navigate(to, { replace: first === 0 });
+        // 저장한 집에서 집 확인하기를 열었으면 그 화면이 이미 to라 다시 쌓지 않는다
+        if (window.location.pathname !== to)
+          navigate(to, { replace: first === 0 });
       };
       window.addEventListener('popstate', onPop);
-      if (!removingGuard(location)) navigate(target - now);
+      // 가드를 걷는 뒤로 가기가 아직 안 끝났으면(칸 번호가 그대로면) 그 이동이 끝날 때 onPop이 이어 간다
+      const idx = historyIndex() ?? now;
+      if (!(removingGuard(location) && idx === now)) navigate(target - idx);
       return;
     }
     navigate(first - now - 1);
