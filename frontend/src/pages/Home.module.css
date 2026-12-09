@@ -265,10 +265,30 @@
   text-align: center;
 }
 
+.savedEmptyFigure {
+  position: relative;
+  width: 128px;
+  height: 132px;
+  margin-bottom: 10px;
+}
+
 .savedEmptyArt {
+  position: relative;
+  display: block;
   width: 128px;
   height: 128px;
-  margin-bottom: 12px;
+}
+
+/* 집 아래 바닥 그림자 (집이 뜨면 작고 옅어진다) */
+.savedEmptyShadow {
+  position: absolute;
+  left: 50%;
+  top: 116px;
+  width: 76px;
+  height: 12px;
+  margin-left: -38px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 22%), rgb(0 0 0 / 0%));
 }
 
 .savedEmptyTitle {
@@ -323,20 +343,81 @@
   height: 48px;
 }
 
-/* 빈 화면 집 그림이 살짝 떠오르며 나타난다 */
+/* 빈 화면 집 그림: 아래에서 떠오르며 한 번 톡 튀고, 그다음엔 3초에 한 번 둥실 떠 있는다.
+   그림자는 집이 뜰 때 작고 옅어진다. 튀는 느낌은 A1 회사 지도 핀(pin-drop)과 맞춘다. */
 .savedEmptyArt {
-  animation: float-up 0.5s ease-out both;
+  animation:
+    house-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both,
+    house-float 3s ease-in-out 0.7s infinite;
 }
 
-@keyframes float-up {
-  from {
+.savedEmptyShadow {
+  animation:
+    shadow-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both,
+    shadow-float 3s ease-in-out 0.7s infinite;
+}
+
+@keyframes house-pop {
+  0% {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(24px) scale(0.92);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes house-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes shadow-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  60% {
+    opacity: 0.7;
+    transform: scale(0.85);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shadow-float {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.65;
+    transform: scale(0.86);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .savedEmptyArt {
+  .savedEmptyArt,
+  .savedEmptyShadow {
     animation: none;
   }
 }
