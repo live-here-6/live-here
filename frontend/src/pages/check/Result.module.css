@@ -144,24 +144,31 @@
   margin-top: 4px;
   font-size: 15px;
   font-weight: 600;
+  position: relative;
   cursor: pointer;
 }
 
-/* 금액 보이기 스위치 */
-.shareOption input {
-  appearance: none;
+/* 금액 보이기 스위치. 입력은 보이지 않게 두고 옆 span이 모양을 맡는다 */
+.switchInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.switchTrack {
   position: relative;
   flex: none;
   width: 48px;
   height: 28px;
-  margin: 0;
   border-radius: 14px;
   background: #d1d5db;
-  cursor: pointer;
   transition: background 0.2s;
 }
 
-.shareOption input::after {
+.switchTrack::after {
   content: '';
   position: absolute;
   top: 3px;
@@ -170,19 +177,19 @@
   height: 22px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 20%);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 20%);
   transition: transform 0.2s;
 }
 
-.shareOption input:checked {
+.switchInput:checked + .switchTrack {
   background: var(--color-primary);
 }
 
-.shareOption input:checked::after {
+.switchInput:checked + .switchTrack::after {
   transform: translateX(20px);
 }
 
-.shareOption input:focus-visible {
+.switchInput:focus-visible + .switchTrack {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }

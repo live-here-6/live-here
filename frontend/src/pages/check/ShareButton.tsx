@@ -55,12 +55,15 @@ export default function ShareButton({ input }: { input: ShareInput }) {
           </div>
           <label className={styles.shareOption}>
             금액 보이기
+            {/* 전역 체크박스 모양(테두리, 체크 그림)이 섞이지 않게 입력은 숨기고 스위치는 따로 그린다 */}
             <input
               type="checkbox"
               role="switch"
+              className={styles.switchInput}
               checked={withPrice}
               onChange={(e) => setWithPrice(e.target.checked)}
             />
+            <span className={styles.switchTrack} aria-hidden="true" />
           </label>
           <p className={styles.shareHint}>끄면 보증금과 월세는 빼고 보내요</p>
           <button
