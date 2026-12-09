@@ -41,6 +41,7 @@ export default function WorkplaceMap({ address }: { address: string }) {
   return (
     <div
       className={`${styles.workplaceMap} ${status === 'loading' ? 'skeleton' : ''}`}
+      data-ready={status === 'ready' || undefined}
       aria-hidden="true"
     >
       <div ref={element} className={styles.workplaceMapCanvas} />
