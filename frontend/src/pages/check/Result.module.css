@@ -894,18 +894,6 @@
   font-weight: 700;
 }
 
-.verdictTable tr[data-here='GOOD'] {
-  background: var(--color-mint-50);
-}
-
-.verdictTable tr[data-here='MAYBE'] {
-  background: var(--color-caution-50);
-}
-
-.verdictTable tr[data-here='PASS'] {
-  background: var(--color-negative-50);
-}
-
 .here {
   margin-right: 6px;
   font-size: 11px;
