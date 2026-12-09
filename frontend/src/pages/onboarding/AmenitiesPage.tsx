@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
+import { flushSync } from 'react-dom';
 import { Navigate, useNavigate } from 'react-router';
 import {
   AMENITY_LABEL,
@@ -11,6 +12,7 @@ import {
 import { toggleAmenity } from '../../utils/amenity.ts';
 import { presetWeights } from '../../utils/weights.ts';
 import { showToast } from '../../hooks/useToast.ts';
+import CountUpScore from '../../components/CountUpScore.tsx';
 import styles from './Onboarding.module.css';
 import { useOnboarding, type OnboardingDraft } from './onboardingState.ts';
 import OnboardingScreen, { SaveExitButton } from './OnboardingScreen.tsx';
@@ -52,6 +54,19 @@ export default function AmenitiesPage() {
       }),
     };
   };
+  // 고르거나 뺄 때 카드가 옅어지며 빠지고 남은 카드가 빈자리로 미끄러진다 (View Transitions).
+  // 지원하지 않는 브라우저나 동작 줄이기 설정에서는 바로 바꾼다
+  const toggle = (type: AmenityType) => {
+    const apply = () => update(patchFor(toggleAmenity(selected, type)));
+    if (
+      !document.startViewTransition ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      apply();
+      return;
+    }
+    document.startViewTransition(() => flushSync(apply));
+  };
   const finish = (amenities: AmenityType[]) => {
     update({ ...patchFor(amenities), amenitiesDone: true });
     navigate(paths.WEIGHTS, { replace: true });
@@ -76,6 +91,7 @@ export default function AmenitiesPage() {
             type="button"
             className={styles.primaryButton}
             disabled={selected.length === 0}
+            data-ready={selected.length > 0 || undefined}
             onClick={() => finish(selected)}
           >
             선택 완료
@@ -89,7 +105,7 @@ export default function AmenitiesPage() {
       }
     >
       <div className={styles.chips}>
-        {AMENITY_TYPES.map((type) => {
+        {AMENITY_TYPES.map((type, index) => {
           const rank = selected.indexOf(type) + 1;
           const isSelected = rank > 0;
           return (
@@ -97,6 +113,8 @@ export default function AmenitiesPage() {
               key={type}
               type="button"
               className={styles.chip}
+              // 화면에 들어오면 위 줄부터 차례로 올라온다
+              style={{ '--row': Math.floor(index / 3) } as CSSProperties}
               aria-pressed={isSelected}
               aria-disabled={!isSelected && isFull}
               data-shake={shaking === type || undefined}
@@ -111,10 +129,15 @@ export default function AmenitiesPage() {
                   );
                   return;
                 }
-                update(patchFor(toggleAmenity(selected, type)));
+                toggle(type);
               }}
             >
-              {isSelected && <span className={styles.chipRank}>{rank}</span>}
+              {isSelected && (
+                // 순위가 바뀌어도 다시 튀어나오도록 key에 순위를 넣는다
+                <span key={rank} className={styles.chipRank}>
+                  {rank}
+                </span>
+              )}
               {AMENITY_LABEL[type]}
             </button>
           );
@@ -128,19 +151,25 @@ export default function AmenitiesPage() {
           </p>
           <ol className={styles.priorities}>
             {selected.map((type, index) => (
-              <li key={type} className={styles.priority}>
+              <li
+                key={type}
+                className={styles.priority}
+                style={{ viewTransitionName: `amenity-${type}` }}
+              >
                 <span className={styles.rank}>{index + 1}</span>
                 <span className={styles.priorityTexts}>
                   <span className={styles.priorityName}>
                     {AMENITY_LABEL[type]}
                   </span>
                   {AMENITY_NOTE[type] && (
-                    <span className={styles.priorityDetail}>
+                    <span className={styles.priorityNote}>
                       {AMENITY_NOTE[type]}
                     </span>
                   )}
                   <span className={styles.priorityDetail}>
-                    도보 10분 이내면 충족, 반영 {rankWeights[index]}%
+                    도보 10분 이내면 충족, 반영{' '}
+                    <CountUpScore value={rankWeights[index]} fromZero={false} />
+                    %
                   </span>
                 </span>
               </li>
