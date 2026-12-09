@@ -19,8 +19,9 @@ export interface ShareInput {
   amenities: Pick<Amenities, 'amenityScore' | 'items'> | null;
 }
 
-// 카톡으로 보낼 결과 요약. 점수가 없는 항목은 뺀다.
-// 천 단위 쉼표가 있는 줄에는 나열 쉼표를 쓰지 않는다
+// 카톡으로 보낼 결과 요약. 친구에게 직접 쓰듯 짧게 보낸다 (#185 뒤 말투 정리).
+// 항목별 점수와 "가격 55점:" 같은 나열, 이모지는 넣지 않고 총점만 보낸다.
+// 점수가 없는 항목은 뺀다. 천 단위 쉼표가 있는 줄에는 나열 쉼표를 쓰지 않는다
 export function shareText(
   {
     name,
@@ -32,39 +33,35 @@ export function shareText(
     commute,
     amenities,
   }: ShareInput,
-  // false면 금액은 빼고 가격 점수와 비교만 보낸다
+  // false면 보증금과 월세는 빼고 주변과의 비교만 보낸다
   withPrice = true,
 ): string {
-  const head = [`[여기살각] ${name} 확인 결과`];
+  const head = [`${name} 확인해 봤어요`];
   if (result) {
     head.push(
-      `총점 ${result.displayScore}점, ${VERDICT_LABEL[result.verdict]}`,
+      `${result.displayScore}점, ${VERDICT_LABEL[result.verdict]}이에요`,
     );
   }
   const items: string[] = [];
+  if (withPrice) items.push(moneyLine(deposit, monthlyRent));
   if (price.priceScore !== null && price.diffRate !== null) {
-    items.push(
-      ...(withPrice
-        ? [
-            `가격 ${price.priceScore}점: 보증금 ${formatManwon(deposit)}만원 / 월세 ${formatManwon(monthlyRent)}만원`,
-            priceTitle(price.diffRate),
-          ]
-        : [`가격 ${price.priceScore}점, ${priceTitle(price.diffRate)}`]),
-    );
+    items.push(`가격이 ${priceTitle(price.diffRate)}`);
   }
   if (commute.commuteScore !== null && commute.totalMinutes !== null) {
-    items.push(
-      `출퇴근 ${commute.commuteScore}점: ${workplace}까지 ${commute.totalMinutes}분`,
-    );
+    items.push(`${workplace}까지 ${commute.totalMinutes}분 걸려요`);
   }
-  if (amenities) {
-    items.push(
-      `생활 시설 ${amenities.amenityScore}점: ${amenityTitle(amenities.items)}`,
-    );
-  }
-  return [head.join('\n'), items.join('\n'), `나도 확인해 보기 👉 ${SHARE_URL}`]
+  if (amenities) items.push(amenityTitle(amenities.items));
+  return [head.join('\n'), items.join('\n'), SHARE_URL]
     .filter(Boolean)
     .join('\n\n');
+}
+
+// 월세 100만원 (보증금 1,000만원). 한쪽이 0이면 "없음"으로 적는다
+function moneyLine(deposit: number, monthlyRent: number): string {
+  if (monthlyRent === 0)
+    return `보증금 ${formatManwon(deposit)}만원 (월세 없음)`;
+  const depositText = deposit === 0 ? '없음' : `${formatManwon(deposit)}만원`;
+  return `월세 ${formatManwon(monthlyRent)}만원 (보증금 ${depositText})`;
 }
 
 export type ShareOutcome = 'shared' | 'copied' | 'cancelled' | 'failed';

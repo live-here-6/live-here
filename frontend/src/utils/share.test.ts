@@ -28,26 +28,40 @@ const input: ShareInput = {
 };
 
 describe('shareText', () => {
-  it('집 이름, 총점, 항목 점수, 샘플 링크를 담는다', () => {
+  it('친구에게 쓰듯 집 이름, 총점, 항목 요약, 샘플 링크를 담는다', () => {
     expect(shareText(input)).toBe(
       [
-        '[여기살각] 관악 푸르지오 확인 결과',
-        '총점 60점, 고민각',
+        '관악 푸르지오 확인해 봤어요',
+        '60점, 고민각이에요',
         '',
-        '가격 72점: 보증금 1,000만원 / 월세 95만원',
-        '주변보다 6% 높아요',
-        '출퇴근 65점: 서울시청까지 45분',
-        '생활 시설 48점: 편의점이 가까워요',
+        '월세 95만원 (보증금 1,000만원)',
+        '가격이 주변보다 6% 높아요',
+        '서울시청까지 45분 걸려요',
+        '편의점이 가까워요',
         '',
-        '나도 확인해 보기 👉 https://livehere.site/sample',
+        'https://livehere.site/sample',
       ].join('\n'),
     );
   });
 
-  it('가격을 빼면 금액 없이 점수와 비교만 보낸다', () => {
+  it('항목별 점수, 콜론, 이모지, 머리말은 넣지 않는다', () => {
+    const text = shareText(input);
+    expect(text).not.toMatch(/72점|65점|48점|:\s|👉|\[여기살각\]/u);
+  });
+
+  it('금액을 빼면 보증금과 월세 없이 비교만 보낸다', () => {
     const text = shareText(input, false);
-    expect(text).toContain('가격 72점, 주변보다 6% 높아요');
+    expect(text).toContain('가격이 주변보다 6% 높아요');
     expect(text).not.toMatch(/보증금|월세|1,000/);
+  });
+
+  it('보증금이나 월세가 0이면 없음으로 적는다', () => {
+    expect(shareText({ ...input, deposit: 0 })).toContain(
+      '월세 95만원 (보증금 없음)',
+    );
+    expect(shareText({ ...input, monthlyRent: 0 })).toContain(
+      '보증금 1,000만원 (월세 없음)',
+    );
   });
 
   it('점수가 없는 항목은 뺀다', () => {
@@ -56,9 +70,9 @@ describe('shareText', () => {
       price: { priceScore: null, diffRate: null },
       amenities: null,
     });
-    expect(text).not.toContain('가격');
-    expect(text).not.toContain('생활 시설');
-    expect(text).toContain('출퇴근 65점');
+    expect(text).not.toContain('가격이');
+    expect(text).not.toContain('편의점');
+    expect(text).toContain('서울시청까지 45분 걸려요');
   });
 });
 

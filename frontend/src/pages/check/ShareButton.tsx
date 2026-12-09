@@ -39,18 +39,30 @@ export default function ShareButton({ input }: { input: ShareInput }) {
         <ShareIcon width={20} height={20} />
       </button>
       {open && (
-        <BottomSheet title="결과 공유하기" onClose={() => setOpen(false)}>
+        <BottomSheet title="공유하기" onClose={() => setOpen(false)}>
+          <p className={styles.shareLabel}>이렇게 보내져요</p>
           <p className={styles.sharePreview} aria-label="보낼 문구">
             {text}
           </p>
+          {/* 받는 사람 채팅방에 뜨는 링크 미리보기 (index.html og 태그와 같은 내용) */}
+          <div className={styles.shareLink} aria-hidden="true">
+            <img src="/og-image.png" alt="" />
+            <div>
+              <b>여기살각</b>
+              <span>내 기준으로 이 집의 입지 점수를 매겨요</span>
+              <small>livehere.site</small>
+            </div>
+          </div>
           <label className={styles.shareOption}>
+            금액 보이기
             <input
               type="checkbox"
+              role="switch"
               checked={withPrice}
               onChange={(e) => setWithPrice(e.target.checked)}
             />
-            가격 포함
           </label>
+          <p className={styles.shareHint}>끄면 보증금과 월세는 빼고 보내요</p>
           <button
             type="button"
             className={styles.primary}
