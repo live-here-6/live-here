@@ -68,10 +68,7 @@ export function SavedRows({
         <li key={item.id}>
           {selected && onToggle ? (
             <div className={styles.editRow}>
-              <label
-                className={styles.row}
-                data-selected={selected.has(item.id) || undefined}
-              >
+              <label className={styles.row}>
                 <input
                   type="checkbox"
                   className={styles.checkbox}

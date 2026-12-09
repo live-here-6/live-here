@@ -138,15 +138,33 @@
   color: var(--color-text-primary);
   font-size: 14px;
   transition:
+    transform 0.1s ease-out,
     background-color 0.15s ease-out,
     border-color 0.15s ease-out,
     color 0.15s ease-out;
+}
+/* 누르는 동안: 조금 더 작아지고 한 톤 진해진다 (안 고른 칩은 회색, 고른 칩은 진한 민트). 온보딩, 집 입력 칩과 같다 */
+.chip:active span {
+  transform: scale(0.95);
+  background: var(--color-pressed);
 }
 .chip input:checked + span {
   border-color: var(--color-primary);
   background: var(--color-primary);
   color: #fff;
   font-weight: 600;
+}
+.chip:active input:checked + span {
+  border-color: var(--color-primary-pressed);
+  background: var(--color-primary-pressed);
+}
+@media (prefers-reduced-motion: reduce) {
+  .chip span {
+    transition: none;
+  }
+  .chip:active span {
+    transform: none;
+  }
 }
 .chip input:focus-visible + span {
   outline: 2px solid var(--color-text-primary);
