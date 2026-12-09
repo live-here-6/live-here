@@ -74,32 +74,123 @@
 }
 
 /* 공유 미리보기: 카톡으로 나갈 문구 그대로 */
+.shareLabel {
+  margin: 0 0 -14px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+/* 보낼 문구는 채팅 말풍선처럼 보여 준다 */
 .sharePreview {
   margin: 0;
-  padding: 14px 16px;
-  border-radius: 10px;
-  background: var(--color-mint-50);
-  font-size: 13px;
-  line-height: 1.6;
+  padding: 13px 15px;
+  border-radius: 4px 16px 16px;
+  background: var(--color-surface);
+  font-size: 15px;
+  line-height: 1.55;
   white-space: pre-line;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
 
-.shareOption {
+/* 링크 미리보기 카드 (og 태그). 말풍선 바로 밑에 붙인다 */
+.shareLink {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+  margin-top: -14px;
+  padding: 10px 12px 10px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.shareLink img {
+  flex: none;
+  width: 92px;
+  height: 48px;
+  border-radius: 6px;
+  border: 1px solid var(--color-surface);
+  object-fit: cover;
+}
+
+.shareLink div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.shareLink b {
   font-size: 14px;
-  font-weight: 500;
+}
+
+.shareLink span {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shareLink small {
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+}
+
+.shareOption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
 }
 
+/* 금액 보이기 스위치 */
 .shareOption input {
-  width: 18px;
-  height: 18px;
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 28px;
   margin: 0;
-  accent-color: var(--color-primary);
+  border-radius: 14px;
+  background: #d1d5db;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.shareOption input::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 20%);
+  transition: transform 0.2s;
+}
+
+.shareOption input:checked {
+  background: var(--color-primary);
+}
+
+.shareOption input:checked::after {
+  transform: translateX(20px);
+}
+
+.shareOption input:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.shareHint {
+  margin: -18px 0 0;
+  color: var(--color-text-tertiary);
+  font-size: 13px;
 }
 
 /* 공유 버튼을 누르면 상단 바 바로 아래에 뜬다 */
