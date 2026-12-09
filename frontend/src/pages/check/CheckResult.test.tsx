@@ -131,7 +131,7 @@ describe('B2 살펴보는 중 → B3 확인 결과', () => {
     expect(api.calls).toBe(0);
   });
 
-  it('공유 버튼은 건물 이름과 점수 요약을 복사한다 (공유 창이 없는 PC)', async () => {
+  it('공유 버튼은 화면 제목과 점수 요약을 복사한다 (공유 창이 없는 PC)', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText },
@@ -156,11 +156,14 @@ describe('B2 살펴보는 중 → B3 확인 결과', () => {
     fireEvent.click(button('복사하기'));
     expect(await screen.findByText(/결과를 복사했어요/)).toBeInTheDocument();
     const text = writeText.mock.calls[0]![0] as string;
-    expect(text).toMatch(/^관악 푸르지오 확인해 봤어요\n\d+점, /);
+    // 이름은 화면 제목과 같은 "동 건물 종류 면적". 행안부 건물명(가게 이름일 수 있음)은 쓰지 않는다
+    expect(text).toMatch(/^\S+동 빌라 [\d.]+㎡ 확인해 봤어요\n\d+점, /);
+    expect(text).not.toContain('푸르지오');
     expect(text).toContain('월세 61만원 (보증금 1,000만원)');
     expect(text).toContain('https://livehere.site/sample');
-    // 지번이나 도로명 주소는 넣지 않는다
-    expect(text).not.toMatch(/봉천동|관악구/);
+    // 동 이름까지만 넣고 지번이나 도로명 주소는 넣지 않는다
+    expect(text).toMatch(/^봉천동 빌라/);
+    expect(text).not.toMatch(/관악구|봉천로|\d+-\d+/);
   });
 
   it('새로고침하면 위치는 빼고 금액과 면적만 되살려 주소를 다시 고르게 한다 (#157 E-01)', async () => {

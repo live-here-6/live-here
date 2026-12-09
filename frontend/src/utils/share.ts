@@ -8,7 +8,7 @@ import type { ScoreResult } from './score.ts';
 export const SHARE_URL = 'https://livehere.site/sample';
 
 export interface ShareInput {
-  // 건물 이름이나 "봉천동 빌라 24㎡". 지번과 동, 호수는 넣지 않는다
+  // 화면 제목과 같은 "봉천동 빌라 24㎡" (저장한 집은 별명이 있으면 별명). 지번과 동, 호수는 넣지 않는다
   name: string;
   result: Pick<ScoreResult, 'displayScore' | 'verdict'> | null;
   deposit: number;
