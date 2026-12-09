@@ -629,15 +629,14 @@ describe('결과 상태별 화면', () => {
   it('B3R: 1km로 넓혔으면 알려 준다', async () => {
     saveMockCriteria(['SUBWAY']);
     await submitHouse('역삼', /역삼 오피스텔/);
-    expect(
-      await screen.findByText(
-        '비교 범위를 1km로 넓혔어요',
-        {},
-        { timeout: 3000 },
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('article', { name: '가격' })).toHaveTextContent(
-      '반경 1km',
+    const card = await screen.findByRole(
+      'article',
+      { name: '가격' },
+      { timeout: 3000 },
+    );
+    expect(card).toHaveTextContent('1km로 넓힘');
+    expect(card).toHaveTextContent(
+      '500m 안 거래가 적어 1km까지 넓혀 9건과 비교',
     );
   });
 

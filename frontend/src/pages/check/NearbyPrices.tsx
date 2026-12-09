@@ -28,7 +28,12 @@ import {
   mapLimit,
   type DealGroup,
 } from '../../utils/nearby.ts';
-import { areaRangeText, formatRadius, walkText } from '../../utils/result.ts';
+import {
+  areaRangeText,
+  formatRadius,
+  radiusWidened,
+  walkText,
+} from '../../utils/result.ts';
 import type { CheckRequest } from './checkState.ts';
 import styles from './Nearby.module.css';
 import ResultNav from './ResultNav.tsx';
@@ -816,16 +821,6 @@ function Info({
   const missing = placedDeals === null ? 0 : Math.max(total - placedDeals, 0);
   return (
     <section className={styles.info} aria-labelledby="nearby-title">
-      {price.radiusMeters > 500 && (
-        <div className={styles.banner}>
-          <strong className={styles.bannerTitle}>
-            비교 범위를 {radius}로 넓혔어요
-          </strong>
-          <p className={styles.bannerText}>
-            반경 500m 안의 비슷한 거래가 적어 {radius}까지 넓혔어요.
-          </p>
-        </div>
-      )}
       <div className={styles.infoHeading}>
         <h1 id="nearby-title" className={styles.title}>
           {infoTitle(total, dealLabel, filterLabel)}
@@ -835,6 +830,7 @@ function Info({
         {commuteLine && <p className={styles.commute}>{commuteLine}</p>}
       </div>
       <p className={styles.body}>
+        {radiusWidened(price) && `500m 안 거래가 적어 ${radius}까지 넓혔어요. `}
         반경 {radius}, {areaRangeText(price)}{' '}
         {BUILDING_TYPE_SHORT[check.buildingType]}, 최근 1년.
         {missing > 0 && ` 위치 미확인 ${missing}건.`}

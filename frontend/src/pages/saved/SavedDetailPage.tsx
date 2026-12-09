@@ -32,6 +32,7 @@ import {
   manwon,
   priceBasis,
   priceTitle,
+  radiusTag,
   reasonLine,
   transferText,
   usedWeights,
@@ -42,7 +43,7 @@ import { calculateScore } from '../../utils/score.ts';
 import NearbyPrices from '../check/NearbyPrices.tsx';
 import resultStyles from '../check/Result.module.css';
 import ResultNav from '../check/ResultNav.tsx';
-import { Card, RadiusBanner, VerdictWord } from '../check/ResultReport.tsx';
+import { Card, VerdictWord } from '../check/ResultReport.tsx';
 import { WeightsSheet } from '../check/ResultSheets.tsx';
 import ShareButton from '../check/ShareButton.tsx';
 import type { ShareInput } from '../../utils/share.ts';
@@ -552,11 +553,11 @@ function Recheck({
           }}
         />
       )}
-      {price.priceScore !== null && <RadiusBanner price={price} />}
       <div className={resultStyles.cards}>
         {price.diffRate !== null && price.medianConvertedRent !== null ? (
           <Card
             tag="가격"
+            badge={radiusTag(price)}
             title={priceTitle(price.diffRate)}
             lines={`월세로 치면 ${manwon(price.inputConvertedRent)}, 보통 가격 ${manwon(price.medianConvertedRent)}\n${priceBasis(price, saved.house.buildingType)}`}
             score={price.priceScore}
