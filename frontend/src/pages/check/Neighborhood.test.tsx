@@ -422,6 +422,60 @@ describe('C3 더 나은 동네', () => {
     expect(button('기준 바꾸기')).toBeInTheDocument();
   });
 
+  // 이어 간 B1에서 다시 결과까지 보고 나가기(홈 아이콘)를 누르면 동네 추천이 아니라 홈으로 간다
+  const exitFromNextResult = async () => {
+    fireEvent.change(await screen.findByPlaceholderText('주소나 건물명'), {
+      target: { value: '봉천' },
+    });
+    fireEvent.click(
+      await screen.findByRole('button', { name: /관악 푸르지오/ }),
+    );
+    fireEvent.change(screen.getByLabelText('생각하는 보증금'), {
+      target: { value: '500' },
+    });
+    fireEvent.change(screen.getByLabelText('생각하는 월세'), {
+      target: { value: '62' },
+    });
+    fireEvent.click(
+      await screen.findByRole('button', { name: '내 기준으로 확인하기' }),
+    );
+    await screen.findByText(/^\d+점$/, {}, { timeout: 3000 });
+    fireEvent.click(button('홈으로'));
+    // 저장하지 않은 결과라 D4로 묻는다
+    fireEvent.click(await screen.findByRole('button', { name: '그냥 나가기' }));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(window.location.pathname).toBe('/');
+  };
+
+  it('C3N 다른 집 확인하기로 간 뒤 결과에서 나가면 홈으로 간다', async () => {
+    await openResult('61', true);
+    fireEvent.click(button('더 나은 동네 보기'));
+    fireEvent.click(
+      await screen.findByRole(
+        'button',
+        { name: '다른 집 확인하기' },
+        { timeout: 3000 },
+      ),
+    );
+    await exitFromNextResult();
+  }, 10_000);
+
+  it('C4 이 동네에서 집 확인하기로 간 뒤 결과에서 나가면 홈으로 간다', async () => {
+    await openResult('75', true);
+    fireEvent.click(button('더 나은 동네 보기'));
+    fireEvent.click(
+      await screen.findByRole('button', { name: /신림동/ }, { timeout: 3000 }),
+    );
+    fireEvent.click(
+      await screen.findByRole(
+        'button',
+        { name: '이 동네에서 집 확인하기' },
+        { timeout: 3000 },
+      ),
+    );
+    await exitFromNextResult();
+  }, 10_000);
+
   it('살각이면 추천 버튼을 보여 주지 않는다', async () => {
     api.good = true;
     await openResult('61');
