@@ -14,13 +14,14 @@ import type {
   PriceEvaluation,
 } from '../../api/evaluation.ts';
 import {
-  addressToCoord,
+  dealLocation,
   loadKakaoMaps,
   type KakaoCustomOverlay,
   type KakaoMap,
   type KakaoMaps,
 } from '../../api/kakaoMap.ts';
 import {
+  HomeIcon,
   ListIcon,
   MapPinIcon,
   RotateCcwIcon,
@@ -38,8 +39,9 @@ import {
   dealFilterLabel,
   type DealFilter,
   groupDeals,
-  groupTone,
   mapLimit,
+  medianRent,
+  rentTone,
   type DealGroup,
 } from '../../utils/nearby.ts';
 import {
@@ -56,8 +58,11 @@ import { formatDeposit, formatNumber } from '../../utils/house.ts';
 import { placeBadge } from '../../utils/mapBadgeLayout.ts';
 import { clampMapCenter } from '../../utils/mapPanLimit.ts';
 import {
+  aloneLevel,
+  CLUSTER_RADIUS,
   screenClusters,
   inViewport,
+  splitLevel,
   type DealCluster,
 } from '../../utils/nearbyClusters.ts';
 
@@ -77,8 +82,10 @@ interface Props {
   // "회사 강남역, 38분". 경로가 없으면 숨긴다
   commuteLine?: string | null;
   onBack: () => void;
-  // 거래 주소를 좌표로 바꾼다. 샘플(/sample)은 카카오를 부르지 않고 예시 좌표를 준다
-  geocode?: (address: string) => Promise<{ lat: number; lng: number } | null>;
+  // 거래 주소를 좌표(와 짧은 도로명)로 바꾼다. 샘플(/sample)은 카카오를 부르지 않고 예시 좌표를 준다
+  geocode?: (
+    address: string,
+  ) => Promise<{ lat: number; lng: number; roadAddress?: string } | null>;
   // 요약 제목 앞말. 샘플은 실거래가 아니라 "예시 거래"
   dealLabel?: string;
   // "거래 목록 보기" 아래에 둘 버튼. 샘플은 로그인으로 잇는다
@@ -94,7 +101,7 @@ export default function NearbyPrices({
   places = [],
   commuteLine,
   onBack,
-  geocode = addressToCoord,
+  geocode = dealLocation,
   dealLabel = '주변 실거래',
   action,
 }: Props) {
@@ -113,9 +120,7 @@ export default function NearbyPrices({
   const groups = useMemo(() => groupDeals(filteredDeals), [filteredDeals]);
   const filterLabel = dealFilterLabel(filter);
   const [viewRevision, setViewRevision] = useState(0);
-  const [listScope, setListScope] = useState<'all' | 'visible' | string[]>(
-    'all',
-  );
+  const [listScope, setListScope] = useState<'all' | string[]>('all');
   const anchorCache = useRef(new Map<string, HTMLDivElement>());
   const [anchors, setAnchors] = useState(new Map<string, HTMLDivElement>());
   const [viewport, setViewport] = useState({ width: 390, height: 600 });
@@ -174,11 +179,9 @@ export default function NearbyPrices({
   const maxZoom = !!map && map.map.getLevel() === 1;
   const clusters = useMemo<DealCluster[]>(
     () =>
-      screenClusters(
-        projected,
-        maxZoom ? MAX_ZOOM_CLUSTER_PX : undefined,
-      ).filter((cluster) =>
-        inViewport(cluster.anchor, viewport.width, viewport.height, 96),
+      screenClusters(projected, clusterRadius(maxZoom ? 1 : 2)).filter(
+        (cluster) =>
+          inViewport(cluster.center, viewport.width, viewport.height, 96),
       ),
     [projected, maxZoom, viewport.width, viewport.height],
   );
@@ -191,17 +194,8 @@ export default function NearbyPrices({
         cache.set(cluster.id, document.createElement('div'));
     setAnchors(new Map(cache));
   }, [clusters]);
-  const visibleAddresses = new Set(
-    projected
-      .filter((p) => inViewport(p, viewport.width, viewport.height))
-      .map((p) => p.group.address),
-  );
   const listedGroups = groups.filter(
-    (group) =>
-      listScope === 'all' ||
-      (listScope === 'visible'
-        ? visibleAddresses.has(group.address)
-        : listScope.includes(group.address)),
+    (group) => listScope === 'all' || listScope.includes(group.address),
   );
 
   // 지도, 반경 원, 내 집 표시
@@ -339,10 +333,10 @@ export default function NearbyPrices({
       // 포털 컨테이너가 준비된 다음 지도에 붙인다. 빈 오버레이를 등록하면 배지가 사라진다.
       if (!anchor) return;
       const overlay = new map.maps.CustomOverlay({
-        position: new map.maps.LatLng(cluster.anchor.lat, cluster.anchor.lng),
+        position: new map.maps.LatLng(cluster.center.lat, cluster.center.lng),
         content: anchor,
-        // 가격표 24px + 꼬리 6px: 꼬리 끝이 거래 위치에 오게
-        yAnchor: 1.25,
+        // 가격표 24px + 꼬리 6px: 꼬리 끝이 거래 위치에 오게. 건수 원은 가운데가 묶음 한가운데에
+        yAnchor: cluster.building ? 1.25 : 0.5,
         zIndex: 2,
         clickable: true,
       });
@@ -403,8 +397,8 @@ export default function NearbyPrices({
         event.preventDefault();
         event.stopPropagation();
         const target = new map.maps.LatLng(
-          cluster.anchor.lat,
-          cluster.anchor.lng,
+          cluster.center.lat,
+          cluster.center.lng,
         );
         map.map.panTo(target);
         map.map.setLevel(
@@ -466,32 +460,40 @@ export default function NearbyPrices({
     return () => cancelAnimationFrame(frame);
   }, [map, anchors, places, viewRevision]);
 
-  // 묶음 가격표를 누르면 묶음 안 주소가 모두 화면에 들어오도록 확대하고 가운데로 옮긴다.
-  // 아래 목록이 열리며 지도 높이가 줄어드는 모션(SheetMotion)이 끝난 뒤 맞춘다
+  // 건수 원(여러 건물)을 누르면 확대만 한다. 안의 주소가 다 보이게 맞추고,
+  // 그래도 묶여 있으면 실제로 나뉘는 단계까지 더 확대한다. 목록과 시트는 그대로 둔다
+  const zoomGroup = (cluster: DealCluster) => {
+    if (!map) return;
+    const level = map.map.getLevel();
+    const bounds = new map.maps.LatLngBounds();
+    for (const member of cluster.members)
+      bounds.extend(new map.maps.LatLng(member.lat, member.lng));
+    // 가격표(높이 24px, 건수 배지)가 가장자리에서 잘리지 않게 여백을 둔다
+    map.map.setBounds(bounds, 56, 48, 40, 48);
+    const split = splitLevel(cluster.members, level, clusterRadius);
+    if (split < map.map.getLevel())
+      map.map.setLevel(split, {
+        anchor: new map.maps.LatLng(cluster.center.lat, cluster.center.lng),
+      });
+  };
+  // 건물 가격표를 누르면 그 건물 거래 목록을 열고, 목록이 올라온 뒤에도 가격표가 보이게 옮긴다.
+  // 아래 목록이 열리며 지도 높이가 줄어드는 모션(SheetMotion)이 끝난 뒤 옮긴다
   const fitTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(fitTimer.current), []);
-  const openCluster = (cluster: DealCluster) => {
-    const sameLocation = cluster.members.every(
-      (member) =>
-        Math.abs(member.lat - cluster.anchor.lat) < 0.000001 &&
-        Math.abs(member.lng - cluster.anchor.lng) < 0.000001,
-    );
-    if (map && cluster.members.length > 1 && !sameLocation) {
-      const bounds = new map.maps.LatLngBounds();
-      for (const member of cluster.members)
-        bounds.extend(new map.maps.LatLng(member.lat, member.lng));
+  const openBuilding = (cluster: DealCluster) => {
+    if (map) {
+      const target = new map.maps.LatLng(
+        cluster.center.lat,
+        cluster.center.lng,
+      );
       window.clearTimeout(fitTimer.current);
       fitTimer.current = window.setTimeout(
-        // 가격표(높이 24px, 건수 배지)가 가장자리에서 잘리지 않게 여백을 둔다
-        () => map.map.setBounds(bounds, 56, 48, 40, 48),
-        listOpen ? 0 : SHEET_MOTION_MS + 40,
-      );
-    } else if (map) {
-      map.map.panTo(
-        new map.maps.LatLng(cluster.anchor.lat, cluster.anchor.lng),
+        () => map.map.panTo(target),
+        listOpen && !collapsed ? 0 : SHEET_MOTION_MS + 40,
       );
     }
     setListScope(cluster.members.map((member) => member.group.address));
+    setFocusedAddress(null);
     setListOpen(true);
     setCollapsed(false);
   };
@@ -499,20 +501,26 @@ export default function NearbyPrices({
     setListOpen(false);
     setFocusedAddress(null);
   };
-  // 목록의 주소 카드를 누르면 지도를 그 주소로 옮긴다. 여러 주소가 한 가격표로 묶여 있으면
-  // 한 단계 확대해서 따로 보이게 한다. 좌표는 지도 이동에만 쓰고 화면에 보이지 않는다
+  // 목록의 주소 카드를 누르면 그 주소가 다른 주소와 묶이지 않고 혼자 보이는 단계까지 확대하고
+  // 그 자리로 옮긴다. 좌표는 지도 이동에만 쓰고 화면에 보이지 않는다
   const focusAddress = (address: string) => {
     const coord = coordsByAddress.get(address);
     if (!map || !coord) return;
-    const target = new map.maps.LatLng(coord.lat, coord.lng);
-    const cluster = clusters.find((item) =>
-      item.members.some((member) => member.group.address === address),
-    );
+    const self = projected.find((point) => point.group.address === address);
+    const level = map.map.getLevel();
+    const next = self
+      ? aloneLevel(self, projected, level, clusterRadius)
+      : level;
     // 확대 모션과 이동 모션을 같이 걸면 서로 엉켜 초점이 빗나간다. 확대는 바로 하고 이동만 부드럽게 한다
-    if (cluster && cluster.members.length > 1 && map.map.getLevel() > 1)
-      map.map.setLevel(map.map.getLevel() - 1);
-    map.map.panTo(target);
+    if (next < level) map.map.setLevel(next);
+    map.map.panTo(new map.maps.LatLng(coord.lat, coord.lng));
     setFocusedAddress(address);
+  };
+  // 처음 본 자리(내 집과 반경 원)로 돌아간다. 열린 목록은 그대로 둔다
+  const goHome = () => {
+    if (!map) return;
+    map.map.setLevel(MAP_LEVEL[price.radiusMeters] ?? 6);
+    map.map.panTo(new map.maps.LatLng(check.lat, check.lng));
   };
   const placedDeals = coords.data
     ? groups
@@ -594,22 +602,35 @@ export default function NearbyPrices({
           </p>
         )}
 
+        {status === 'ready' && (
+          <button type="button" className={styles.homeButton} onClick={goHome}>
+            <HomeIcon width={14} height={14} aria-hidden="true" />내 집으로
+          </button>
+        )}
+
         {clusters.map((cluster) => {
-          const group = {
-            address: cluster.anchor.group.address,
-            deals: cluster.members.flatMap((member) => member.group.deals),
-          };
-          const tone = groupTone(group, myRent);
-          const toneLabel =
-            tone === 'MIXED'
-              ? '가격 혼합'
-              : tone === 'PRICIER'
-                ? '내 집보다 비쌈'
-                : '내 집보다 저렴';
-          const averageRent = Math.round(
-            group.deals.reduce((sum, deal) => sum + deal.convertedRent, 0) /
-              cluster.count,
-          );
+          const anchor = anchors.get(cluster.id);
+          if (!anchor) return null;
+          if (!cluster.building)
+            return createPortal(
+              <button
+                type="button"
+                className={styles.group}
+                data-size={
+                  cluster.count >= 50 ? 'l' : cluster.count >= 10 ? 'm' : 's'
+                }
+                aria-label={`여러 건물, 거래 ${cluster.count}건`}
+                title="눌러서 확대"
+                onClick={() => zoomGroup(cluster)}
+              >
+                {cluster.count}건
+              </button>,
+              anchor,
+              cluster.id,
+            );
+          const deals = cluster.members.flatMap((member) => member.group.deals);
+          const median = Math.round(medianRent(deals));
+          const tone = rentTone(median, myRent);
           const focused =
             listOpen &&
             focusedAddress !== null &&
@@ -622,43 +643,32 @@ export default function NearbyPrices({
             cluster.members.every((member) =>
               listScope.includes(member.group.address),
             );
-          // 묶음을 눌러 연 목록이면 목록 속 주소가 든 가격표 모두에, 목록에서 하나를 고르면 그것에만 위치 표시
-          const showSpot =
-            focused ||
-            (listOpen &&
-              focusedAddress === null &&
-              Array.isArray(listScope) &&
-              cluster.members.some((member) =>
-                listScope.includes(member.group.address),
-              ));
-          const anchor = anchors.get(cluster.id);
-          return (
-            anchor &&
-            createPortal(
-              <button
-                type="button"
-                className={styles.cluster}
-                data-tone={tone}
-                data-contract={group.deals[0].contractType}
-                aria-label={`${toneLabel}, 평균 환산월세 ${averageRent}만원, ${cluster.members.length === 1 ? shortAddress(group.address) + ' ' : ''}거래 ${cluster.count}건`}
-                title={`평균 환산월세 ${averageRent}만원, 거래 ${cluster.count}건 목록 보기`}
-                aria-pressed={inScope}
-                data-focus={focused || undefined}
-                onClick={() => openCluster(cluster)}
-              >
-                {averageRent}만
-                {showSpot && (
-                  <span className={styles.focusSpot} aria-hidden="true" />
-                )}
-                {cluster.count > 1 && (
-                  <span className={styles.clusterCount} aria-hidden="true">
-                    {cluster.count}
-                  </span>
-                )}
-              </button>,
-              anchor,
-              cluster.id,
-            )
+          // 가격표를 눌러 연 목록이면 그 가격표에, 목록에서 하나를 고르면 그것에만 위치 표시
+          const showSpot = focused || (inScope && focusedAddress === null);
+          return createPortal(
+            <button
+              type="button"
+              className={styles.cluster}
+              data-tone={tone}
+              data-contract={deals[0].contractType}
+              aria-label={`${tone === 'PRICIER' ? '내 집보다 비쌈' : '내 집보다 저렴'}, 환산월세 중간값 ${median}만원, ${shortAddress(cluster.anchor.group.address)} 거래 ${cluster.count}건`}
+              title={`환산월세 중간값 ${median}만원, 거래 ${cluster.count}건 목록 보기`}
+              aria-pressed={inScope}
+              data-focus={focused || undefined}
+              onClick={() => openBuilding(cluster)}
+            >
+              {median}만
+              {showSpot && (
+                <span className={styles.focusSpot} aria-hidden="true" />
+              )}
+              {cluster.count > 1 && (
+                <span className={styles.clusterCount} aria-hidden="true">
+                  {cluster.count}
+                </span>
+              )}
+            </button>,
+            anchor,
+            cluster.id,
           );
         })}
       </div>
@@ -680,6 +690,9 @@ export default function NearbyPrices({
             focusedAddress={focusedAddress}
             canFocus={(address) => Boolean(map && coordsByAddress.get(address))}
             onFocus={focusAddress}
+            roadAddressOf={(address) =>
+              coordsByAddress.get(address)?.roadAddress
+            }
           />
         ) : (
           <Info
@@ -707,6 +720,8 @@ export default function NearbyPrices({
 const SHEET_EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 // 1단계에서는 화면에서 같은 점(1px 안)인 주소만 묶는다
 const MAX_ZOOM_CLUSTER_PX = 1;
+const clusterRadius = (level: number) =>
+  level === 1 ? MAX_ZOOM_CLUSTER_PX : CLUSTER_RADIUS;
 const SHEET_MOTION_MS = 280;
 
 function SheetMotion({
@@ -985,7 +1000,7 @@ function Info({
         </button>
       )}
       {total > 0 && (
-        <ul className={styles.legend} aria-label="가격표 색상 안내">
+        <ul className={styles.legend} aria-label="지도 표시 안내">
           <li className={styles.legendItem}>
             <span className={styles.swatch} aria-hidden="true" />내 집보다 저렴
           </li>
@@ -998,18 +1013,14 @@ function Info({
             내 집보다 비쌈
           </li>
           <li className={styles.legendItem}>
-            <span
-              className={styles.swatch}
-              data-tone="MIXED"
-              aria-hidden="true"
-            />
-            가격 혼합
+            <span className={styles.groupSwatch} aria-hidden="true" />
+            여러 건물
           </li>
         </ul>
       )}
       {total > 0 && (
         <p className={styles.body}>
-          가격은 평균 환산월세, 작은 숫자는 거래 건수
+          가격은 건물별 환산월세 중간값, 작은 숫자는 거래 건수
         </p>
       )}
       {total > 0 && (
@@ -1036,6 +1047,7 @@ function TradeList({
   focusedAddress = null,
   canFocus = () => false,
   onFocus = () => {},
+  roadAddressOf = () => undefined,
 }: {
   groups: DealGroup[];
   myRent: number;
@@ -1045,8 +1057,15 @@ function TradeList({
   focusedAddress?: string | null;
   canFocus?: (address: string) => boolean;
   onFocus?: (address: string) => void;
+  // 카카오 주소 검색에서 받은 짧은 도로명. 화면에만 보여 준다
+  roadAddressOf?: (address: string) => string | undefined;
 }) {
   const [limit, setLimit] = useState(20);
+  const rents = groups.flatMap((group) =>
+    group.deals.map((deal) => Math.round(deal.convertedRent)),
+  );
+  const minRent = Math.min(...rents);
+  const maxRent = Math.max(...rents);
   return (
     <section className={styles.detail} aria-label="주변 거래 목록">
       <div className={styles.deals}>
@@ -1069,28 +1088,18 @@ function TradeList({
         </div>
         {scoped && groups.length > 0 && (
           <p className={styles.summary}>
-            환산월세{' '}
-            {Math.round(
-              Math.min(
-                ...groups.flatMap((group) =>
-                  group.deals.map((deal) => deal.convertedRent),
-                ),
-              ),
-            )}
-            ~
-            {Math.round(
-              Math.max(
-                ...groups.flatMap((group) =>
-                  group.deals.map((deal) => deal.convertedRent),
-                ),
-              ),
-            )}
+            환산월세 {minRent === maxRent ? minRent : `${minRent}~${maxRent}`}
             만원
           </p>
         )}
         {groups.length === 0 && <p role="status">조건에 맞는 거래가 없어요</p>}
         {groups.slice(0, limit).map((group) => {
           const focusable = canFocus(group.address);
+          // 도로명이 있으면 도로명을 크게, 지번은 작게. 없으면 짧은 지번만
+          const road = roadAddressOf(group.address);
+          const jibun = shortAddress(group.address);
+          const name = road ?? jibun;
+          const sub = road && <span className={styles.jibun}>{jibun}</span>;
           return (
             <div
               key={group.address}
@@ -1106,17 +1115,18 @@ function TradeList({
                     type="button"
                     className={styles.cardFocus}
                     aria-pressed={focusedAddress === group.address}
-                    aria-label={`${group.address}, 거래 ${group.deals.length}건, 지도에서 보기`}
+                    aria-label={`${name}, 거래 ${group.deals.length}건, 지도에서 보기`}
                   >
                     <span>
-                      {group.address}, 거래 {group.deals.length}건
+                      {name}, 거래 {group.deals.length}건{sub}
                     </span>
                     <MapPinIcon width={14} height={14} aria-hidden="true" />
                   </button>
                 ) : (
                   <>
-                    {group.address}, 거래 {group.deals.length}건
+                    {name}, 거래 {group.deals.length}건
                     <span className={styles.noCoord}> (지도 위치 없음)</span>
+                    {sub}
                   </>
                 )}
               </h3>

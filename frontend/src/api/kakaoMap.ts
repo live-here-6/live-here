@@ -12,7 +12,12 @@ export interface GeocoderResult {
   y: string;
   address_type?: 'REGION' | 'ROAD' | 'REGION_ADDR' | 'ROAD_ADDR';
   address: { region_3depth_name: string } | null;
-  road_address: { region_3depth_name: string } | null;
+  road_address: {
+    region_3depth_name: string;
+    road_name?: string;
+    main_building_no?: string;
+    sub_building_no?: string;
+  } | null;
 }
 
 // 좌표 → 행정구역. region_type B가 법정동, H가 행정동
@@ -173,28 +178,48 @@ export function loadKakaoMaps(): Promise<KakaoMaps> {
   return loading;
 }
 
-// 주소 → 좌표와 법정동. 맞는 주소가 없으면 null, SDK나 카카오 오류는 예외 (결과 없음으로 숨기지 않는다)
-export async function addressToCoord(
-  address: string,
-): Promise<Geocoded | null> {
+// 주소 검색 첫 결과. 맞는 주소가 없으면 null, SDK나 카카오 오류는 예외 (결과 없음으로 숨기지 않는다)
+async function searchAddress(address: string): Promise<GeocoderResult | null> {
   const maps = await loadKakaoMaps();
   return new Promise((resolve, reject) => {
     new maps.services.Geocoder().addressSearch(address, (result, status) => {
-      if (status === 'OK' && result.length > 0) {
-        const [first] = result;
-        resolve({
-          lat: Number(first.y),
-          lng: Number(first.x),
-          dongName:
-            first.address?.region_3depth_name ??
-            first.road_address?.region_3depth_name ??
-            '',
-        });
-      } else if (status === 'ZERO_RESULT') {
-        resolve(null);
-      } else {
-        reject(new Error('카카오 주소 변환 오류'));
-      }
+      if (status === 'OK' && result.length > 0) resolve(result[0]);
+      else if (status === 'ZERO_RESULT') resolve(null);
+      else reject(new Error('카카오 주소 변환 오류'));
     });
   });
+}
+
+// 주소 → 좌표와 법정동
+export async function addressToCoord(
+  address: string,
+): Promise<Geocoded | null> {
+  const first = await searchAddress(address);
+  return (
+    first && {
+      lat: Number(first.y),
+      lng: Number(first.x),
+      dongName:
+        first.address?.region_3depth_name ??
+        first.road_address?.region_3depth_name ??
+        '',
+    }
+  );
+}
+
+// 주변 거래 주소 → 좌표와 짧은 도로명 (예: 퇴계로10길 20-14). 같은 검색 한 번으로 둘 다 얻는다.
+// 도로명은 거래 목록에 보여 주기만 하고 저장하거나 서버로 보내지 않는다
+export async function dealLocation(
+  address: string,
+): Promise<{ lat: number; lng: number; roadAddress?: string } | null> {
+  const first = await searchAddress(address);
+  if (!first) return null;
+  const road = first.road_address;
+  return {
+    lat: Number(first.y),
+    lng: Number(first.x),
+    roadAddress: road?.road_name
+      ? `${road.road_name} ${road.main_building_no ?? ''}${road.sub_building_no ? `-${road.sub_building_no}` : ''}`.trim()
+      : undefined,
+  };
 }

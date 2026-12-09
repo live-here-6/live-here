@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { ComparedDeal } from '../api/evaluation.ts';
-import { screenClusters, type ProjectedGroup } from './nearbyClusters.ts';
+import {
+  aloneLevel,
+  screenClusters,
+  splitLevel,
+  type ProjectedGroup,
+} from './nearbyClusters.ts';
 const point = (address: string, x: number, count = 2): ProjectedGroup => ({
   group: {
     address,
@@ -53,5 +58,27 @@ describe('화면 거리 거래 묶음', () => {
         .size,
     ).toBe(count);
     expect(result.length).toBeLessThan(count / 4);
+  });
+  it('같은 자리 주소만 있으면 가격표, 여러 자리면 한가운데에 둔 건수 원', () => {
+    const same = { ...point('B', 0), group: { ...point('B', 0).group } };
+    const [building] = screenClusters([point('A', 0), same]);
+    expect(building.building).toBe(true);
+    const [group] = screenClusters([point('A', 0), point('B', 40)]);
+    expect(group.building).toBe(false);
+    expect(group.center.x).toBe(20);
+    expect(group.center.lng).toBeCloseTo(127.0002);
+  });
+  it('묶음이 나뉘는 확대 단계와 주소 하나가 혼자 보이는 단계를 구한다', () => {
+    const radiusAt = (level: number) => (level === 1 ? 1 : 88);
+    // 30px 떨어진 두 주소: 2단계 확대(4배, 120px)에서 나뉜다
+    const pair = [point('A', 0), point('B', 30)];
+    expect(splitLevel(pair, 5, radiusAt)).toBe(3);
+    expect(aloneLevel(pair[0], pair, 5, radiusAt)).toBe(3);
+    // 아주 가까우면 가장 크게(1단계)까지 간다
+    const close = [point('A', 0), point('B', 1)];
+    expect(splitLevel(close, 5, radiusAt)).toBe(1);
+    expect(aloneLevel(close[0], close, 5, radiusAt)).toBe(1);
+    // 이미 혼자면 지금 단계 그대로
+    expect(aloneLevel(pair[0], [pair[0]], 5, radiusAt)).toBe(5);
   });
 });

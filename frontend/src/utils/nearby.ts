@@ -81,17 +81,18 @@ const TONE_WORD: Record<DealTone, string> = {
   SIMILAR: '비슷',
 };
 
-// 여러 계약은 대표 계약의 판정을 전체에 적용하지 않고 가격 범위와 총건수를 표시한다.
-export function groupTone(
-  group: DealGroup,
-  myRent: number,
-): DealTone | 'MIXED' {
-  const tones = new Set(
-    group.deals.map((deal) =>
-      dealTone(deal, myRent) === 'PRICIER' ? 'PRICIER' : 'CHEAPER',
-    ),
-  );
-  return tones.size === 1 ? [...tones][0] : 'MIXED';
+// 가격표 숫자: 거래 환산월세의 중간값 (한두 건 튀는 값에 덜 흔들린다)
+export function medianRent(deals: ComparedDeal[]): number {
+  const rents = deals.map((deal) => deal.convertedRent).sort((a, b) => a - b);
+  const middle = Math.floor(rents.length / 2);
+  return rents.length % 2
+    ? rents[middle]
+    : (rents[middle - 1] + rents[middle]) / 2;
+}
+
+// 가격표 색: 중간값이 내 집보다 비싸면 비쌈, 아니면 저렴 (비슷도 저렴 색)
+export function rentTone(rent: number, myRent: number): 'CHEAPER' | 'PRICIER' {
+  return Math.round(rent) > Math.round(myRent) ? 'PRICIER' : 'CHEAPER';
 }
 // C2 거래 상세
 export function dealPrice(deal: ComparedDeal): string {

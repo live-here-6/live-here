@@ -6,7 +6,8 @@ import {
   dealTone,
   groupDeals,
   mapLimit,
-  groupTone,
+  medianRent,
+  rentTone,
   filterDeals,
 } from './nearby.ts';
 
@@ -24,17 +25,17 @@ const deal = (patch: Partial<ComparedDeal>): ComparedDeal => ({
 });
 
 describe('거래 필터', () => {
-  it('같은 주소에 저렴한 계약과 비싼 계약이 있으면 혼합 가격표를 유지한다', () => {
-    const [group] = groupDeals([
+  it('가격표는 환산월세 중간값이고, 색은 중간값을 내 집과 비교한다', () => {
+    const deals = [
       deal({ convertedRent: 56 }),
-      deal({ convertedRent: 68 }),
-    ]);
-    expect(groupTone(group, 60)).toBe('MIXED');
-    const [pricier] = groupDeals([
-      deal({ convertedRent: 68 }),
-      deal({ convertedRent: 68 }),
-    ]);
-    expect(groupTone(pricier, 60)).toBe('PRICIER');
+      deal({ convertedRent: 90 }),
+      deal({ convertedRent: 61 }),
+    ];
+    expect(medianRent(deals)).toBe(61);
+    expect(medianRent(deals.slice(0, 2))).toBe(73);
+    expect(rentTone(61, 60)).toBe('PRICIER');
+    expect(rentTone(60.2, 60)).toBe('CHEAPER');
+    expect(rentTone(56, 60)).toBe('CHEAPER');
   });
   it('가격 비교 필터는 계약 조건과 함께 적용하며 비슷은 표시 가격 기준이다', () => {
     const samples = [

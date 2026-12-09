@@ -347,13 +347,6 @@
   --renewal-border: var(--color-text-tertiary);
 }
 
-/* 갱신 계약: 흰 바탕에 테두리. 회색 테두리는 진하면 검은색처럼 보여 한 단계 연한 회색을 쓴다 */
-.tag[data-tone='MIXED'] {
-  border-color: #84919e;
-  background: #fff;
-  color: #263747;
-}
-
 .tag[aria-pressed='true'] {
   box-shadow:
     0 0 0 2px var(--color-bg),
@@ -397,12 +390,6 @@
   border-color: var(--color-text-secondary);
   --tail: var(--color-text-secondary);
 }
-.cluster[data-tone='MIXED'] {
-  background: #fff;
-  color: #263746;
-  border-color: transparent;
-  --tail: #fff;
-}
 /* 알약 아래 꼬리: 끝이 거래 위치를 가리킨다. 겹침을 피해 옆으로 옮긴 가격표는 위치가 어긋나니 숨긴다 */
 .cluster::before {
   content: '';
@@ -422,21 +409,21 @@
 }
 .clusterCount {
   position: absolute;
-  top: -7px;
-  left: calc(100% - 6px);
+  top: -8px;
+  left: calc(100% - 7px);
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 14px;
-  height: 14px;
-  padding: 0 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
   box-sizing: border-box;
   border-radius: 999px;
   border: 1px solid;
   border-color: inherit;
   background: inherit;
   color: inherit;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -446,7 +433,7 @@
   inset: -10px -4px;
   border-radius: inherit;
 }
-/* 거래 목록에서 고른 주소의 가격표: 색(저렴/비쌈/혼합)은 그대로, 살짝 커지고
+/* 거래 목록에서 고른 주소의 가격표: 색(저렴/비쌈)은 그대로, 살짝 커지고
    꼬리 끝 실제 위치에 같은 색 동그라미가 퍼진다 */
 .cluster[data-focus] {
   z-index: 1;
@@ -454,10 +441,6 @@
   transform-origin: 50% calc(100% + 6px);
   box-shadow: 0 4px 12px rgb(31 41 51 / 25%);
   animation: focus-pop 0.35s ease-out;
-}
-.cluster[data-tone='MIXED'] {
-  /* 흰 가격표: 비쌈(회색)보다 연한 회색 */
-  --spot: #9ca3af;
 }
 /* 꼬리 끝 바로 아래 실제 위치: 바닥에 깔린 납작한 원(::before) 위에 점(::after).
    점이 꼬리 끝을 덮지 않고, 원은 위로 번지지 않아 꼬리가 또렷하다 */
@@ -652,9 +635,15 @@
   border-color: var(--color-text-secondary);
 }
 
-.swatch[data-tone='MIXED'] {
+/* 범례의 건수 원 (여러 건물) */
+.groupSwatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
   background: #fff;
-  border-color: #84919e;
+  box-shadow:
+    0 0 0 1px rgb(31 41 51 / 12%),
+    0 1px 3px rgb(31 41 51 / 20%);
 }
 
 .contractBadge {
@@ -764,6 +753,14 @@
   flex-shrink: 0;
   margin-top: 2px;
   color: var(--color-primary);
+}
+/* 도로명 아래 작은 지번 */
+.jibun {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+  font-weight: 400;
 }
 .noCoord {
   color: var(--color-text-tertiary);
@@ -914,4 +911,61 @@
   .focusSpot::before {
     animation: none;
   }
+}
+
+/* 여러 건물이 묶인 자리: 가격 없이 건수만. 저렴/비쌈 색을 쓰지 않는 흰 원, 누르면 확대 */
+.group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 1px rgb(31 41 51 / 10%),
+    0 2px 6px rgb(31 41 51 / 22%);
+}
+.group[data-size='m'] {
+  width: 42px;
+  height: 42px;
+}
+.group[data-size='l'] {
+  width: 48px;
+  height: 48px;
+  font-size: 13px;
+}
+
+/* 처음 본 자리(내 집과 반경 원)로 돌아가기 */
+.homeButton {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgb(31 41 51 / 20%);
+}
+.homeButton svg {
+  color: var(--color-primary);
 }

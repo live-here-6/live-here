@@ -6,6 +6,7 @@ import * as evaluation from '../../api/evaluation.ts';
 import * as kakaoMap from '../../api/kakaoMap.ts';
 import {
   addressToCoord,
+  dealLocation,
   loadKakaoMaps,
   type KakaoMaps,
 } from '../../api/kakaoMap.ts';
@@ -17,9 +18,11 @@ vi.mock('../../api/kakaoMap.ts', async (importActual) => ({
   ...(await importActual<typeof kakaoMap>()),
   loadKakaoMaps: vi.fn(),
   addressToCoord: vi.fn(),
+  dealLocation: vi.fn(),
 }));
 const loadMaps = vi.mocked(loadKakaoMaps);
-const geocode = vi.mocked(addressToCoord);
+// 거래 주소 → 좌표. 내 집 주소(저장한 집)는 addressToCoord로 찾는다
+const geocode = vi.mocked(dealLocation);
 
 // 총평가 API를 몇 번 불렀는지 센다
 let apiCalls = 0;
@@ -39,6 +42,8 @@ let tapMap = () => {};
 let idleMap = () => {};
 let mapLevel = 3;
 const overlayCreated = vi.fn();
+const boundsSet = vi.fn();
+const levelSet = vi.fn();
 
 const testCoordinates = new Map<string, number>();
 function testCoord(address: string) {
@@ -79,7 +84,8 @@ function fakeMaps(): KakaoMaps {
       getLevel() {
         return mapLevel;
       }
-      setLevel() {
+      setLevel(level: number) {
+        levelSet(level);
         idleMap();
       }
       setMaxLevel() {}
@@ -98,6 +104,7 @@ function fakeMaps(): KakaoMaps {
       setCenter() {}
       panTo() {}
       setBounds() {
+        boundsSet();
         idleMap();
       }
     },
@@ -149,6 +156,9 @@ beforeEach(() => {
   // mock 거래 중 봉천동 900-6은 카카오가 찾지 못한다
   geocode.mockImplementation(async (address) =>
     address.endsWith('900-6') ? null : testCoord(address),
+  );
+  vi.mocked(addressToCoord).mockImplementation(async (address) =>
+    testCoord(address),
   );
 });
 
@@ -329,6 +339,51 @@ describe('C1 주변 가격', () => {
     expect(tag).not.toHaveAttribute('data-focus');
   });
 
+  it('여러 건물이 묶인 건수 원은 가격 없이 건수만 보이고, 누르면 확대만 한다', async () => {
+    // 892-30과 바로 옆 주소를 같은 화면 자리에 둔다 (좌표는 조금 다르다)
+    geocode.mockImplementation(async (address) => {
+      if (address.endsWith('900-6')) return null;
+      const coord = testCoord(address.endsWith('892-30') ? 'A' : address);
+      return address.endsWith('875-3')
+        ? { ...testCoord('A'), lng: coord.lng + 0.00005 }
+        : coord;
+    });
+    await openResult();
+    fireEvent.click(button('주변 거래 지도 보기'));
+    const group = await screen.findByRole('button', {
+      name: '여러 건물, 거래 3건',
+    });
+    expect(group).toHaveTextContent(/^3건$/);
+    expect(group).not.toHaveAttribute('data-tone');
+    fireEvent.click(group);
+    expect(boundsSet).toHaveBeenCalled();
+    expect(
+      screen.queryByRole('region', { name: '주변 거래 목록' }),
+    ).not.toBeInTheDocument();
+    expect(button('거래 목록 보기')).toBeVisible();
+  });
+
+  it('한 건 목록은 가격 범위 대신 한 값만 보여 주고, 목록에서 고르면 혼자 보일 때까지 확대한다', async () => {
+    mapLevel = 5;
+    await openResult();
+    fireEvent.click(button('주변 거래 지도 보기'));
+    fireEvent.click(
+      await screen.findByRole('button', { name: /875-3 거래 1건$/ }),
+    );
+    const list = screen.getByRole('region', { name: '주변 거래 목록' });
+    expect(within(list).getByText('환산월세 69만원')).toBeInTheDocument();
+    fireEvent.click(within(list).getByRole('button', { name: '목록 닫기' }));
+    fireEvent.click(button('거래 목록 보기'));
+    fireEvent.click(
+      within(screen.getByRole('region', { name: '주변 거래 목록' })).getByRole(
+        'button',
+        { name: /875-3, 거래 1건, 지도에서 보기$/ },
+      ),
+    );
+    // 가짜 지도는 주소 간격이 100px: 5단계에서 이미 88px보다 멀어 더 확대하지 않는다
+    expect(levelSet).not.toHaveBeenCalled();
+  });
+
   it('전체 거래를 하단 목록에서 확인하고 닫아도 지도 조회를 반복하지 않는다', async () => {
     await openResult();
     fireEvent.click(button('주변 거래 지도 보기'));
@@ -389,11 +444,11 @@ describe('C1 주변 가격', () => {
     expect(geocode).toHaveBeenCalledTimes(13);
 
     // 892-30의 최근 거래: 1,000/55 → 58.8만원, 내 집(64.8만원)보다 저렴. 같은 지번 거래가 1건 더 있다
-    const tag = button(/892-30 거래 2건$/);
+    const tag = await screen.findByRole('button', { name: /892-30 거래 2건$/ });
     expect(tag).toHaveAttribute('data-contract', 'NEW');
     // 875-3 갱신 1,500/63 → 68.75만원, 비쌈
     expect(
-      button(/내 집보다 비쌈, 평균 환산월세 69만원, 봉천동 875-3/),
+      button(/내 집보다 비쌈, 환산월세 중간값 69만원, 봉천동 875-3/),
     ).toHaveAttribute('data-contract', 'RENEWAL');
     // 찾지 못한 900-6은 가격표가 없다
     expect(
