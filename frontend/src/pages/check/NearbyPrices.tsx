@@ -169,12 +169,18 @@ export default function NearbyPrices({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, groups, coordsByAddress, viewRevision]);
   // 확대할수록 화면상 주소 간격이 벌어져 묶음이 나뉜다. 같은 주소는 유지한다.
+  // 가장 크게 확대(1단계)하면 더 풀 방법이 없으니, 위치가 다른 주소는 모두 따로 보여 준다.
+  // 겹치는 가격표는 아래 배치 단계에서 빈 곳으로 비켜 놓는다.
+  const maxZoom = !!map && map.map.getLevel() === 1;
   const clusters = useMemo<DealCluster[]>(
     () =>
-      screenClusters(projected).filter((cluster) =>
+      screenClusters(
+        projected,
+        maxZoom ? MAX_ZOOM_CLUSTER_PX : undefined,
+      ).filter((cluster) =>
         inViewport(cluster.anchor, viewport.width, viewport.height, 96),
       ),
-    [projected, viewport.width, viewport.height],
+    [projected, maxZoom, viewport.width, viewport.height],
   );
   useEffect(() => {
     const cache = anchorCache.current;
@@ -699,6 +705,8 @@ export default function NearbyPrices({
 // 하단 시트 모션. 처음엔 아래에서 올라오고, 접기, 펼치기, 목록 열기처럼 내용이 바뀌면
 // 이전 높이에서 새 높이로 부드럽게 늘고 줄며 새 내용이 옅게 나타난다
 const SHEET_EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+// 1단계에서는 화면에서 같은 점(1px 안)인 주소만 묶는다
+const MAX_ZOOM_CLUSTER_PX = 1;
 const SHEET_MOTION_MS = 280;
 
 function SheetMotion({
