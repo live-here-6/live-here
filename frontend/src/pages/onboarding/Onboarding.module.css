@@ -156,22 +156,44 @@
   cursor: pointer;
 }
 
-.tab[aria-selected='true'] {
-  color: var(--color-primary);
-  font-weight: 700;
-}
-
-/* A4 프리셋: 4칸을 같은 너비로 나누고 글자는 왼쪽 정렬 */
+/* A4 프리셋: 4칸을 같은 너비의 알약 칩으로. 고른 칸은 진한 민트 (선택 칩과 같은 모양) */
 .presets {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
 }
 
 .presets .tab {
-  /* 글자 높이는 그대로 두고 터치 영역만 위아래로 넓힌다 */
-  margin: -12px 0;
-  padding: 12px 0;
-  text-align: left;
+  min-width: 0;
+  height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.presets .tab[aria-selected='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+.presets .tab:active {
+  transform: scale(0.95);
+  background: var(--color-pressed);
+}
+
+.presets .tab[aria-selected='true']:active {
+  border-color: var(--color-primary-pressed);
+  background: var(--color-primary-pressed);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presets .tab:active {
+    transform: none;
+  }
 }
 
 /* A1 검색 */
