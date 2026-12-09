@@ -322,6 +322,16 @@ describe('C1 주변 가격', () => {
     expect(within(list).getAllByRole('listitem')).toHaveLength(14);
     // 지도에 표시할 수 없는 주소도 전체 목록에서는 확인할 수 있다.
     expect(within(list).getByRole('heading', { name: /900-6/ })).toBeVisible();
+    expect(within(list).getByText(/지도 위치 없음/)).toBeVisible();
+    // 주소 카드를 누르면 지도가 그 주소로 가고, 그 가격표가 강조된다
+    const card = within(list).getByRole('button', {
+      name: /892-30, 거래 2건, 지도에서 보기$/,
+    });
+    fireEvent.click(card);
+    expect(card).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen.getByRole('button', { name: /892-30 거래 2건$/ }),
+    ).toHaveAttribute('data-focus');
     fireEvent.click(within(list).getByRole('button', { name: '목록 닫기' }));
     expect(
       screen.queryByRole('region', { name: '주변 거래 목록' }),

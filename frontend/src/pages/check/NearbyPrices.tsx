@@ -22,6 +22,7 @@ import {
 } from '../../api/kakaoMap.ts';
 import {
   ListIcon,
+  MapPinIcon,
   RotateCcwIcon,
   SlidersHorizontalIcon,
   XIcon,
@@ -128,6 +129,8 @@ export default function NearbyPrices({
   const [listOpen, setListOpen] = useState(false);
   // 지도 빈 곳을 탭하면 아래 시트를 한 줄로 접어 지도를 넓게 본다
   const [collapsed, setCollapsed] = useState(false);
+  // 거래 목록에서 누른 주소. 지도가 그 위치로 가고 그 가격표를 강조한다
+  const [focusedAddress, setFocusedAddress] = useState<string | null>(null);
   const overlays = useRef(new Map<string, KakaoCustomOverlay>());
   // 거래 상세를 열면 그 가격표를 지도 가운데에 둔다 (지도 높이가 바뀌어도)
 
@@ -239,6 +242,7 @@ export default function NearbyPrices({
         const closeOnMap = () => {
           setListScope('all');
           setListOpen(false);
+          setFocusedAddress(null);
           setCollapsed(true);
         };
         const refreshView = () => {
@@ -482,6 +486,25 @@ export default function NearbyPrices({
   };
   const closeDetail = () => {
     setListOpen(false);
+    setFocusedAddress(null);
+  };
+  // 목록의 주소 카드를 누르면 지도를 그 주소로 옮긴다. 여러 주소가 한 가격표로 묶여 있으면
+  // 한 단계 확대해서 따로 보이게 한다. 좌표는 지도 이동에만 쓰고 화면에 보이지 않는다
+  const focusAddress = (address: string) => {
+    const coord = coordsByAddress.get(address);
+    if (!map || !coord) return;
+    const target = new map.maps.LatLng(coord.lat, coord.lng);
+    const cluster = clusters.find((item) =>
+      item.members.some((member) => member.group.address === address),
+    );
+    if (cluster && cluster.members.length > 1 && map.map.getLevel() > 1) {
+      map.map.setLevel(map.map.getLevel() - 1, {
+        animate: { duration: 300 },
+        anchor: target,
+      });
+    }
+    map.map.panTo(target);
+    setFocusedAddress(address);
   };
   const placedDeals = coords.data
     ? groups
@@ -597,6 +620,14 @@ export default function NearbyPrices({
                     listScope.includes(member.group.address),
                   )
                 }
+                data-focus={
+                  (listOpen &&
+                    focusedAddress !== null &&
+                    cluster.members.some(
+                      (member) => member.group.address === focusedAddress,
+                    )) ||
+                  undefined
+                }
                 onClick={() => openCluster(cluster)}
               >
                 {averageRent}만
@@ -627,6 +658,9 @@ export default function NearbyPrices({
             onClose={closeDetail}
             filterLabel={filterLabel}
             scoped={Array.isArray(listScope)}
+            focusedAddress={focusedAddress}
+            canFocus={(address) => Boolean(map && coordsByAddress.get(address))}
+            onFocus={focusAddress}
           />
         ) : (
           <Info
@@ -977,12 +1011,18 @@ function TradeList({
   onClose,
   filterLabel,
   scoped = false,
+  focusedAddress = null,
+  canFocus = () => false,
+  onFocus = () => {},
 }: {
   groups: DealGroup[];
   myRent: number;
   onClose: () => void;
   filterLabel: string;
   scoped?: boolean;
+  focusedAddress?: string | null;
+  canFocus?: (address: string) => boolean;
+  onFocus?: (address: string) => void;
 }) {
   const [limit, setLimit] = useState(20);
   return (
@@ -1027,20 +1067,47 @@ function TradeList({
           </p>
         )}
         {groups.length === 0 && <p role="status">조건에 맞는 거래가 없어요</p>}
-        {groups.slice(0, limit).map((group) => (
-          <div key={group.address} className={styles.addressCard}>
-            <h3 className={styles.dealTag}>
-              {group.address}, 거래 {group.deals.length}건
-            </h3>
-            <ul className={styles.dealList}>
-              {group.deals.map((deal, index) => (
-                <li key={index} className={styles.deal}>
-                  <DealItem deal={deal} myRent={myRent} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        {groups.slice(0, limit).map((group) => {
+          const focusable = canFocus(group.address);
+          return (
+            <div
+              key={group.address}
+              className={styles.addressCard}
+              data-focusable={focusable || undefined}
+              data-focus={focusedAddress === group.address || undefined}
+              // 카드 어디를 눌러도 지도가 그 주소로 간다. 키보드는 제목 버튼으로 누른다
+              onClick={focusable ? () => onFocus(group.address) : undefined}
+            >
+              <h3 className={styles.dealTag}>
+                {focusable ? (
+                  <button
+                    type="button"
+                    className={styles.cardFocus}
+                    aria-pressed={focusedAddress === group.address}
+                    aria-label={`${group.address}, 거래 ${group.deals.length}건, 지도에서 보기`}
+                  >
+                    <span>
+                      {group.address}, 거래 {group.deals.length}건
+                    </span>
+                    <MapPinIcon width={14} height={14} aria-hidden="true" />
+                  </button>
+                ) : (
+                  <>
+                    {group.address}, 거래 {group.deals.length}건
+                    <span className={styles.noCoord}> (지도 위치 없음)</span>
+                  </>
+                )}
+              </h3>
+              <ul className={styles.dealList}>
+                {group.deals.map((deal, index) => (
+                  <li key={index} className={styles.deal}>
+                    <DealItem deal={deal} myRent={myRent} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
         {groups.length > limit && (
           <button
             type="button"
