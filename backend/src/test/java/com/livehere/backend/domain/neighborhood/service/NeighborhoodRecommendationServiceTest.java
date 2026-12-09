@@ -16,12 +16,16 @@ import static org.mockito.Mockito.when;
 import com.livehere.backend.domain.address.client.KakaoGeoClient;
 import com.livehere.backend.domain.amenity.dto.AmenityResponse;
 import com.livehere.backend.domain.amenity.service.AmenityService;
+import com.livehere.backend.domain.commute.service.Commute;
+import com.livehere.backend.domain.commute.service.CommuteService;
 import com.livehere.backend.domain.criteria.dto.CriteriaResponse;
 import com.livehere.backend.domain.criteria.dto.CriteriaResponse.Weights;
 import com.livehere.backend.domain.criteria.dto.CriteriaResponse.Workplace;
 import com.livehere.backend.domain.criteria.service.UserCriteriaService;
 import com.livehere.backend.domain.evaluation.dto.TotalEvaluationRequest;
+import com.livehere.backend.domain.neighborhood.dto.NeighborhoodRecommendationResponse.CommuteSource;
 import com.livehere.backend.domain.neighborhood.service.CommuteEstimator.Point;
+import com.livehere.backend.domain.score.ScoreCalculator;
 import com.livehere.backend.domain.rent.batch.NaviDb.LatLng;
 import com.livehere.backend.domain.rent.service.BuildingCenterService;
 import com.livehere.backend.domain.rent.service.DongRent;
@@ -59,8 +63,9 @@ class NeighborhoodRecommendationServiceTest {
     private final CommuteEstimator estimator = mock(CommuteEstimator.class);
     private final AmenityService amenity = mock(AmenityService.class);
     private final KakaoGeoClient geo = mock(KakaoGeoClient.class);
+    private final CommuteService commute = mock(CommuteService.class);
     private final NeighborhoodRecommendationService service = new NeighborhoodRecommendationService(
-            mock(UserCriteriaService.class), price, centers, dongRent, estimator, amenity, geo);
+            mock(UserCriteriaService.class), price, centers, dongRent, estimator, amenity, geo, commute);
 
     @BeforeEach
     void setUp() {
@@ -70,6 +75,8 @@ class NeighborhoodRecommendationServiceTest {
         when(centers.findCenterByBuildingId(HOME_BD)).thenReturn(Optional.of(new LatLng(37.4800, 126.9500)));
         when(centers.findCenterByBuildingId(WORK_BD)).thenReturn(Optional.of(new LatLng(37.5000, 127.0300)));
         when(amenity.evaluate(eq(37.48), eq(126.95), anyList())).thenReturn(score(40));
+        // 기본은 카카오 경로가 없어 지하철 추정을 그대로 쓴다
+        when(commute.evaluate(anyDouble(), anyDouble(), anyString())).thenReturn(new Commute(null, null, null, null));
     }
 
     @Test
@@ -225,6 +232,76 @@ class NeighborhoodRecommendationServiceTest {
             assertThat(c.commuteMinutes()).isNull();
             assertThat(c.estimatedScore()).isEqualTo(88);
         });
+    }
+
+    // 지하철 추정으로 고른 뒤 C4와 같은 카카오 경로로 다시 재서, 목록 점수 = 상세 점수가 되게 한다
+    @Test
+    void rescoresTopCandidatesWithTransitRouteLikeDetailScreen() {
+        givenThreeCandidates();
+        // 신림: 카카오 54분 환승 2회 → 출퇴근 52 → (100×40 + 52×35 + 70×25)/100 = 75.7 → 76 (추정 40분이면 84)
+        when(commute.evaluate(eq(37.49), eq(126.93), eq("회사"))).thenReturn(route(54, 2));
+        // 남현: 카카오 80분 → 출퇴근 13 → (90×40 + 13×35 + 70×25)/100 = 58 → +10 못 넘어 빠진다
+        when(commute.evaluate(eq(37.47), eq(126.93), eq("회사"))).thenReturn(route(80, 1));
+        // 서원: 경로 없음(한도 등) → 추정 45분 그대로 → (90×40 + 70×35 + 70×25)/100 = 78
+
+        var result = service.recommend(CRITERIA, REQUEST, TODAY);
+
+        assertThat(result.candidates()).extracting(c -> c.dongName()).containsExactly("서원동", "신림동");
+        assertThat(result.candidates().get(0)).satisfies(c -> {
+            assertThat(c.estimatedScore()).isEqualTo(78);
+            assertThat(c.commuteMinutes()).isEqualTo(45);
+            assertThat(c.commuteSource()).isEqualTo(CommuteSource.SUBWAY_ESTIMATE);
+            assertThat(c.transferCount()).isNull();
+        });
+        assertThat(result.candidates().get(1)).satisfies(c -> {
+            assertThat(c.estimatedScore()).isEqualTo(76);
+            assertThat(c.commuteMinutes()).isEqualTo(54);
+            assertThat(c.commuteScore()).isEqualTo(52);
+            assertThat(c.commuteSource()).isEqualTo(CommuteSource.TRANSIT);
+            assertThat(c.transferCount()).isEqualTo(2);
+            assertThat(c.scoreGain()).isEqualTo(76 - 55);
+        });
+    }
+
+    @Test
+    void routeErrorFallsBackToSubwayEstimate() {
+        givenThreeCandidates();
+        when(commute.evaluate(anyDouble(), anyDouble(), anyString())).thenThrow(new IllegalStateException("카카오 오류"));
+
+        var result = service.recommend(CRITERIA, REQUEST, TODAY);
+
+        // 신림 84, 남현 80 (추정 그대로)
+        assertThat(result.candidates()).extracting(c -> c.estimatedScore()).containsExactly(84, 80);
+        assertThat(result.candidates()).allSatisfy(
+                c -> assertThat(c.commuteSource()).isEqualTo(CommuteSource.SUBWAY_ESTIMATE));
+    }
+
+    @Test
+    void commuteWeightZeroSkipsRouteLookups() {
+        givenThreeCandidates();
+        CriteriaResponse noCommute = new CriteriaResponse(CRITERIA.workplace(), CRITERIA.buildingType(),
+                CRITERIA.amenities(), CRITERIA.preset(), new Weights((short) 60, (short) 0, (short) 40));
+
+        service.recommend(noCommute, REQUEST, TODAY);
+
+        verify(commute, never()).evaluate(anyDouble(), anyDouble(), anyString());
+    }
+
+    private void givenThreeCandidates() {
+        when(dongRent.nearbyDongs(anyDouble(), anyDouble(), anyInt(), any(), any(), any())).thenReturn(List.of(
+                dong("1162010200", "신림동", 54.0, 37.4900),   // 10% 저렴 → 가격 100
+                dong("1162010300", "남현동", 57.0, 37.4700),   // 5% 저렴 → 가격 90
+                dong("1162010400", "서원동", 57.0, 37.4950))); // 5% 저렴 → 가격 90
+        when(estimator.estimate(anyList(), any())).thenReturn(List.of(
+                OptionalInt.of(45), OptionalInt.of(40), OptionalInt.of(40), OptionalInt.of(45)));
+        when(geo.addressToCoord("서울특별시 관악구 신림동")).thenReturn(Optional.of(new KakaoGeoClient.LatLng(37.49, 126.93)));
+        when(geo.addressToCoord("서울특별시 관악구 남현동")).thenReturn(Optional.of(new KakaoGeoClient.LatLng(37.47, 126.93)));
+        when(geo.addressToCoord("서울특별시 관악구 서원동")).thenReturn(Optional.of(new KakaoGeoClient.LatLng(37.495, 126.93)));
+        when(amenity.evaluate(anyDouble(), eq(126.93), anyList())).thenReturn(score(70));
+    }
+
+    private static Commute route(int minutes, int transfers) {
+        return new Commute(minutes, 5, transfers, ScoreCalculator.commuteScore(minutes));
     }
 
     @Test

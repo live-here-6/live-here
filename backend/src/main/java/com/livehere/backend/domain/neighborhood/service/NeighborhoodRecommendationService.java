@@ -3,12 +3,15 @@ package com.livehere.backend.domain.neighborhood.service;
 import com.livehere.backend.domain.address.client.KakaoGeoClient;
 import com.livehere.backend.domain.amenity.dto.AmenityResponse;
 import com.livehere.backend.domain.amenity.service.AmenityService;
+import com.livehere.backend.domain.commute.service.Commute;
+import com.livehere.backend.domain.commute.service.CommuteService;
 import com.livehere.backend.domain.criteria.dto.CriteriaResponse;
 import com.livehere.backend.domain.criteria.dto.CriteriaResponse.Weights;
 import com.livehere.backend.domain.criteria.service.UserCriteriaService;
 import com.livehere.backend.domain.evaluation.dto.TotalEvaluationRequest;
 import com.livehere.backend.domain.neighborhood.dto.NeighborhoodRecommendationResponse;
 import com.livehere.backend.domain.neighborhood.dto.NeighborhoodRecommendationResponse.Candidate;
+import com.livehere.backend.domain.neighborhood.dto.NeighborhoodRecommendationResponse.CommuteSource;
 import com.livehere.backend.domain.neighborhood.dto.NeighborhoodRecommendationResponse.Current;
 import com.livehere.backend.domain.neighborhood.service.CommuteEstimator.Point;
 import com.livehere.backend.domain.neighborhood.station.Geo;
@@ -34,17 +37,20 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.concurrent.CompletableFuture;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 
 /**
  * 더 나은 동네 (C3). 지금 집 반경 3km 안의 법정동을 같은 기준으로 채점해, 지금보다 10점 이상 높은 곳을 추천한다.
- * 가격 = 그 동 보통 가격(중앙값)을 지금 내는 금액과 비교, 출퇴근 = 지하철 공식 추정, 생활 = 동 이름 좌표로 카카오 실시간 조회.
+ * 가격 = 그 동 보통 가격(중앙값)을 지금 내는 금액과 비교, 출퇴근 = 지하철 공식 추정으로 후보를 고른 뒤 높은 순 몇 곳만
+ * 카카오 대중교통으로 다시 잼(C4 상세와 같은 값), 생활 = 동 이름 좌표로 카카오 실시간 조회.
  * 결과와 카카오 응답은 저장하지 않는다. 동 대표점(내비DB 평균)은 카카오로 보내지 않고 거리 계산에만 쓴다.
  * 화면의 지금 점수는 결과 화면(B3) 점수를 받아 그대로 쓴다. 후보는 그 점수와, 같은 공식으로 낸 지금 집 예상 점수
  * 둘 다보다 10점 이상 높아야 한다. 출퇴근 계산 방식 차이(카카오 경로 대 역간 추정)만으로 추천되지 않게 하려는 것이다.
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class NeighborhoodRecommendationService {
@@ -55,6 +61,9 @@ public class NeighborhoodRecommendationService {
     // 생활을 100점으로 쳐도 +10점을 못 넘는 동은 카카오를 부르지 않고, 남은 동도 이 수까지만 조회한다
     static final int MAX_AMENITY_LOOKUPS = 15;
     private static final int AMENITY_BEST = 100;
+    // 지하철 추정으로 +10을 넘은 동 중 높은 순 이 수만큼 카카오 대중교통으로 다시 잰다 (하루 한도 1000건)
+    static final int MAX_ROUTE_CHECKS = 4;
+    private static final Commute NO_ROUTE = new Commute(null, null, null, null);
 
     private final UserCriteriaService criteriaService;
     private final PriceEvaluationService priceService;
@@ -63,6 +72,7 @@ public class NeighborhoodRecommendationService {
     private final CommuteEstimator commuteEstimator;
     private final AmenityService amenityService;
     private final KakaoGeoClient kakaoGeoClient;
+    private final CommuteService commuteService;
 
     /** weights: 결과 화면에서 이 결과에만 바꾼 중요도. 없으면 나의 기준 중요도 */
     public NeighborhoodRecommendationResponse recommend(Long userId, TotalEvaluationRequest request,
@@ -140,19 +150,50 @@ public class NeighborhoodRecommendationService {
         List<Partial> lookups = partials.stream()
                 .sorted(Comparator.comparingInt(Partial::bestCase).reversed().thenComparingDouble(Partial::meters))
                 .limit(MAX_AMENITY_LOOKUPS).toList();
-        List<CompletableFuture<Integer>> amenityScores = lookups.stream()
-                .map(p -> Parallel.start(() -> amenityScore(p.dong(), amenities))).toList();
+        List<CompletableFuture<Spot>> spots = lookups.stream()
+                .map(p -> Parallel.start(() -> spot(p.dong(), amenities))).toList();
 
-        List<Candidate> result = new ArrayList<>();
+        List<Scored> scored = new ArrayList<>();
         for (int i = 0; i < lookups.size(); i++) {
             Partial p = lookups.get(i);
-            Integer amenityScore = Parallel.join(amenityScores.get(i));
-            Integer total = displayScore(p.priceScore(), commuteScore(p.commuteMinutes()), amenityScore, weights);
+            Spot spot = Parallel.join(spots.get(i));
+            Integer total = displayScore(p.priceScore(), commuteScore(p.commuteMinutes()), spot.amenityScore(),
+                    weights);
+            if (total != null && total >= baseline + MIN_SCORE_GAIN) {
+                scored.add(new Scored(p, spot, total));
+            }
+        }
+        scored.sort(Comparator.comparingInt(Scored::total).reversed()
+                .thenComparingDouble(s -> s.partial().meters()));
+
+        // 지하철 추정은 후보를 고르는 데만 쓰고, 높은 순 몇 곳은 C4 상세와 같은 카카오 대중교통 경로로 다시 잰다.
+        // 출발점도 C4와 같은 동 이름 카카오 좌표라 목록 점수와 상세 점수가 같아진다. 경로는 이 요청 안에서만 쓴다
+        List<Scored> checks = scored.subList(0, Math.min(MAX_ROUTE_CHECKS, scored.size()));
+        boolean routeMatters = weights.commute() != null && weights.commute() > 0;
+        List<CompletableFuture<Commute>> routes = checks.stream()
+                .map(s -> routeMatters && s.spot().point().isPresent()
+                        ? Parallel.start(() -> route(s.spot().point().get(), criteria.workplace()))
+                        : CompletableFuture.completedFuture(NO_ROUTE))
+                .toList();
+
+        List<Candidate> result = new ArrayList<>();
+        for (int i = 0; i < checks.size(); i++) {
+            Scored s = checks.get(i);
+            Partial p = s.partial();
+            Commute route = Parallel.join(routes.get(i));
+            boolean byRoute = route.totalMinutes() != null;
+            Integer commuteMinutes = byRoute ? route.totalMinutes() : p.commuteMinutes();
+            Integer total = byRoute
+                    ? displayScore(p.priceScore(), route.commuteScore(), s.spot().amenityScore(), weights)
+                    : Integer.valueOf(s.total());
+            // 실제 경로로 재 보니 +10을 못 넘으면 뺀다. 다음 후보가 그 자리를 채운다
             if (total != null && total >= baseline + MIN_SCORE_GAIN) {
                 result.add(new Candidate(p.dong().bjdCode(), p.dong().sggName(), p.dong().dongName(),
                         roundTo100(p.meters()), p.dong().dealCount(), round1(p.dong().medianConvertedRent()),
-                        p.diffRate(), p.priceScore(), p.commuteMinutes(), commuteScore(p.commuteMinutes()),
-                        amenityScore, total, total - shown));
+                        p.diffRate(), p.priceScore(), commuteMinutes, commuteScore(commuteMinutes),
+                        byRoute ? CommuteSource.TRANSIT : CommuteSource.SUBWAY_ESTIMATE,
+                        byRoute ? route.transferCount() : null,
+                        s.spot().amenityScore(), total, total - shown));
             }
         }
         result.sort(Comparator.comparingInt(Candidate::estimatedScore).reversed()
@@ -161,21 +202,34 @@ public class NeighborhoodRecommendationService {
                 List.copyOf(result.subList(0, Math.min(MAX_RESULTS, result.size()))), weights);
     }
 
-    // 동 대표점이 아니라 "서울특별시 구 동" 주소의 카카오 좌표(동 중심 근처)로 시설을 찾는다. 결과는 이 요청 안에서만 쓴다
-    private Integer amenityScore(DongRent dong, List<AmenityType> amenities) {
-        if (amenities.isEmpty() || dong.sggName() == null) {
-            return null;
+    // 동 대표점이 아니라 "서울특별시 구 동" 주소의 카카오 좌표(동 중심 근처)로 시설과 경로를 본다. C4(FE)도 같은 주소를 쓴다.
+    // 좌표와 결과는 이 요청 안에서만 쓴다
+    private Spot spot(DongRent dong, List<AmenityType> amenities) {
+        if (dong.sggName() == null) {
+            return new Spot(Optional.empty(), null);
         }
         Optional<KakaoGeoClient.LatLng> point;
         try {
             point = kakaoGeoClient.addressToCoord("서울특별시 " + dong.sggName() + " " + dong.dongName());
         } catch (HttpClientErrorException e) {
             if (e.getStatusCode().isSameCodeAs(HttpStatus.TOO_MANY_REQUESTS)) {
-                return null;
+                return new Spot(Optional.empty(), null);
             }
             throw e;
         }
-        return point.map(p -> amenityService.evaluate(p.lat(), p.lng(), amenities).amenityScore()).orElse(null);
+        Integer amenityScore = amenities.isEmpty() ? null
+                : point.map(p -> amenityService.evaluate(p.lat(), p.lng(), amenities).amenityScore()).orElse(null);
+        return new Spot(point, amenityScore);
+    }
+
+    // 결과 화면, C4와 같은 카카오 대중교통 경로. 한도, 타임아웃, 경로 없음, 그 밖의 오류면 지하철 추정을 그대로 쓴다
+    private Commute route(KakaoGeoClient.LatLng from, CriteriaResponse.Workplace workplace) {
+        try {
+            return commuteService.evaluate(from.lat(), from.lng(), workplace.address());
+        } catch (RuntimeException e) {
+            log.warn("동네 추천 출퇴근 경로 조회 실패, 지하철 추정 사용: {}", e.getClass().getSimpleName());
+            return NO_ROUTE;
+        }
     }
 
     /** 그 동 보통 가격이 지금 내는 금액보다 비싼 정도(%). 지금 0원이면 비교할 수 없어 null */
@@ -215,6 +269,12 @@ public class NeighborhoodRecommendationService {
 
     private static double round1(double value) {
         return BigDecimal.valueOf(value).setScale(1, RoundingMode.HALF_UP).doubleValue();
+    }
+
+    private record Spot(Optional<KakaoGeoClient.LatLng> point, Integer amenityScore) {
+    }
+
+    private record Scored(Partial partial, Spot spot, int total) {
     }
 
     private record Partial(DongRent dong, BigDecimal diffRate, Integer priceScore, Integer commuteMinutes,

@@ -163,11 +163,13 @@ describe('C3 더 나은 동네', () => {
     expect(first).toHaveTextContent('예상 84점');
     expect(first).toHaveTextContent('61.2만원');
     expect(first).toHaveTextContent('지금보다 9% 저렴');
-    expect(first).toHaveTextContent('38분');
+    // 출퇴근은 상세(C4)와 같은 대중교통 경로. 조회가 안 된 곳만 지하철 기준 예상
+    expect(first).toHaveTextContent('출퇴근38분대중교통, 환승 1회');
     expect(first).toHaveTextContent('생활 시설 (예상)70점');
     expect(first).toHaveTextContent('지금보다 9% 저렴거래 38건 기준');
     expect(first).toHaveTextContent('현재 위치에서 1.2km');
     expect(button(/상도동/)).toHaveTextContent(`+${77 - resultScore}점`);
+    expect(button(/상도동/)).toHaveTextContent('출퇴근 (예상)44분지하철 기준');
   });
 
   it('결과에서 중요도를 바꿨으면 추천도 그 중요도와 바꾼 점수로 본다', async () => {

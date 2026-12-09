@@ -34,10 +34,17 @@ public record NeighborhoodRecommendationResponse(
             @Schema(description = "지금 내는 월세로 치면 대비 그 동 보통 가격 차이 %. 음수면 더 저렴", example = "-8.0", nullable = true)
             BigDecimal priceDiffRate,
             @Schema(nullable = true) Integer priceScore,
-            @Schema(description = "추정 출퇴근 분 (지하철 기준 공식)", nullable = true) Integer commuteMinutes,
+            @Schema(description = "출퇴근 분. commuteSource가 TRANSIT이면 카카오 대중교통 경로(C4와 같음), SUBWAY_ESTIMATE면 지하철 기준 추정", nullable = true)
+            Integer commuteMinutes,
             @Schema(nullable = true) Integer commuteScore,
+            @Schema(description = "출퇴근 계산 기준. 경로 조회 한도, 실패 때만 SUBWAY_ESTIMATE") CommuteSource commuteSource,
+            @Schema(description = "환승 횟수. TRANSIT일 때만", nullable = true) Integer transferCount,
             @Schema(description = "동 중심 근처 기준 생활 점수. 조회 제한이면 null", nullable = true) Integer amenityScore,
             @Schema(description = "예상 총점 (판정 없음)", example = "78") int estimatedScore,
             @Schema(description = "current.estimatedScore보다 높은 점수", example = "12") int scoreGain) {
+    }
+
+    public enum CommuteSource {
+        TRANSIT, SUBWAY_ESTIMATE
     }
 }

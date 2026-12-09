@@ -126,7 +126,7 @@ GET은 같은 구조로 반환. 회사 주소 필수 255자 이하, 건물명 �
 `POST /api/neighborhood-recommendations` (#133)
 - 요청 본문은 총평가와 같다. 결과 화면이 고민각·패스각일 때만 부른다.
 - 응답: current(지금 집 예상 점수), comparedCount, candidates(최대 2곳, 없으면 빈 배열), weights.
-- 예상 점수에는 판정을 붙이지 않는다. 출퇴근은 지하철 기준 추정, 생활은 동 중심 기준이다.
+- 예상 점수에는 판정을 붙이지 않는다. 출퇴근은 C4와 같은 카카오 대중교통 경로(`commuteSource: TRANSIT`, `transferCount`), 조회가 안 되면 지하철 기준 추정(`SUBWAY_ESTIMATE`). 생활은 동 중심 기준이다.
 - 좌표는 응답에 없고 `Cache-Control: no-store`. 400, 401, 404 내 기준 없음, 500.
 - [동네 추천 상세 계약](neighborhood-recommendation.md).
 

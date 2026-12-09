@@ -33,10 +33,16 @@ export interface NeighborhoodCandidate {
   priceScore: number | null;
   commuteMinutes: number | null;
   commuteScore: number | null;
+  // TRANSIT = 상세(C4)와 같은 카카오 대중교통 경로, SUBWAY_ESTIMATE = 경로 조회가 안 돼 지하철 기준 추정
+  commuteSource: CommuteSource;
+  // 환승 횟수. TRANSIT일 때만
+  transferCount: number | null;
   amenityScore: number | null;
   estimatedScore: number;
   scoreGain: number;
 }
+
+export type CommuteSource = 'TRANSIT' | 'SUBWAY_ESTIMATE';
 
 export interface NeighborhoodRecommendation {
   current: CurrentEstimate;
@@ -116,6 +122,8 @@ function mockRecommendation(
         priceScore: 98,
         commuteMinutes: 38,
         commuteScore: 79,
+        commuteSource: 'TRANSIT',
+        transferCount: 1,
         amenityScore: 70,
         estimatedScore: 84,
         scoreGain: 84 - current.estimatedScore,
@@ -131,6 +139,8 @@ function mockRecommendation(
         priceScore: 93,
         commuteMinutes: 44,
         commuteScore: 71,
+        commuteSource: 'SUBWAY_ESTIMATE',
+        transferCount: null,
         amenityScore: 60,
         estimatedScore: 77,
         scoreGain: 77 - current.estimatedScore,

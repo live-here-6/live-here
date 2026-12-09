@@ -15,7 +15,7 @@
   "candidates": [
     { "bjdCode": "1159010300", "sggName": "동작구", "dongName": "상도1동", "distanceMeters": 300, "dealCount": 81,
       "medianConvertedRent": 75.5, "priceDiffRate": -43.6, "priceScore": 100, "commuteMinutes": 33, "commuteScore": 87,
-      "amenityScore": 94, "estimatedScore": 95, "scoreGain": 43 }
+      "commuteSource": "TRANSIT", "transferCount": 1, "amenityScore": 94, "estimatedScore": 95, "scoreGain": 43 }
   ],
   "weights": { "price": 40, "commute": 35, "amenity": 25 }
 }
@@ -33,11 +33,12 @@
 - 가격: 그 동 환산 월세 중앙값과 지금 내는 금액의 차이(`priceDiffRate`)로 꺾은선 점수.
 - 출퇴근: 출발점 → 가까운 역 2곳 → 회사 가까운 역 2곳 → 회사 중 가장 빠른 조합. 역까지는 직선거리 × 1.2가 1km 이하면 분당 75m 도보, 넘으면 10분 + 분당 250m. 역간은 서울교통공사 최단경로 API 시간 + 대기 4분. 회사가 3km 안이면 바로 가는 시간도 비교한다. 회사 좌표는 `building_centers`에서 찾는다.
 - 생활: "서울특별시 구 동" 주소를 카카오 좌표로 바꿔 생활 인프라와 같은 방식으로 조회한다. 생활을 100점으로 쳐도 +10점이 안 되는 동은 조회하지 않고, 조회는 최대 15곳.
+- 출퇴근 다시 재기: 위 추정으로 +10을 넘은 동 중 높은 순 4곳은 C4 상세와 같은 카카오 대중교통 경로(출발점은 같은 동 이름 카카오 좌표)로 다시 재고 `commuteSource: TRANSIT`, `transferCount`를 채운다. 다시 잰 점수가 +10을 못 넘으면 빼고 다음 후보가 채운다. 그래서 목록 점수와 C4 점수가 같다. 한도 초과, 타임아웃, 경로 없음, 그 밖의 오류면 추정을 그대로 쓰고 `SUBWAY_ESTIMATE`. 출퇴근 비중이 0이면 부르지 않는다. 한 번에 경로 조회는 최대 4건(하루 1000건 한도).
 
 ## 저장과 외부 전송
 
 - 역 정보는 V12 `subway_stations`(424역)에 있다. 역간 시간은 `station_travel_times`에 캐시하고, API가 실패한 쌍은 캐시하지 않는다.
-- 결과·예상 점수·카카오 응답은 저장하지 않는다. 응답에 좌표가 없고 `Cache-Control: no-store`.
+- 결과·예상 점수·카카오 응답(경로 포함)은 저장하지 않는다. 응답에 좌표가 없고 `Cache-Control: no-store`.
 - 서울교통공사로는 역코드 두 개와 검색 시각만 보낸다. 동 대표점·건물중심점(내비DB) 좌표는 외부로 보내지 않는다.
 
 ## 설정

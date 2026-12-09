@@ -220,7 +220,7 @@ function Recommended({
           ))}
         </ol>
         <p className={n.rule}>
-          출퇴근은 지하철 기준 예상 시간, 생활 시설은 동 중심 기준이에요.
+          출퇴근은 대중교통 경로, 생활 시설은 동 중심 기준이에요.
           {'\n'}동네를 누르면 출퇴근 경로와 생활 시설을 자세히 확인해요.
         </p>
       </main>
@@ -237,6 +237,9 @@ function CandidateCard({
   rank: number;
   onOpen: () => void;
 }) {
+  // 대중교통 경로는 전체 리포트(C4)와 같은 값이다. 경로 조회가 안 됐을 때만 지하철 기준 예상
+  const byTransit =
+    candidate.commuteSource === 'TRANSIT' && candidate.commuteMinutes !== null;
   return (
     <button type="button" className={n.card} onClick={onOpen}>
       <span className={n.cardTop}>
@@ -262,13 +265,17 @@ function CandidateCard({
           </span>
         </span>
         <span className={n.metric}>
-          <span className={n.metricLabel}>출퇴근 (예상)</span>
+          <span className={n.metricLabel}>
+            {byTransit ? '출퇴근' : '출퇴근 (예상)'}
+          </span>
           <span className={n.metricValue}>
             {candidate.commuteMinutes === null
               ? '알 수 없음'
               : `${candidate.commuteMinutes}분`}
           </span>
-          <span className={n.metricHint}>지하철 기준</span>
+          <span className={n.metricHint}>
+            {byTransit ? transferHint(candidate.transferCount) : '지하철 기준'}
+          </span>
         </span>
         <span className={n.metric}>
           <span className={n.metricLabel}>생활 시설 (예상)</span>
@@ -345,4 +352,11 @@ function NoBetter({
       </footer>
     </div>
   );
+}
+
+function transferHint(transferCount: number | null): string {
+  if (transferCount === null) return '대중교통 기준';
+  return transferCount === 0
+    ? '대중교통, 환승 없음'
+    : `대중교통, 환승 ${transferCount}회`;
 }
