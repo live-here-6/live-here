@@ -64,6 +64,14 @@ public class KakaoAmenityClient {
             case BATHHOUSE -> List.of(Query.keyword("목욕탕", "목욕탕,사우나"));
             case BAKERY -> List.of(Query.keyword("베이커리", "제과,베이커리"));
             case SIDE_DISH -> List.of(Query.keyword("반찬가게", "반찬가게"));
+            case PILATES -> List.of(Query.keyword("필라테스", "필라테스"));
+            case STUDY_CAFE -> List.of(Query.keyword("스터디카페", "스터디카페"));
+            // 같은 이름의 안경점(하파크리스틴 올리브영점)은 드럭스토어 분류가 아니라 빠진다.
+            case OLIVE_YOUNG -> List.of(Query.keyword("올리브영", "드럭스토어"));
+            // "OO세무서점" 식당이나 작은도서관이 섞여 업종 분류가 서점인 곳만 남긴다.
+            case BOOKSTORE -> List.of(Query.keyword("서점", "서점"));
+            // 우체국과 우편취급국은 둘 다 업종 분류가 "...과학기술정보통신부 > 우체국/우편취급국"이고, 우체국 ATM·카페는 아니다.
+            case POST_OFFICE -> List.of(Query.keyword("우체국", "과학기술정보통신부"));
             // 병원 카테고리(HP8)는 사람 병원이 훨씬 많아 동물병원을 찾으려면 페이지를 많이 넘겨야 해서 키워드로 찾는다.
             case ANIMAL_HOSPITAL -> List.of(Query.keyword("동물병원", "동물병원"));
         };

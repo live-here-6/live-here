@@ -131,7 +131,11 @@ class AmenityApiTest {
             "BAKERY|베이커리|음식점 > 간식 > 제과,베이커리 > 파리바게뜨", "LIBRARY|도서관|교육 > 도서관",
             "GYM|헬스장|스포츠,레저 > 스포츠시설 > 헬스클럽", "PARK|공원|여행 > 공원 > 도시근린공원",
             "ANIMAL_HOSPITAL|동물병원|의료,건강 > 동물병원",
-            "SIDE_DISH|반찬가게|가정,생활 > 식품판매 > 반찬가게"})
+            "SIDE_DISH|반찬가게|가정,생활 > 식품판매 > 반찬가게",
+            "PILATES|필라테스|스포츠,레저 > 요가,필라테스 > 필라테스",
+            "STUDY_CAFE|스터디카페|서비스,산업 > 전문대행 > 공간대여 > 스터디카페,스터디룸",
+            "OLIVE_YOUNG|올리브영|가정,생활 > 드럭스토어 > 올리브영", "BOOKSTORE|서점|문화,예술 > 도서 > 서점",
+            "POST_OFFICE|우체국|사회,공공기관 > 행정기관 > 과학기술정보통신부 > 우편취급국"})
     void keywordTypesKeepOnlyMatchingCategory(String type, String keyword, String category) throws Exception {
         String query = java.net.URLEncoder.encode(keyword, java.nio.charset.StandardCharsets.UTF_8);
         String body = response(place("other", 30, "가정,생활 > 세탁소") + "," + place("hit", 400, category), 2);
