@@ -25,6 +25,24 @@ export function groupDeals(deals: ComparedDeal[]): DealGroup[] {
   }));
 }
 
+// 전체 거래 목록 정렬. 거래 한 줄씩 줄 세운다
+export type DealSort = 'PRICE' | 'RECENT' | 'DISTANCE';
+
+// distanceOf: 내 집에서 그 거래 건물까지 거리 (좌표가 없으면 undefined, 맨 뒤로). 같은 거리면 최근 계약부터
+export function sortDeals(
+  deals: ComparedDeal[],
+  sort: DealSort,
+  distanceOf: (address: string) => number | undefined = () => undefined,
+): ComparedDeal[] {
+  const recent = (a: ComparedDeal, b: ComparedDeal) =>
+    b.contractDate.localeCompare(a.contractDate);
+  if (sort === 'PRICE')
+    return deals.toSorted((a, b) => a.convertedRent - b.convertedRent);
+  if (sort === 'RECENT') return deals.toSorted(recent);
+  const far = (deal: ComparedDeal) => distanceOf(deal.address) ?? Infinity;
+  return deals.toSorted((a, b) => far(a) - far(b) || recent(a, b));
+}
+
 // 내 집과 비교: 거래가 더 싸면 저렴, 비싸면 비쌈. 만원 단위로 같으면 비슷
 export type DealTone = 'CHEAPER' | 'PRICIER' | 'SIMILAR';
 

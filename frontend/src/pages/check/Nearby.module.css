@@ -265,24 +265,6 @@
   cursor: pointer;
 }
 
-/* 거래 목록 보기: 연회색 채움 보조 버튼 (아래 민트 버튼보다 한 단계 약하게) */
-.listButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  height: 48px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--color-surface);
-  color: var(--color-text-primary);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
 /* 지도 위 안내 (거래 위치를 찾는 중). 카카오 로고를 가리지 않게 위에 둔다 */
 .mapNotice {
   position: absolute;
@@ -353,14 +335,33 @@
     0 0 0 4px var(--color-text-primary);
 }
 
-/* 내 집 (기준점) */
-.basePoint {
-  width: 16px;
-  height: 16px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: var(--color-primary);
-  box-shadow: 0 1px 4px rgb(31 41 51 / 25%);
+/* 내 집: 진한 알약 "내 집 65만"과 꼬리. 거래 가격표보다 위에 그린다 */
+.homePin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #1f2933;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 6px rgb(31 41 51 / 30%);
+}
+.homePin::before {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: -1px;
+  border: 6px solid transparent;
+  border-bottom: 0;
+  border-top-color: #1f2933;
+  transform: translateX(-50%);
 }
 
 .cluster {
@@ -579,8 +580,63 @@
 .info {
   display: flex;
   flex-direction: column;
-  gap: 11px;
-  padding: 24px 24px var(--safe-bottom) 25px;
+  gap: 8px;
+  padding: 0 24px calc(var(--safe-bottom) - 16px) 25px;
+}
+
+/* 손잡이와 제목: 누르거나 끌어 올리면 목록이 열린다 */
+.peekTop {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  cursor: pointer;
+}
+.sheet [data-sheet-drag] {
+  touch-action: none;
+  user-select: none;
+}
+.handleButton {
+  display: flex;
+  justify-content: center;
+  align-self: center;
+  width: 72px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+}
+.handleButton .handle {
+  width: 40px;
+}
+
+/* 내 집, 주변 중간값, 차이: 작은 칸 셋 */
+.compare {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0;
+}
+.compare > div {
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+.compare dt {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+.compare dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.compare > [data-tone='CHEAPER'] dd {
+  color: var(--color-primary);
+}
+.compare > [data-tone='PRICIER'] dd {
+  color: var(--color-text-secondary);
 }
 
 .title {
@@ -602,7 +658,7 @@
   align-items: center;
   gap: 6px 14px;
   margin: 0;
-  padding: 4px 0 0;
+  padding: 0;
   list-style: none;
   color: var(--color-text-secondary);
   font-size: 11px;
@@ -612,10 +668,6 @@
   display: flex;
   align-items: center;
   gap: 6px;
-}
-
-.info > .legend + button {
-  margin-top: 5px;
 }
 
 .swatch {
@@ -824,24 +876,36 @@
   color: var(--color-text-secondary);
 }
 
-/* 접힌 시트: 손잡이와 "주변 실거래 N건" 한 줄 (화살표 없음, 손잡이가 펼침 표시). 탭하거나 위로 쓸어 올리면 펼친다 */
-.collapsed {
-  background: var(--color-bg);
+/* 목록 위 손잡이: 아래로 끌면 요약으로 돌아간다 */
+.listTop {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 2px;
+  cursor: grab;
 }
 
-.collapsedBar {
+/* 정렬: 알약 세 개 */
+.sortBar {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 24px calc(var(--safe-bottom) - 16px);
-  border: 0;
-  background: none;
-  color: var(--color-text-primary);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.sortBar button {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
   font: inherit;
+  font-size: 12px;
   cursor: pointer;
-  touch-action: none;
+}
+.sortBar button[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
 }
 
 .handle {
@@ -849,14 +913,6 @@
   height: 4px;
   border-radius: 2px;
   background: var(--color-border);
-}
-
-.collapsedTitle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 15px;
-  font-weight: 700;
 }
 
 /* 필터 시트: 아래에서 올라오고 뒤는 서서히 어두워진다. 닫을 땐 내려간다 (closeLayer) */
@@ -968,4 +1024,32 @@
 }
 .homeButton svg {
   color: var(--color-primary);
+}
+
+/* 전체 거래 목록: 거래 한 줄씩. 누르면 지도가 그 건물로 가고 줄이 민트로 강조된다 */
+.deal[data-row] {
+  margin-inline: -12px;
+  padding: 12px 12px 12px;
+  border-radius: 8px;
+  transition: background-color 0.15s ease-out;
+}
+.deal[data-row] + .deal[data-row] {
+  margin-top: 0;
+}
+.deal[data-row][data-focusable] {
+  cursor: pointer;
+}
+.deal[data-row][data-focus] {
+  background: var(--color-mint-50);
+}
+.dealMeta .cardFocus {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: auto;
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+.dealMeta .cardFocus svg {
+  margin-top: 0;
 }

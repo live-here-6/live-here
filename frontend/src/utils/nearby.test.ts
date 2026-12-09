@@ -9,6 +9,7 @@ import {
   medianRent,
   rentTone,
   filterDeals,
+  sortDeals,
 } from './nearby.ts';
 
 const deal = (patch: Partial<ComparedDeal>): ComparedDeal => ({
@@ -121,6 +122,28 @@ describe('groupDeals', () => {
       '2026-10-01',
       '2026-03-02',
     ]);
+  });
+});
+
+describe('sortDeals', () => {
+  const deals = [
+    deal({ address: 'A', convertedRent: 70, contractDate: '2026-09-01' }),
+    deal({ address: 'A', convertedRent: 50, contractDate: '2026-01-01' }),
+    deal({ address: 'B', convertedRent: 60, contractDate: '2026-10-01' }),
+    deal({ address: 'C', convertedRent: 80, contractDate: '2026-05-01' }),
+  ];
+  const rents = (list: typeof deals) => list.map((item) => item.convertedRent);
+  it('낮은 가격순은 환산월세가 낮은 거래부터', () => {
+    expect(rents(sortDeals(deals, 'PRICE'))).toEqual([50, 60, 70, 80]);
+  });
+  it('최신 계약순은 계약일이 늦은 거래부터', () => {
+    expect(rents(sortDeals(deals, 'RECENT'))).toEqual([60, 70, 80, 50]);
+  });
+  it('가까운 순은 같은 건물이면 최근 계약부터, 좌표 없는 주소는 맨 뒤', () => {
+    const distance = { A: 300, C: 100 } as Record<string, number>;
+    expect(
+      rents(sortDeals(deals, 'DISTANCE', (address) => distance[address])),
+    ).toEqual([80, 70, 50, 60]);
   });
 });
 

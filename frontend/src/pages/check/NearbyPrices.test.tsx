@@ -377,7 +377,7 @@ describe('C1 주변 가격', () => {
     fireEvent.click(
       within(screen.getByRole('region', { name: '주변 거래 목록' })).getByRole(
         'button',
-        { name: /875-3, 거래 1건, 지도에서 보기$/ },
+        { name: /875-3, .*지도에서 보기$/ },
       ),
     );
     // 가짜 지도는 주소 간격이 100px: 5단계에서 이미 88px보다 멀어 더 확대하지 않는다
@@ -394,12 +394,13 @@ describe('C1 주변 가격', () => {
     const list = screen.getByRole('region', { name: '주변 거래 목록' });
     expect(within(list).getAllByRole('listitem')).toHaveLength(14);
     // 지도에 표시할 수 없는 주소도 전체 목록에서는 확인할 수 있다.
-    expect(within(list).getByRole('heading', { name: /900-6/ })).toBeVisible();
-    expect(within(list).getByText(/지도 위치 없음/)).toBeVisible();
-    // 주소 카드를 누르면 지도가 그 주소로 가고, 그 가격표가 강조된다
-    const card = within(list).getByRole('button', {
-      name: /892-30, 거래 2건, 지도에서 보기$/,
-    });
+    expect(within(list).getByText(/900-6/)).toHaveTextContent(
+      '900-6 (지도 위치 없음)',
+    );
+    // 거래 줄을 누르면 지도가 그 건물로 가고, 그 가격표가 강조된다
+    const card = within(list).getAllByRole('button', {
+      name: /892-30, .*지도에서 보기$/,
+    })[0];
     fireEvent.click(card);
     expect(card).toHaveAttribute('aria-pressed', 'true');
     expect(
@@ -521,60 +522,97 @@ describe('C1 주변 가격', () => {
     );
     expect(deals[1]).toHaveTextContent('2026.03 계약, 갱신, 2층');
 
-    // 지도 빈 곳을 누르면 목록이 닫히고 시트가 한 줄로 접힌다
-    expect(
-      within(detail).getByRole('button', { name: '목록 닫기' }),
-    ).toBeInTheDocument();
+    // 지도 빈 곳을 눌러도 보던 목록은 그대로다
     act(() => tapMap());
     expect(
-      screen.queryByRole('region', { name: '주변 거래 목록' }),
-    ).not.toBeInTheDocument();
-    fireEvent.click(button('주변 실거래 14건, 펼치기'));
-    expect(
-      screen.getByRole('heading', { name: /^주변 실거래 14건/ }),
+      screen.getByRole('region', { name: '주변 거래 목록' }),
     ).toBeInTheDocument();
   });
 
-  it('지도 빈 곳을 누르면 시트가 접히고, 위로 쓸어 올리면 다시 펼쳐진다', async () => {
+  it('지도 빈 곳을 눌러도 요약은 그대로고, 손잡이를 끌어 올리면 목록, 내리면 요약으로 돌아간다', async () => {
     await openResult();
     fireEvent.click(button('주변 거래 지도 보기'));
     await screen.findByRole('heading', { name: /^주변 실거래 14건/ });
 
     act(() => tapMap());
     expect(
-      screen.queryByRole('heading', { name: /^주변 실거래 14건/ }),
-    ).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '거래 목록 보기' })).toBeNull();
+      screen.getByRole('heading', { name: /^주변 실거래 14건/ }),
+    ).toBeInTheDocument();
 
-    // 접힌 상태에서 지도를 다시 눌러도 펼치지 않는다
-    act(() => tapMap());
-    const bar = button('주변 실거래 14건, 펼치기');
-    fireEvent.pointerDown(bar, { clientY: 700 });
-    fireEvent.pointerMove(bar, { clientY: 690 });
+    // 조금만 끌면 그대로다
+    const handle = button('거래 목록 보기');
+    fireEvent.pointerDown(handle, { clientY: 700 });
+    fireEvent.pointerMove(window, { clientY: 680 });
+    fireEvent.pointerUp(window, { clientY: 680 });
+    fireEvent.click(handle);
     expect(
-      screen.queryByRole('heading', { name: /^주변 실거래 14건/ }),
+      screen.queryByRole('region', { name: '주변 거래 목록' }),
     ).not.toBeInTheDocument();
-    fireEvent.pointerMove(bar, { clientY: 660 });
+
+    fireEvent.pointerDown(handle, { clientY: 700 });
+    fireEvent.pointerMove(window, { clientY: 600 });
+    fireEvent.pointerUp(window, { clientY: 600 });
+    const list = screen.getByRole('region', { name: '주변 거래 목록' });
+    const heading = within(list).getByRole('heading', {
+      name: '반경 내 전체 거래',
+    });
+    fireEvent.pointerDown(heading, { clientY: 300 });
+    fireEvent.pointerMove(window, { clientY: 400 });
+    fireEvent.pointerUp(window, { clientY: 400 });
+    expect(
+      screen.queryByRole('region', { name: '주변 거래 목록' }),
+    ).not.toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: /^주변 실거래 14건/ }),
     ).toBeInTheDocument();
   });
 
-  it('접힌 상태에서 가격표를 누르면 시트가 펼쳐지며 그 거래를 보여 준다', async () => {
+  it('내 집 가격을 지도와 요약에 보여 주고 주변 중간값과 비교한다', async () => {
     await openResult();
     fireEvent.click(button('주변 거래 지도 보기'));
-    const badge = await screen.findByRole('button', {
-      name: /892-30 거래 2건$/,
-    });
-    act(() => tapMap());
-    fireEvent.click(badge);
-    const detail = screen.getByRole('region', { name: '주변 거래 목록' });
+    // 1,000/61 → 64.8만원
     expect(
-      within(detail).getByRole('heading', { name: /892-30, 거래 2건/ }),
-    ).toBeVisible();
+      await screen.findByLabelText('내 집, 환산월세 65만원'),
+    ).toHaveTextContent('내 집 65만');
+    const summary = screen.getByRole('region', { name: /^주변 실거래/ });
+    expect(within(summary).getByText('내 집').nextSibling).toHaveTextContent(
+      '65만',
+    );
     expect(
-      screen.queryByRole('button', { name: /펼치기$/ }),
-    ).not.toBeInTheDocument();
+      within(summary).getByText('주변 중간값').nextSibling,
+    ).toHaveTextContent(/^\d+만$/);
+    expect(summary).toHaveTextContent(/저렴 \d+건/);
+    expect(summary).toHaveTextContent(/비쌈 \d+건/);
+  });
+
+  it('전체 거래 목록은 거래 한 줄씩 낮은 가격순, 최신 계약순, 가까운 순으로 정렬한다', async () => {
+    await openResult();
+    fireEvent.click(button('주변 거래 지도 보기'));
+    await screen.findByRole('button', { name: /892-30 거래 2건$/ });
+    fireEvent.click(button('거래 목록 보기'));
+    const list = screen.getByRole('region', { name: '주변 거래 목록' });
+    const rows = () => within(list).getAllByRole('listitem');
+    const rents = () =>
+      rows().map((row) =>
+        Number(/환산 월세 ([\d.]+)만원/.exec(row.textContent!)![1]),
+      );
+    expect(
+      within(list).getByRole('button', { name: '낮은 가격순' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(rents()).toHaveLength(14);
+    expect(rents()).toEqual(rents().toSorted((a, b) => a - b));
+    // 줄마다 건물 주소가 붙는다
+    expect(rows()[0]).toHaveTextContent(/봉천동 \d+-\d+/);
+
+    fireEvent.click(within(list).getByRole('button', { name: '최신 계약순' }));
+    const dates = rows().map(
+      (row) => /(\d{4}\.\d{2}) 계약/.exec(row.textContent!)![1],
+    );
+    expect(dates).toEqual(dates.toSorted().reverse());
+
+    // 위치를 못 찾은 900-6은 맨 뒤
+    fireEvent.click(within(list).getByRole('button', { name: '가까운 순' }));
+    expect(rows().at(-1)).toHaveTextContent('900-6 (지도 위치 없음)');
   });
 
   it('‹로 결과에 돌아오면 API를 다시 부르지 않고, 바꾼 중요도도 그대로다', async () => {
