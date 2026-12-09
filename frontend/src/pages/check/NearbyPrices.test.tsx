@@ -243,85 +243,47 @@ describe('C1 주변 가격', () => {
       await evaluation.deleteSavedEvaluations([id]);
     }
   });
-  it('가격 필터로 대표 주소가 빠지면 이전 묶음 배지를 제거하고 새 위치에 만든다', async () => {
-    mapLevel = 5;
-    let index = 0;
-    geocode.mockImplementation(async () => ({
-      lat: 37.48,
-      lng: 126.94 + index++ * 0.00001,
-      dongName: '봉천동',
-    }));
-    await openResult();
-    fireEvent.click(button('주변 거래 지도 보기'));
-    await screen.findByRole('button', { name: /거래 14건$/ });
-    const oldOverlay = overlayCreated.mock.calls
-      .map(([options]) => options)
-      .findLast((options) => options.content.querySelector('button'));
-    expect(oldOverlay).toBeDefined();
-    fireEvent.click(button('필터'));
-    const panel = screen.getByRole('dialog', { name: '필터' });
-    fireEvent.click(within(panel).getByRole('radio', { name: '비싼 거래' }));
-    fireEvent.click(within(panel).getByRole('button', { name: /건 보기$/ }));
-    await screen.findByRole('button', { name: /거래 \d+건/ });
-    expect(oldOverlay.content.isConnected).toBe(false);
-    const newOverlay = overlayCreated.mock.calls
-      .map(([options]) => options)
-      .findLast(
-        (options) =>
-          options.content.isConnected &&
-          options.content.querySelector('button'),
-      );
-    expect(newOverlay.position.getLng()).not.toBe(oldOverlay.position.getLng());
-  });
-  it('필터를 취소하면 유지하고 적용하면 지도와 하단 목록에 함께 반영한다', async () => {
+  it('신규 계약만을 켜면 지도, 목록, 제목이 신규 계약만 쓰고 비교 칸은 그대로다', async () => {
     await openResult();
     fireEvent.click(button('주변 거래 지도 보기'));
     await screen.findByRole('button', { name: /892-30 거래 2건$/ });
+    // 필터 버튼과 필터 시트는 없다
+    expect(screen.queryByRole('button', { name: /^필터/ })).toBeNull();
+    const median = screen.getByText('주변 중간값').nextSibling!.textContent;
     const calls = geocode.mock.calls.length;
-    fireEvent.click(button('필터'));
-    let panel = screen.getByRole('dialog', { name: '필터' });
-    fireEvent.click(within(panel).getByRole('radio', { name: '갱신 계약' }));
-    fireEvent.click(within(panel).getByRole('button', { name: '필터 닫기' }));
-    expect(button('필터')).toBeInTheDocument();
-    fireEvent.click(button('필터'));
-    panel = screen.getByRole('dialog', { name: '필터' });
-    expect(
-      within(panel).getAllByRole('radio', { name: '전체' })[0],
-    ).toBeChecked();
-    expect(
-      within(panel).getByRole('button', { name: '초기화' }),
-    ).toBeDisabled();
-    const allLabel = within(panel).getByRole('button', {
-      name: /건 보기$/,
-    }).textContent;
-    fireEvent.click(within(panel).getByRole('radio', { name: '갱신 계약' }));
-    // 고르는 즉시 맞는 거래 수가 아래 버튼에 바뀌어 보인다
-    expect(
-      within(panel).getByRole('button', { name: /건 보기$/ }).textContent,
-    ).not.toBe(allLabel);
-    fireEvent.click(within(panel).getByRole('button', { name: /건 보기$/ }));
-    expect(
-      screen.queryByRole('button', { name: /892-30 거래 2건$/ }),
-    ).not.toBeInTheDocument();
-    // 같은 주소의 과거 갱신 계약은 남아야 한다.
-    const tag = screen
-      .getAllByRole('button')
-      .find((el) => el.getAttribute('aria-label')?.includes('892-30'))!;
-    expect(tag).toHaveAttribute('data-contract', 'RENEWAL');
     fireEvent.click(button('거래 목록 보기'));
+    const toggle = screen.getByRole('switch', { name: '신규 계약만' });
+    expect(toggle).toHaveAttribute('aria-checked', 'false');
+    fireEvent.click(toggle);
+    expect(screen.getByRole('switch', { name: '신규 계약만' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
     const list = screen.getByRole('region', { name: '주변 거래 목록' });
     for (const row of within(list).getAllByRole('listitem'))
-      expect(row).toHaveTextContent('갱신');
-    expect(geocode).toHaveBeenCalledTimes(calls);
-    fireEvent.click(button('필터(갱신)'));
-    panel = screen.getByRole('dialog', { name: '필터' });
-    fireEvent.click(within(panel).getByRole('button', { name: '초기화' }));
-    fireEvent.click(within(panel).getByRole('button', { name: /건 보기$/ }));
+      expect(row).toHaveTextContent('신규');
+    // 갱신 계약뿐인 875-3은 지도에서 빠지고, 892-30은 신규 1건만 남는다
+    expect(screen.queryByRole('button', { name: /875-3 거래/ })).toBeNull();
+    expect(
+      screen.getByRole('button', { name: /892-30 거래 1건$/ }),
+    ).toBeInTheDocument();
+    // 내 집 구분선도 그대로
+    expect(within(list).getByRole('separator', { name: '내 집 65만' }));
+    fireEvent.click(within(list).getByRole('button', { name: '목록 닫기' }));
+    expect(
+      screen.getByRole('heading', { name: /^주변 실거래 \d+건 \(.*신규만\)$/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('주변 중간값').nextSibling).toHaveTextContent(
+      median!,
+    );
+    // 건물 목록도 신규 계약만
+    fireEvent.click(button(/892-30 거래 1건$/));
     expect(
       within(
         screen.getByRole('region', { name: '주변 거래 목록' }),
       ).getAllByRole('listitem'),
-    ).toHaveLength(14);
+    ).toHaveLength(1);
+    expect(geocode).toHaveBeenCalledTimes(calls);
   });
 
   it('묶음 가격표를 누르면 목록 속 가격표에 위치 표시가 생기고, 테두리는 없다', async () => {
@@ -514,6 +476,9 @@ describe('C1 주변 가격', () => {
     expect(
       within(detail).getByRole('heading', { name: /892-30, 거래 2건/ }),
     ).toBeVisible();
+    // 건물 목록에는 정렬 버튼과 내 집 구분선이 없다
+    expect(within(detail).queryByRole('group', { name: '정렬' })).toBeNull();
+    expect(within(detail).queryByRole('separator')).toBeNull();
     const deals = within(detail).getAllByRole('listitem');
     expect(deals[0]).toHaveTextContent('보증금 1,000 / 월세 55');
     expect(deals[0]).toHaveTextContent('2026.08 계약, 신규, 3층, 전용 23.1㎡');
@@ -603,8 +568,18 @@ describe('C1 주변 가격', () => {
     expect(rents()).toEqual(rents().toSorted((a, b) => a - b));
     // 줄마다 건물 주소가 붙는다
     expect(rows()[0]).toHaveTextContent(/봉천동 \d+-\d+/);
+    // 내 집(64.8 → 65만) 자리에 구분선: 위는 싼 거래, 아래는 같거나 비싼 거래
+    const line = within(list).getByRole('separator', { name: '내 집 65만' });
+    const items = [...line.parentElement!.children];
+    const at = items.indexOf(line);
+    const rentOf = (el: Element) =>
+      Math.round(Number(/환산 월세 ([\d.]+)만원/.exec(el.textContent!)![1]));
+    expect(items.slice(0, at).every((el) => rentOf(el) < 65)).toBe(true);
+    expect(items.slice(at + 1).every((el) => rentOf(el) >= 65)).toBe(true);
+    expect(at).toBeGreaterThan(0);
 
     fireEvent.click(within(list).getByRole('button', { name: '최신 계약순' }));
+    expect(within(list).queryByRole('separator')).not.toBeInTheDocument();
     const dates = rows().map(
       (row) => /(\d{4}\.\d{2}) 계약/.exec(row.textContent!)![1],
     );

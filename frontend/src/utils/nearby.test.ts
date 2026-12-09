@@ -8,7 +8,6 @@ import {
   mapLimit,
   medianRent,
   rentTone,
-  filterDeals,
   sortDeals,
 } from './nearby.ts';
 
@@ -25,7 +24,7 @@ const deal = (patch: Partial<ComparedDeal>): ComparedDeal => ({
   ...patch,
 });
 
-describe('거래 필터', () => {
+describe('가격표 숫자와 색', () => {
   it('가격표는 환산월세 중간값이고, 색은 중간값을 내 집과 비교한다', () => {
     const deals = [
       deal({ convertedRent: 56 }),
@@ -37,73 +36,6 @@ describe('거래 필터', () => {
     expect(rentTone(61, 60)).toBe('PRICIER');
     expect(rentTone(60.2, 60)).toBe('CHEAPER');
     expect(rentTone(56, 60)).toBe('CHEAPER');
-  });
-  it('가격 비교 필터는 계약 조건과 함께 적용하며 비슷은 표시 가격 기준이다', () => {
-    const samples = [
-      deal({ convertedRent: 50 }),
-      deal({ convertedRent: 60.1 }),
-      deal({ convertedRent: 70, contractType: 'RENEWAL' }),
-    ];
-    expect(
-      filterDeals(
-        samples,
-        { contract: 'ALL', cheaper: false, priceTone: 'SIMILAR' },
-        60,
-      ),
-    ).toEqual([samples[1]]);
-    expect(
-      filterDeals(
-        samples,
-        { contract: 'ALL', cheaper: false, priceTone: 'PRICIER' },
-        60,
-      ),
-    ).toEqual([samples[2]]);
-    expect(
-      filterDeals(
-        samples,
-        { contract: 'NEW', cheaper: false, priceTone: 'PRICIER' },
-        60,
-      ),
-    ).toEqual([]);
-    expect(
-      filterDeals(
-        samples,
-        { contract: 'ALL', cheaper: false, priceTone: 'CHEAPER' },
-        60,
-      ),
-    ).toEqual([samples[0]]);
-  });
-  const deals = [
-    deal({ contractType: 'NEW', convertedRent: 55 }),
-    deal({ contractType: 'RENEWAL', convertedRent: 70 }),
-    deal({ contractType: 'UNKNOWN', convertedRent: 55 }),
-  ];
-  it('전체에는 계약 구분 미확인도 포함하고, 신규와 갱신은 각각 골라낸다', () => {
-    expect(
-      filterDeals(deals, { contract: 'ALL', cheaper: false }, 60),
-    ).toHaveLength(3);
-    expect(filterDeals(deals, { contract: 'NEW', cheaper: false }, 60)).toEqual(
-      [deals[0]],
-    );
-    expect(
-      filterDeals(deals, { contract: 'RENEWAL', cheaper: false }, 60),
-    ).toEqual([deals[1]]);
-  });
-  it('저렴 필터는 계약 구분과 AND 조건이며 가격표와 동일한 반올림 경계를 쓴다', () => {
-    expect(
-      filterDeals(deals, { contract: 'RENEWAL', cheaper: true }, 60),
-    ).toEqual([]);
-    expect(filterDeals(deals, { contract: 'ALL', cheaper: true }, 60)).toEqual([
-      deals[0],
-      deals[2],
-    ]);
-    expect(
-      filterDeals(
-        [deal({ convertedRent: 59.9 })],
-        { contract: 'ALL', cheaper: true },
-        60,
-      ),
-    ).toEqual([]);
   });
 });
 

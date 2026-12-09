@@ -11,210 +11,6 @@
   position: relative;
   flex-shrink: 0;
 }
-.filterTrigger {
-  position: absolute;
-  /* 누르는 영역 44px (아이콘 22px + 여백). 아이콘 자리는 그대로 */
-  right: 7px;
-  top: 2px;
-  /* 위에 붙는 상단 바(z-index 5)보다 위에 둬야 눌린다 */
-  z-index: 6;
-  display: flex;
-  padding: 11px;
-  border: 0;
-  background: none;
-  color: var(--color-text-primary);
-  cursor: pointer;
-}
-/* 필터를 켜면 아이콘 오른쪽 위에 민트 점 */
-.filterTrigger[data-active]::after {
-  content: '';
-  position: absolute;
-  top: 10px;
-  right: 9px;
-  width: 7px;
-  height: 7px;
-  border: 1.5px solid var(--color-bg);
-  border-radius: 50%;
-  background: var(--color-primary);
-}
-.filterLayer {
-  position: absolute;
-  inset: 0;
-  z-index: 100;
-}
-.filterBackdrop {
-  position: absolute;
-  inset: 0;
-  background: rgb(31 41 51 / 45%);
-}
-/* 바텀시트: 결과 화면 시트와 같은 톤 (위 둥근 모서리, 손잡이, 아래 꽉 찬 버튼) */
-.filterPanel {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  flex-direction: column;
-  max-height: 85%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 10px 20px var(--safe-bottom);
-  border-radius: 20px 20px 0 0;
-  background: var(--color-bg);
-}
-.filterHandle {
-  align-self: center;
-  width: 36px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--color-border);
-}
-.filterHeading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 6px 0 4px;
-}
-.filterHeading h2 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-}
-.filterHeading button {
-  display: grid;
-  place-items: center;
-  margin-right: -11px;
-  padding: 0;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  background: none;
-  color: var(--color-text-primary);
-  cursor: pointer;
-}
-.filterGroup {
-  margin: 0;
-  padding: 18px 0;
-  border: 0;
-}
-.filterGroup + .filterGroup {
-  border-top: 1px solid var(--color-surface);
-}
-.filterGroup legend {
-  float: left;
-  width: 100%;
-  margin-bottom: 12px;
-  padding: 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-}
-.chips {
-  clear: both;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.chip {
-  position: relative;
-  cursor: pointer;
-}
-.chip input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.chip span {
-  display: inline-flex;
-  align-items: center;
-  height: 40px;
-  padding: 0 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-bg);
-  color: var(--color-text-primary);
-  font-size: 14px;
-  transition:
-    transform 0.1s ease-out,
-    background-color 0.15s ease-out,
-    border-color 0.15s ease-out,
-    color 0.15s ease-out;
-}
-/* 누르는 동안: 조금 더 작아지고 한 톤 진해진다 (안 고른 칩은 회색, 고른 칩은 진한 민트). 온보딩, 집 입력 칩과 같다 */
-.chip:active span {
-  transform: scale(0.95);
-  background: var(--color-pressed);
-}
-.chip input:checked + span {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: #fff;
-  font-weight: 600;
-}
-.chip:active input:checked + span {
-  border-color: var(--color-primary-pressed);
-  background: var(--color-primary-pressed);
-}
-@media (prefers-reduced-motion: reduce) {
-  .chip span {
-    transition: none;
-  }
-  .chip:active span {
-    transform: none;
-  }
-}
-.chip input:focus-visible + span {
-  outline: 2px solid var(--color-text-primary);
-  outline-offset: 2px;
-}
-.filterActions {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-  padding-top: 12px;
-  border-top: 1px solid var(--color-border);
-}
-.filterReset {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  height: 52px;
-  padding: 0 14px;
-  border: 0;
-  background: none;
-  color: var(--color-text-secondary);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-.filterReset:disabled {
-  color: var(--color-text-tertiary);
-  cursor: default;
-}
-.filterApply {
-  flex: 1;
-  height: 52px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--color-primary);
-  color: #fff;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.filterApply:disabled {
-  background: var(--color-surface);
-  color: var(--color-text-tertiary);
-  cursor: default;
-}
-
 /* 하단 시트: 지도 위로 옅은 그림자. 높이 모션 중엔 넘치는 내용을 가린다 (SheetMotion) */
 .sheet {
   position: relative;
@@ -887,12 +683,19 @@
 /* 정렬: 알약 세 개 */
 .sortBar {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 6px;
   margin-bottom: 10px;
 }
+.sortBar > [role='group'] {
+  display: flex;
+  gap: 6px;
+}
 .sortBar button {
   height: 30px;
-  padding: 0 12px;
+  padding: 0 11px;
   border: 1px solid var(--color-border);
   border-radius: 999px;
   background: var(--color-bg);
@@ -901,7 +704,8 @@
   font-size: 12px;
   cursor: pointer;
 }
-.sortBar button[aria-pressed='true'] {
+.sortBar button[aria-pressed='true'],
+.sortBar button[aria-checked='true'] {
   border-color: var(--color-primary);
   background: var(--color-primary);
   color: #fff;
@@ -915,54 +719,7 @@
   background: var(--color-border);
 }
 
-/* 필터 시트: 아래에서 올라오고 뒤는 서서히 어두워진다. 닫을 땐 내려간다 (closeLayer) */
-.filterBackdrop {
-  animation: fade-in 0.25s ease-out both;
-}
-
-.filterPanel {
-  animation: filter-up 0.25s ease-out both;
-}
-
-.filterLayer[data-closing] .filterBackdrop {
-  animation: fade-out 0.18s ease-in both;
-}
-
-.filterLayer[data-closing] .filterPanel {
-  animation: filter-down 0.18s ease-in both;
-}
-
-/* 거래 목록: 아래에서 올라온다 */
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes fade-out {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes filter-up {
-  from {
-    transform: translateY(100%);
-  }
-}
-
-@keyframes filter-down {
-  to {
-    transform: translateY(100%);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .filterBackdrop,
-  .filterPanel,
-  .filterLayer[data-closing] .filterBackdrop,
-  .filterLayer[data-closing] .filterPanel,
   .cluster[data-focus],
   .focusSpot::before {
     animation: none;
@@ -1052,4 +809,31 @@
 }
 .dealMeta .cardFocus svg {
   margin-top: 0;
+}
+
+/* 낮은 가격순 목록에서 내 집 가격 자리: 가는 선 사이 "내 집 65만" */
+.myLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  color: var(--color-text-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+.myLine::before,
+.myLine::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #1f2933;
+}
+.myLine span {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #1f2933;
+  color: #fff;
+}
+.myLine + .deal[data-row] {
+  border-top: 0;
 }
