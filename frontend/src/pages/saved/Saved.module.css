@@ -35,20 +35,16 @@
   padding: 0 20px;
 }
 
-.emptyTitle {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--color-text-primary);
-}
-
-.emptyText {
-  margin: 0;
-  font-size: 12px;
+/* 저장한 집이 없을 때: 홈과 같은 그림 카드 + 꽉 찬 너비 버튼 */
+.emptyBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 20px;
 }
 
 .emptyButton {
-  width: 180px;
+  width: 100%;
 }
 
 .listHead {

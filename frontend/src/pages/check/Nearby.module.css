@@ -13,12 +13,13 @@
 }
 .filterTrigger {
   position: absolute;
-  right: 14px;
-  top: 9px;
+  /* 누르는 영역 44px (아이콘 22px + 여백). 아이콘 자리는 그대로 */
+  right: 7px;
+  top: 2px;
   /* 위에 붙는 상단 바(z-index 5)보다 위에 둬야 눌린다 */
   z-index: 6;
   display: flex;
-  padding: 4px;
+  padding: 11px;
   border: 0;
   background: none;
   color: var(--color-text-primary);
@@ -28,8 +29,8 @@
 .filterTrigger[data-active]::after {
   content: '';
   position: absolute;
-  top: 3px;
-  right: 2px;
+  top: 10px;
+  right: 9px;
   width: 7px;
   height: 7px;
   border: 1.5px solid var(--color-bg);
@@ -200,7 +201,7 @@
   flex: 1;
   height: 52px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--color-primary);
   color: #fff;
   font: inherit;
@@ -263,7 +264,7 @@
   width: 100%;
   height: 48px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--color-surface);
   color: var(--color-text-primary);
   font: inherit;

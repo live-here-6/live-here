@@ -17,9 +17,10 @@
 
 .back {
   position: absolute;
-  left: 18px;
+  /* 누르는 영역 44px (아이콘 22px + 여백). 아이콘 자리는 그대로 */
+  left: 11px;
   display: flex;
-  padding: 4px;
+  padding: 11px;
   border: 0;
   background: none;
   color: var(--color-text-primary);
@@ -457,7 +458,15 @@
 }
 
 .weightsLink {
+  position: relative;
   font-size: 10px;
+}
+
+/* 글씨는 작아도 손가락으로 누르기 쉽게 위아래로 누르는 영역을 넓힌다 (44px) */
+.weightsLink::after {
+  content: '';
+  position: absolute;
+  inset: -15px -8px;
 }
 
 .infoButton {
@@ -663,13 +672,14 @@
   cursor: pointer;
 }
 
+/* 보조 버튼: 연회색 채움 (민트 버튼보다 한 단계 약하게) */
 .secondary {
   flex: 1;
   height: 48px;
-  border: 1px solid var(--color-border);
-  background: var(--color-bg);
+  border: 0;
+  background: var(--color-surface);
   color: var(--color-text-primary);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .secondary:disabled {

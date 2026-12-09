@@ -12,6 +12,7 @@ import { CHECK_PATH, FROM_SAVED_STATE } from '../check/checkState.ts';
 import styles from './Saved.module.css';
 import { SAVED_QUERY_KEY, toggled, useSavedList } from './savedList.ts';
 import { MoreButton, SavedNav, SavedRows } from './SavedRows.tsx';
+import SavedEmptyCard from './SavedEmptyCard.tsx';
 import ModalLayer from '../../components/ModalLayer.tsx';
 import { showToast } from '../../hooks/useToast.ts';
 import { closeLayer } from '../../hooks/useModal.ts';
@@ -80,11 +81,8 @@ export default function SavedListPage() {
     return (
       <div className={resultStyles.screen}>
         <SavedNav title="저장한 집" backLabel="뒤로 가기" onBack={goHome} />
-        <div className={styles.center}>
-          <h1 className={styles.emptyTitle}>아직 저장한 집이 없어요</h1>
-          <p className={styles.emptyText}>
-            집을 확인하고 "결과 저장"을 누르면 여기에 모여요.
-          </p>
+        <div className={styles.emptyBody}>
+          <SavedEmptyCard titleAs="h1" />
           <button
             type="button"
             className={`${resultStyles.primary} ${styles.emptyButton}`}

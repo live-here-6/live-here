@@ -8,12 +8,12 @@ import {
   UserRoundIcon,
 } from '../components/icons.tsx';
 import InstallBanner from '../components/InstallBanner.tsx';
-import emptyHouse from '../assets/empty-house.png';
 import StatusScreen from '../components/StatusScreen.tsx';
 import { CHECK_PATH } from './check/checkState.ts';
 import { TERMS_AGREEMENT_PATH } from './policy/policyPaths.ts';
 import styles from './Home.module.css';
 import { SAVED_PATH, useSavedList } from './saved/savedList.ts';
+import SavedEmptyCard from './saved/SavedEmptyCard.tsx';
 import { SavedRows } from './saved/SavedRows.tsx';
 
 const ONBOARDING_PATH = '/onboarding';
@@ -199,22 +199,7 @@ function RecentSaved() {
           </button>
         </div>
       ) : items.length === 0 ? (
-        <div className={styles.savedEmpty}>
-          <div className={styles.savedEmptyFigure} aria-hidden="true">
-            <span className={styles.savedEmptyShadow} />
-            <img
-              src={emptyHouse}
-              alt=""
-              className={styles.savedEmptyArt}
-              width={128}
-              height={128}
-            />
-          </div>
-          <p className={styles.savedEmptyTitle}>아직 저장한 집이 없어요</p>
-          <p className={styles.savedEmptyText}>
-            집을 확인하고 결과를 저장하면{'\n'}여기서 다시 볼 수 있어요.
-          </p>
-        </div>
+        <SavedEmptyCard />
       ) : (
         <SavedRows items={items.slice(0, RECENT_SAVED)} />
       )}
