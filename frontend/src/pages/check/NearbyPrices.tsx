@@ -610,6 +610,14 @@ export default function NearbyPrices({
             cluster.members.some(
               (member) => member.group.address === focusedAddress,
             );
+          const inScope =
+            listOpen &&
+            Array.isArray(listScope) &&
+            cluster.members.every((member) =>
+              listScope.includes(member.group.address),
+            );
+          // 묶음을 눌러 연 목록이면 그 목록 속 가격표 모두에, 목록에서 하나를 고르면 그것에만 위치 표시
+          const showSpot = focused || (inScope && focusedAddress === null);
           const anchor = anchors.get(cluster.id);
           return (
             anchor &&
@@ -621,18 +629,12 @@ export default function NearbyPrices({
                 data-contract={group.deals[0].contractType}
                 aria-label={`${toneLabel}, 평균 환산월세 ${averageRent}만원, ${cluster.members.length === 1 ? shortAddress(group.address) + ' ' : ''}거래 ${cluster.count}건`}
                 title={`평균 환산월세 ${averageRent}만원, 거래 ${cluster.count}건 목록 보기`}
-                aria-pressed={
-                  listOpen &&
-                  Array.isArray(listScope) &&
-                  cluster.members.every((member) =>
-                    listScope.includes(member.group.address),
-                  )
-                }
+                aria-pressed={inScope}
                 data-focus={focused || undefined}
                 onClick={() => openCluster(cluster)}
               >
                 {averageRent}만
-                {focused && (
+                {showSpot && (
                   <span className={styles.focusSpot} aria-hidden="true" />
                 )}
                 {cluster.count > 1 && (

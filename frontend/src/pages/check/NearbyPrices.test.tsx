@@ -314,6 +314,21 @@ describe('C1 주변 가격', () => {
     ).toHaveLength(14);
   });
 
+  it('묶음 가격표를 누르면 목록 속 가격표에 위치 표시가 생기고, 테두리는 없다', async () => {
+    await openResult();
+    fireEvent.click(button('주변 거래 지도 보기'));
+    const tag = await screen.findByRole('button', { name: /892-30 거래 2건$/ });
+    // 위치 표시가 없을 때는 건수 표시만 있다
+    expect(tag.querySelectorAll('span[aria-hidden="true"]')).toHaveLength(1);
+    fireEvent.click(tag);
+    expect(
+      screen.getByRole('region', { name: '주변 거래 목록' }),
+    ).toBeInTheDocument();
+    expect(tag).toHaveAttribute('aria-pressed', 'true');
+    expect(tag.querySelectorAll('span[aria-hidden="true"]')).toHaveLength(2);
+    expect(tag).not.toHaveAttribute('data-focus');
+  });
+
   it('전체 거래를 하단 목록에서 확인하고 닫아도 지도 조회를 반복하지 않는다', async () => {
     await openResult();
     fireEvent.click(button('주변 거래 지도 보기'));
