@@ -62,7 +62,7 @@ export default function StartPage() {
             <span className={styles.name}>여기살각</span>
           </h1>
           <p className={styles.tagline}>
-            어느 앱에서 찾았든,{'\n'}계약 전에 30초 확인
+            출퇴근부터 생활 편의까지,{'\n'}나에게 맞춘 입지 점수
           </p>
         </div>
       </main>
