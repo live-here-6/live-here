@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import CountUpScore from '../../components/CountUpScore.tsx';
 import { workplaceName, type Criteria } from '../../api/criteria.ts';
 import type {
@@ -8,6 +8,7 @@ import type {
 } from '../../api/evaluation.ts';
 import type { NeighborhoodCandidate } from '../../api/neighborhood.ts';
 import { InfoIcon } from '../../components/icons.tsx';
+import { markResultSeen } from '../../utils/installPrompt.ts';
 import {
   SCORE_ITEM_LABEL,
   type ItemScores,
@@ -78,6 +79,8 @@ export default function ResultReport(props: Props) {
   const { check, price, scores, weights, onBack, onExit } = props;
   const [sheet, setSheet] = useState<SheetKind | null>(null);
   const [exiting, setExiting] = useState(false);
+  // 결과를 한 번 보면 홈에 "홈 화면에 추가" 배너를 띄운다
+  useEffect(markResultSeen, []);
   const result = props.customWeights
     ? calculateScore(scores, weights)
     : props.serverResult;

@@ -8,6 +8,14 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <title>여기살각</title>
+    <!-- 홈 화면에 추가하면 주소창 없이 앱처럼 열린다 (PWA) -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="여기살각" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <style>
       /* 진입 화면: 집 로고. 시작 화면(StartPage) 첫 장면과 같은 크기와 자리라 걷어 내도 이어져 보인다.
          시작 화면으로 갈 때는 체크 없이 두고 체크는 시작 화면에서 그려진다 */
