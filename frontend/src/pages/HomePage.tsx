@@ -9,6 +9,7 @@ import {
 } from '../components/icons.tsx';
 import InstallBanner from '../components/InstallBanner.tsx';
 import StatusScreen from '../components/StatusScreen.tsx';
+import emptyHouse from '../assets/empty-house.png';
 import { CHECK_PATH } from './check/checkState.ts';
 import { TERMS_AGREEMENT_PATH } from './policy/policyPaths.ts';
 import styles from './Home.module.css';
@@ -104,6 +105,19 @@ function FirstVisit({ nickname }: { nickname: string }) {
             먼저 나만의 기준을 만들어요.{'\n'}같은 집도 기준에 따라 판정이
             달라져요.
           </p>
+        </div>
+        {/* 저장한 집 빈 카드와 같은 집 그림. 내려앉은 뒤 둥실 떠 있다 */}
+        <div className={styles.introFigure} aria-hidden="true">
+          <div className={styles.savedEmptyFigure}>
+            <span className={styles.savedEmptyShadow} />
+            <img
+              src={emptyHouse}
+              alt=""
+              className={styles.savedEmptyArt}
+              width={128}
+              height={128}
+            />
+          </div>
         </div>
         <section className={styles.steps} aria-labelledby="steps-title">
           <div className={styles.stepsHeader}>
