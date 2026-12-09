@@ -616,8 +616,15 @@ export default function NearbyPrices({
             cluster.members.every((member) =>
               listScope.includes(member.group.address),
             );
-          // 묶음을 눌러 연 목록이면 그 목록 속 가격표 모두에, 목록에서 하나를 고르면 그것에만 위치 표시
-          const showSpot = focused || (inScope && focusedAddress === null);
+          // 묶음을 눌러 연 목록이면 목록 속 주소가 든 가격표 모두에, 목록에서 하나를 고르면 그것에만 위치 표시
+          const showSpot =
+            focused ||
+            (listOpen &&
+              focusedAddress === null &&
+              Array.isArray(listScope) &&
+              cluster.members.some((member) =>
+                listScope.includes(member.group.address),
+              ));
           const anchor = anchors.get(cluster.id);
           return (
             anchor &&
