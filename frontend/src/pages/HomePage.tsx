@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import type { CSSProperties } from 'react';
 import { Link, Navigate } from 'react-router';
 import { getMe } from '../api/auth.ts';
 import {
@@ -119,6 +120,7 @@ function FirstVisit({ nickname }: { nickname: string }) {
             />
           </div>
         </div>
+        {/* 집이 내려앉은 뒤 제목, 1~4번, 버튼 순서로 차례차례 올라온다 */}
         <section className={styles.steps} aria-labelledby="steps-title">
           <div className={styles.stepsHeader}>
             <h3 id="steps-title" className={styles.stepsTitle}>
@@ -128,7 +130,11 @@ function FirstVisit({ nickname }: { nickname: string }) {
           </div>
           <ol className={styles.stepList}>
             {CRITERIA_STEPS.map((step, index) => (
-              <li key={step.title} className={styles.step}>
+              <li
+                key={step.title}
+                className={styles.step}
+                style={{ '--i': index } as CSSProperties}
+              >
                 <span className={styles.stepNo} aria-hidden="true">
                   {index + 1}
                 </span>
@@ -142,7 +148,10 @@ function FirstVisit({ nickname }: { nickname: string }) {
         </section>
       </main>
       <footer className={styles.footer}>
-        <Link to={ONBOARDING_PATH} className={styles.primary}>
+        <Link
+          to={ONBOARDING_PATH}
+          className={`${styles.primary} ${styles.introCta}`}
+        >
           나의 기준 만들기
         </Link>
       </footer>
