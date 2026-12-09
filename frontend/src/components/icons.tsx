@@ -257,3 +257,17 @@ export function RotateCcwIcon(props: SVGProps<SVGSVGElement>) {
     </Icon>
   );
 }
+
+// 주변 거래 목록 보기 (lucide list)
+export function ListIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M3 12h.01" />
+      <path d="M3 18h.01" />
+      <path d="M3 6h.01" />
+      <path d="M8 12h13" />
+      <path d="M8 18h13" />
+      <path d="M8 6h13" />
+    </Icon>
+  );
+}
