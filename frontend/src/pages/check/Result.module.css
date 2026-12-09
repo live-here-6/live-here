@@ -890,26 +890,40 @@
   text-align: right;
 }
 
-.verdictTable tr[data-here] td:first-child {
+/* 이 집 줄만 진하게, 나머지 줄은 흐리게 (배경색 없이 강조) */
+.verdictTable tr[data-here] td {
+  font-size: 15px;
   font-weight: 700;
+}
+
+.verdictTable:has(tr[data-here]) tr:not([data-here]) td,
+.verdictTable:has(tr[data-here]) tr:not([data-here]) .verdictWord {
+  color: var(--color-text-tertiary);
+}
+
+.verdictTable:has(tr[data-here]) tr:not([data-here]) .verdictDot {
+  background: var(--color-border);
 }
 
 .here {
   margin-right: 6px;
+  padding: 3px 7px;
+  border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
+  color: #fff;
 }
 
 [data-here='MAYBE'] .here {
-  color: var(--color-caution-text);
+  background: var(--color-caution-text);
 }
 
 [data-here='GOOD'] .here {
-  color: var(--color-positive);
+  background: var(--color-positive);
 }
 
 [data-here='PASS'] .here {
-  color: var(--color-negative);
+  background: var(--color-negative);
 }
 
 /* B3W 중요도 바꿔 보기 */
