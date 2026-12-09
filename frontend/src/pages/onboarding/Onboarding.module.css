@@ -444,7 +444,7 @@
   align-items: center;
   gap: 16px;
   min-height: 66px;
-  padding: 0 24px;
+  padding: 14px 24px;
   border-radius: 8px;
   background: var(--color-surface);
 }
@@ -453,6 +453,12 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.priorityMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .priorityName {
