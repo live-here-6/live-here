@@ -17,7 +17,8 @@ public enum AmenityType {
     COIN_LAUNDRY,
     BATHHOUSE,
     BAKERY,
-    ANIMAL_HOSPITAL;
+    ANIMAL_HOSPITAL,
+    SIDE_DISH;
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static AmenityType fromValue(String value) {

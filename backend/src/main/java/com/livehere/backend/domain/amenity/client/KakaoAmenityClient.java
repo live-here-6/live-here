@@ -63,6 +63,7 @@ public class KakaoAmenityClient {
             case COIN_LAUNDRY -> List.of(Query.keyword("빨래방", "셀프빨래방"));
             case BATHHOUSE -> List.of(Query.keyword("목욕탕", "목욕탕,사우나"));
             case BAKERY -> List.of(Query.keyword("베이커리", "제과,베이커리"));
+            case SIDE_DISH -> List.of(Query.keyword("반찬가게", "반찬가게"));
             // 병원 카테고리(HP8)는 사람 병원이 훨씬 많아 동물병원을 찾으려면 페이지를 많이 넘겨야 해서 키워드로 찾는다.
             case ANIMAL_HOSPITAL -> List.of(Query.keyword("동물병원", "동물병원"));
         };

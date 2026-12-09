@@ -1,4 +1,4 @@
-// 생활 시설 15개 (API 명세 amenityType, 12/1 확정 9개 + #215 6개). 순서는 A3 화면 칩 순서.
+// 생활 시설 16개 (API 명세 amenityType, 12/1 확정 9개 + #215 7개). 순서는 A3 화면 칩 순서.
 // 2030 사회초년생 기준 (#215, 12/9): 갤럽 조사 순위에 출퇴근·혼자 사는 생활을 반영. 고른 시설의 우선순위는 고른 순서라 이 순서와 상관없다
 export const AMENITY_TYPES = [
   'SUBWAY',
@@ -12,6 +12,7 @@ export const AMENITY_TYPES = [
   'DAISO',
   'BANK',
   'BAKERY',
+  'SIDE_DISH',
   'PARK',
   'LIBRARY',
   'BATHHOUSE',
@@ -36,6 +37,7 @@ export const AMENITY_LABEL: Record<AmenityType, string> = {
   BATHHOUSE: '목욕탕',
   BAKERY: '빵집',
   ANIMAL_HOSPITAL: '동물병원',
+  SIDE_DISH: '반찬가게',
 };
 
 // 결과 카드와 점수 안내 그래프에 쓰는 짧은 이름 (예: 역 4분, 마트 7분)
