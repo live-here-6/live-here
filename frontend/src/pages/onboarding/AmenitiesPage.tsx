@@ -158,24 +158,21 @@ export default function AmenitiesPage() {
               >
                 <span className={styles.rank}>{index + 1}</span>
                 <span className={styles.priorityTexts}>
-                  <span className={styles.priorityName}>
-                    {AMENITY_LABEL[type]}
-                  </span>
-                  {/* 포함 범위와 도보 기준은 한 묶음으로 붙여 보인다 */}
-                  <span className={styles.priorityMeta}>
+                  {/* 포함 범위는 이름 옆에 붙여 카드가 두 줄을 넘지 않게 한다 */}
+                  <span className={styles.priorityTitle}>
+                    <span className={styles.priorityName}>
+                      {AMENITY_LABEL[type]}
+                    </span>
                     {AMENITY_NOTE[type] && (
                       <span className={styles.priorityNote}>
                         {AMENITY_NOTE[type]}
                       </span>
                     )}
-                    <span className={styles.priorityDetail}>
-                      도보 10분 이내면 충족, 반영{' '}
-                      <CountUpScore
-                        value={rankWeights[index]}
-                        fromZero={false}
-                      />
-                      %
-                    </span>
+                  </span>
+                  <span className={styles.priorityDetail}>
+                    도보 10분 이내면 충족, 반영{' '}
+                    <CountUpScore value={rankWeights[index]} fromZero={false} />
+                    %
                   </span>
                 </span>
               </li>
