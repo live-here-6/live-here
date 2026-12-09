@@ -252,13 +252,10 @@ describe('C1 주변 가격', () => {
     const median = screen.getByText('주변 중간값').nextSibling!.textContent;
     const calls = geocode.mock.calls.length;
     fireEvent.click(button('거래 목록 보기'));
-    const toggle = screen.getByRole('switch', { name: '신규 계약만' });
-    expect(toggle).toHaveAttribute('aria-checked', 'false');
+    const toggle = screen.getByRole('checkbox', { name: '신규 계약만' });
+    expect(toggle).not.toBeChecked();
     fireEvent.click(toggle);
-    expect(screen.getByRole('switch', { name: '신규 계약만' })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
+    expect(screen.getByRole('checkbox', { name: '신규 계약만' })).toBeChecked();
     const list = screen.getByRole('region', { name: '주변 거래 목록' });
     for (const row of within(list).getAllByRole('listitem'))
       expect(row).toHaveTextContent('신규');
@@ -561,9 +558,11 @@ describe('C1 주변 가격', () => {
       rows().map((row) =>
         Number(/환산 월세 ([\d.]+)만원/.exec(row.textContent!)![1]),
       );
+    // 정렬은 지금 기준을 보여 주는 글자 버튼, 누르면 메뉴
     expect(
-      within(list).getByRole('button', { name: '낮은 가격순' }),
-    ).toHaveAttribute('aria-pressed', 'true');
+      within(list).getByRole('button', { name: '정렬: 낮은 가격순' }),
+    ).toHaveAttribute('aria-haspopup', 'menu');
+    expect(within(list).queryByRole('menu')).toBeNull();
     expect(rents()).toHaveLength(14);
     expect(rents()).toEqual(rents().toSorted((a, b) => a - b));
     // 줄마다 건물 주소가 붙는다
@@ -578,7 +577,11 @@ describe('C1 주변 가격', () => {
     expect(items.slice(at + 1).every((el) => rentOf(el) >= 65)).toBe(true);
     expect(at).toBeGreaterThan(0);
 
-    fireEvent.click(within(list).getByRole('button', { name: '최신 계약순' }));
+    fireEvent.click(within(list).getByRole('button', { name: /^정렬:/ }));
+    fireEvent.click(
+      within(list).getByRole('menuitemradio', { name: '최신 계약순' }),
+    );
+    expect(within(list).queryByRole('menu')).toBeNull();
     expect(within(list).queryByRole('separator')).not.toBeInTheDocument();
     const dates = rows().map(
       (row) => /(\d{4}\.\d{2}) 계약/.exec(row.textContent!)![1],
@@ -586,7 +589,14 @@ describe('C1 주변 가격', () => {
     expect(dates).toEqual(dates.toSorted().reverse());
 
     // 위치를 못 찾은 900-6은 맨 뒤
-    fireEvent.click(within(list).getByRole('button', { name: '가까운 순' }));
+    fireEvent.click(within(list).getByRole('button', { name: /^정렬:/ }));
+    fireEvent.click(
+      within(list).getByRole('menuitemradio', { name: '가까운 순' }),
+    );
+    expect(within(list).queryByRole('menu')).toBeNull();
+    expect(
+      within(list).getByRole('button', { name: '정렬: 가까운 순' }),
+    ).toBeInTheDocument();
     expect(rows().at(-1)).toHaveTextContent('900-6 (지도 위치 없음)');
   });
 

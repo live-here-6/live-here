@@ -22,7 +22,12 @@ import {
   type KakaoMap,
   type KakaoMaps,
 } from '../../api/kakaoMap.ts';
-import { HomeIcon, MapPinIcon } from '../../components/icons.tsx';
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  HomeIcon,
+  MapPinIcon,
+} from '../../components/icons.tsx';
 import { AMENITY_LABEL } from '../../constants/amenity.ts';
 import { BUILDING_TYPE_SHORT } from '../../constants/building.ts';
 import {
@@ -943,6 +948,69 @@ const SORT_OPTIONS = [
   ['DISTANCE', '가까운 순'],
 ] as const;
 
+// 정렬: 지금 기준을 글자 버튼으로 보여 주고, 누르면 버튼 아래 작은 메뉴에서 고른다
+function SortMenu({
+  value,
+  onChange,
+}: {
+  value: DealSort;
+  onChange: (sort: DealSort) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const label = SORT_OPTIONS.find(([option]) => option === value)![1];
+  return (
+    <div
+      className={styles.sortMenu}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') setOpen(false);
+      }}
+    >
+      <button
+        type="button"
+        className={styles.sortTrigger}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`정렬: ${label}`}
+        onClick={() => setOpen(!open)}
+      >
+        {label}
+        <ChevronDownIcon width={14} height={14} aria-hidden="true" />
+      </button>
+      {open && (
+        <>
+          {/* 메뉴 밖을 누르면 닫는다 */}
+          <div
+            className={styles.sortBackdrop}
+            onClick={() => setOpen(false)}
+            aria-hidden="true"
+          />
+          <ul className={styles.sortOptions} role="menu" aria-label="정렬">
+            {SORT_OPTIONS.map(([option, text]) => (
+              <li key={option} role="none">
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={option === value}
+                  autoFocus={option === value}
+                  onClick={() => {
+                    onChange(option);
+                    setOpen(false);
+                  }}
+                >
+                  {text}
+                  {option === value && (
+                    <CheckIcon width={16} height={16} aria-hidden="true" />
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
 function TradeList({
   groups,
   myRent,
@@ -1033,29 +1101,15 @@ function TradeList({
         </div>
         {!scoped && (
           <div className={styles.sortBar}>
-            {rows.length > 1 && (
-              <div role="group" aria-label="정렬">
-                {SORT_OPTIONS.map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={sort === value}
-                    onClick={() => onSort(value)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
-            <button
-              type="button"
-              role="switch"
-              aria-checked={newOnly}
-              className={styles.newOnly}
-              onClick={() => onNewOnly(!newOnly)}
-            >
+            <label className={styles.newOnly}>
+              <input
+                type="checkbox"
+                checked={newOnly}
+                onChange={(event) => onNewOnly(event.target.checked)}
+              />
               신규 계약만
-            </button>
+            </label>
+            {rows.length > 1 && <SortMenu value={sort} onChange={onSort} />}
           </div>
         )}
         {scoped && groups.length > 0 && (
