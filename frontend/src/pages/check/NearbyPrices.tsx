@@ -13,6 +13,7 @@ import {
   type KakaoMap,
   type KakaoMaps,
 } from '../../api/kakaoMap.ts';
+import { SlidersHorizontalIcon } from '../../components/icons.tsx';
 import { AMENITY_LABEL } from '../../constants/amenity.ts';
 import { BUILDING_TYPE_SHORT } from '../../constants/building.ts';
 import {
@@ -483,9 +484,11 @@ export default function NearbyPrices({
           aria-haspopup="dialog"
           aria-expanded={filterOpen}
           aria-controls="nearby-filter"
+          aria-label={filterLabel ? `필터(${filterLabel})` : '필터'}
+          data-active={filterLabel ? '' : undefined}
           onClick={() => setFilterOpen(true)}
         >
-          {filterLabel ? `필터(${filterLabel})` : '필터'} ▾
+          <SlidersHorizontalIcon width={22} height={22} />
         </button>
       </div>
       {filterOpen && (

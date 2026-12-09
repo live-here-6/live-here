@@ -245,7 +245,7 @@ describe('C1 주변 가격', () => {
       .map(([options]) => options)
       .findLast((options) => options.content.querySelector('button'));
     expect(oldOverlay).toBeDefined();
-    fireEvent.click(button('필터 ▾'));
+    fireEvent.click(button('필터'));
     const panel = screen.getByRole('dialog', { name: '거래 필터' });
     fireEvent.click(within(panel).getByRole('radio', { name: '비쌈' }));
     fireEvent.click(within(panel).getByRole('button', { name: '적용' }));
@@ -265,12 +265,12 @@ describe('C1 주변 가격', () => {
     fireEvent.click(button('주변 거래 지도 보기'));
     await screen.findByRole('button', { name: /892-30 거래 2건$/ });
     const calls = geocode.mock.calls.length;
-    fireEvent.click(button('필터 ▾'));
+    fireEvent.click(button('필터'));
     let panel = screen.getByRole('dialog', { name: '거래 필터' });
     fireEvent.click(within(panel).getByRole('radio', { name: '갱신 계약' }));
     fireEvent.click(within(panel).getByRole('button', { name: '필터 닫기' }));
-    expect(button('필터 ▾')).toBeInTheDocument();
-    fireEvent.click(button('필터 ▾'));
+    expect(button('필터')).toBeInTheDocument();
+    fireEvent.click(button('필터'));
     panel = screen.getByRole('dialog', { name: '거래 필터' });
     expect(
       within(panel).getAllByRole('radio', { name: '전체' })[0],
@@ -290,7 +290,7 @@ describe('C1 주변 가격', () => {
     for (const row of within(list).getAllByRole('listitem'))
       expect(row).toHaveTextContent('갱신');
     expect(geocode).toHaveBeenCalledTimes(calls);
-    fireEvent.click(button('필터(갱신) ▾'));
+    fireEvent.click(button('필터(갱신)'));
     panel = screen.getByRole('dialog', { name: '거래 필터' });
     fireEvent.click(within(panel).getByRole('button', { name: '초기화' }));
     fireEvent.click(within(panel).getByRole('button', { name: '적용' }));

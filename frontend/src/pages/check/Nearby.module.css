@@ -13,17 +13,28 @@
 }
 .filterTrigger {
   position: absolute;
-  right: 8px;
-  top: 3px;
-  min-height: 44px;
-  padding: 4px 8px;
+  right: 14px;
+  top: 9px;
+  /* 위에 붙는 상단 바(z-index 5)보다 위에 둬야 눌린다 */
+  z-index: 6;
+  display: flex;
+  padding: 4px;
   border: 0;
-  border-radius: 8px;
-  background: transparent;
+  background: none;
   color: var(--color-text-primary);
-  font: inherit;
-  font-size: 11px;
   cursor: pointer;
+}
+/* 필터를 켜면 아이콘 오른쪽 위에 민트 점 */
+.filterTrigger[data-active]::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--color-bg);
+  border-radius: 50%;
+  background: var(--color-primary);
 }
 .filterLayer {
   position: absolute;
