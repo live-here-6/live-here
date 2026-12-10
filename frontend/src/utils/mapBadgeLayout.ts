@@ -60,10 +60,19 @@ function gapToPill(rect: BadgeRect, dot: BadgeRect) {
   return Math.hypot(dx, dy);
 }
 
-// 시설 이름표(꼬리와 점 포함)를 1순위부터 놓는다. 순위가 앞설수록 제자리를 지킨다:
-// 각 이름표는 occupied(내 집)와 앞 순위 점은 전혀 덮지 않고, 앞 순위 이름표와는 PILL_OVERLAP까지 겹쳐도 된다.
-// 뒤 순위 점은 신경 쓰지 않는다. 점은 움직이지 않고 늘 이름표 위에 그려 가려지지 않는다.
+// 시설 이름표(꼬리와 점 포함)를 1순위부터 놓는다. 순위끼리 우선은 없다:
+// 각 이름표는 occupied(내 집)와 다른 시설의 점(순위 상관없이)을 전혀 덮지 않고,
+// 먼저 놓인 이름표와는 PILL_OVERLAP까지 겹쳐도 된다. 다른 시설 점이 이름표 위에 얹혀
+// 그 이름표의 점처럼 보이지 않게 하려는 것. 제 점과 같은 자리(8px 안)의 점은 피하지 않는다
+// (같은 건물이면 먼저 놓인 이름표가 제자리, 뒤 이름표가 비켜나 점선으로 잇는다).
+// 점은 움직이지 않고 늘 이름표 위에 그려 가려지지 않는다.
 // occupied에 놓은 이름표와 모든 점을 더해, 뒤에 놓는 거래 가격표가 피하게 한다
+const sameSpot = (a: BadgeRect, b: BadgeRect) =>
+  Math.hypot(
+    a.left + a.width / 2 - (b.left + b.width / 2),
+    a.top + a.height / 2 - (b.top + b.height / 2),
+  ) < 8;
+
 export function placePills(
   pills: (BadgeRect | null)[],
   dots: BadgeRect[],
@@ -81,9 +90,12 @@ export function placePills(
   const layouts = pills.map((pill, index) => {
     if (!pill) return null;
     const own = dots[index];
+    const others = dots.filter(
+      (dot, other) => other !== index && !(own && sameSpot(dot, own)),
+    );
     const layout = placeBadge(
       pill,
-      [...occupied, ...dots.slice(0, index)],
+      [...occupied, ...others],
       (moved) =>
         placed.some((other) => tooClose(moved, other)) ||
         // 제자리가 아니면 점선이 보이게 제 점과 떨어뜨린다
