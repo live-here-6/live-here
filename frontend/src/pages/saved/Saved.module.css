@@ -390,11 +390,10 @@ p.detailBasis {
   height: 28px;
   padding: 0 10px;
   border-radius: 14px;
-  /* 메인 민트 (12/10 Henessy) */
-  background: var(--color-primary);
+  background: var(--color-surface);
   font-size: 13px;
-  font-weight: 600;
-  color: #fff;
+  font-weight: 500;
+  color: var(--color-score-mid);
 }
 
 .savedLine {
