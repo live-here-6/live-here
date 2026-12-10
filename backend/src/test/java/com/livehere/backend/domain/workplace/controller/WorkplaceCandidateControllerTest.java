@@ -37,7 +37,8 @@ class WorkplaceCandidateControllerTest {
     @Test
     void returnsWorkplaceShape() throws Exception {
         when(jusoClient.search("테헤란로 152")).thenReturn(List.of(
-                juso("서울특별시 강남구 테헤란로 152 (역삼동)", "강남파이낸스센터", "1168010100107370000000001"),
+                new JusoClient.Juso("서울특별시 강남구 테헤란로 152 (역삼동)", "서울특별시 강남구 역삼동 737",
+                        "강남파이낸스센터", "1168010100107370000000001", null, null, null, null, null),
                 juso("서울특별시 강남구 테헤란로 152-1 (역삼동)", "", "1168010100107370001000001")));
 
         mockMvc.perform(get("/api/workplace-candidates").param("query", " 테헤란로 152 ").header("Authorization", token()))
@@ -46,7 +47,21 @@ class WorkplaceCandidateControllerTest {
                 .andExpect(jsonPath("$[0].buildingName").value("강남파이낸스센터"))
                 .andExpect(jsonPath("$[0].bdMgtSn").value("1168010100107370000000001"))
                 .andExpect(jsonPath("$[1].buildingName").doesNotExist())
-                .andExpect(jsonPath("$[0].jibunAddress").doesNotExist());
+                .andExpect(jsonPath("$[0].jibunAddress").value("서울특별시 강남구 역삼동 737"))
+                .andExpect(jsonPath("$[1].jibunAddress").doesNotExist());
+    }
+
+    // 카카오가 도로명으로 못 찾는 승강장 주소도 지번은 찾는다 (12/10 군자역 실호출). 프론트가 지번으로 다시 찾는다
+    @Test
+    void returnsJibunAddressForStationPlatform() throws Exception {
+        when(jusoClient.search("군자역")).thenReturn(List.of(new JusoClient.Juso(
+                "서울특별시 광진구 군자역5호선승강장 1 (중곡동)", "서울특별시 광진구 중곡동 661", "",
+                "1121510100106610000000001", null, null, null, null, null)));
+
+        mockMvc.perform(get("/api/workplace-candidates").param("query", "군자역").header("Authorization", token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].address").value("서울특별시 광진구 군자역5호선승강장 1 (중곡동)"))
+                .andExpect(jsonPath("$[0].jibunAddress").value("서울특별시 광진구 중곡동 661"));
     }
 
     @Test
