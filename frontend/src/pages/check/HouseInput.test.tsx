@@ -8,7 +8,7 @@ import {
 } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
-import { locateHouse } from '../../api/address.ts';
+import { locateHouse, searchHouseAddresses } from '../../api/address.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
 import {
@@ -21,7 +21,11 @@ import {
 // 기본은 mock 좌표, 실패 테스트에서만 바꾼다
 vi.mock('../../api/address.ts', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../api/address.ts')>();
-  return { ...actual, locateHouse: vi.fn(actual.locateHouse) };
+  return {
+    ...actual,
+    locateHouse: vi.fn(actual.locateHouse),
+    searchHouseAddresses: vi.fn(actual.searchHouseAddresses),
+  };
 });
 
 function renderCheck() {
@@ -77,6 +81,39 @@ afterEach(() => {
 });
 
 describe('B1 집 확인하기', () => {
+  it('검색어가 바뀌면 디바운스와 새 응답을 기다리는 동안 이전 후보를 숨긴다', async () => {
+    renderCheck();
+    const input = screen.getByPlaceholderText('주소나 건물명');
+    fireEvent.change(input, { target: { value: '봉천' } });
+    await screen.findByRole('button', { name: /관악 푸르지오/ });
+    let finish!: (
+      value: Awaited<ReturnType<typeof searchHouseAddresses>>,
+    ) => void;
+    vi.mocked(searchHouseAddresses).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    fireEvent.change(input, { target: { value: '새주소' } });
+    expect(screen.queryByRole('list', { name: '위치 검색 결과' })).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('검색하는 중');
+    await waitFor(() => expect(finish).toBeDefined());
+    expect(screen.queryByRole('button', { name: /관악 푸르지오/ })).toBeNull();
+    // 요청이 진행 중이어도 입력을 지우면 늦게 도착한 결과를 보여주지 않는다.
+    fireEvent.change(input, { target: { value: '' } });
+    await act(async () =>
+      finish([
+        {
+          address: '서울 테스트로 1',
+          buildingName: '늦은 후보',
+          bdMgtSn: '1',
+        },
+      ]),
+    );
+    expect(screen.queryByRole('button', { name: /늦은 후보/ })).toBeNull();
+  });
+
   it('입력만 한 주소는 빈 칸이 아니라 검색 결과 선택이 필요하다고 안내한다', async () => {
     saveMockCriteria();
     renderCheck();
@@ -405,6 +442,37 @@ describe('B1 면적 범위 검사 (리뷰 반영 회귀 테스트)', () => {
     fireEvent.change(input, { target: { value } });
     fireEvent.blur(input);
   };
+
+  it.each(['0', '999'])(
+    '잘못된 면적 %s를 그대로 표시하고 다시 입력해 복구한다',
+    async (value) => {
+      await renderFilled();
+      typeArea(value);
+      expect(button(`전용면적 ${value}㎡, 눌러서 직접 입력`)).toBeVisible();
+      expect(button('면적을 다시 확인해 주세요')).toBeDisabled();
+      fireEvent.click(button(`전용면적 ${value}㎡, 눌러서 직접 입력`));
+      const input = screen.getByRole('textbox', { name: '전용면적 (㎡)' });
+      expect(input).toHaveValue(value);
+      fireEvent.change(input, { target: { value: '30' } });
+      fireEvent.blur(input);
+      expect(button('전용면적 30㎡, 눌러서 직접 입력')).toBeVisible();
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(button('내 기준으로 확인하기')).toBeEnabled();
+    },
+  );
+
+  it('잘못된 면적을 비우거나 평수 칩으로 고르면 정상값과 오류 상태를 함께 복구한다', async () => {
+    await renderFilled();
+    typeArea('999');
+    typeArea('');
+    expect(button('전용면적 24㎡, 눌러서 직접 입력')).toBeVisible();
+    expect(button('내 기준으로 확인하기')).toBeEnabled();
+    typeArea('0');
+    fireEvent.click(screen.getByRole('radio', { name: '9평' }));
+    expect(button('전용면적 29.8㎡, 눌러서 직접 입력')).toBeVisible();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(button('내 기준으로 확인하기')).toBeEnabled();
+  });
 
   it('1㎡는 평으로 바꿔도 3.3㎡라 바꾸기를 권하지 않고, 이전 면적으로 넘어가지 않게 막는다', async () => {
     await renderFilled();
