@@ -112,63 +112,71 @@
   font-weight: 700;
 }
 
+/* 나의 기준: 저장한 집 상세처럼 이름 왼쪽, 값 오른쪽 */
 .criteria {
   display: flex;
   flex-direction: column;
-  gap: 14px;
   margin: 0;
+}
+
+.criteria > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 12px 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.criteria > div + div {
+  border-top: 1px solid var(--color-border);
 }
 
 .criteria dt {
-  font-size: 11px;
-  color: var(--color-text-tertiary);
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
 }
 
 .criteria dd {
-  margin: 2px 0 0;
-  font-size: 13px;
-}
-
-.criteria .strong {
-  font-size: 15px;
-  font-weight: 700;
+  min-width: 0;
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
 }
 
 .amenities {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  justify-content: flex-end;
 }
 
-.amenities li {
+.criteria dd.weights {
   display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 10px 3px 4px;
-  border-radius: 999px;
-  background: var(--color-mint-50);
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 230px;
 }
 
-.rank {
+.weights > span:last-child {
+  align-self: stretch;
+  text-align: left;
+}
+
+.typeChip {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--color-primary);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 14px;
+  background: var(--color-surface);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-score-mid);
 }
 
-.weights {
-  display: flex;
-  gap: 12px;
-  color: var(--color-text-secondary);
+.preset {
+  font-weight: 700;
 }
 
 .cardLink {

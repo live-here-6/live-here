@@ -18,9 +18,14 @@ import {
   type TotalEvaluation,
 } from '../../api/evaluation.ts';
 import { addressToCoord } from '../../api/kakaoMap.ts';
-import { AMENITY_LABEL } from '../../constants/amenity.ts';
 import { BUILDING_TYPE_LABEL } from '../../constants/building.ts';
 import { type Weights } from '../../constants/score.ts';
+import {
+  AmenityRankChips,
+  WeightSegments,
+} from '../../components/CriteriaParts.tsx';
+import { toPyeong } from '../../utils/house.ts';
+import { formatManwon } from '../../utils/money.ts';
 import {
   amenityBasis,
   amenityTitle,
@@ -34,12 +39,7 @@ import {
   usedWeights,
   weightsText,
 } from '../../utils/result.ts';
-import {
-  savedDate,
-  savedMoney,
-  savedTitle,
-  savedWeights,
-} from '../../utils/saved.ts';
+import { savedDate, savedTitle } from '../../utils/saved.ts';
 import { calculateScore } from '../../utils/score.ts';
 import NearbyPrices from '../check/NearbyPrices.tsx';
 import resultStyles from '../check/Result.module.css';
@@ -59,7 +59,7 @@ import {
 } from './savedList.ts';
 import { SavedNav } from './SavedRows.tsx';
 import NicknameSheet from './NicknameSheet.tsx';
-import { PencilIcon } from '../../components/icons.tsx';
+import { ClockIcon, PencilIcon } from '../../components/icons.tsx';
 import ModalLayer from '../../components/ModalLayer.tsx';
 import { showToast } from '../../hooks/useToast.ts';
 import { closeLayer } from '../../hooks/useModal.ts';
@@ -223,8 +223,8 @@ export default function SavedDetailPage() {
             <p className="sr-only" role="status">
               불러오는 중이에요
             </p>
-            <span className={`skeleton ${styles.skeletonBanner}`} />
             <span className={`skeleton ${styles.skeletonTitle}`} />
+            <span className={`skeleton ${styles.skeletonBanner}`} />
             <span className={`skeleton ${styles.skeletonTable}`} />
           </main>
         )}
@@ -244,13 +244,9 @@ export default function SavedDetailPage() {
         <div className={resultStyles.screen}>
           {nav}
           <main className={`${resultStyles.body} ${styles.readable}`}>
-            <p className={styles.dateBanner}>
-              {savedDate(saved.data.createdAt)}에 저장한 조건이에요.
-              <br />그 사이 시세가 바뀌었을 수 있어요.
-            </p>
             <section className={resultStyles.verdict} aria-label="저장한 집">
               <div className={styles.titleRow}>
-                <h1 className={resultStyles.place}>
+                <h1 className={`${resultStyles.place} ${styles.detailTitle}`}>
                   {nickname || savedTitle(house)}
                 </h1>
                 <button
@@ -262,10 +258,12 @@ export default function SavedDetailPage() {
                   <PencilIcon width={16} height={16} />
                 </button>
               </div>
-              <p className={resultStyles.basis}>
+              <p className={`${resultStyles.basis} ${styles.detailBasis}`}>
                 {house.buildingName ?? house.address} 기준
               </p>
+              <HouseSummary house={house} createdAt={saved.data.createdAt} />
             </section>
+            <hr className={styles.sectionGap} />
 
             {recheck.data ? (
               <Recheck
@@ -286,6 +284,11 @@ export default function SavedDetailPage() {
           </main>
 
           <footer className={resultStyles.footer}>
+            {!recheck.data && !failure && (
+              <p className={styles.footerNote}>
+                점수는 저장하지 않아요. 이 기준으로 지금 시세를 다시 확인해요.
+              </p>
+            )}
             {failure && !failure.retry ? (
               <button
                 type="button"
@@ -454,39 +457,73 @@ function SavedNearby({
   );
 }
 
-// 저장한 입력과 저장 당시 기준. 외부 API 없이 보여 줄 수 있다
+// 저장한 집 요약. 금액을 가장 크게, 집 종류와 크기는 칩으로 (토스형, 12/10 Henessy)
+function HouseSummary({
+  house,
+  createdAt,
+}: {
+  house: SavedEvaluation['house'];
+  createdAt: string;
+}) {
+  const pyeong = toPyeong(house.exclusiveArea).toLocaleString('ko-KR', {
+    maximumFractionDigits: 1,
+  });
+  return (
+    <>
+      <p className={styles.money}>
+        보증금 / 월세
+        <strong>
+          {formatManwon(house.deposit)}만 / {formatManwon(house.monthlyRent)}만
+        </strong>
+      </p>
+      <div className={styles.chips}>
+        <span className={styles.chip}>
+          {BUILDING_TYPE_LABEL[house.buildingType]}
+        </span>
+        <span className={styles.chip}>
+          전용 {house.exclusiveArea}㎡ ({pyeong}평)
+        </span>
+      </div>
+      <p className={styles.savedLine}>
+        <ClockIcon width={14} height={14} aria-hidden="true" />
+        {savedDate(createdAt)} 저장. 그 사이 시세가 바뀌었을 수 있어요
+      </p>
+    </>
+  );
+}
+
+// 저장 당시 나의 기준. 외부 API 없이 보여 줄 수 있다
 function Inputs({ saved }: { saved: SavedEvaluation }) {
-  const { house, criteria } = saved;
-  const area = `전용 ${house.exclusiveArea}㎡`;
-  const weights = savedWeights(criteria.weights);
-  const rows: [string, string][] = [
-    ['집 종류', BUILDING_TYPE_LABEL[house.buildingType]],
-    ['금액', savedMoney(house)],
-    ['크기', area],
-    ['회사', workplaceName(criteria.workplace)],
-    ['중요도', weights],
-    [
-      '시설',
-      criteria.amenities.length > 0
-        ? criteria.amenities.map((type) => AMENITY_LABEL[type]).join(', ')
-        : '고르지 않았어요',
-    ],
-  ];
+  const { criteria } = saved;
   return (
     <section className={styles.inputs} aria-label="저장한 조건">
+      <h2 className={styles.inputTitle}>나의 기준</h2>
       <dl className={styles.inputList}>
-        {rows.map(([label, value]) => (
-          <div key={label} className={styles.inputRow}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
+        <div className={styles.inputRow}>
+          <dt>회사</dt>
+          <dd>{workplaceName(criteria.workplace)}</dd>
+        </div>
+        <div className={styles.inputRow}>
+          <dt>중요도</dt>
+          {/* 막대 칸마다 이름과 숫자를 붙인다 (12/10 Henessy 안 1) */}
+          <dd className={styles.weightCell}>
+            <WeightSegments weights={criteria.weights} />
+          </dd>
+        </div>
+        <div className={styles.inputRow}>
+          <dt>시설</dt>
+          <dd>
+            {criteria.amenities.length > 0 ? (
+              <AmenityRankChips
+                amenities={criteria.amenities}
+                className={styles.amenityChips}
+              />
+            ) : (
+              '고르지 않았어요'
+            )}
+          </dd>
+        </div>
       </dl>
-      <p className={styles.note}>
-        점수는 저장하지 않아요.
-        <br />
-        저장할 때의 회사, 시설, 중요도로 지금 시세를 다시 확인해요.
-      </p>
     </section>
   );
 }

@@ -138,7 +138,7 @@ describe('마이페이지', () => {
       }
       fireEvent.click(await screen.findByRole('link', { name: link }));
       click('저장하고 나가기');
-      await screen.findByText('중요도: 균형형');
+      await screen.findByText('균형형');
       click(back);
       await waitFor(() =>
         expect(screen.getByTestId('path')).toHaveTextContent(/^\/$/),
@@ -190,7 +190,7 @@ describe('마이페이지', () => {
       'true',
     );
     click('저장하고 나가기');
-    await screen.findByText('중요도: 균형형');
+    await screen.findByText('균형형');
     expect(await getCriteria()).toMatchObject({ buildingType: 'OFFICETEL' });
   });
 
@@ -223,7 +223,8 @@ describe('마이페이지', () => {
       click('다음');
       if (step === '최종') click('선택 완료');
       click(step === '최종' ? '저장' : '저장하고 나가기');
-      await screen.findByText('중요도: 균형형');
+      // 시설, 중요도 화면에도 '균형형'이 있으니 마이페이지로 돌아온 것을 링크로 확인한다
+      await screen.findByRole('link', { name: '나의 기준 수정' });
       click(step === '최종' ? '브라우저 뒤로' : '뒤로 가기');
       await waitFor(() =>
         expect(screen.getByTestId('path')).toHaveTextContent(/^\/$/),
@@ -234,8 +235,10 @@ describe('마이페이지', () => {
   it('나의 기준을 보여 준다 (M1)', async () => {
     renderAt('/mypage');
     expect(await screen.findByText('강남역')).toBeInTheDocument();
-    expect(screen.getByText('중요도: 균형형')).toBeInTheDocument();
-    expect(screen.getByText('가격 40%')).toBeInTheDocument();
+    expect(screen.getByText('균형형')).toBeInTheDocument();
+    expect(
+      screen.getByText('가격 40%, 출퇴근 35%, 생활 25%'),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: '나의 기준 수정' }),
     ).toBeInTheDocument();
@@ -281,7 +284,7 @@ describe('마이페이지', () => {
     fireEvent.click(screen.getByRole('radio', { name: '오피스텔' }));
     click('저장하고 나가기');
 
-    expect(await screen.findByText('중요도: 균형형')).toBeInTheDocument();
+    expect(await screen.findByText('균형형')).toBeInTheDocument();
     expect(await getCriteria()).toMatchObject({
       ...CRITERIA,
       buildingType: 'OFFICETEL',
@@ -314,7 +317,7 @@ describe('마이페이지', () => {
     fireEvent.click(screen.getByRole('tab', { name: '출퇴근' }));
     click('저장');
 
-    expect(await screen.findByText('중요도: 출퇴근형')).toBeInTheDocument();
+    expect(await screen.findByText('출퇴근형')).toBeInTheDocument();
   });
 
   it('시설이 있고 생활 비중이 0%인 기준은 시설 화면에서 그대로 저장해도 중요도가 바뀌지 않는다', async () => {
@@ -325,7 +328,9 @@ describe('마이페이지', () => {
     await screen.findByRole('button', { name: /지하철역/ });
     click('저장하고 나가기');
 
-    expect(await screen.findByText(/^중요도:/)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('link', { name: '나의 기준 수정' }),
+    ).toBeInTheDocument();
     expect(await getCriteria()).toMatchObject({
       amenities: CRITERIA.amenities,
       preset: 'CUSTOM',
@@ -344,7 +349,9 @@ describe('마이페이지', () => {
     ).toBeInTheDocument();
     click('저장하고 나가기');
 
-    expect(await screen.findByText(/^중요도:/)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('link', { name: '나의 기준 수정' }),
+    ).toBeInTheDocument();
     const saved = await getCriteria();
     expect(saved?.amenities).toEqual([]);
     expect(saved?.weights.amenity).toBe(0);

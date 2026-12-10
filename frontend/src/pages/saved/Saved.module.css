@@ -309,48 +309,139 @@
   font-size: 12px;
 }
 
-.dateBanner {
-  margin: 0;
-  padding: 12px 14px;
-  border-radius: 8px;
-  background: var(--color-surface);
-  font-size: 12px;
-  line-height: 1.5;
+/* 저장한 집 상세 (토스형, 12/10). 금액을 크게, 나의 기준은 이름 왼쪽 값 오른쪽 */
+h1.detailTitle {
+  /* 320px에서도 "빌라 19.8㎡"가 한 줄에 남게 화면 폭에 맞춰 줄인다 */
+  font-size: clamp(19px, 5.6vw, 22px);
+  overflow-wrap: break-word;
+  line-height: 1.35;
+}
+
+p.detailBasis {
+  font-size: 14px;
   color: var(--color-text-secondary);
+}
+
+.money {
+  margin: 16px 0 0;
+  font-size: 15px;
+  color: var(--color-text-secondary);
+}
+
+.money strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--color-text-primary);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.amenityChips {
+  justify-content: flex-end;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 14px;
+  background: var(--color-surface);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-score-mid);
+}
+
+.savedLine {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+}
+
+.savedLine svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* 요약과 아래 내용을 나누는 굵은 회색 띠. 화면 끝까지 닿는다 */
+.sectionGap {
+  flex-shrink: 0;
+  height: 10px;
+  margin: 6px -24px 4px -25px;
+  border: 0;
+  background: var(--color-surface);
 }
 
 .inputs {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 4px;
+}
+
+.inputTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .inputList {
   margin: 0;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
 }
 
 .inputRow {
   display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
   gap: 16px;
-  padding: 12px 16px;
-  font-size: 13px;
-}
-
-.inputRow + .inputRow {
-  border-top: 1px solid var(--color-border);
+  padding: 14px 0;
+  font-size: clamp(15px, 4.1vw, 16px);
+  line-height: 1.4;
 }
 
 .inputRow dt {
   flex-shrink: 0;
-  width: 52px;
-  color: var(--color-text-tertiary);
+  color: var(--color-text-secondary);
 }
 
 .inputRow dd {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
   min-width: 0;
   margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* 중요도: 막대 칸 아래에 이름과 숫자. 작은 비율도 글자가 들어가게 칸 최소 폭을 둔다 */
+.inputRow dd.weightCell {
+  flex: 1;
+  align-items: stretch;
+  max-width: 250px;
+  padding-top: 6px;
+  text-align: left;
+}
+
+.footerNote {
+  margin: 0 0 2px;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  word-break: keep-all;
+  color: var(--color-text-secondary);
 }
 
 .errorBox {
