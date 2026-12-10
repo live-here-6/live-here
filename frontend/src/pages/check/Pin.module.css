@@ -152,6 +152,7 @@
 
 .notice {
   min-height: 17px;
+  white-space: pre-line;
   margin: 8px 0 0;
   color: var(--color-text-tertiary);
   font-size: 12px;

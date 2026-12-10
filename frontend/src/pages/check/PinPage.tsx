@@ -199,7 +199,7 @@ export default function PinPage() {
     if (pinFailed) return null;
     if (!pin) return '이 위치는 동을 찾지 못했어요. 핀을 옮겨 주세요.';
     if (outsideSeoul)
-      return '지금은 서울 집만 확인할 수 있어요. 핀을 서울 안으로 옮겨 주세요.';
+      return '지금은 서울 집만 확인할 수 있어요.\n핀을 서울 안으로 옮겨 주세요.';
     return null;
   })();
 

@@ -142,6 +142,10 @@
   color: var(--color-text-tertiary);
 }
 
+.nowrap {
+  white-space: nowrap;
+}
+
 /* 위치 */
 .location {
   display: flex;
