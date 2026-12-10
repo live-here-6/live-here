@@ -835,6 +835,12 @@
   animation: none;
 }
 
+/* 층 순서는 브라우저마다 다르게 정해질 수 있어서(새로 생긴 카드가 버튼 영역보다 위에 그려지는 경우),
+   버튼 영역 층을 확실히 맨 위에 둔다 */
+:root::view-transition-group(onboarding-footer) {
+  z-index: 1;
+}
+
 /* 선택 완료 버튼이 켜질 때 색이 차오르며 살짝 커졌다 돌아온다 */
 .primaryButton[data-ready] {
   transition:
