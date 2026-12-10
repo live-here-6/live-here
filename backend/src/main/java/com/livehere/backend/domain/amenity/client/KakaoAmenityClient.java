@@ -34,29 +34,34 @@ public class KakaoAmenityClient {
         }
     }
 
-    // 카테고리 코드나 키워드로 찾고, filter가 있으면 업종 분류(category_name)에 filter가 든 곳만,
-    // exclude가 있으면 업종 분류나 이름에 exclude가 든 곳은 뺀다.
-    private record Query(String category, String keyword, String filter, String exclude) {
+    // 카테고리 코드나 키워드로 찾고, filters가 있으면 업종 분류(category_name)에 그중 하나라도 든 곳만,
+    // excludes 중 하나라도 업종 분류나 이름에 든 곳은 뺀다.
+    private record Query(String category, String keyword, List<String> filters, List<String> excludes) {
         static Query category(String code) {
-            return new Query(code, null, null, null);
+            return new Query(code, null, List.of(), List.of());
         }
 
-        static Query keyword(String keyword, String filter) {
-            return new Query(null, keyword, filter, null);
+        static Query keyword(String keyword, String... filters) {
+            return new Query(null, keyword, List.of(filters), List.of());
+        }
+
+        boolean filtered() {
+            return !filters.isEmpty() || !excludes.isEmpty();
         }
     }
 
     private static List<Query> queries(AmenityType type) {
         return switch (type) {
             case CONVENIENCE_STORE -> List.of(Query.category("CS2"));
-            // 대형마트(MT1)에는 동네 슈퍼마켓이 없어 둘 중 가까운 곳을 쓴다.
-            case MART -> List.of(Query.category("MT1"), new Query(null, "슈퍼마켓", "슈퍼마켓", "아이스크림"));
-            case HOSPITAL -> List.of(new Query("HP8", null, null, "동물병원"));
+            // 대형마트(MT1, 체인 대형슈퍼 포함)와 오아시스·생협 같은 유기농슈퍼 중 가까운 곳을 쓴다.
+            // 업종이 그냥 "가정,생활 > 슈퍼마켓"뿐인 곳은 회사, 건물 안 매점, 과자 가게가 섞여 뺀다.
+            case MART -> List.of(Query.category("MT1"), Query.keyword("슈퍼마켓", "대형슈퍼", "유기농슈퍼"));
+            case HOSPITAL -> List.of(new Query("HP8", null, List.of(), List.of("동물병원")));
             case PHARMACY -> List.of(Query.category("PM9"));
             case SUBWAY -> List.of(Query.category("SW8"));
             case BANK -> List.of(Query.category("BK9"));
             case CAFE -> List.of(Query.category("CE7"));
-            case DAISO -> List.of(Query.keyword("다이소", null));
+            case DAISO -> List.of(Query.keyword("다이소"));
             case GYM -> List.of(Query.keyword("헬스장", "헬스클럽"));
             case PARK -> List.of(Query.keyword("공원", "공원"));
             case LIBRARY -> List.of(Query.keyword("도서관", "도서관"));
@@ -69,7 +74,9 @@ public class KakaoAmenityClient {
             // 같은 이름의 안경점(하파크리스틴 올리브영점)은 드럭스토어 분류가 아니라 빠진다.
             case OLIVE_YOUNG -> List.of(Query.keyword("올리브영", "드럭스토어"));
             // "OO세무서점" 식당이나 작은도서관이 섞여 업종 분류가 서점인 곳만 남긴다.
-            case BOOKSTORE -> List.of(Query.keyword("서점", "서점"));
+            // 업종이 서점이어도 경마 예상지, 인쇄소, 신문 보급소는 이름으로 뺀다.
+            case BOOKSTORE -> List.of(new Query(null, "서점", List.of("서점"),
+                    List.of("예상지", "종합지", "경마", "인쇄", "출력", "복사", "제본", "총판", "독자센터")));
             // 우체국과 우편취급국은 둘 다 업종 분류가 "...과학기술정보통신부 > 우체국/우편취급국"이고, 우체국 ATM·카페는 아니다.
             case POST_OFFICE -> List.of(Query.keyword("우체국", "과학기술정보통신부"));
             // 병원 카테고리(HP8)는 사람 병원이 훨씬 많아 동물병원을 찾으려면 페이지를 많이 넘겨야 해서 키워드로 찾는다.
@@ -92,7 +99,7 @@ public class KakaoAmenityClient {
         double placeLat = coordinate(nearest.y(), 90);
         double placeLng = coordinate(nearest.x(), 180);
         // shortcut: 카테고리 검색 하나뿐이면 exclude(동물병원)를 거르지 않은 total_count를 쓴다. 개수는 참고용이라 점수에 안 들어간다.
-        int count = queries.size() == 1 && queries.get(0).filter() == null
+        int count = queries.size() == 1 && queries.get(0).filters().isEmpty()
                 ? search(lat, lng, queries.get(0), 500, 1).meta().totalCount() : filteredCount(lat, lng, queries);
         String address = nearest.roadAddressName() == null || nearest.roadAddressName().isBlank()
                 ? blankToNull(nearest.addressName()) : nearest.roadAddressName();
@@ -161,7 +168,7 @@ public class KakaoAmenityClient {
         }
         for (Place place : response.documents()) {
             if (place == null || place.id() == null || place.id().isBlank()
-                    || (query.filter() != null || query.exclude() != null) && place.categoryName() == null) {
+                    || query.filtered() && place.categoryName() == null) {
                 throw malformed();
             }
             distance(place, radius);
@@ -174,9 +181,9 @@ public class KakaoAmenityClient {
 
     // 공원 키워드에는 "OO공원점" 카페, 병원 카테고리에는 동물병원, 슈퍼마켓 분류에는 아이스크림 할인점이 섞여 있다.
     private static boolean accept(Query query, Place place) {
-        return (query.filter() == null || place.categoryName().contains(query.filter()))
-                && (query.exclude() == null || !place.categoryName().contains(query.exclude())
-                        && !(place.placeName() != null && place.placeName().contains(query.exclude())));
+        return (query.filters().isEmpty() || query.filters().stream().anyMatch(place.categoryName()::contains))
+                && query.excludes().stream().noneMatch(word -> place.categoryName().contains(word)
+                        || place.placeName() != null && place.placeName().contains(word));
     }
 
     private static double distance(Place place, int radius) {

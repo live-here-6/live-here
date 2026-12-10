@@ -59,7 +59,7 @@ export const AMENITY_SHORT_LABEL: Record<AmenityType, string> = {
 
 // 칩 이름은 짧게 두고, 카카오 검색에 함께 잡혀 헷갈릴 수 있는 범위만 고른 시설 카드에 한 줄로 알린다
 export const AMENITY_NOTE: Partial<Record<AmenityType, string>> = {
-  MART: '동네 슈퍼 포함',
+  MART: '체인 슈퍼 포함',
   HOSPITAL: '의원·치과 포함',
   BANK: 'ATM 포함',
   POST_OFFICE: '우편취급국 포함',
