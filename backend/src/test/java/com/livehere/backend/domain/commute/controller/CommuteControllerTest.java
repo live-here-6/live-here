@@ -1,5 +1,7 @@
 package com.livehere.backend.domain.commute.controller;
 
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -93,6 +95,22 @@ class CommuteControllerTest {
         mockMvc.perform(get("/api/commutes?fromLat=37.5").header("Authorization", token(user("kakao-commute-400"))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+    }
+
+    // 1분에 5번까지. 여섯 번째는 카카오를 부르지 않고 429
+    @Test
+    void sixthCheckInOneMinuteIsTooManyRequests() throws Exception {
+        User user = user("kakao-commute-quota");
+        saveCriteria(user);
+        when(kakaoGeoClient.addressToCoord("테스트 도로 1")).thenReturn(Optional.empty());
+        for (int i = 0; i < 5; i++) {
+            mockMvc.perform(get(QUERY).header("Authorization", token(user))).andExpect(status().isOk());
+        }
+
+        mockMvc.perform(get(QUERY).header("Authorization", token(user)))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.code").value("TOO_MANY_REQUESTS"));
+        verify(kakaoGeoClient, times(5)).addressToCoord("테스트 도로 1");
     }
 
     @Test

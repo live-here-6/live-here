@@ -1,5 +1,7 @@
 package com.livehere.backend.domain.neighborhood.controller;
 
+import com.livehere.backend.global.quota.KakaoQuota;
+import com.livehere.backend.global.quota.KakaoQuota.Kind;
 import com.livehere.backend.domain.auth.resolver.LoginUser;
 import com.livehere.backend.domain.criteria.dto.CriteriaResponse.Weights;
 import com.livehere.backend.domain.evaluation.dto.TotalEvaluationRequest;
@@ -44,6 +46,7 @@ public class NeighborhoodRecommendationController {
         binder.addValidators(validator);
     }
 
+    @KakaoQuota(Kind.LOOKUP)
     @PostMapping
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "더 나은 동네 추천", description = "총평가와 같은 입력으로, 지금 집 반경 3km 안 법정동을 내 기준으로 채점해 "
@@ -58,6 +61,7 @@ public class NeighborhoodRecommendationController {
                     content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
             @ApiResponse(responseCode = "404", description = "CRITERIA_NOT_FOUND: 내 기준 미등록",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
+            @ApiResponse(responseCode = "429", description = "TOO_MANY_REQUESTS: 1분 요청 횟수 초과", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
             @ApiResponse(responseCode = "500", description = "INTERNAL_ERROR: 외부 API 또는 서버 오류",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
     })

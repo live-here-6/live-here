@@ -76,12 +76,27 @@ function reevaluateError(error: unknown): {
   text: string;
   // 같은 주소로 다시 해도 안 되면 false (422)
   retry: boolean;
+  // 오늘 확인 횟수를 다 써서 내일까지 다시 시도할 수 없음 (429)
+  blocked?: boolean;
 } {
   if (error instanceof ApiError && error.status === 422) {
     return {
       text: '저장한 주소로 집 위치를 찾지 못했어요.\n주소를 다시 검색해서 확인해 주세요.',
       retry: false,
     };
+  }
+  // 사람별 카카오 호출 한도. 하루 한도는 오늘 다시 해도 같다
+  if (error instanceof ApiError && error.status === 429) {
+    return error.code === 'DAILY_CHECK_LIMIT_EXCEEDED'
+      ? {
+          text: '오늘은 확인 횟수를 다 썼어요.\n내일 다시 시도해 주세요.',
+          retry: true,
+          blocked: true,
+        }
+      : {
+          text: '짧은 시간에 확인을 많이 했어요.\n1분 뒤에 다시 시도해 주세요.',
+          retry: true,
+        };
   }
   if (error instanceof ApiError && error.status === 503) {
     return {
@@ -325,14 +340,16 @@ export default function SavedDetailPage() {
               <button
                 type="button"
                 className={resultStyles.primary}
-                disabled={recheck.isPending}
+                disabled={recheck.isPending || failure?.blocked}
                 onClick={() => recheck.mutate()}
               >
                 {recheck.isPending
                   ? '다시 확인하는 중…'
-                  : failure
-                    ? '다시 시도'
-                    : '지금 시세로 다시 확인하기'}
+                  : failure?.blocked
+                    ? '내일 다시 확인할 수 있어요'
+                    : failure
+                      ? '다시 시도'
+                      : '지금 시세로 다시 확인하기'}
               </button>
             )}
           </footer>
