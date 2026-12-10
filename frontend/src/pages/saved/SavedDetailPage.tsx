@@ -20,7 +20,11 @@ import {
 import { addressToCoord } from '../../api/kakaoMap.ts';
 import { AMENITY_LABEL } from '../../constants/amenity.ts';
 import { BUILDING_TYPE_LABEL } from '../../constants/building.ts';
-import { SCORE_ITEMS, type Weights } from '../../constants/score.ts';
+import {
+  SCORE_ITEM_SHORT,
+  SCORE_ITEMS,
+  type Weights,
+} from '../../constants/score.ts';
 import { toPyeong } from '../../utils/house.ts';
 import { formatManwon } from '../../utils/money.ts';
 import {
@@ -509,23 +513,25 @@ function Inputs({ saved }: { saved: SavedEvaluation }) {
         </div>
         <div className={styles.inputRow}>
           <dt>중요도</dt>
-          <dd>
+          {/* 막대 칸마다 이름과 숫자를 붙인다 (12/10 Henessy 안 1) */}
+          <dd className={styles.weightCell}>
+            <span className="sr-only">{savedWeights(criteria.weights)}</span>
             <span className={styles.weightBar} aria-hidden="true">
               {SCORE_ITEMS.filter((item) => criteria.weights[item] > 0).map(
                 (item) => (
-                  <i
+                  <span
                     key={item}
-                    style={{
-                      flexGrow: criteria.weights[item],
-                      background: WEIGHT_COLOR[item],
-                    }}
-                  />
+                    className={styles.weightSegment}
+                    style={{ flexGrow: criteria.weights[item] }}
+                  >
+                    <i style={{ background: WEIGHT_COLOR[item] }} />
+                    <span className={styles.weightName}>
+                      {SCORE_ITEM_SHORT[item]}
+                    </span>
+                    <b>{criteria.weights[item]}%</b>
+                  </span>
                 ),
               )}
-            </span>
-            {/* 좁은 화면에서는 항목 사이(쉼표 뒤)에서만 줄을 바꾼다 ("생활 25%"는 붙여 둔다) */}
-            <span>
-              {savedWeights(criteria.weights).replace(/ (?=\d)/g, '\u00a0')}
             </span>
           </dd>
         </div>

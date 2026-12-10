@@ -463,19 +463,45 @@ p.detailBasis {
   text-align: right;
 }
 
+/* 중요도: 막대 칸 아래에 이름과 숫자. 작은 비율도 글자가 들어가게 칸 최소 폭을 둔다 */
+.inputRow dd.weightCell {
+  flex: 1;
+  align-items: stretch;
+  max-width: 250px;
+  text-align: left;
+}
+
 .weightBar {
   display: flex;
-  gap: 2px;
-  width: 180px;
-  max-width: 100%;
-  height: 8px;
+  gap: 3px;
   margin-top: 6px;
-  overflow: hidden;
+}
+
+.weightSegment {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 48px;
+}
+
+.weightSegment i {
+  display: block;
+  height: 8px;
   border-radius: 4px;
 }
 
-.weightBar i {
-  display: block;
+.weightName {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.weightSegment b {
+  margin-top: -4px;
+  font-size: 16px;
+  font-weight: 700;
 }
 
 .footerNote {
