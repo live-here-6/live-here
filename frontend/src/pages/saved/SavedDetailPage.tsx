@@ -335,7 +335,9 @@ export default function SavedDetailPage() {
           <footer className={resultStyles.footer}>
             {!recheck.data && !failure && (
               <p className={styles.footerNote}>
-                점수는 저장하지 않아요. 이 기준으로 지금 시세를 다시 확인해요.
+                {showCurrent
+                  ? '점수는 저장하지 않아요. 어느 기준이든 지금 시세로 확인해요.'
+                  : '점수는 저장하지 않아요. 이 기준으로 지금 시세를 다시 확인해요.'}
               </p>
             )}
             {failure && !failure.retry ? (
@@ -348,6 +350,40 @@ export default function SavedDetailPage() {
               >
                 주소 다시 검색하기
               </button>
+            ) : showCurrent ? (
+              // 기준이 다르면 두 기준을 같은 폭으로 나란히 둔다. 지금 기준을 민트로 (12/10 Henessy)
+              <div className={styles.pairRow}>
+                {recheck.data ? (
+                  <button
+                    type="button"
+                    className={resultStyles.secondary}
+                    onClick={() => setSearchParams(NEARBY_PARAMS)}
+                  >
+                    주변 거래 지도
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className={resultStyles.secondary}
+                    disabled={recheck.isPending || openCurrent.isPending}
+                    onClick={() => recheck.mutate()}
+                  >
+                    {recheck.isPending
+                      ? '확인하는 중…'
+                      : failure
+                        ? '다시 시도'
+                        : '기존 기준으로 보기'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={resultStyles.primary}
+                  disabled={openCurrent.isPending || recheck.isPending}
+                  onClick={() => openCurrent.mutate(house)}
+                >
+                  {openCurrent.isPending ? '찾는 중…' : '지금 기준으로 보기'}
+                </button>
+              </div>
             ) : recheck.data ? (
               <button
                 type="button"
@@ -368,18 +404,6 @@ export default function SavedDetailPage() {
                   : failure
                     ? '다시 시도'
                     : '지금 시세로 다시 확인하기'}
-              </button>
-            )}
-            {showCurrent && (
-              <button
-                type="button"
-                className={resultStyles.secondary}
-                disabled={openCurrent.isPending}
-                onClick={() => openCurrent.mutate(house)}
-              >
-                {openCurrent.isPending
-                  ? '집 위치를 찾는 중…'
-                  : '지금 내 기준으로 보기'}
               </button>
             )}
           </footer>

@@ -582,3 +582,16 @@ p.detailBasis {
   font-size: 14px;
   color: var(--color-text-secondary);
 }
+
+/* 저장한 집 상세: 기존 기준과 지금 기준 버튼을 같은 폭으로 나란히 */
+.pairRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pairRow > button {
+  height: 52px;
+  padding: 0 8px;
+  word-break: keep-all;
+}
