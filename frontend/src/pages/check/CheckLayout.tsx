@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { historyIndex } from '../../hooks/useBack.ts';
 import {
@@ -32,7 +32,7 @@ export default function CheckLayout() {
   const navigate = useNavigate();
 
   // B1의 방문 기록 칸. "나가기"는 이 칸 바로 앞(보통 홈)으로 간다
-  const inputIndex = useRef<number | null>(null);
+  const [inputIndex, setInputIndex] = useState<number | null>(null);
   // 맨 처음 B1을 저장한 집에서 열었는지. 그러면 나가기가 저장한 집으로 돌아간다
   const [fromSaved, setFromSaved] = useState(false);
   // C4 "이 동네에서 집 확인하기"로 이어 갈 때마다 단계를 하나 쌓는다 (#170).
@@ -67,15 +67,25 @@ export default function CheckLayout() {
     (location.state as { fromSaved?: boolean } | null)?.fromSaved === true;
   if (
     location.pathname === CHECK_PATH.INPUT &&
+    // 위 단계 맞추기가 끝난 뒤(at이 이 위치)에만 본다. 아니면 이어 간 B1을 맨 처음 B1로 적는다
+    location.key === at.key &&
     at.level === 0 &&
     openedFromSaved !== fromSaved
   )
     setFromSaved(openedFromSaved);
-  // 이어 간 B1은 적지 않아서, 나가기는 맨 처음 B1 앞으로 간다
-  useLayoutEffect(() => {
-    if (location.pathname === CHECK_PATH.INPUT && at.level === 0)
-      inputIndex.current = historyIndex();
-  }, [location, at.level]);
+  // 이어 간 B1은 적지 않아서, 나가기는 맨 처음 B1 앞으로 간다.
+  // effect가 아니라 그릴 때 적는다. 저장한 집 "현재 기준으로 보기"는 B1의 layout effect에서 바로 결과를 쌓는데,
+  // 부모(이 화면)의 effect는 자식보다 늦게 돌아 그때는 기록 칸이 이미 결과라 나가기가 상세 대신 B1로 갔다.
+  // 기록이 이미 다른 주소로 넘어갔으면(그리는 중에 앞선 이동) 적지 않는다
+  if (
+    location.pathname === CHECK_PATH.INPUT &&
+    // 위 단계 맞추기가 끝난 뒤(at이 이 위치)에만 본다. 아니면 이어 간 B1을 맨 처음 B1로 적는다
+    location.key === at.key &&
+    at.level === 0 &&
+    window.location.pathname === CHECK_PATH.INPUT &&
+    now !== inputIndex
+  )
+    setInputIndex(now);
 
   // B1을 바꾼 입력으로 새로 연다 (C4 "이 동네에서 집 확인하기")
   const restartInput = (patch: Partial<CheckDraft>) => {
@@ -96,7 +106,7 @@ export default function CheckLayout() {
   // 홈을 새로 쌓으면 홈에서 뒤로 가기로 입력이 사라진 결과에 다시 들어간다 (#165).
   // to를 주면 그 화면 위에 to를 연다. 결과 위에 쌓으면 뒤로 갈 때 입력이 지워진 결과가 B1로 튕긴다
   const leave = (to?: string) => {
-    const first = inputIndex.current;
+    const first = inputIndex;
     const { replace } = leaveGuard(location);
     if (
       now === null ||

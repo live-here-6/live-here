@@ -11,7 +11,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { MemoryRouter, useNavigate } from 'react-router';
+import { BrowserRouter, MemoryRouter, useNavigate } from 'react-router';
 import App from '../../App.tsx';
 import { savedDate } from '../../utils/saved.ts';
 import { ApiError } from '../../api/client.ts';
@@ -460,6 +460,42 @@ describe('H3 저장한 집 상세', () => {
       await screen.findByRole('heading', { name: /마음에 든 집의/ }),
     ).toBeInTheDocument();
     expect(screen.getByDisplayValue('1000')).toBeInTheDocument();
+  });
+
+  it('현재 기준으로 연 결과에서 나가면 입력 화면이 아니라 저장한 집 상세로 돌아간다', async () => {
+    await seed(1);
+    const criteria = JSON.parse(
+      sessionStorage.getItem('livehere:mock-criteria')!,
+    );
+    sessionStorage.setItem(
+      'livehere:mock-criteria',
+      JSON.stringify({
+        ...criteria,
+        preset: 'COMMUTE',
+        weights: { price: 25, commute: 50, amenity: 25 },
+      }),
+    );
+    const { items } = await evaluation.getSavedEvaluations(0);
+    const detail = `/saved/${items[0].id}`;
+    // 나가기는 방문 기록 칸 번호로 판단하므로 BrowserRouter로 홈 → 저장한 집 → 상세 기록을 만든다
+    window.history.replaceState({ usr: null, key: 'home', idx: 0 }, '', '/');
+    window.history.pushState({ usr: null, key: 'list', idx: 1 }, '', '/saved');
+    window.history.pushState({ usr: null, key: 'detail', idx: 2 }, '', detail);
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </QueryClientProvider>,
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: '현재 기준으로 보기' }),
+    );
+    await screen.findByText('74점', {}, { timeout: 3000 });
+
+    fireEvent.click(button('나가기'));
+    fireEvent.click(await screen.findByRole('button', { name: '그냥 나가기' }));
+    await waitFor(() => expect(window.location.pathname).toBe(detail));
   });
 
   it('503이면 입력을 그대로 두고 다시 시도할 수 있다', async () => {
