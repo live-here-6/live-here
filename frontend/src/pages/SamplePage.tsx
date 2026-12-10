@@ -18,7 +18,8 @@ import {
 } from './sampleData.ts';
 
 // 샘플은 API를 부르지 않는 가짜 예시값이다. 실제 거래나 카카오 결과를 넣지 않는다
-const SCORES: ItemScores = { price: 85, commute: 70, amenity: 90 };
+// 가격 96점 = 보통 가격보다 8% 낮을 때 점수 기준표 값 (-10% 100점, 0% 80점 사이)
+const SCORES: ItemScores = { price: 96, commute: 70, amenity: 90 };
 const WEIGHTS = PRESET_WEIGHTS.BALANCED;
 
 // 로그인 전 샘플 결과 미리보기 (#154). 결과 화면 모양을 그대로 보여 주고 로그인으로 잇는다

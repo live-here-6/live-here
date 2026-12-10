@@ -61,7 +61,7 @@ const deals: ComparedDeal[] = DEALS.map(
 
 // 샘플 가격 카드와 같은 값 (월세로 치면 65만원, 보통 가격 71만원, 8% 낮음, 12건)
 export const SAMPLE_PRICE: PriceEvaluation = {
-  priceScore: 85,
+  priceScore: 96,
   medianConvertedRent: 71,
   inputConvertedRent: 65,
   diffRate: -8,
