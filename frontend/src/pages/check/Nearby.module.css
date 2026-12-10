@@ -167,6 +167,21 @@
   border-top-color: #1f2933;
   transform: translateX(-50%);
 }
+/* 꼬리 끝 바로 아래 내 집 실제 위치: 시설 점과 같은 모양의 검은 점 */
+.homePin::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #1f2933;
+  box-shadow: 0 1px 2px rgb(31 41 51 / 25%);
+}
 
 .cluster {
   position: relative;

@@ -258,8 +258,8 @@ export default function NearbyPrices({
         const homeOverlay = new maps.CustomOverlay({
           position: center,
           content: base,
-          // 가격표 34px + 꼬리 6px: 꼬리 끝이 내 집 위치에 온다
-          yAnchor: 40 / 34,
+          // 가격표 34px + 꼬리 6px + 점: 꼬리 아래 점 한가운데가 내 집 위치에 온다
+          yAnchor: 44 / 34,
           zIndex: 30,
         });
         homeOverlay.setMap(kakaoMap);
@@ -484,7 +484,8 @@ export default function NearbyPrices({
       // 내 집은 늘 제자리. 시설은 1순위부터 내 집과 앞 순위를 피해 자리를 잡는다
       const home = element.querySelector(`.${styles.homePin}`);
       const occupied: BadgeRect[] = home
-        ? [box(home.getBoundingClientRect())]
+        ? // 꼬리와 점(가격표 아래 14px)까지 비워 둔다
+          [{ ...box(home.getBoundingClientRect()), height: 34 + 14 }]
         : [];
       for (const mark of placeMarks.current) {
         mark.label.style.transform = '';
