@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router';
 import { useBack } from '../../hooks/useBack.ts';
-import { isPinned, type HouseLocation } from '../../api/address.ts';
+import {
+  isPinned,
+  isSeoulAddress,
+  type HouseLocation,
+} from '../../api/address.ts';
 import { SearchIcon } from '../../components/icons.tsx';
 import {
   loadKakaoMaps,
@@ -173,8 +177,11 @@ export default function PinPage() {
     if (maps && query.trim()) void moveTo(maps, query);
   };
 
+  // 집은 서울만 확인한다 (실거래가와 건물 좌표가 서울만 있다)
+  const outsideSeoul = pin !== null && !isSeoulAddress(pin.address);
+
   const handleConfirm = () => {
-    if (!pin || locating || searchingPlace) return;
+    if (!pin || outsideSeoul || locating || searchingPlace) return;
     update({ location: pin, neighborhood: null });
     backToInput();
   };
@@ -185,6 +192,8 @@ export default function PinPage() {
     if (locating || status === 'loading') return '핀 위치를 확인하고 있어요';
     if (pinFailed) return null;
     if (!pin) return '이 위치는 동을 찾지 못했어요. 핀을 옮겨 주세요.';
+    if (outsideSeoul)
+      return '지금은 서울 집만 확인할 수 있어요. 핀을 서울 안으로 옮겨 주세요.';
     return null;
   })();
 
@@ -261,7 +270,13 @@ export default function PinPage() {
         <button
           type="button"
           className={styles.primary}
-          disabled={!pin || locating || searchingPlace || status !== 'ready'}
+          disabled={
+            !pin ||
+            outsideSeoul ||
+            locating ||
+            searchingPlace ||
+            status !== 'ready'
+          }
           onClick={handleConfirm}
         >
           이 위치로 정하기
