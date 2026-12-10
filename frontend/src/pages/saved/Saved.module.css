@@ -390,8 +390,8 @@ p.detailBasis {
   height: 28px;
   padding: 0 10px;
   border-radius: 14px;
-  /* 저장한 집 목록의 "같은 집 N개" 배지와 같은 진한 민트 */
-  background: var(--color-primary-pressed);
+  /* 메인 민트 (12/10 Henessy) */
+  background: var(--color-primary);
   font-size: 13px;
   font-weight: 600;
   color: #fff;
