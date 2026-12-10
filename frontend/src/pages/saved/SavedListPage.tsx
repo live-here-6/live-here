@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { CheckIcon, PencilIcon } from '../../components/icons.tsx';
+import { SquarePenIcon, XIcon } from '../../components/icons.tsx';
 import {
   deleteSavedEvaluations,
   SAVED_LIMIT,
@@ -110,9 +110,9 @@ export default function SavedListPage() {
               type="button"
               className={resultStyles.exitIcon}
               onClick={() => setSelected(null)}
-              aria-label="완료"
+              aria-label="편집 끝내기"
             >
-              <CheckIcon width={22} height={22} />
+              <XIcon width={22} height={22} />
             </button>
           }
         />
@@ -231,7 +231,7 @@ export default function SavedListPage() {
             }}
             aria-label="편집"
           >
-            <PencilIcon width={20} height={20} />
+            <SquarePenIcon width={21} height={21} />
           </button>
         }
       />
