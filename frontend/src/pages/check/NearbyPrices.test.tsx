@@ -728,6 +728,8 @@ describe('C1 주변 가격', () => {
       ),
     );
     expect(screen.getByRole('region', { name: /^주변 실거래/ })).toBeVisible();
+    // X로 닫으면 방금 고른 알약으로 포커스가 돌아온다
+    expect(label).toHaveFocus();
     await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
     expect(pannedBy).toHaveBeenCalledTimes(1);
 

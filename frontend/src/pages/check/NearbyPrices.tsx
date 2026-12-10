@@ -818,7 +818,13 @@ export default function NearbyPrices({
           <PlaceInfo
             item={selectedPlace}
             meters={distanceMeters(check, selectedPlace)}
-            onClose={() => setSelectedRank(null)}
+            onClose={() => {
+              // X로 닫으면 키보드·화면 읽기 사용자가 방금 고른 알약으로 돌아가게
+              placeMarks.current
+                .find((mark) => mark.rank === selectedPlace.rank)
+                ?.label.focus({ preventScroll: true });
+              setSelectedRank(null);
+            }}
           />
         ) : (
           <Peek
@@ -1318,11 +1324,11 @@ function TradeList({
           </h2>
           <button
             type="button"
-            className={styles.listClose}
+            className={styles.placeClose}
             onClick={onClose}
             aria-label="목록 닫기"
           >
-            닫기 ×
+            <XIcon width={20} height={20} aria-hidden="true" />
           </button>
         </div>
         {!scoped && (
