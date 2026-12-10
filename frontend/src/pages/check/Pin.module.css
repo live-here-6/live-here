@@ -144,7 +144,8 @@
   cursor: pointer;
 }
 
-.primary:disabled {
+.primary:disabled,
+.primary[aria-disabled='true'] {
   background: var(--color-disabled);
   cursor: not-allowed;
 }
@@ -157,15 +158,21 @@
   text-align: center;
 }
 
-/* 서울 밖 안내는 핀이 내려앉은 뒤 짧게 페이드로 나타난다. 움직이는 중 안내는 자주 바뀌어서 그대로 둔다 */
+/* 서울 밖 안내는 핀이 내려앉으면, 그리고 정하기를 누를 때마다 좌우로 흔들린다 (B1 입력 오류와 같은 흔들림).
+   움직이는 중 안내는 자주 바뀌어서 그대로 둔다 */
 .notice[data-outside] {
-  animation: notice-in 0.2s ease-out both;
+  animation: notice-shake 0.32s ease-in-out;
 }
 
-@keyframes notice-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
+@keyframes notice-shake {
+  25% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
   }
 }
 

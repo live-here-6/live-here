@@ -502,6 +502,18 @@ describe('B1P 위치 찍기', () => {
         '지금은 서울 집만 확인할 수 있어요. 핀을 서울 안으로 옮겨 주세요.',
       ),
     ).toBeInTheDocument();
-    expect(button('이 위치로 정하기')).toBeDisabled();
+    const confirm = button('이 위치로 정하기');
+    expect(confirm).toHaveAttribute('aria-disabled', 'true');
+
+    // 눌러도 정해지지 않고 안내가 다시 나온다 (다시 흔들린다)
+    fireEvent.click(confirm);
+    expect(
+      screen.getByText(
+        '지금은 서울 집만 확인할 수 있어요. 핀을 서울 안으로 옮겨 주세요.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('매물이 있는 곳에 핀을 놓아 주세요'),
+    ).toBeInTheDocument();
   });
 });

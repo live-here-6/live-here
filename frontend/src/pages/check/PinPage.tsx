@@ -179,9 +179,15 @@ export default function PinPage() {
 
   // 집은 서울만 확인한다 (실거래가와 건물 좌표가 서울만 있다)
   const outsideSeoul = pin !== null && !isSeoulAddress(pin.address);
+  // 서울 밖에서 정하기를 누를 때마다 늘려서 안내를 다시 흔든다
+  const [outsideTaps, setOutsideTaps] = useState(0);
 
   const handleConfirm = () => {
-    if (!pin || outsideSeoul || locating || searchingPlace) return;
+    if (!pin || locating || searchingPlace) return;
+    if (outsideSeoul) {
+      setOutsideTaps((count) => count + 1);
+      return;
+    }
     update({ location: pin, neighborhood: null });
     backToInput();
   };
@@ -270,13 +276,9 @@ export default function PinPage() {
         <button
           type="button"
           className={styles.primary}
-          disabled={
-            !pin ||
-            outsideSeoul ||
-            locating ||
-            searchingPlace ||
-            status !== 'ready'
-          }
+          disabled={!pin || locating || searchingPlace || status !== 'ready'}
+          // 서울 밖이면 꺼진 모양이지만 누르면 안내가 흔들린다
+          aria-disabled={outsideSeoul || undefined}
           onClick={handleConfirm}
         >
           이 위치로 정하기
@@ -294,6 +296,7 @@ export default function PinPage() {
           </div>
         ) : (
           <p
+            key={outsideSeoul ? `outside-${outsideTaps}` : 'notice'}
             className={styles.notice}
             aria-live="polite"
             data-outside={outsideSeoul && notice !== null ? '' : undefined}
