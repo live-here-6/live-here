@@ -46,6 +46,7 @@ import NearbyPrices from '../check/NearbyPrices.tsx';
 import resultStyles from '../check/Result.module.css';
 import {
   CHECK_PATH,
+  draftToRequest,
   FROM_SAVED_STATE,
   sameCriteria,
   savedHouseDraft,
@@ -128,8 +129,15 @@ export default function SavedDetailPage() {
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState(false);
   const [editingNickname, setEditingNickname] = useState(false);
+  // 더 나은 동네에서 뒤로 돌아오면 그때 다시 확인한 결과와 중요도를 그대로 펼쳐 둔다 (확인 횟수를 또 쓰지 않게)
+  const [restored, setRestored] = useState(() => takeKeptRecheck(id));
+  useEffect(() => {
+    keptRecheck = null;
+  }, []);
   // 중요도는 이 화면에서 다시 계산만 한다. 저장하지 않는다 (B3W)
-  const [weights, setWeights] = useState<Weights | null>(null);
+  const [weights, setWeights] = useState<Weights | null>(
+    restored?.weights ?? null,
+  );
   // ‹와 삭제 뒤에는 연 화면(목록이나 홈)으로 돌아간다. 지운 기록이 뒤로 가기에 남지 않는다
   const back = useBack(SAVED_PATH);
   // 주변 가격 주소로 바로 들어왔으면 상세로 바꾼다
@@ -169,12 +177,14 @@ export default function SavedDetailPage() {
   const recheck = useMutation({
     // old: 기준이 달라 "예전 기준으로 보기"로 눌렀는지 (안내 문구만 다르다)
     mutationFn: (_old: boolean) => reevaluateSaved(id),
+    onMutate: () => setRestored(null),
     // 오늘 분석한 집은 다시 확인해도 점수가 같을 수 있어, 실행됐다는 걸 토스트로 알린다 (테스터 피드백 12/10)
     onSuccess: (_, old) =>
       showToast(
         old ? '예전 기준으로 다시 확인했어요.' : '현재 시세로 다시 확인했어요.',
       ),
   });
+  const rechecked = recheck.data ?? restored?.result;
   // 지금 나의 기준(마이페이지)으로 보기. 집은 그대로 두고 기존 집 확인하기 결과 화면을 바로 연다.
   // 결과 화면의 저장도 기존 그대로라, 저장하면 같은 집 묶음에 한 줄로 들어가고 겹치면 "이미 저장한 집"이다
   const criteria = useQuery({ queryKey: ['criteria'], queryFn: getCriteria });
@@ -193,25 +203,48 @@ export default function SavedDetailPage() {
       });
     },
   });
+  // C3 더 나은 동네. 기준이 같을 때 다시 확인한 결과가 고민각, 패스각이면 B3처럼 주 버튼으로 둔다 (PRD FR-RC-01, 12/11 Henessy).
+  // 추천 화면은 집 확인하기 입력을 읽으므로 저장한 집으로 채워 연다. 바꾼 중요도도 같이 넘긴다.
+  // 다시 확인한 결과를 같은 입력의 평가로 넣어 두어 추천 화면이 평가 API를 또 부르지 않는다
+  const openNeighborhoods = useMutation({
+    mutationFn: (house: SavedEvaluation['house']) => locateHouse(house),
+    onSuccess: (location, house) => {
+      if (!location || !rechecked) return;
+      keptRecheck = { id, result: rechecked, weights };
+      const draft = { ...savedHouseDraft(location, house), weights };
+      const request = draftToRequest(draft);
+      if (request) {
+        queryClient.setQueryData(
+          ['evaluation', request, criteria.data],
+          rechecked,
+        );
+      }
+      navigate(CHECK_PATH.NEIGHBORHOODS, {
+        ...leaveGuard(routerLocation),
+        state: { fromSaved: true, prefill: draft },
+      });
+    },
+  });
   // 다시 확인한 점수 영역이 아래 "나의 기준" 자리에 조용히 바뀌므로, 그 자리로 올려 보여 준다
   const resultTop = useRef<HTMLHRElement>(null);
   useEffect(() => {
-    if (recheck.data) {
+    if (rechecked) {
       resultTop.current?.scrollIntoView?.({
         behavior: 'smooth',
         block: 'start',
       });
     }
-  }, [recheck.data]);
+  }, [rechecked]);
   // 다시 확인한 결과는 이 화면 안에서 펼쳐 보는 것이라, 뒤로 가기(휴대폰, ‹)는 결과만 닫고 상세 맨 위로 돌아온다 (12/10 Henessy).
   // 주변 거래 지도를 연 동안은 지도가 뒤로 가기를 받는다 (결과 화면 SaveResult와 같다)
   const closeRecheck = () => {
     recheck.reset();
+    setRestored(null);
     setWeights(null);
     window.scrollTo?.({ top: 0 });
   };
   const nearbyOpen = searchParams.get('view') === NEARBY_PARAMS.view;
-  useBackGuard(!!recheck.data && !nearbyOpen, closeRecheck);
+  useBackGuard(!!rechecked && !nearbyOpen, closeRecheck);
   const remove = useMutation({
     mutationFn: () => deleteSavedEvaluations([id]),
     onSuccess: () => {
@@ -225,12 +258,12 @@ export default function SavedDetailPage() {
     <SavedNav
       title="저장한 집"
       backLabel="뒤로 가기"
-      onBack={recheck.data ? closeRecheck : back}
+      onBack={rechecked ? closeRecheck : back}
       right={
         saved.data && (
           <>
-            {recheck.data && (
-              <ShareButton input={savedShare(saved.data, recheck.data)} />
+            {rechecked && (
+              <ShareButton input={savedShare(saved.data, rechecked)} />
             )}
             <button
               type="button"
@@ -305,10 +338,19 @@ export default function SavedDetailPage() {
   // 저장할 때와 지금 나의 기준이 다를 때만 보여 준다. 같으면 다시 확인하기와 같은 결과다
   const showCurrent =
     !!criteria.data && !sameCriteria(saved.data.criteria, criteria.data);
-  const currentFailed =
-    openCurrent.isError || (openCurrent.isSuccess && !openCurrent.data);
-  const nearby =
-    searchParams.get('view') === NEARBY_PARAMS.view && !!recheck.data;
+  // 현재 기준으로 보기와 더 나은 동네 보기는 둘 다 저장한 주소로 위치를 찾는다
+  const locating = [openCurrent, openNeighborhoods].find(
+    (m) => m.isError || (m.isSuccess && !m.data),
+  );
+  const currentFailed = !!locating;
+  // 기준이 같을 때만 (기준이 다르면 현재 기준 결과 화면에 이미 있다). 자료 부족(가격 없음)이면 B3처럼 두지 않는다
+  const recheckVerdict =
+    rechecked && rechecked.price.priceScore !== null
+      ? recheckScore(rechecked, weights).scored?.verdict
+      : undefined;
+  const showNeighborhoods =
+    !showCurrent && !!recheckVerdict && recheckVerdict !== 'GOOD';
+  const nearby = searchParams.get('view') === NEARBY_PARAMS.view && !!rechecked;
 
   return (
     <>
@@ -338,10 +380,10 @@ export default function SavedDetailPage() {
             </section>
             <hr ref={resultTop} className={styles.sectionGap} />
 
-            {recheck.data ? (
+            {rechecked ? (
               <Recheck
                 saved={saved.data}
-                result={recheck.data}
+                result={rechecked}
                 weights={weights}
                 onChangeWeights={setWeights}
               />
@@ -356,7 +398,7 @@ export default function SavedDetailPage() {
             )}
             {currentFailed && (
               <p className={styles.errorBox} role="alert">
-                {openCurrent.isError
+                {locating?.isError
                   ? '집 위치를 확인하지 못했어요.\n잠시 후 다시 시도해 주세요.'
                   : '저장한 주소로 집 위치를 찾지 못했어요.\n주소를 다시 검색해서 확인해 주세요.'}
               </p>
@@ -364,7 +406,7 @@ export default function SavedDetailPage() {
           </main>
 
           <footer className={resultStyles.footer}>
-            {!recheck.data && !failure && (
+            {!rechecked && !failure && (
               <p className={styles.footerNote}>
                 {showCurrent
                   ? '점수는 저장하지 않아요.\n어느 기준이든 현재 시세로 확인해요.'
@@ -389,7 +431,7 @@ export default function SavedDetailPage() {
             ) : showCurrent ? (
               // 기준이 다르면 두 기준을 같은 폭으로 나란히 둔다. 지금 기준을 민트로 (12/10 Henessy). 지금 기준이 아니라 현재 기준 (용어)
               <div className={styles.pairRow}>
-                {recheck.data ? (
+                {rechecked ? (
                   <button
                     type="button"
                     className={resultStyles.secondary}
@@ -420,7 +462,28 @@ export default function SavedDetailPage() {
                   {openCurrent.isPending ? '찾는 중…' : '현재 기준으로 보기'}
                 </button>
               </div>
-            ) : recheck.data ? (
+            ) : showNeighborhoods ? (
+              // 고민각, 패스각: B3와 같이 더 나은 동네가 주 버튼, 주변 거래 지도는 옆 보조 버튼
+              <div className={styles.pairRow}>
+                <button
+                  type="button"
+                  className={resultStyles.secondary}
+                  onClick={() => setSearchParams(NEARBY_PARAMS)}
+                >
+                  주변 거래 지도
+                </button>
+                <button
+                  type="button"
+                  className={resultStyles.primary}
+                  disabled={openNeighborhoods.isPending}
+                  onClick={() => openNeighborhoods.mutate(house)}
+                >
+                  {openNeighborhoods.isPending
+                    ? '찾는 중…'
+                    : '더 나은 동네 보기'}
+                </button>
+              </div>
+            ) : rechecked ? (
               <button
                 type="button"
                 className={resultStyles.primary}
@@ -511,7 +574,7 @@ export default function SavedDetailPage() {
           address={house.address}
           buildingType={house.buildingType}
           workplace={workplaceName(saved.data.criteria.workplace)}
-          result={recheck.data!}
+          result={rechecked!}
           onBack={closeNearby}
         />
       )}
@@ -665,6 +728,18 @@ function Inputs({
       </dl>
     </section>
   );
+}
+
+// 더 나은 동네로 넘어갈 때 펼쳐 둔 다시 확인 결과. 돌아와 이 화면이 다시 열리면 한 번만 꺼내 쓴다
+let keptRecheck: {
+  id: string;
+  result: TotalEvaluation;
+  weights: Weights | null;
+} | null = null;
+
+// 그리는 중에는 읽기만 한다 (StrictMode가 초기값 함수를 두 번 부른다). 비우는 건 열린 뒤 effect에서
+function takeKeptRecheck(id: string) {
+  return keptRecheck?.id === id ? keptRecheck : null;
 }
 
 // 다시 확인한 항목 점수와 총점. 바꾼 중요도가 없으면 서버가 저장한 중요도로 계산한 총점을 쓴다

@@ -357,7 +357,9 @@ describe('H3 저장한 집 상세', () => {
       screen.getByText('가격 60%, 출퇴근 25%, 생활 15%'),
     ).toBeInTheDocument();
 
-    fireEvent.click(button('주변 거래 지도 보기'));
+    // 고민각이라 B3처럼 더 나은 동네가 주 버튼이고 주변 거래 지도는 옆 보조 버튼이다
+    expect(button('더 나은 동네 보기')).toBeInTheDocument();
+    fireEvent.click(button('주변 거래 지도'));
     expect(
       await screen.findByRole('button', { name: '저장한 집으로 돌아가기' }),
     ).toBeInTheDocument();
@@ -369,7 +371,7 @@ describe('H3 저장한 집 상세', () => {
     await screen.findByText('71점', {}, { timeout: 3000 });
 
     // 주변 거래 지도에서 뒤로 가면 다시 확인한 결과로 돌아온다
-    fireEvent.click(button('주변 거래 지도 보기'));
+    fireEvent.click(button('주변 거래 지도'));
     fireEvent.click(
       await screen.findByRole('button', { name: '저장한 집으로 돌아가기' }),
     );
@@ -388,6 +390,40 @@ describe('H3 저장한 집 상세', () => {
     expect(
       await screen.findByRole('link', { name: /봉천동 빌라 24㎡/ }),
     ).toBeInTheDocument();
+  });
+
+  it('고민각이면 더 나은 동네를 저장한 집과 바꾼 중요도로 열고, 뒤로 오면 다시 확인한 결과가 그대로다', async () => {
+    await openDetail();
+    fireEvent.click(button('현재 시세로 다시 확인하기'));
+    await screen.findByText('71점', {}, { timeout: 3000 });
+    fireEvent.click(button('중요도 바꿔 보기 ›'));
+    const sheet = screen.getByRole('dialog', { name: '중요도 바꿔 보기' });
+    fireEvent.click(within(sheet).getByRole('tab', { name: '가성비' }));
+    fireEvent.click(
+      within(sheet).getByRole('button', { name: '이 중요도로 보기' }),
+    );
+    expect(screen.getByText('66점')).toBeInTheDocument();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+
+    fireEvent.click(button('더 나은 동네 보기'));
+    expect(
+      await screen.findByText('주변 동네를 비교하고 있어요'),
+    ).toBeInTheDocument();
+    await waitFor(
+      () =>
+        expect(
+          screen.queryByText('주변 동네를 비교하고 있어요'),
+        ).not.toBeInTheDocument(),
+      { timeout: 5000 },
+    );
+    expect(
+      screen.queryByRole('region', { name: '저장한 조건' }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(button('확인 결과로 돌아가기'));
+    // 확인 횟수를 또 쓰지 않고 바꾼 중요도 그대로 펼쳐 둔다
+    expect(await screen.findByText('66점')).toBeInTheDocument();
+    expect(button('더 나은 동네 보기')).toBeInTheDocument();
   });
 
   it('다시 확인한 결과에서 ‹를 누르면 결과만 닫고, 한 번 더 누르면 목록으로 간다', async () => {
