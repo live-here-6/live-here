@@ -250,7 +250,7 @@ export default function SavedDetailPage() {
             </p>
             <section className={resultStyles.verdict} aria-label="저장한 집">
               <div className={styles.titleRow}>
-                <h1 className={resultStyles.place}>
+                <h1 className={`${resultStyles.place} ${styles.detailTitle}`}>
                   {nickname || savedTitle(house)}
                 </h1>
                 <button
@@ -262,7 +262,7 @@ export default function SavedDetailPage() {
                   <PencilIcon width={16} height={16} />
                 </button>
               </div>
-              <p className={resultStyles.basis}>
+              <p className={`${resultStyles.basis} ${styles.detailBasis}`}>
                 {house.buildingName ?? house.address} 기준
               </p>
             </section>
@@ -459,30 +459,46 @@ function Inputs({ saved }: { saved: SavedEvaluation }) {
   const { house, criteria } = saved;
   const area = `전용 ${house.exclusiveArea}㎡`;
   const weights = savedWeights(criteria.weights);
-  const rows: [string, string][] = [
-    ['집 종류', BUILDING_TYPE_LABEL[house.buildingType]],
-    ['금액', savedMoney(house)],
-    ['크기', area],
-    ['회사', workplaceName(criteria.workplace)],
-    ['중요도', weights],
-    [
-      '시설',
-      criteria.amenities.length > 0
-        ? criteria.amenities.map((type) => AMENITY_LABEL[type]).join(', ')
-        : '고르지 않았어요',
-    ],
+  // 집 조건과 나의 기준을 나눠 보여 준다. 한 표에 섞여 있으면 어디까지가 집인지 읽기 어렵다
+  const groups: { title: string; rows: [string, string][] }[] = [
+    {
+      title: '집 조건',
+      rows: [
+        ['집 종류', BUILDING_TYPE_LABEL[house.buildingType]],
+        ['금액', savedMoney(house)],
+        ['크기', area],
+      ],
+    },
+    {
+      title: '나의 기준',
+      rows: [
+        ['회사', workplaceName(criteria.workplace)],
+        ['중요도', weights],
+        [
+          '시설',
+          criteria.amenities.length > 0
+            ? criteria.amenities.map((type) => AMENITY_LABEL[type]).join(', ')
+            : '고르지 않았어요',
+        ],
+      ],
+    },
   ];
   return (
     <section className={styles.inputs} aria-label="저장한 조건">
-      <dl className={styles.inputList}>
-        {rows.map(([label, value]) => (
-          <div key={label} className={styles.inputRow}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className={styles.note}>
+      {groups.map((group) => (
+        <div key={group.title} className={styles.inputGroup}>
+          <h2 className={styles.inputTitle}>{group.title}</h2>
+          <dl className={styles.inputList}>
+            {group.rows.map(([label, value]) => (
+              <div key={label} className={styles.inputRow}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+      <p className={`${styles.note} ${styles.detailNote}`}>
         점수는 저장하지 않아요.
         <br />
         저장할 때의 회사, 시설, 중요도로 지금 시세를 다시 확인해요.
