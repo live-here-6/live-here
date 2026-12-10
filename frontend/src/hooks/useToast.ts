@@ -58,13 +58,24 @@ function update(next: Notice | null, nextLeaving: boolean) {
   emit();
 }
 
-export function showToast(text: string, tone: Notice['tone'] = 'done') {
+// 띄운 토스트의 id를 돌려준다 (hideToast로 그 토스트만 내릴 때 쓴다)
+export function showToast(text: string, tone: Notice['tone'] = 'done'): number {
   for (const timer of timers) window.clearTimeout(timer);
-  update({ id: nextId++, text, tone }, false);
+  const id = nextId++;
+  update({ id, text, tone }, false);
   timers = [
     window.setTimeout(() => update(notice, true), TOAST_MS - LEAVE_MS),
     window.setTimeout(() => update(null, false), TOAST_MS),
   ];
+  return id;
+}
+
+// id 토스트가 아직 떠 있으면 바로 내린다 (내려가는 모션 뒤 사라짐). 띄운 이유가 풀렸을 때 쓴다
+export function hideToast(id: number) {
+  if (!notice || notice.id !== id || leaving) return;
+  for (const timer of timers) window.clearTimeout(timer);
+  update(notice, true);
+  timers = [window.setTimeout(() => update(null, false), LEAVE_MS)];
 }
 
 export function subscribeToast(listener: () => void) {

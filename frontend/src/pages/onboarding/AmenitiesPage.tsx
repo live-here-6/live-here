@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
 import { Navigate, useNavigate } from 'react-router';
 import {
@@ -11,7 +11,7 @@ import {
 } from '../../constants/amenity.ts';
 import { toggleAmenity } from '../../utils/amenity.ts';
 import { presetWeights } from '../../utils/weights.ts';
-import { showToast } from '../../hooks/useToast.ts';
+import { hideToast, showToast } from '../../hooks/useToast.ts';
 import CountUpScore from '../../components/CountUpScore.tsx';
 import styles from './Onboarding.module.css';
 import { useOnboarding, type OnboardingDraft } from './onboardingState.ts';
@@ -23,6 +23,8 @@ export default function AmenitiesPage() {
   const { draft, update, edit, paths } = useOnboarding();
 
   const [shaking, setShaking] = useState<AmenityType | null>(null);
+  // 띄운 "최대 3개" 토스트. 시설을 빼면 바로 내린다
+  const fullToast = useRef<number | null>(null);
 
   if (!draft.workplace) return <Navigate to={paths.WORKPLACE} replace />;
   if (!draft.buildingType) return <Navigate to={paths.BUILDING_TYPE} replace />;
@@ -123,12 +125,15 @@ export default function AmenitiesPage() {
                 // 3개를 다 고른 뒤 다른 칩을 누르면 칩을 흔들고 이유를 알려 준다
                 if (!isSelected && isFull) {
                   setShaking(type);
-                  showToast(
+                  fullToast.current = showToast(
                     `최대 ${MAX_AMENITIES}개까지 고를 수 있어요.\n고른 시설을 눌러 빼고 다시 골라 주세요.`,
                     'alert',
                   );
                   return;
                 }
+                // "최대 3개" 토스트가 떠 있는 채로 시설을 빼면 방금 뺀 동작에 뜬 것처럼 보여서 바로 내린다
+                if (isSelected && fullToast.current !== null)
+                  hideToast(fullToast.current);
                 toggle(type);
               }}
             >
