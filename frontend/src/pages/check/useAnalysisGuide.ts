@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 // 마지막 안내 등장(1초) 뒤에도 읽을 시간을 남긴다. API 요청과 동시에 흐른다.
-export const ANALYSIS_GUIDE_MS = 2300;
+export const ANALYSIS_GUIDE_MS = 2000;
 
 export function useAnalysisGuide(
   key: string,
