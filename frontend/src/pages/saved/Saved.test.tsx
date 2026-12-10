@@ -199,7 +199,11 @@ describe('H2 저장한 집', () => {
     renderAt('/saved');
     expect(await screen.findByText('3 / 100')).toBeInTheDocument();
 
-    expect(screen.getByText('같은 집 2개')).toBeInTheDocument();
+    // 묶음은 접혀 있다가 누르면 펼쳐진다
+    const toggle = screen.getByRole('button', { name: /같은 집 2개/ });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
     const rows = screen.getAllByRole('link');
     // 묶음은 가장 최근 저장 자리(맨 위)에 오고, 안은 저장한 순서
     expect(rows[0]).toHaveTextContent('균형형가격 40%, 출퇴근 35%, 생활 25%');

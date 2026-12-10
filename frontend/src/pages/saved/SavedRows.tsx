@@ -1,7 +1,11 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { SavedSummary } from '../../api/evaluation.ts';
-import { ChevronLeftIcon, ChevronRightIcon } from '../../components/icons.tsx';
+import {
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from '../../components/icons.tsx';
 import { PRESET_LABEL } from '../../constants/score.ts';
 import {
   savedDate,
@@ -87,32 +91,62 @@ function GroupHead({
   );
 }
 
-// 같은 집을 기준만 바꿔 여러 번 저장했으면 카드 하나로 모은다.
-// 제목과 금액은 한 번만 쓰고, 기록마다 프리셋 이름과 중요도를 보여 준다
+// 같은 집을 기준만 바꿔 여러 번 저장했으면 접히는 묶음 하나로 모은다.
+// 제목과 금액은 한 번만 쓰고, 펼치면 기록마다 프리셋 이름과 중요도를 보여 준다
 function GroupRows({ items }: { items: SavedSummary[] }) {
+  // 처음에는 접어 둬서 한 줄처럼 보이고, 누르면 기록들이 펼쳐진다
+  const [open, setOpen] = useState(false);
+  const [first] = items;
+  const nickname = houseNickname(items);
+  const latest = items[items.length - 1];
+  const listId = `saved-group-${first.id}`;
   return (
-    <div className={styles.group}>
-      <GroupHead items={items} />
-      <ul className={styles.groupItems}>
-        {items.map((item) => (
-          <li key={item.id}>
-            <Link className={styles.groupItem} to={savedDetailPath(item.id)}>
-              <span className={styles.groupPreset}>
-                {PRESET_LABEL[item.criteria.preset]}
-              </span>
-              <span className={styles.groupText}>
-                {savedWeights(item.criteria.weights)}
-              </span>
-              <ChevronRightIcon
-                width={14}
-                height={14}
-                className={styles.groupChevron}
-                aria-hidden="true"
-              />
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <div className={styles.group} data-open={open || undefined}>
+      <button
+        type="button"
+        className={styles.groupToggle}
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen(!open)}
+      >
+        <span className={styles.rowText}>
+          <span className={styles.rowTitle}>
+            {nickname || savedTitle(first.house)}
+            <span className={styles.sameBadge}>같은 집 {items.length}개</span>
+          </span>
+          <span className={styles.rowDetail}>
+            {savedMoney(first.house)} / {savedDate(latest.createdAt)}
+          </span>
+        </span>
+        <ChevronDownIcon
+          width={18}
+          height={18}
+          className={styles.groupArrow}
+          aria-hidden="true"
+        />
+      </button>
+      {open && (
+        <ul id={listId} className={styles.groupItems}>
+          {items.map((item) => (
+            <li key={item.id}>
+              <Link className={styles.groupItem} to={savedDetailPath(item.id)}>
+                <span className={styles.groupPreset}>
+                  {PRESET_LABEL[item.criteria.preset]}
+                </span>
+                <span className={styles.groupText}>
+                  {savedWeights(item.criteria.weights)}
+                </span>
+                <ChevronRightIcon
+                  width={14}
+                  height={14}
+                  className={styles.groupChevron}
+                  aria-hidden="true"
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
