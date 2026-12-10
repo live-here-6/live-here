@@ -68,6 +68,21 @@
   color: var(--color-text-secondary);
   font-size: 11px;
   white-space: nowrap;
+  animation: hint-in 0.2s ease-out both;
+}
+
+/* 검색창 아래에서 살짝 내려오며 나타난다 */
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .searchHint {
+    animation: none;
+  }
 }
 
 /* 핀 끝(아래 꼭짓점)이 지도 한가운데에 오도록 올린다. 지도가 16px 짧으니 가운데도 8px 위 */

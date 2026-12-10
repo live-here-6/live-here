@@ -230,7 +230,7 @@ export default function PinPage() {
                 enterKeyHint="search"
               />
               {hint && (
-                <span className={styles.searchHint}>
+                <span key={hint} className={styles.searchHint}>
                   {hint === 'region'
                     ? '동은 넓어서 핀이 필요해요'
                     : hint === 'failed'
