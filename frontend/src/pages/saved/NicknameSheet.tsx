@@ -1,35 +1,50 @@
 import { useState, type MouseEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  updateSavedNickname,
+  updateSavedNicknames,
+  type SavedEvaluation,
   type SavedSummary,
 } from '../../api/evaluation.ts';
 import ModalLayer from '../../components/ModalLayer.tsx';
 import { showToast } from '../../hooks/useToast.ts';
 import { closeLayer } from '../../hooks/useModal.ts';
 import { savedMoney, savedTitle } from '../../utils/saved.ts';
-import { SAVED_QUERY_KEY } from './savedList.ts';
+import { houseNickname, SAVED_QUERY_KEY } from './savedList.ts';
 import resultStyles from '../check/Result.module.css';
 import styles from './Saved.module.css';
 
+// 별명은 집 단위다. 같은 집을 기준만 바꿔 여러 번 저장했으면 그 기록 전부에 같은 별명을 넣는다
 export default function NicknameSheet({
-  item,
+  items,
   onClose,
 }: {
-  item: SavedSummary;
+  items: SavedSummary[];
   onClose: () => void;
 }) {
-  const [value, setValue] = useState(item.nickname ?? '');
+  const [item] = items;
+  const current = houseNickname(items);
+  const [value, setValue] = useState(current ?? '');
   const client = useQueryClient();
   const update = useMutation({
+    // 서버가 묶음 전체를 한 번에 바꾼다. 실패하면 아무것도 바뀌지 않아 목록이 일부만 바뀐 채로 남지 않는다
     mutationFn: (nickname: string | null) =>
-      updateSavedNickname(item.id, nickname),
-    onSuccess: async (saved, nickname) => {
-      client.setQueryData([...SAVED_QUERY_KEY, item.id], saved);
+      updateSavedNicknames(
+        items.map((target) => target.id),
+        nickname,
+      ),
+    onSuccess: async (_, nickname) => {
+      for (const target of items) {
+        client.setQueryData<SavedEvaluation>(
+          [...SAVED_QUERY_KEY, target.id],
+          (saved) => saved && { ...saved, nickname },
+        );
+      }
       await client.invalidateQueries({ queryKey: SAVED_QUERY_KEY });
       showToast(nickname ? '별명을 저장했어요.' : '별명을 지웠어요.');
       onClose();
     },
+    // 누가 다른 기기에서 지웠을 수도 있으니 실패해도 목록을 다시 불러온다
+    onError: () => client.invalidateQueries({ queryKey: SAVED_QUERY_KEY }),
   });
   const close = () => {
     if (!update.isPending) onClose();
@@ -104,7 +119,7 @@ export default function NicknameSheet({
             {update.isPending ? '저장하는 중…' : '저장'}
           </button>
         </div>
-        {item.nickname && (
+        {current && (
           <button
             type="button"
             className={styles.nicknameButton}

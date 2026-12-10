@@ -20,11 +20,7 @@ import {
 import { addressToCoord } from '../../api/kakaoMap.ts';
 import { AMENITY_LABEL } from '../../constants/amenity.ts';
 import { BUILDING_TYPE_LABEL } from '../../constants/building.ts';
-import {
-  SCORE_ITEMS,
-  SCORE_ITEM_SHORT,
-  type Weights,
-} from '../../constants/score.ts';
+import { type Weights } from '../../constants/score.ts';
 import {
   amenityBasis,
   amenityTitle,
@@ -38,7 +34,12 @@ import {
   usedWeights,
   weightsText,
 } from '../../utils/result.ts';
-import { savedDate, savedMoney, savedTitle } from '../../utils/saved.ts';
+import {
+  savedDate,
+  savedMoney,
+  savedTitle,
+  savedWeights,
+} from '../../utils/saved.ts';
 import { calculateScore } from '../../utils/score.ts';
 import NearbyPrices from '../check/NearbyPrices.tsx';
 import resultStyles from '../check/Result.module.css';
@@ -49,7 +50,13 @@ import { WeightsSheet } from '../check/ResultSheets.tsx';
 import ShareButton from '../check/ShareButton.tsx';
 import type { ShareInput } from '../../utils/share.ts';
 import styles from './Saved.module.css';
-import { SAVED_PATH, SAVED_QUERY_KEY } from './savedList.ts';
+import {
+  houseKey,
+  houseNickname,
+  SAVED_PATH,
+  SAVED_QUERY_KEY,
+  useSavedList,
+} from './savedList.ts';
 import { SavedNav } from './SavedRows.tsx';
 import NicknameSheet from './NicknameSheet.tsx';
 import { PencilIcon } from '../../components/icons.tsx';
@@ -112,7 +119,7 @@ export default function SavedDetailPage() {
     const { amenities, scored } = recheckScore(result, weights);
     return {
       // 저장한 집 목록과 같은 이름 (별명이 있으면 별명)
-      name: data.nickname || savedTitle(data.house),
+      name: nickname || savedTitle(data.house),
       result: scored,
       deposit: data.house.deposit,
       monthlyRent: data.house.monthlyRent,
@@ -128,6 +135,14 @@ export default function SavedDetailPage() {
     queryFn: () => getSavedEvaluation(id),
     staleTime: 0,
   });
+  // 별명은 집 단위다. 같은 집을 기준만 바꿔 여러 번 저장했으면 그 기록들과 별명을 같이 쓴다
+  const { items: savedItems } = useSavedList();
+  const sameHouse = saved.data
+    ? savedItems
+        .filter((item) => houseKey(item.house) === houseKey(saved.data.house))
+        .reverse()
+    : [];
+  const nickname = houseNickname(sameHouse) ?? saved.data?.nickname ?? null;
   const recheck = useMutation({ mutationFn: () => reevaluateSaved(id) });
   const remove = useMutation({
     mutationFn: () => deleteSavedEvaluations([id]),
@@ -236,14 +251,12 @@ export default function SavedDetailPage() {
             <section className={resultStyles.verdict} aria-label="저장한 집">
               <div className={styles.titleRow}>
                 <h1 className={resultStyles.place}>
-                  {saved.data.nickname || savedTitle(house)}
+                  {nickname || savedTitle(house)}
                 </h1>
                 <button
                   type="button"
                   className={styles.titleEdit}
-                  aria-label={
-                    saved.data.nickname ? '집 별명 수정' : '집 별명 추가'
-                  }
+                  aria-label={nickname ? '집 별명 수정' : '집 별명 추가'}
                   onClick={() => setEditingNickname(true)}
                 >
                   <PencilIcon width={16} height={16} />
@@ -309,7 +322,7 @@ export default function SavedDetailPage() {
 
           {editingNickname && (
             <NicknameSheet
-              item={saved.data}
+              items={sameHouse.length > 0 ? sameHouse : [saved.data]}
               onClose={() => setEditingNickname(false)}
             />
           )}
@@ -445,9 +458,7 @@ function SavedNearby({
 function Inputs({ saved }: { saved: SavedEvaluation }) {
   const { house, criteria } = saved;
   const area = `전용 ${house.exclusiveArea}㎡`;
-  const weights = SCORE_ITEMS.filter((item) => criteria.weights[item] > 0)
-    .map((item) => `${SCORE_ITEM_SHORT[item]} ${criteria.weights[item]}%`)
-    .join(', ');
+  const weights = savedWeights(criteria.weights);
   const rows: [string, string][] = [
     ['집 종류', BUILDING_TYPE_LABEL[house.buildingType]],
     ['금액', savedMoney(house)],

@@ -418,7 +418,7 @@ describe('S1 결과 저장', () => {
     expect(save.mock.calls[1][0]).toMatchObject({ appliedPreset: 'COMMUTE' });
   });
 
-  it('100개가 차면 확인 창을 띄우고, 이미 저장한 집이면 저장됨으로 알려 준다', async () => {
+  it('100개가 차면 확인 창을 띄우고, 이미 저장한 집이면 이미 저장한 집으로 알려 준다', async () => {
     saveMockCriteria(['SUBWAY']);
     await submitHouse();
     await screen.findByText(/^\d+점$/, {}, { timeout: 6000 });
@@ -441,7 +441,7 @@ describe('S1 결과 저장', () => {
     expect(await screen.findByRole('status')).toHaveTextContent(
       '이미 저장한 집이에요.',
     );
-    expect(button('저장됨 ✓')).toBeDisabled();
+    expect(button('이미 저장한 집')).toBeDisabled();
   });
 
   it('저장하지 않고 나가면 D4로 묻고, 저장하고 나가기를 누르면 저장한 뒤 홈으로 간다', async () => {

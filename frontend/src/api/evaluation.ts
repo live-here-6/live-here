@@ -212,9 +212,7 @@ export interface SavedSummary {
   // 서울 시각, 시간대 없는 LocalDateTime (2026-12-04T16:20:00)
   createdAt: string;
   house: SavedHouse;
-}
-
-export interface SavedEvaluation extends SavedSummary {
+  // 저장 당시 기준. 목록에서 같은 집을 중요도로 구분할 때도 쓴다
   criteria: {
     workplace: Workplace;
     preset: Preset;
@@ -222,6 +220,8 @@ export interface SavedEvaluation extends SavedSummary {
     amenities: AmenityType[];
   };
 }
+
+export type SavedEvaluation = SavedSummary;
 
 export interface SavedPage {
   items: SavedSummary[];
@@ -233,7 +233,8 @@ export interface SavedPage {
 
 // 저장한 집은 100개까지 (EVALUATION_LIMIT_EXCEEDED)
 export const SAVED_LIMIT = 100;
-export const SAVED_PAGE_SIZE = 10;
+// 상한과 같은 개수로 한 번에 다 부른다. 같은 집 묶기가 빠짐없이 되게 (시설은 배치 조회라 쿼리 3번)
+export const SAVED_PAGE_SIZE = SAVED_LIMIT;
 
 // 최신 저장순. page는 0부터
 export function getSavedEvaluations(page: number): Promise<SavedPage> {
@@ -252,20 +253,25 @@ export function getSavedEvaluation(id: string): Promise<SavedEvaluation> {
   return request<SavedEvaluation>(`/api/me/evaluations/${id}`);
 }
 
-export function updateSavedNickname(
-  id: string,
+// 같은 집 묶음의 별명을 한 번에 바꾼다 (PATCH /api/me/evaluations/nickname).
+// 서버가 한 트랜잭션으로 처리해서, 하나라도 없으면 404이고 아무것도 바뀌지 않는다
+export function updateSavedNicknames(
+  ids: string[],
   nickname: string | null,
-): Promise<SavedEvaluation> {
+): Promise<unknown> {
   if (USE_MOCK) {
-    const saved = MOCK_SAVED.get(id);
-    if (!saved) return Promise.reject(mockNotFound());
-    const updated = { ...saved, nickname: nickname?.trim() || null };
-    MOCK_SAVED.set(id, updated);
-    return mockDelay(updated);
+    if (ids.some((id) => !MOCK_SAVED.has(id))) {
+      return Promise.reject(mockNotFound());
+    }
+    for (const id of ids) {
+      const saved = MOCK_SAVED.get(id)!;
+      MOCK_SAVED.set(id, { ...saved, nickname: nickname?.trim() || null });
+    }
+    return mockDelay(null);
   }
-  return request<SavedEvaluation>(`/api/me/evaluations/${id}/nickname`, {
+  return request<unknown>('/api/me/evaluations/nickname', {
     method: 'PATCH',
-    body: { nickname },
+    body: { ids, nickname },
   });
 }
 
@@ -668,11 +674,12 @@ function mockSavedPage(page: number): SavedPage {
   const all = [...MOCK_SAVED.values()].reverse();
   const items = all
     .slice(page * SAVED_PAGE_SIZE, (page + 1) * SAVED_PAGE_SIZE)
-    .map(({ id, createdAt, house, nickname }) => ({
+    .map(({ id, createdAt, house, nickname, criteria }) => ({
       id,
       createdAt,
       house,
       nickname,
+      criteria,
     }));
   return {
     items,

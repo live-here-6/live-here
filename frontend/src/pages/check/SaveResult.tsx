@@ -9,7 +9,7 @@ import {
 import { ApiError } from '../../api/client.ts';
 import type { Criteria } from '../../api/criteria.ts';
 import { saveEvaluation } from '../../api/evaluation.ts';
-import { CircleCheckIcon } from '../../components/icons.tsx';
+import { CircleCheckIcon, InfoIcon } from '../../components/icons.tsx';
 import type { Weights } from '../../constants/score.ts';
 import { appliedPreset } from '../../utils/weights.ts';
 import CleanupSheet from '../saved/CleanupSheet.tsx';
@@ -140,11 +140,15 @@ export default function SaveResult({
     if (exiting && done) onExit();
   }, [exiting, done, onExit]);
 
-  const saveLabel = done
-    ? '저장됨 ✓'
-    : save.isPending
-      ? '저장하는 중…'
-      : '결과 저장';
+  // 이미 있던 집은 새로 저장한 것처럼 보이지 않게 회색으로 따로 알린다
+  const duplicate = error === 'duplicate';
+  const saveLabel = duplicate
+    ? '이미 저장한 집'
+    : done
+      ? '저장됨 ✓'
+      : save.isPending
+        ? '저장하는 중…'
+        : '결과 저장';
 
   const onSave = () => {
     if (!location) return;
@@ -160,7 +164,11 @@ export default function SaveResult({
           className={`${styles.toast} ${toastMotion(leaving)}`}
           role="status"
         >
-          <CircleCheckIcon width={16} height={16} />
+          {toast === 'duplicate' ? (
+            <InfoIcon width={16} height={16} className={styles.toastInfo} />
+          ) : (
+            <CircleCheckIcon width={16} height={16} />
+          )}
           <p>{SAVED_TOAST[toast]}</p>
           {/* 결과 위에 쌓지 않는다. 저장한 집에서 뒤로 가면 홈(집 확인하기 전 화면)으로 간다 */}
           <Link
@@ -200,7 +208,7 @@ export default function SaveResult({
           {children}
           <button
             type="button"
-            className={styles.primary}
+            className={`${styles.primary} ${duplicate ? styles.alreadySaved : ''}`}
             disabled={!location || done || save.isPending}
             onClick={onSave}
           >

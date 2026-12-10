@@ -121,15 +121,115 @@
   color: var(--color-text-tertiary);
 }
 
-.more {
-  height: 40px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-bg);
+/* 같은 집을 기준만 바꿔 여러 번 저장했을 때: 진한 민트 뱃지 */
+.sameBadge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-primary-pressed);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: 2px;
+  white-space: nowrap;
+}
+
+/* 같은 집 묶음: 제목과 금액 한 번, 아래에 기록마다 연회색 줄 (프리셋 이름 + 중요도) */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.groupToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
   font: inherit;
-  font-size: 13px;
-  color: var(--color-text-secondary);
+  text-align: left;
   cursor: pointer;
+}
+
+.groupArrow {
+  flex-shrink: 0;
+  color: var(--color-text-tertiary);
+  transition: transform 0.2s ease-out;
+}
+
+.group[data-open] .groupArrow {
+  transform: rotate(180deg);
+}
+
+.group[data-open] .groupItems {
+  animation: rise-in 0.25s ease-out both;
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.groupItem[data-selected] {
+  background: var(--color-pressed);
+}
+
+.groupItems {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.groupItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.groupItem:active {
+  background: var(--color-pressed);
+}
+
+.groupPreset {
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--color-primary-pressed);
+}
+
+.groupText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+}
+
+.groupChevron {
+  flex-shrink: 0;
+  color: var(--color-text-tertiary);
 }
 
 .note {

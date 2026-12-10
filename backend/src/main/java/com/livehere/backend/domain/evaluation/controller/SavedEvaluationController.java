@@ -3,6 +3,7 @@ package com.livehere.backend.domain.evaluation.controller;
 import com.livehere.backend.domain.auth.resolver.LoginUser;
 import com.livehere.backend.domain.evaluation.dto.SavedEvaluationRequest;
 import com.livehere.backend.domain.evaluation.dto.SavedNicknameRequest;
+import com.livehere.backend.domain.evaluation.dto.SavedNicknamesRequest;
 import com.livehere.backend.domain.evaluation.dto.SavedEvaluationRequestValidator;
 import org.springframework.web.bind.WebDataBinder;
 import com.livehere.backend.domain.evaluation.dto.SavedEvaluationResponse;
@@ -89,6 +90,15 @@ public class SavedEvaluationController {
             @Valid @RequestBody SavedNicknameRequest request) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .body(service.updateNickname(userId, id, request.nickname()));
+    }
+
+    @PatchMapping("/nickname")
+    @Operation(summary = "같은 집 별명 한 번에 수정", description = "같은 집으로 묶인 기록들의 별명을 한 트랜잭션으로 바꿉니다. ids 1~100개, 중복은 400, 타인·없는 ID가 섞이면 404이며 아무것도 바꾸지 않습니다. 별명 규칙은 단건 수정과 같습니다.")
+    @ApiResponse(responseCode = "204", content = @Content)
+    public ResponseEntity<Void> updateNicknames(@Parameter(hidden = true) @LoginUser Long userId,
+            @Valid @RequestBody SavedNicknamesRequest request) {
+        service.updateNicknames(userId, request.ids(), request.nickname());
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping
