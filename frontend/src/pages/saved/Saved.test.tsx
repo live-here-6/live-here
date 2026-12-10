@@ -11,7 +11,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { MemoryRouter, useNavigate } from 'react-router';
+import { BrowserRouter, MemoryRouter, useNavigate } from 'react-router';
 import App from '../../App.tsx';
 import { savedDate } from '../../utils/saved.ts';
 import { ApiError } from '../../api/client.ts';
@@ -363,6 +363,52 @@ describe('H3 저장한 집 상세', () => {
     ).toBeInTheDocument();
   });
 
+  it('다시 확인한 결과는 휴대폰 뒤로 가기로 닫히고 상세 맨 위에 남는다. 한 번 더 가면 목록', async () => {
+    await openDetail();
+    fireEvent.click(button('현재 시세로 다시 확인하기'));
+    await screen.findByText('71점', {}, { timeout: 3000 });
+
+    // 주변 거래 지도에서 뒤로 가면 다시 확인한 결과로 돌아온다
+    fireEvent.click(button('주변 거래 지도 보기'));
+    fireEvent.click(
+      await screen.findByRole('button', { name: '저장한 집으로 돌아가기' }),
+    );
+    expect(await screen.findByText('71점')).toBeInTheDocument();
+
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+    fireEvent.click(button('휴대폰 뒤로 가기'));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+    expect(screen.queryByText('71점')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: '저장한 조건' }),
+    ).toBeInTheDocument();
+    expect(button('현재 시세로 다시 확인하기')).toBeInTheDocument();
+
+    fireEvent.click(button('휴대폰 뒤로 가기'));
+    expect(
+      await screen.findByRole('link', { name: /봉천동 빌라 24㎡/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('다시 확인한 결과에서 ‹를 누르면 결과만 닫고, 한 번 더 누르면 목록으로 간다', async () => {
+    await openDetail();
+    fireEvent.click(button('현재 시세로 다시 확인하기'));
+    await screen.findByText('71점', {}, { timeout: 3000 });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+
+    fireEvent.click(button('뒤로 가기'));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+    expect(screen.queryByText('71점')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: '저장한 조건' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(button('뒤로 가기'));
+    expect(
+      await screen.findByRole('link', { name: /봉천동 빌라 24㎡/ }),
+    ).toBeInTheDocument();
+  });
+
   it('나의 기준이 저장할 때와 같으면 "현재 기준으로 보기"를 보여 주지 않는다', async () => {
     await openDetail();
     expect(
@@ -414,6 +460,42 @@ describe('H3 저장한 집 상세', () => {
       await screen.findByRole('heading', { name: /마음에 든 집의/ }),
     ).toBeInTheDocument();
     expect(screen.getByDisplayValue('1000')).toBeInTheDocument();
+  });
+
+  it('현재 기준으로 연 결과에서 나가면 입력 화면이 아니라 저장한 집 상세로 돌아간다', async () => {
+    await seed(1);
+    const criteria = JSON.parse(
+      sessionStorage.getItem('livehere:mock-criteria')!,
+    );
+    sessionStorage.setItem(
+      'livehere:mock-criteria',
+      JSON.stringify({
+        ...criteria,
+        preset: 'COMMUTE',
+        weights: { price: 25, commute: 50, amenity: 25 },
+      }),
+    );
+    const { items } = await evaluation.getSavedEvaluations(0);
+    const detail = `/saved/${items[0].id}`;
+    // 나가기는 방문 기록 칸 번호로 판단하므로 BrowserRouter로 홈 → 저장한 집 → 상세 기록을 만든다
+    window.history.replaceState({ usr: null, key: 'home', idx: 0 }, '', '/');
+    window.history.pushState({ usr: null, key: 'list', idx: 1 }, '', '/saved');
+    window.history.pushState({ usr: null, key: 'detail', idx: 2 }, '', detail);
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </QueryClientProvider>,
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: '현재 기준으로 보기' }),
+    );
+    await screen.findByText('74점', {}, { timeout: 3000 });
+
+    fireEvent.click(button('나가기'));
+    fireEvent.click(await screen.findByRole('button', { name: '그냥 나가기' }));
+    await waitFor(() => expect(window.location.pathname).toBe(detail));
   });
 
   it('503이면 입력을 그대로 두고 다시 시도할 수 있다', async () => {
