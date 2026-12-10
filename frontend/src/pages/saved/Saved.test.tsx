@@ -331,7 +331,7 @@ describe('H3 저장한 집 상세', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(/\d+점$/)).not.toBeInTheDocument();
 
-    fireEvent.click(button('지금 시세로 다시 확인하기'));
+    fireEvent.click(button('현재 시세로 다시 확인하기'));
     // 공통 예시: 56 × 40% + 79 × 35% + 83 × 25% = 70.8 → 71점, 고민각
     expect(
       await screen.findByText('71점', {}, { timeout: 3000 }),
@@ -342,7 +342,7 @@ describe('H3 저장한 집 상세', () => {
 
   it('다시 확인한 뒤 중요도를 바꿔 보면 API 없이 다시 계산하고, 주변 거래 지도를 열 수 있다', async () => {
     await openDetail();
-    fireEvent.click(button('지금 시세로 다시 확인하기'));
+    fireEvent.click(button('현재 시세로 다시 확인하기'));
     await screen.findByText('71점', {}, { timeout: 3000 });
 
     fireEvent.click(button('중요도 바꿔 보기 ›'));
@@ -394,10 +394,10 @@ describe('H3 저장한 집 상세', () => {
     expect(
       await screen.findByText(/저장한 뒤 마이페이지 기준이 바뀌었어요./),
     ).toBeInTheDocument();
-    // 기준이 다르면 "지금 시세로 다시 확인하기" 대신 두 기준 버튼이 나란히 보인다
+    // 기준이 다르면 "현재 시세로 다시 확인하기" 대신 두 기준 버튼이 나란히 보인다
     expect(button('예전 기준으로 보기')).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: '지금 시세로 다시 확인하기' }),
+      screen.queryByRole('button', { name: '현재 시세로 다시 확인하기' }),
     ).not.toBeInTheDocument();
     fireEvent.click(button('현재 기준으로 보기'));
 
@@ -419,7 +419,7 @@ describe('H3 저장한 집 상세', () => {
   it('503이면 입력을 그대로 두고 다시 시도할 수 있다', async () => {
     fail.reevaluate = new ApiError(503, 'REEVALUATION_UNAVAILABLE', '');
     await openDetail();
-    fireEvent.click(button('지금 시세로 다시 확인하기'));
+    fireEvent.click(button('현재 시세로 다시 확인하기'));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       '집 위치를 불러오지 못했어요.',
     );
@@ -437,7 +437,7 @@ describe('H3 저장한 집 상세', () => {
   it('422면 같은 주소로 다시 하지 않고 주소 검색으로 보낸다', async () => {
     fail.reevaluate = new ApiError(422, 'REEVALUATION_ADDRESS_NOT_FOUND', '');
     await openDetail();
-    fireEvent.click(button('지금 시세로 다시 확인하기'));
+    fireEvent.click(button('현재 시세로 다시 확인하기'));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       '주소를 다시 검색해서 확인해 주세요.',
     );

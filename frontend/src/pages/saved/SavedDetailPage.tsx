@@ -156,7 +156,7 @@ export default function SavedDetailPage() {
     // 오늘 분석한 집은 다시 확인해도 점수가 같을 수 있어, 실행됐다는 걸 토스트로 알린다 (테스터 피드백 12/10)
     onSuccess: (_, old) =>
       showToast(
-        old ? '예전 기준으로 다시 확인했어요.' : '지금 시세로 다시 확인했어요.',
+        old ? '예전 기준으로 다시 확인했어요.' : '현재 시세로 다시 확인했어요.',
       ),
   });
   // 지금 나의 기준(마이페이지)으로 보기. 집은 그대로 두고 기존 집 확인하기 결과 화면을 바로 연다.
@@ -341,7 +341,7 @@ export default function SavedDetailPage() {
               <p className={styles.footerNote}>
                 {showCurrent
                   ? '점수는 저장하지 않아요.\n어느 기준이든 현재 시세로 확인해요.'
-                  : '점수는 저장하지 않아요. 이 기준으로 지금 시세를 다시 확인해요.'}
+                  : '점수는 저장하지 않아요.\n이 기준으로 현재 시세를 다시 확인해요.'}
               </p>
             )}
             {failure && !failure.retry ? (
@@ -407,7 +407,7 @@ export default function SavedDetailPage() {
                   ? '다시 확인하는 중…'
                   : failure
                     ? '다시 시도'
-                    : '지금 시세로 다시 확인하기'}
+                    : '현재 시세로 다시 확인하기'}
               </button>
             )}
           </footer>
