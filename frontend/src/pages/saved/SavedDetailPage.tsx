@@ -575,7 +575,7 @@ function HouseSummary({
       </div>
       <p className={styles.savedLine}>
         <ClockIcon width={14} height={14} aria-hidden="true" />
-        {/* 좁은 화면에서 "있어요"만 다음 줄로 떨어지지 않게 둘째 문장은 통째로 넘긴다 */}
+        {/* 저장 날짜와 안내를 두 줄로 나눈다. 좁은 화면에서 "있어요"만 떨어지지 않는다 */}
         <span>
           {savedDate(createdAt)} 저장.{' '}
           <span className={styles.keepLine}>

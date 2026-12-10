@@ -600,5 +600,6 @@ p.detailBasis {
 }
 
 .keepLine {
+  display: block;
   white-space: nowrap;
 }
