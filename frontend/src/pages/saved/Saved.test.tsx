@@ -79,9 +79,20 @@ async function seed(count: number) {
 function PhoneBack() {
   const navigate = useNavigate();
   return (
-    <button type="button" onClick={() => navigate(-1)}>
-      휴대폰 뒤로 가기
-    </button>
+    <>
+      <button type="button" onClick={() => navigate(-1)}>
+        휴대폰 뒤로 가기
+      </button>
+      <button
+        type="button"
+        onClick={async () => {
+          const { items } = await evaluation.getSavedEvaluations(0);
+          navigate(`/saved/${items[0].id}`);
+        }}
+      >
+        저장한 집 열기
+      </button>
+    </>
   );
 }
 
@@ -357,7 +368,9 @@ describe('H3 저장한 집 상세', () => {
       screen.getByText('가격 60%, 출퇴근 25%, 생활 15%'),
     ).toBeInTheDocument();
 
-    fireEvent.click(button('주변 거래 지도 보기'));
+    // 고민각이라 B3처럼 더 나은 동네가 주 버튼이고 주변 거래 지도는 옆 보조 버튼이다
+    expect(button('더 나은 동네 보기')).toBeInTheDocument();
+    fireEvent.click(button('주변 거래 지도'));
     expect(
       await screen.findByRole('button', { name: '저장한 집으로 돌아가기' }),
     ).toBeInTheDocument();
@@ -369,7 +382,7 @@ describe('H3 저장한 집 상세', () => {
     await screen.findByText('71점', {}, { timeout: 3000 });
 
     // 주변 거래 지도에서 뒤로 가면 다시 확인한 결과로 돌아온다
-    fireEvent.click(button('주변 거래 지도 보기'));
+    fireEvent.click(button('주변 거래 지도'));
     fireEvent.click(
       await screen.findByRole('button', { name: '저장한 집으로 돌아가기' }),
     );
@@ -389,6 +402,113 @@ describe('H3 저장한 집 상세', () => {
       await screen.findByRole('link', { name: /봉천동 빌라 24㎡/ }),
     ).toBeInTheDocument();
   });
+
+  it('고민각이면 더 나은 동네를 저장한 집과 바꾼 중요도로 열고, 뒤로 오면 다시 확인한 결과가 그대로다', async () => {
+    await openDetail();
+    fireEvent.click(button('현재 시세로 다시 확인하기'));
+    await screen.findByText('71점', {}, { timeout: 3000 });
+    fireEvent.click(button('중요도 바꿔 보기 ›'));
+    const sheet = screen.getByRole('dialog', { name: '중요도 바꿔 보기' });
+    fireEvent.click(within(sheet).getByRole('tab', { name: '가성비' }));
+    fireEvent.click(
+      within(sheet).getByRole('button', { name: '이 중요도로 보기' }),
+    );
+    expect(screen.getByText('66점')).toBeInTheDocument();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+
+    fireEvent.click(button('더 나은 동네 보기'));
+    expect(
+      await screen.findByText('주변 동네를 비교하고 있어요'),
+    ).toBeInTheDocument();
+    await waitFor(
+      () =>
+        expect(
+          screen.queryByText('주변 동네를 비교하고 있어요'),
+        ).not.toBeInTheDocument(),
+      { timeout: 5000 },
+    );
+    expect(
+      screen.queryByRole('region', { name: '저장한 조건' }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(button('확인 결과로 돌아가기'));
+    // 확인 횟수를 또 쓰지 않고 바꾼 중요도 그대로 펼쳐 둔다
+    expect(await screen.findByText('66점')).toBeInTheDocument();
+    expect(button('더 나은 동네 보기')).toBeInTheDocument();
+  });
+
+  it('더 나은 동네에서 뒤로 가지 않고 다른 길로 상세를 새로 열면 예전 결과를 펼치지 않는다', async () => {
+    await openDetail();
+    fireEvent.click(button('현재 시세로 다시 확인하기'));
+    await screen.findByText('71점', {}, { timeout: 3000 });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+    fireEvent.click(button('더 나은 동네 보기'));
+    await screen.findByText('주변 동네를 비교하고 있어요');
+
+    // 목록에서 다시 누른 것처럼 상세를 새로 쌓는다
+    fireEvent.click(button('저장한 집 열기'));
+    expect(
+      await screen.findByRole('region', { name: '저장한 조건' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('71점')).not.toBeInTheDocument();
+  });
+
+  it('더 나은 동네에서 다른 집을 저장하고 보기를 누르면 상세 위에 목록을 쌓아, 뒤로 가기가 빈 입력을 거치지 않는다', async () => {
+    await seed(1);
+    const { items } = await evaluation.getSavedEvaluations(0);
+    const detail = `/saved/${items[0].id}`;
+    // 나가기와 보기는 방문 기록 칸 번호로 판단하므로 BrowserRouter로 홈 → 저장한 집 → 상세 기록을 만든다
+    window.history.replaceState({ usr: null, key: 'home', idx: 0 }, '', '/');
+    window.history.pushState({ usr: null, key: 'list', idx: 1 }, '', '/saved');
+    window.history.pushState({ usr: null, key: 'detail', idx: 2 }, '', detail);
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </QueryClientProvider>,
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: '현재 시세로 다시 확인하기' }),
+    );
+    await screen.findByText('71점', {}, { timeout: 3000 });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+    fireEvent.click(button('더 나은 동네 보기'));
+    fireEvent.click(
+      await screen.findByRole(
+        'button',
+        { name: '다른 집 확인하기' },
+        { timeout: 5000 },
+      ),
+    );
+    // 금액을 바꿔 다른 집으로 확인하고 저장한다
+    const rent = await screen.findByLabelText(/월세/);
+    fireEvent.change(rent, { target: { value: '55' } });
+    fireEvent.click(button('내 기준으로 확인하기'));
+    fireEvent.click(
+      await screen.findByRole(
+        'button',
+        { name: '결과 저장' },
+        { timeout: 5000 },
+      ),
+    );
+    fireEvent.click(await screen.findByRole('link', { name: '보기' }));
+    await waitFor(() => expect(window.location.pathname).toBe('/saved'), {
+      timeout: 3000,
+    });
+    await new Promise((r) => setTimeout(r, 50));
+    // 상세(2) 위에 목록(3). 그 사이 B1, 결과 기록은 남지 않는다
+    expect(window.history.state.idx).toBe(3);
+    await act(async () => {
+      window.history.back();
+      await new Promise((r) => setTimeout(r, 100));
+    });
+    expect(window.location.pathname).toBe(detail);
+    // 떠나는 길에 지나간 상세에 예전 다시 확인 결과를 펼치지 않는다
+    expect(
+      await screen.findByRole('button', { name: '현재 시세로 다시 확인하기' }),
+    ).toBeInTheDocument();
+  }, 20_000);
 
   it('다시 확인한 결과에서 ‹를 누르면 결과만 닫고, 한 번 더 누르면 목록으로 간다', async () => {
     await openDetail();

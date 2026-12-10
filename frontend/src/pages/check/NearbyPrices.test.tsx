@@ -216,6 +216,7 @@ async function openResult(keyword = '봉천', name = /관악 푸르지오/) {
 
 describe('C1 주변 가격', () => {
   it('저장한 집 재평가에서도 지도 목록을 열고 상세로 돌아온다', async () => {
+    // 고민각이라 저장한 집 상세에서는 주변 거래 지도가 더 나은 동네 옆 보조 버튼이다
     await evaluation.saveEvaluation({
       address: '서울특별시 관악구 봉천로 123 (봉천동)',
       buildingName: '관악 푸르지오',
@@ -243,7 +244,7 @@ describe('C1 주변 가격', () => {
         }),
       );
       fireEvent.click(
-        await screen.findByRole('button', { name: '주변 거래 지도 보기' }),
+        await screen.findByRole('button', { name: '주변 거래 지도' }),
       );
       await screen.findByRole('button', { name: /363-4 거래 2건$/ });
       fireEvent.click(button('거래 목록 보기'));
@@ -255,7 +256,7 @@ describe('C1 주변 가격', () => {
       fireEvent.click(button('목록 닫기'));
       fireEvent.click(button('결과 화면으로 돌아가기'));
       expect(
-        await screen.findByRole('button', { name: '주변 거래 지도 보기' }),
+        await screen.findByRole('button', { name: '주변 거래 지도' }),
       ).toBeVisible();
     } finally {
       await evaluation.deleteSavedEvaluations([id]);
