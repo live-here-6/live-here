@@ -1,3 +1,7 @@
+// 안내 시간은 useAnalysisGuide.test.tsx에서 검증하고, 이 테스트는 화면 기능에 집중한다.
+vi.mock('../check/useAnalysisGuide.ts', () => ({
+  useAnalysisGuide: () => false,
+}));
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router';
