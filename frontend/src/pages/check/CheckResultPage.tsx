@@ -72,6 +72,8 @@ export default function CheckResultPage() {
     return (
       <ConnectionError
         limit={quotaLimit(evaluation.error)}
+        exitHome={exitHome}
+        onExit={exit}
         onBack={backToInput}
         onRetry={() => {
           setAttempt((value) => value + 1);
@@ -197,7 +199,7 @@ const LIMIT_TEXT = {
   daily: {
     title: '오늘은 확인 횟수를 다 썼어요',
     subtitle:
-      '집 확인은 하루에 할 수 있는 횟수가 정해져 있어요.\n입력한 조건은 유지돼요.\n내일 0시가 지나면 다시 확인할 수 있어요.',
+      '집 확인은 하루에 할 수 있는 횟수가 정해져 있어요.\n내일 0시가 지나면 다시 확인할 수 있어요.',
   },
   minute: {
     title: '잠시 후 다시 시도해 주세요',
@@ -209,10 +211,14 @@ const LIMIT_TEXT = {
 // E3 연결 오류: 입력값은 그대로 두고, 임의의 점수나 판정을 만들지 않는다 (FR-ST-07)
 function ConnectionError({
   limit,
+  exitHome,
+  onExit,
   onBack,
   onRetry,
 }: {
   limit: QuotaLimit;
+  exitHome: boolean;
+  onExit: () => void;
   onBack: () => void;
   onRetry: () => void;
 }) {
@@ -238,17 +244,20 @@ function ConnectionError({
         </div>
       </main>
       <footer className={styles.footer}>
-        <button
-          type="button"
-          className={limit === 'daily' ? styles.primary : styles.secondary}
-          onClick={onBack}
-        >
-          입력 수정하기
-        </button>
-        {limit !== 'daily' && (
-          <button type="button" className={styles.primary} onClick={onRetry}>
-            다시 시도
+        {limit === 'daily' ? (
+          // 입력을 고쳐도 오늘은 확인할 수 없어서 나가기만 둔다
+          <button type="button" className={styles.primary} onClick={onExit}>
+            {exitHome ? '홈으로' : '나가기'}
           </button>
+        ) : (
+          <>
+            <button type="button" className={styles.secondary} onClick={onBack}>
+              입력 수정하기
+            </button>
+            <button type="button" className={styles.primary} onClick={onRetry}>
+              다시 시도
+            </button>
+          </>
         )}
       </footer>
     </div>

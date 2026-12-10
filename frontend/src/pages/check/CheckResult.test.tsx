@@ -713,7 +713,7 @@ describe('결과 상태별 화면', () => {
     expect(
       screen.queryByRole('button', { name: '다시 시도' }),
     ).not.toBeInTheDocument();
-    expect(button('입력 수정하기')).toBeInTheDocument();
+    expect(button('홈으로')).toBeInTheDocument();
     // 429는 자동으로 다시 부르지 않는다
     expect(api.calls).toBe(1);
   });

@@ -67,16 +67,22 @@ export default function NeighborhoodsPage() {
     return (
       <div className={styles.screen}>
         <ResultNav
-          title="연결 오류"
+          title={limit ? '확인 횟수 초과' : '연결 오류'}
           onBack={backToResult}
           backLabel="확인 결과로 돌아가기"
         />
         <main className={styles.message}>
           <div className={styles.heading}>
-            <h1 className={styles.title}>정보를 불러오지 못했어요</h1>
+            <h1 className={styles.title}>
+              {limit === 'daily'
+                ? '오늘은 확인 횟수를 다 썼어요'
+                : limit === 'minute'
+                  ? '잠시 후 다시 시도해 주세요'
+                  : '정보를 불러오지 못했어요'}
+            </h1>
             <p className={styles.subtitle} role="alert">
               {limit === 'daily'
-                ? '오늘은 확인 횟수를 다 썼어요.\n내일 0시가 지나면 다시 확인할 수 있어요.'
+                ? '집 확인은 하루에 할 수 있는 횟수가 정해져 있어요.\n내일 0시가 지나면 다시 확인할 수 있어요.'
                 : limit === 'minute'
                   ? '짧은 시간에 확인을 많이 했어요.\n1분 뒤에 다시 시도해 주세요.'
                   : criteriaFailed

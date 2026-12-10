@@ -359,7 +359,12 @@ export default function SavedDetailPage() {
                   : '점수는 저장하지 않아요.\n이 기준으로 현재 시세를 다시 확인해요.'}
               </p>
             )}
-            {failure && !failure.retry ? (
+            {failure?.blocked ? (
+              // 하루 한도: 예전 기준, 현재 기준 모두 집 확인 횟수를 쓰므로 버튼 하나로 막는다
+              <button type="button" className={resultStyles.primary} disabled>
+                오늘은 더 확인할 수 없어요
+              </button>
+            ) : failure && !failure.retry ? (
               <button
                 type="button"
                 className={resultStyles.primary}
@@ -384,20 +389,14 @@ export default function SavedDetailPage() {
                   <button
                     type="button"
                     className={resultStyles.secondary}
-                    disabled={
-                      recheck.isPending ||
-                      openCurrent.isPending ||
-                      failure?.blocked
-                    }
+                    disabled={recheck.isPending || openCurrent.isPending}
                     onClick={() => recheck.mutate(true)}
                   >
                     {recheck.isPending
                       ? '확인하는 중…'
-                      : failure?.blocked
-                        ? '내일 0시부터 볼 수 있어요'
-                        : failure
-                          ? '다시 시도'
-                          : '예전 기준으로 보기'}
+                      : failure
+                        ? '다시 시도'
+                        : '예전 기준으로 보기'}
                   </button>
                 )}
                 <button
@@ -421,16 +420,14 @@ export default function SavedDetailPage() {
               <button
                 type="button"
                 className={resultStyles.primary}
-                disabled={recheck.isPending || failure?.blocked}
+                disabled={recheck.isPending}
                 onClick={() => recheck.mutate(false)}
               >
                 {recheck.isPending
                   ? '다시 확인하는 중…'
-                  : failure?.blocked
-                    ? '내일 0시부터 확인할 수 있어요'
-                    : failure
-                      ? '다시 시도'
-                      : '현재 시세로 다시 확인하기'}
+                  : failure
+                    ? '다시 시도'
+                    : '현재 시세로 다시 확인하기'}
               </button>
             )}
           </footer>
