@@ -220,6 +220,20 @@ describe('B1 집 확인하기', () => {
     expect(input).toHaveValue('');
   });
 
+  // 줄바꿈(<br>) 앞뒤 문장이 복사나 스크린리더에서 "않아요.지금은"처럼 붙지 않는다
+  it('줄바꿈한 안내도 마침표 뒤에 띄어쓰기가 있다', async () => {
+    renderCheck();
+    expect(
+      screen.getByText(/받지 않아요\. 지금은 서울 집만/),
+    ).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText('주소나 건물명'), {
+      target: { value: '판교역로' },
+    });
+    expect(
+      await screen.findByText(/서울에 없어요\. 서울 안의/),
+    ).toBeInTheDocument();
+  });
+
   it('주소를 고르면 어느 주소로 확인하는지 알려 준다', async () => {
     renderCheck();
     await chooseLocation();
