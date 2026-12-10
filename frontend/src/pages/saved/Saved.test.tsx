@@ -363,13 +363,13 @@ describe('H3 저장한 집 상세', () => {
     ).toBeInTheDocument();
   });
 
-  it('나의 기준이 저장할 때와 같으면 "지금 기준으로 보기"를 보여 주지 않는다', async () => {
+  it('나의 기준이 저장할 때와 같으면 "현재 기준으로 보기"를 보여 주지 않는다', async () => {
     await openDetail();
     expect(
-      screen.queryByText('저장할 때와 지금 기준이 달라요.'),
+      screen.queryByText(/저장한 뒤 마이페이지 기준이 바뀌었어요./),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: '지금 기준으로 보기' }),
+      screen.queryByRole('button', { name: '현재 기준으로 보기' }),
     ).not.toBeInTheDocument();
   });
 
@@ -392,14 +392,14 @@ describe('H3 저장한 집 상세', () => {
       await screen.findByRole('link', { name: /봉천동 빌라 24㎡/ }),
     );
     expect(
-      await screen.findByText('저장할 때와 지금 기준이 달라요.'),
+      await screen.findByText(/저장한 뒤 마이페이지 기준이 바뀌었어요./),
     ).toBeInTheDocument();
     // 기준이 다르면 "지금 시세로 다시 확인하기" 대신 두 기준 버튼이 나란히 보인다
-    expect(button('기존 기준으로 보기')).toBeInTheDocument();
+    expect(button('예전 기준으로 보기')).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: '지금 시세로 다시 확인하기' }),
     ).not.toBeInTheDocument();
-    fireEvent.click(button('지금 기준으로 보기'));
+    fireEvent.click(button('현재 기준으로 보기'));
 
     // 56 × 25% + 79 × 50% + 83 × 25% = 74.25 → 74점
     expect(

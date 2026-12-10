@@ -579,6 +579,8 @@ p.detailBasis {
 /* 저장한 집 상세: 마이페이지 나의 기준이 저장할 때와 다를 때 한 줄 */
 .criteriaChanged {
   margin: 6px 0 0;
+  white-space: pre-line;
+  word-break: keep-all;
   font-size: 14px;
   color: var(--color-text-secondary);
 }
@@ -594,4 +596,8 @@ p.detailBasis {
   height: 52px;
   padding: 0 8px;
   word-break: keep-all;
+}
+
+.keepLine {
+  white-space: nowrap;
 }

@@ -167,7 +167,7 @@ export default function HouseInputPage() {
   const canSubmit =
     missingCount === 0 && invalid.length === 0 && areaValid && !rentMissing;
 
-  // 저장한 집 "지금 내 기준으로 보기": 채운 입력으로 바로 결과를 연다.
+  // 저장한 집 "현재 기준으로 보기": 채운 입력으로 바로 결과를 연다.
   // 이 칸의 표시를 먼저 지워서 결과에서 ‹로 돌아오면 채운 B1에 머문다 (StrictMode에서 두 번 돌지 않게 ref로 막는다)
   const autoChecked = useRef(false);
   useLayoutEffect(() => {

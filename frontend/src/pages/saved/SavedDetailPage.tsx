@@ -151,9 +151,13 @@ export default function SavedDetailPage() {
     : [];
   const nickname = houseNickname(sameHouse) ?? saved.data?.nickname ?? null;
   const recheck = useMutation({
-    mutationFn: () => reevaluateSaved(id),
+    // old: 기준이 달라 "예전 기준으로 보기"로 눌렀는지 (안내 문구만 다르다)
+    mutationFn: (_old: boolean) => reevaluateSaved(id),
     // 오늘 분석한 집은 다시 확인해도 점수가 같을 수 있어, 실행됐다는 걸 토스트로 알린다 (테스터 피드백 12/10)
-    onSuccess: () => showToast('지금 시세로 다시 확인했어요.'),
+    onSuccess: (_, old) =>
+      showToast(
+        old ? '예전 기준으로 다시 확인했어요.' : '지금 시세로 다시 확인했어요.',
+      ),
   });
   // 지금 나의 기준(마이페이지)으로 보기. 집은 그대로 두고 기존 집 확인하기 결과 화면을 바로 연다.
   // 결과 화면의 저장도 기존 그대로라, 저장하면 같은 집 묶음에 한 줄로 들어가고 겹치면 "이미 저장한 집"이다
@@ -336,7 +340,7 @@ export default function SavedDetailPage() {
             {!recheck.data && !failure && (
               <p className={styles.footerNote}>
                 {showCurrent
-                  ? '점수는 저장하지 않아요. 어느 기준이든 지금 시세로 확인해요.'
+                  ? '점수는 저장하지 않아요.\n어느 기준이든 현재 시세로 확인해요.'
                   : '점수는 저장하지 않아요. 이 기준으로 지금 시세를 다시 확인해요.'}
               </p>
             )}
@@ -351,7 +355,7 @@ export default function SavedDetailPage() {
                 주소 다시 검색하기
               </button>
             ) : showCurrent ? (
-              // 기준이 다르면 두 기준을 같은 폭으로 나란히 둔다. 지금 기준을 민트로 (12/10 Henessy)
+              // 기준이 다르면 두 기준을 같은 폭으로 나란히 둔다. 지금 기준을 민트로 (12/10 Henessy). 지금 기준이 아니라 현재 기준 (용어)
               <div className={styles.pairRow}>
                 {recheck.data ? (
                   <button
@@ -366,13 +370,13 @@ export default function SavedDetailPage() {
                     type="button"
                     className={resultStyles.secondary}
                     disabled={recheck.isPending || openCurrent.isPending}
-                    onClick={() => recheck.mutate()}
+                    onClick={() => recheck.mutate(true)}
                   >
                     {recheck.isPending
                       ? '확인하는 중…'
                       : failure
                         ? '다시 시도'
-                        : '기존 기준으로 보기'}
+                        : '예전 기준으로 보기'}
                   </button>
                 )}
                 <button
@@ -381,7 +385,7 @@ export default function SavedDetailPage() {
                   disabled={openCurrent.isPending || recheck.isPending}
                   onClick={() => openCurrent.mutate(house)}
                 >
-                  {openCurrent.isPending ? '찾는 중…' : '지금 기준으로 보기'}
+                  {openCurrent.isPending ? '찾는 중…' : '현재 기준으로 보기'}
                 </button>
               </div>
             ) : recheck.data ? (
@@ -397,7 +401,7 @@ export default function SavedDetailPage() {
                 type="button"
                 className={resultStyles.primary}
                 disabled={recheck.isPending}
-                onClick={() => recheck.mutate()}
+                onClick={() => recheck.mutate(false)}
               >
                 {recheck.isPending
                   ? '다시 확인하는 중…'
@@ -542,7 +546,7 @@ function SavedNearby({
   );
 }
 
-// 저장한 집 요약. 금액을 가장 크게, 집 종류와 크기는 칩으로 (토스형, 12/10 Henessy)
+// 저장한 집 요약. 금액을 가장 크게, 집 종류와 크기는 칩으로 (토스형, 12/10 Henessy). 지금 기준이 아니라 현재 기준 (용어)
 function HouseSummary({
   house,
   createdAt,
@@ -571,7 +575,13 @@ function HouseSummary({
       </div>
       <p className={styles.savedLine}>
         <ClockIcon width={14} height={14} aria-hidden="true" />
-        {savedDate(createdAt)} 저장. 그 사이 시세가 바뀌었을 수 있어요
+        {/* 좁은 화면에서 "있어요"만 다음 줄로 떨어지지 않게 둘째 문장은 통째로 넘긴다 */}
+        <span>
+          {savedDate(createdAt)} 저장.{' '}
+          <span className={styles.keepLine}>
+            그 사이 시세가 바뀌었을 수 있어요
+          </span>
+        </span>
       </p>
     </>
   );
@@ -592,7 +602,8 @@ function Inputs({
       <h2 className={styles.inputTitle}>나의 기준</h2>
       {changed && (
         <p className={styles.criteriaChanged}>
-          저장할 때와 지금 기준이 달라요.
+          저장한 뒤 마이페이지 기준이 바뀌었어요.{'\n'}아래는 저장할 때
+          기준이에요.
         </p>
       )}
       <dl className={styles.inputList}>
