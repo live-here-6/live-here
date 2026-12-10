@@ -598,6 +598,11 @@
   flex-shrink: 0;
 }
 
+/* 이미 저장한 집: 저장 완료와 구분되게 회색 안내 아이콘 */
+.toast .toastInfo {
+  color: var(--color-text-tertiary);
+}
+
 .toast p {
   flex: 1;
   margin: 0;
@@ -698,6 +703,12 @@
 .primary:disabled {
   background: var(--color-disabled);
   cursor: not-allowed;
+}
+
+/* 이미 저장한 집: 민트 "저장됨"과 구분되게 회색 */
+.primary.alreadySaved:disabled {
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
 }
 
 /* 바텀시트 (B3I1부터 B3I4, B3W) */
