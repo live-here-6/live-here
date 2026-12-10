@@ -1,5 +1,7 @@
 import { useOutletContext } from 'react-router';
 import { houseName, isPinned, type HouseLocation } from '../../api/address.ts';
+import type { Criteria } from '../../api/criteria.ts';
+import type { SavedEvaluation } from '../../api/evaluation.ts';
 import type { BuildingType } from '../../constants/building.ts';
 import type { Weights } from '../../constants/score.ts';
 import {
@@ -48,6 +50,58 @@ export interface CheckContext {
 
 // 저장한 집에서 집 확인하기로 갈 때 붙이는 표시. 나가기가 홈이 아닌 저장한 집으로 돌아간다
 export const FROM_SAVED_STATE = { fromSaved: true };
+
+// 저장한 집을 지금 나의 기준으로 볼 때 B1에 넘기는 표시 (지금 내 기준으로 보기).
+// prefill: 저장한 집으로 채운 입력, autoCheck: B1을 거치지 않고 바로 결과를 연다
+export interface FromSavedPrefill {
+  fromSaved: true;
+  prefill: CheckDraft;
+  autoCheck: true;
+}
+
+export function prefillOf(state: unknown): CheckDraft | null {
+  const prefill = (state as Partial<FromSavedPrefill> | null)?.prefill;
+  return prefill ?? null;
+}
+
+export function isAutoCheck(state: unknown): boolean {
+  return (state as Partial<FromSavedPrefill> | null)?.autoCheck === true;
+}
+
+// 저장한 집의 주소, 금액, 면적, 건물 종류로 B1 입력을 채운다. 중요도는 나의 기준을 쓴다(null)
+export function savedHouseDraft(
+  location: HouseLocation,
+  house: SavedEvaluation['house'],
+): CheckDraft {
+  return {
+    ...INITIAL_CHECK_DRAFT,
+    location,
+    neighborhood: null,
+    buildingType: house.buildingType,
+    depositText: String(house.deposit),
+    monthlyRentText: String(house.monthlyRent),
+    exclusiveArea: house.exclusiveArea,
+    unit: 'SQM',
+    weights: null,
+  };
+}
+
+// 저장할 때 기준과 지금 나의 기준이 같은지. 다를 때만 저장한 집 상세에 "지금 내 기준으로 보기"를 보여 준다.
+// 건물 종류는 집마다 따로라 비교하지 않는다
+export function sameCriteria(
+  saved: SavedEvaluation['criteria'],
+  current: Criteria,
+): boolean {
+  return (
+    saved.workplace.address === current.workplace.address &&
+    saved.workplace.bdMgtSn === current.workplace.bdMgtSn &&
+    saved.preset === current.preset &&
+    saved.weights.price === current.weights.price &&
+    saved.weights.commute === current.weights.commute &&
+    saved.weights.amenity === current.weights.amenity &&
+    saved.amenities.join(',') === current.amenities.join(',')
+  );
+}
 
 export const INITIAL_CHECK_DRAFT: CheckDraft = {
   location: null,

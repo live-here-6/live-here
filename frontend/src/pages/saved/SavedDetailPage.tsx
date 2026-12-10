@@ -8,7 +8,8 @@ import {
   useSearchParams,
 } from 'react-router';
 import { ApiError } from '../../api/client.ts';
-import { workplaceName } from '../../api/criteria.ts';
+import { getCriteria, workplaceName } from '../../api/criteria.ts';
+import { locateHouse } from '../../api/address.ts';
 import {
   deleteSavedEvaluations,
   getSavedEvaluation,
@@ -43,7 +44,13 @@ import { savedDate, savedTitle } from '../../utils/saved.ts';
 import { calculateScore } from '../../utils/score.ts';
 import NearbyPrices from '../check/NearbyPrices.tsx';
 import resultStyles from '../check/Result.module.css';
-import { CHECK_PATH, FROM_SAVED_STATE } from '../check/checkState.ts';
+import {
+  CHECK_PATH,
+  FROM_SAVED_STATE,
+  sameCriteria,
+  savedHouseDraft,
+  type FromSavedPrefill,
+} from '../check/checkState.ts';
 import ResultNav from '../check/ResultNav.tsx';
 import { Card, VerdictWord } from '../check/ResultReport.tsx';
 import { WeightsSheet } from '../check/ResultSheets.tsx';
@@ -148,6 +155,22 @@ export default function SavedDetailPage() {
     // 오늘 분석한 집은 다시 확인해도 점수가 같을 수 있어, 실행됐다는 걸 토스트로 알린다 (테스터 피드백 12/10)
     onSuccess: () => showToast('지금 시세로 다시 확인했어요.'),
   });
+  // 지금 나의 기준(마이페이지)으로 보기. 집은 그대로 두고 기존 집 확인하기 결과 화면을 바로 연다.
+  // 결과 화면의 저장도 기존 그대로라, 저장하면 같은 집 묶음에 한 줄로 들어가고 겹치면 "이미 저장한 집"이다
+  const criteria = useQuery({ queryKey: ['criteria'], queryFn: getCriteria });
+  const openCurrent = useMutation({
+    mutationFn: (house: SavedEvaluation['house']) => locateHouse(house),
+    onSuccess: (location, house) => {
+      if (!location) return;
+      navigate(CHECK_PATH.INPUT, {
+        state: {
+          fromSaved: true,
+          prefill: savedHouseDraft(location, house),
+          autoCheck: true,
+        } satisfies FromSavedPrefill,
+      });
+    },
+  });
   // 다시 확인한 점수 영역이 아래 "나의 기준" 자리에 조용히 바뀌므로, 그 자리로 올려 보여 준다
   const resultTop = useRef<HTMLHRElement>(null);
   useEffect(() => {
@@ -248,6 +271,11 @@ export default function SavedDetailPage() {
 
   const { house } = saved.data;
   const failure = recheck.isError ? reevaluateError(recheck.error) : null;
+  // 저장할 때와 지금 나의 기준이 다를 때만 보여 준다. 같으면 다시 확인하기와 같은 결과다
+  const showCurrent =
+    !!criteria.data && !sameCriteria(saved.data.criteria, criteria.data);
+  const currentFailed =
+    openCurrent.isError || (openCurrent.isSuccess && !openCurrent.data);
   const nearby =
     searchParams.get('view') === NEARBY_PARAMS.view && !!recheck.data;
 
@@ -287,12 +315,19 @@ export default function SavedDetailPage() {
                 onChangeWeights={setWeights}
               />
             ) : (
-              <Inputs saved={saved.data} />
+              <Inputs saved={saved.data} changed={showCurrent} />
             )}
 
             {failure && (
               <p className={styles.errorBox} role="alert">
                 {failure.text}
+              </p>
+            )}
+            {currentFailed && (
+              <p className={styles.errorBox} role="alert">
+                {openCurrent.isError
+                  ? '집 위치를 확인하지 못했어요.\n잠시 후 다시 시도해 주세요.'
+                  : '저장한 주소로 집 위치를 찾지 못했어요.\n주소를 다시 검색해서 확인해 주세요.'}
               </p>
             )}
           </main>
@@ -333,6 +368,18 @@ export default function SavedDetailPage() {
                   : failure
                     ? '다시 시도'
                     : '지금 시세로 다시 확인하기'}
+              </button>
+            )}
+            {showCurrent && (
+              <button
+                type="button"
+                className={resultStyles.secondary}
+                disabled={openCurrent.isPending}
+                onClick={() => openCurrent.mutate(house)}
+              >
+                {openCurrent.isPending
+                  ? '집 위치를 찾는 중…'
+                  : '지금 내 기준으로 보기'}
               </button>
             )}
           </footer>
@@ -507,11 +554,23 @@ function HouseSummary({
 }
 
 // 저장 당시 나의 기준. 외부 API 없이 보여 줄 수 있다
-function Inputs({ saved }: { saved: SavedEvaluation }) {
+function Inputs({
+  saved,
+  changed,
+}: {
+  saved: SavedEvaluation;
+  // 마이페이지 나의 기준이 저장할 때와 다름
+  changed: boolean;
+}) {
   const { criteria } = saved;
   return (
     <section className={styles.inputs} aria-label="저장한 조건">
       <h2 className={styles.inputTitle}>나의 기준</h2>
+      {changed && (
+        <p className={styles.criteriaChanged}>
+          저장할 때와 지금 기준이 달라요.
+        </p>
+      )}
       <dl className={styles.inputList}>
         <div className={styles.inputRow}>
           <dt>회사</dt>

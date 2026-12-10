@@ -567,3 +567,18 @@ p.detailBasis {
     animation: none;
   }
 }
+
+/* 집 별명 창: 키보드가 뜨면 보이는 영역이 작아지므로 넘치면 창 안에서 스크롤한다 */
+.nicknameDialog {
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 14px;
+}
+
+/* 저장한 집 상세: 마이페이지 나의 기준이 저장할 때와 다를 때 한 줄 */
+.criteriaChanged {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}

@@ -13,6 +13,8 @@ import { houseNickname, SAVED_QUERY_KEY } from './savedList.ts';
 import resultStyles from '../check/Result.module.css';
 import styles from './Saved.module.css';
 
+// 집 별명 창. 아래 시트는 휴대폰 키보드에 거의 다 가려져서(12/10 Henessy) 가운데 창으로 띄우고,
+// 키보드가 뜨면 층이 보이는 영역에 맞춰 줄어서(공통 data-layer 규칙) 그 가운데에 뜬다.
 // 별명은 집 단위다. 같은 집을 기준만 바꿔 여러 번 저장했으면 그 기록 전부에 같은 별명을 넣는다
 export default function NicknameSheet({
   items,
@@ -62,7 +64,7 @@ export default function NicknameSheet({
         aria-hidden="true"
       />
       <form
-        className={resultStyles.sheet}
+        className={`${resultStyles.dialog} ${styles.nicknameDialog}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="nickname-title"
