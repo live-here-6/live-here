@@ -5,6 +5,7 @@ import {
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  PencilIcon,
 } from '../../components/icons.tsx';
 import { PRESET_LABEL } from '../../constants/score.ts';
 import {
@@ -88,8 +89,9 @@ function GroupHead({
           type="button"
           className={styles.nicknameButton}
           onClick={() => onEditNickname(items)}
+          aria-label={nickname ? '별명 수정' : '별명 추가'}
         >
-          {nickname ? '별명 수정' : '별명 추가'}
+          <PencilIcon width={18} height={18} />
         </button>
       )}
     </div>
@@ -252,8 +254,11 @@ export function SavedRows({
                     type="button"
                     className={styles.nicknameButton}
                     onClick={() => onEditNickname(group.items)}
+                    aria-label={
+                      group.items[0].nickname ? '별명 수정' : '별명 추가'
+                    }
                   >
-                    {group.items[0].nickname ? '별명 수정' : '별명 추가'}
+                    <PencilIcon width={18} height={18} />
                   </button>
                 )}
               </div>

@@ -228,7 +228,8 @@ describe('H2 저장한 집', () => {
     fireEvent.click(button('편집'));
     expect(screen.getByText('균형형')).toBeInTheDocument();
     expect(screen.getByText('출퇴근형')).toBeInTheDocument();
-    expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+    // 기록 3개 + 위쪽 "전체" 체크박스
+    expect(screen.getAllByRole('checkbox')).toHaveLength(4);
 
     // 별명은 집 단위: 묶음에 버튼 하나, 바꾸면 그 집 기록 전부에 들어간다
     expect(screen.getAllByRole('button', { name: '별명 추가' })).toHaveLength(

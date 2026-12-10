@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { SquarePenIcon, XIcon } from '../../components/icons.tsx';
 import {
   deleteSavedEvaluations,
   SAVED_LIMIT,
@@ -107,10 +108,11 @@ export default function SavedListPage() {
           right={
             <button
               type="button"
-              className={resultStyles.exit}
+              className={resultStyles.exitIcon}
               onClick={() => setSelected(null)}
+              aria-label="편집 끝내기"
             >
-              완료
+              <XIcon width={22} height={22} />
             </button>
           }
         />
@@ -119,17 +121,20 @@ export default function SavedListPage() {
             <h1 className={styles.listTitle}>
               별명을 바꾸거나 지울 집을 선택하세요
             </h1>
-            <button
-              type="button"
-              className={styles.textButton}
-              onClick={() =>
-                setSelected(
-                  new Set(allSelected ? [] : items.map((item) => item.id)),
-                )
-              }
-            >
-              {allSelected ? '선택 해제' : '전체 선택'}
-            </button>
+            <label className={styles.allCheck}>
+              <input
+                type="checkbox"
+                className={styles.checkbox}
+                checked={allSelected}
+                onChange={() =>
+                  setSelected(
+                    new Set(allSelected ? [] : items.map((item) => item.id)),
+                  )
+                }
+                aria-label="전체 선택"
+              />
+              전체
+            </label>
           </div>
           <SavedRows
             items={items}
@@ -222,13 +227,14 @@ export default function SavedListPage() {
         right={
           <button
             type="button"
-            className={resultStyles.exit}
+            className={resultStyles.exitIcon}
             onClick={() => {
               remove.reset();
               setSelected(new Set());
             }}
+            aria-label="편집"
           >
-            편집
+            <SquarePenIcon width={21} height={21} />
           </button>
         }
       />
