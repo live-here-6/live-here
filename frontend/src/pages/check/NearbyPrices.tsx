@@ -156,6 +156,8 @@ export default function NearbyPrices({
   const [focusedAddress, setFocusedAddress] = useState<string | null>(null);
   // 지도에서 누른 시설(순위). 아래 시트가 그 시설 정보로 바뀐다
   const [selectedRank, setSelectedRank] = useState<number | null>(null);
+  // 지도 위 생활시설 표시 켜고 끄기. 끄면 이름표, 점, 점선이 숨고 가격표가 그 자리를 비켜 가지 않는다
+  const [showPlaces, setShowPlaces] = useState(true);
   const overlays = useRef(new Map<string, KakaoCustomOverlay>());
   // 거래 상세를 열면 그 가격표를 지도 가운데에 둔다 (지도 높이가 바뀌어도)
 
@@ -270,12 +272,10 @@ export default function NearbyPrices({
         homeOverlay.setMap(kakaoMap);
         cleanups.push(() => homeOverlay.setMap(null));
 
-        // 지도 빈 곳을 탭해도 시트와 목록은 그대로 둔다. 고른 주소의 위치 표시만 지운다.
-        // 가격표는 clickable이라 여기로 오지 않는다
-        // 시설 이름표도 clickable이라 빈 곳을 눌렀을 때만 시설 선택이 풀린다
+        // 지도 빈 곳을 탭해도 시트(목록, 시설 정보)는 그대로 둔다. 고른 주소의 위치 표시만 지운다.
+        // 가격표와 시설 이름표는 clickable이라 여기로 오지 않는다
         const clearFocus = () => {
           setFocusedAddress(null);
-          setSelectedRank(null);
         };
         const refreshView = () => {
           setViewport({
@@ -500,12 +500,16 @@ export default function NearbyPrices({
         ? // 꼬리와 점(가격표 아래 14px)까지 비워 둔다
           [{ ...box(home.getBoundingClientRect()), height: 34 + 14 }]
         : [];
+      // 시설을 끄면 시설 자리는 비워 두지 않는다
+      for (const mark of placeMarks.current) {
+        for (const element of [mark.label, mark.dot, mark.leader])
+          element.toggleAttribute('data-off', !showPlaces);
+      }
+      const marks = showPlaces ? placeMarks.current : [];
       // 시설 실제 위치 점은 움직이지 않고 늘 이름표 위(zIndex 25)에 그린다
-      const dots = placeMarks.current.map((mark) =>
-        box(mark.dot.getBoundingClientRect()),
-      );
+      const dots = marks.map((mark) => box(mark.dot.getBoundingClientRect()));
       // 꼬리와 점(알약 아래 14px)까지 한 덩어리로 자리를 잡는다
-      const pills = placeMarks.current.map((mark) => {
+      const pills = marks.map((mark) => {
         mark.label.style.transform = '';
         if (!mark.label.isConnected) return null;
         const pill = box(mark.label.getBoundingClientRect());
@@ -541,12 +545,11 @@ export default function NearbyPrices({
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [map, anchors, places, viewRevision]);
+  }, [map, anchors, places, viewRevision, showPlaces]);
 
   // 건수 원(여러 건물)을 누르면 확대만 한다. 안의 주소가 다 보이게 맞추고,
-  // 그래도 묶여 있으면 실제로 나뉘는 단계까지 더 확대한다. 목록과 시트는 그대로 둔다
+  // 그래도 묶여 있으면 실제로 나뉘는 단계까지 더 확대한다. 목록과 시설 정보 시트는 그대로 둔다
   const zoomGroup = (cluster: DealCluster) => {
-    setSelectedRank(null);
     if (!map) return;
     const level = map.map.getLevel();
     const bounds = new map.maps.LatLngBounds();
@@ -720,6 +723,20 @@ export default function NearbyPrices({
           </p>
         )}
 
+        {status === 'ready' && placed.length > 0 && (
+          <button
+            type="button"
+            className={styles.layerToggle}
+            aria-pressed={showPlaces}
+            onClick={() => {
+              // 시설을 끄면 열려 있던 시설 정보도 닫는다
+              if (showPlaces) setSelectedRank(null);
+              setShowPlaces(!showPlaces);
+            }}
+          >
+            생활시설
+          </button>
+        )}
         {status === 'ready' && (
           <button type="button" className={styles.homeButton} onClick={goHome}>
             <HomeIcon width={14} height={14} aria-hidden="true" />내 집으로

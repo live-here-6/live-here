@@ -64,7 +64,7 @@
 /* 지도 위 안내 (거래 위치를 찾는 중). 카카오 로고를 가리지 않게 위에 둔다 */
 .mapNotice {
   position: absolute;
-  top: 12px;
+  top: 52px; /* 오른쪽 위 생활시설 버튼 줄 아래 */
   left: 50%;
   z-index: 2;
   margin: 0;
@@ -964,6 +964,49 @@ button.place:not(:disabled) {
 }
 
 /* 처음 본 자리(내 집과 반경 원)로 돌아가기 */
+/* 생활시설 표시 켜고 끄기 (오른쪽 위): 켜면 민트, 끄면 흰 바탕 회색 글자 */
+.layerToggle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: #fff;
+  color: var(--color-text-secondary);
+  box-shadow: 0 1px 4px rgb(31 41 51 / 18%);
+}
+.layerToggle::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d1d5db;
+}
+.layerToggle[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: #fff;
+}
+.layerToggle[aria-pressed='true']::before {
+  background: #fff;
+}
+/* 생활시설을 끄면 이름표, 점, 점선을 모두 숨긴다 */
+.place[data-off],
+.placeDot[data-off],
+.placeLeader[data-off] {
+  display: none !important;
+}
+
 .homeButton {
   position: absolute;
   right: 12px;

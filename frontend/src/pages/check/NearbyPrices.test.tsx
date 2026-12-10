@@ -3,7 +3,14 @@ vi.mock('../check/useAnalysisGuide.ts', () => ({
   useAnalysisGuide: () => false,
 }));
 import { QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
 import * as evaluation from '../../api/evaluation.ts';
@@ -632,7 +639,7 @@ describe('C1 주변 가격', () => {
     expect(apiCalls).toBe(1);
   });
 
-  it('시설을 누르면 시트가 시설 정보로 바뀌고, 닫기나 지도 빈 곳을 누르면 요약으로 돌아간다', async () => {
+  it('시설을 누르면 시트가 시설 정보로 바뀌고, 닫기를 누르면 요약으로 돌아간다 (지도 빈 곳은 그대로)', async () => {
     const place = (
       rank: number,
       placeUrl: string | null,
@@ -743,10 +750,13 @@ describe('C1 주변 가격', () => {
     expect(screen.getByRole('region', { name: /^주변 실거래/ })).toBeVisible();
     expect(button('결과 화면으로 돌아가기')).toBeInTheDocument();
 
+    // 지도 빈 곳을 눌러도 시설 정보는 닫히지 않는다 (닫기는 X, 아래로 끌기, ‹)
     fireEvent.click(label);
     act(() => tapMap());
-    expect(screen.getByRole('region', { name: /^주변 실거래/ })).toBeVisible();
-    expect(label).toHaveAttribute('aria-pressed', 'false');
+    expect(
+      screen.getByRole('region', { name: '예시문고 예시점' }),
+    ).toBeVisible();
+    expect(label).toHaveAttribute('aria-pressed', 'true');
 
     // 시트를 아래로 끌면 요약으로, 위로 끌면 목록으로
     const drag = (from: number, to: number) => {
@@ -767,6 +777,16 @@ describe('C1 주변 가격', () => {
       screen.getByRole('region', { name: '주변 거래 목록' }),
     ).toBeInTheDocument();
     expect(label).toHaveAttribute('aria-pressed', 'false');
+    // "생활시설"을 끄면 이름표, 점, 점선이 숨고 열린 시설 정보도 닫힌다
+    fireEvent.click(label);
+    const toggle = screen.getByRole('button', { name: '생활시설' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('region', { name: /^주변 실거래/ })).toBeVisible();
+    await waitFor(() => expect(label).toHaveAttribute('data-off'));
+    fireEvent.click(toggle);
+    await waitFor(() => expect(label).not.toHaveAttribute('data-off'));
   });
 
   it('거래가 0건이면 손잡이와 목록 안내가 없다', () => {
