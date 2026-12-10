@@ -602,7 +602,7 @@ function Inputs({
       <h2 className={styles.inputTitle}>나의 기준</h2>
       {changed && (
         <p className={styles.criteriaChanged}>
-          저장한 뒤 마이페이지 기준이 바뀌었어요.{'\n'}아래는 저장할 때
+          저장한 뒤 나의 기준이 바뀌었어요.{'\n'}아래는 저장할 때
           기준이에요.
         </p>
       )}
