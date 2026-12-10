@@ -1,7 +1,8 @@
 import { useState, type MouseEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  updateSavedNickname,
+  updateSavedNicknames,
+  type SavedEvaluation,
   type SavedSummary,
 } from '../../api/evaluation.ts';
 import ModalLayer from '../../components/ModalLayer.tsx';
@@ -25,18 +26,25 @@ export default function NicknameSheet({
   const [value, setValue] = useState(current ?? '');
   const client = useQueryClient();
   const update = useMutation({
+    // 서버가 묶음 전체를 한 번에 바꾼다. 실패하면 아무것도 바뀌지 않아 목록이 일부만 바뀐 채로 남지 않는다
     mutationFn: (nickname: string | null) =>
-      Promise.all(
-        items.map((target) => updateSavedNickname(target.id, nickname)),
+      updateSavedNicknames(
+        items.map((target) => target.id),
+        nickname,
       ),
-    onSuccess: async (saved, nickname) => {
-      for (const one of saved) {
-        client.setQueryData([...SAVED_QUERY_KEY, one.id], one);
+    onSuccess: async (_, nickname) => {
+      for (const target of items) {
+        client.setQueryData<SavedEvaluation>(
+          [...SAVED_QUERY_KEY, target.id],
+          (saved) => saved && { ...saved, nickname },
+        );
       }
       await client.invalidateQueries({ queryKey: SAVED_QUERY_KEY });
       showToast(nickname ? '별명을 저장했어요.' : '별명을 지웠어요.');
       onClose();
     },
+    // 누가 다른 기기에서 지웠을 수도 있으니 실패해도 목록을 다시 불러온다
+    onError: () => client.invalidateQueries({ queryKey: SAVED_QUERY_KEY }),
   });
   const close = () => {
     if (!update.isPending) onClose();

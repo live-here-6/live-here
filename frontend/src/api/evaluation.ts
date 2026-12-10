@@ -253,20 +253,25 @@ export function getSavedEvaluation(id: string): Promise<SavedEvaluation> {
   return request<SavedEvaluation>(`/api/me/evaluations/${id}`);
 }
 
-export function updateSavedNickname(
-  id: string,
+// 같은 집 묶음의 별명을 한 번에 바꾼다 (PATCH /api/me/evaluations/nickname).
+// 서버가 한 트랜잭션으로 처리해서, 하나라도 없으면 404이고 아무것도 바뀌지 않는다
+export function updateSavedNicknames(
+  ids: string[],
   nickname: string | null,
-): Promise<SavedEvaluation> {
+): Promise<unknown> {
   if (USE_MOCK) {
-    const saved = MOCK_SAVED.get(id);
-    if (!saved) return Promise.reject(mockNotFound());
-    const updated = { ...saved, nickname: nickname?.trim() || null };
-    MOCK_SAVED.set(id, updated);
-    return mockDelay(updated);
+    if (ids.some((id) => !MOCK_SAVED.has(id))) {
+      return Promise.reject(mockNotFound());
+    }
+    for (const id of ids) {
+      const saved = MOCK_SAVED.get(id)!;
+      MOCK_SAVED.set(id, { ...saved, nickname: nickname?.trim() || null });
+    }
+    return mockDelay(null);
   }
-  return request<SavedEvaluation>(`/api/me/evaluations/${id}/nickname`, {
+  return request<unknown>('/api/me/evaluations/nickname', {
     method: 'PATCH',
-    body: { nickname },
+    body: { ids, nickname },
   });
 }
 

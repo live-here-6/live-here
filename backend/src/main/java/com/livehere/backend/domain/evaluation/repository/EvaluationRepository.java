@@ -2,6 +2,7 @@ package com.livehere.backend.domain.evaluation.repository;
 
 import com.livehere.backend.domain.evaluation.entity.Evaluation;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -22,6 +23,8 @@ public interface EvaluationRepository extends JpaRepository<Evaluation, Long> {
     long deleteByPublicIdAndUserId(UUID publicId, Long userId);
 
     long countByUserIdAndPublicIdIn(Long userId, Collection<UUID> publicIds);
+
+    List<Evaluation> findAllByUserIdAndPublicIdIn(Long userId, Collection<UUID> publicIds);
 
     /** 시설(evaluation_amenities)은 DB의 ON DELETE CASCADE로 함께 지워진다. */
     @Modifying(flushAutomatically = true, clearAutomatically = true)

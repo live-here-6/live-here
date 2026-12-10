@@ -241,6 +241,37 @@ describe('H2 저장한 집', () => {
     ).toBeFalsy();
   });
 
+  it('묶음 별명은 한 번에 바꾸고, 실패하면 어느 기록도 바꾸지 않는다', async () => {
+    await evaluation.saveEvaluation(BONGCHEON);
+    await evaluation.saveEvaluation({
+      ...BONGCHEON,
+      appliedWeights: { price: 25, commute: 60, amenity: 15 },
+      appliedPreset: 'COMMUTE',
+    });
+    renderAt('/saved');
+    expect(await screen.findByText('2 / 100')).toBeInTheDocument();
+    fireEvent.click(button('편집'));
+    fireEvent.click(screen.getByRole('button', { name: '별명 추가' }));
+    const dialog = screen.getByRole('dialog', { name: '집 별명' });
+    fireEvent.change(within(dialog).getByRole('textbox'), {
+      target: { value: '역 앞 집' },
+    });
+
+    // 시트를 연 사이 다른 기기에서 한 기록을 지웠다
+    const before = (await evaluation.getSavedEvaluations(0)).items;
+    await evaluation.deleteSavedEvaluations([before[0].id]);
+    fireEvent.click(within(dialog).getByRole('button', { name: '저장' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      '저장하지 못했어요',
+    );
+    // 다시 시도할 수 있고, 남은 기록의 별명은 그대로
+    expect(within(dialog).getByRole('button', { name: '저장' })).toBeEnabled();
+    expect(within(dialog).getByRole('button', { name: '취소' })).toBeEnabled();
+    const after = (await evaluation.getSavedEvaluations(0)).items;
+    expect(after).toHaveLength(1);
+    expect(after[0].nickname).toBeFalsy();
+  });
+
   it('편집에서 고른 기록만 지운다 (H2S)', async () => {
     await seed(3);
     renderAt('/saved');
