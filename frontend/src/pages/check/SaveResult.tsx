@@ -120,17 +120,6 @@ export default function SaveResult({
   // 저장했거나 이미 있으면 다시 누를 필요가 없다
   const done = save.isSuccess || error === 'duplicate';
 
-  // 메모리 전용 결과이므로 새로고침·탭 닫기 전에 브라우저 기본 경고를 요청한다.
-  useEffect(() => {
-    if (done) return;
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = '';
-    };
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [done]);
-
   // 저장하기 전에는 휴대폰 뒤로 가기를 D4로 받는다. 그 위에 열린 창이 있으면 창이 먼저 받는다
   useBackGuard(!done && !hidden, onAskExit);
 

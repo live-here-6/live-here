@@ -205,18 +205,13 @@ describe('B2 살펴보는 중 → B3 확인 결과', () => {
     expect(api.calls).toBe(calls);
   });
 
-  it('미저장 결과의 새로고침은 경고하고 저장 후에는 경고를 해제한다', async () => {
+  it('미저장 결과에서 사이트를 떠나도 브라우저 기본 경고를 띄우지 않는다', async () => {
     saveMockCriteria(['SUBWAY']);
     await submitHouse();
     await screen.findByText(/^\d+점$/, {}, { timeout: 6000 });
-    const before = new Event('beforeunload', { cancelable: true });
-    window.dispatchEvent(before);
-    expect(before.defaultPrevented).toBe(true);
-    fireEvent.click(button('결과 저장'));
-    await screen.findByRole('button', { name: '저장됨 ✓' });
-    const after = new Event('beforeunload', { cancelable: true });
-    window.dispatchEvent(after);
-    expect(after.defaultPrevented).toBe(false);
+    const leave = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(leave);
+    expect(leave.defaultPrevented).toBe(false);
   });
 
   it('세 항목을 확인하는 동안 B2를 보여 주고, 다 받으면 판정과 카드를 보여 준다', async () => {
