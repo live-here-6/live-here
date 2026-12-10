@@ -212,9 +212,7 @@ export interface SavedSummary {
   // 서울 시각, 시간대 없는 LocalDateTime (2026-12-04T16:20:00)
   createdAt: string;
   house: SavedHouse;
-}
-
-export interface SavedEvaluation extends SavedSummary {
+  // 저장 당시 기준. 목록에서 같은 집을 중요도로 구분할 때도 쓴다
   criteria: {
     workplace: Workplace;
     preset: Preset;
@@ -222,6 +220,8 @@ export interface SavedEvaluation extends SavedSummary {
     amenities: AmenityType[];
   };
 }
+
+export type SavedEvaluation = SavedSummary;
 
 export interface SavedPage {
   items: SavedSummary[];
@@ -233,7 +233,8 @@ export interface SavedPage {
 
 // 저장한 집은 100개까지 (EVALUATION_LIMIT_EXCEEDED)
 export const SAVED_LIMIT = 100;
-export const SAVED_PAGE_SIZE = 10;
+// 상한과 같은 개수로 한 번에 다 부른다. 같은 집 묶기가 빠짐없이 되게 (시설은 배치 조회라 쿼리 3번)
+export const SAVED_PAGE_SIZE = SAVED_LIMIT;
 
 // 최신 저장순. page는 0부터
 export function getSavedEvaluations(page: number): Promise<SavedPage> {
@@ -668,11 +669,12 @@ function mockSavedPage(page: number): SavedPage {
   const all = [...MOCK_SAVED.values()].reverse();
   const items = all
     .slice(page * SAVED_PAGE_SIZE, (page + 1) * SAVED_PAGE_SIZE)
-    .map(({ id, createdAt, house, nickname }) => ({
+    .map(({ id, createdAt, house, nickname, criteria }) => ({
       id,
       createdAt,
       house,
       nickname,
+      criteria,
     }));
   return {
     items,

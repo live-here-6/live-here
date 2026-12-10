@@ -275,7 +275,7 @@ function RecentSaved() {
       ) : items.length === 0 ? (
         <SavedEmptyCard />
       ) : (
-        <SavedRows items={items.slice(0, RECENT_SAVED)} />
+        <SavedRows items={items} limit={RECENT_SAVED} />
       )}
     </section>
   );

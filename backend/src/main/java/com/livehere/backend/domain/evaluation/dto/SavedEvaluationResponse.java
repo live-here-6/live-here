@@ -42,10 +42,13 @@ public record SavedEvaluationResponse(UUID id, LocalDateTime createdAt, String n
     }
 
     public Summary summary() {
-        return new Summary(id, createdAt, house, nickname);
+        return new Summary(id, createdAt, house, nickname, criteria);
     }
 
-    public record Summary(UUID id, LocalDateTime createdAt, House house, String nickname) {
+    // 목록에서 같은 집을 여러 번 저장했을 때 중요도(프리셋)와 회사로 구분하려고 기준 사본도 함께 내려준다.
+    // 시설은 배치 조회(default_batch_fetch_size)라 100개여도 쿼리가 늘지 않는다
+    public record Summary(UUID id, LocalDateTime createdAt, House house, String nickname,
+            SavedCriteria criteria) {
     }
 
     public record Page(List<Summary> items, int page, int size, long totalElements, int totalPages) {

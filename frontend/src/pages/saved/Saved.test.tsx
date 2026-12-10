@@ -172,29 +172,69 @@ describe('H2 저장한 집', () => {
     expect(button('집 확인하기')).toBeInTheDocument();
   });
 
-  it('점수 없이 조건만 보여 주고, 10개씩 더 본다', async () => {
+  it('점수 없이 조건만 보여 주고, 100개까지 한 번에 보여 준다', async () => {
     await seed(12);
     renderAt('/saved');
     expect(await screen.findByText('12 / 100')).toBeInTheDocument();
     expect(
       screen.getAllByRole('link', { name: /봉천동 빌라 24㎡/ }),
-    ).toHaveLength(10);
+    ).toHaveLength(12);
     expect(
       screen.getByText(
-        `보증금 1,011 / 월세 61 / ${savedDate(new Date().toISOString())}`,
-      ),
-    ).toBeInTheDocument();
-    expect(screen.queryByText(/\d+점/)).not.toBeInTheDocument();
-
-    fireEvent.click(button('10개 더 보기'));
-    expect(
-      await screen.findByText(
         `보증금 1,000 / 월세 61 / ${savedDate(new Date().toISOString())}`,
       ),
     ).toBeInTheDocument();
+    expect(screen.queryByText(/\d+점/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /더 보기/ })).toBeNull();
+  });
+
+  it('같은 집을 중요도만 바꿔 저장하면 한 묶음으로 보여 준다', async () => {
+    await evaluation.saveEvaluation(BONGCHEON);
+    await evaluation.saveEvaluation({ ...BONGCHEON, deposit: 2000 });
+    await evaluation.saveEvaluation({
+      ...BONGCHEON,
+      appliedWeights: { price: 25, commute: 60, amenity: 15 },
+      appliedPreset: 'COMMUTE',
+    });
+    renderAt('/saved');
+    expect(await screen.findByText('3 / 100')).toBeInTheDocument();
+
+    expect(screen.getByText('같은 집 2개')).toBeInTheDocument();
+    const rows = screen.getAllByRole('link');
+    // 묶음은 가장 최근 저장 자리(맨 위)에 오고, 안은 저장한 순서
+    expect(rows[0]).toHaveTextContent('균형형가격 40%, 출퇴근 35%, 생활 25%');
+    expect(rows[1]).toHaveTextContent('출퇴근형가격 25%, 출퇴근 60%, 생활 15%');
+    expect(rows[2]).toHaveTextContent('보증금 2,000 / 월세 61');
+    const { items } = await evaluation.getSavedEvaluations(0);
+    expect(rows[1]).toHaveAttribute('href', `/saved/${items[0].id}`);
+    expect(rows[0]).toHaveAttribute('href', `/saved/${items[2].id}`);
+
+    // 편집에서는 기록마다 한 줄이고 프리셋 이름을 단다
+    fireEvent.click(button('편집'));
+    expect(screen.getByText('균형형')).toBeInTheDocument();
+    expect(screen.getByText('출퇴근형')).toBeInTheDocument();
+    expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+
+    // 별명은 집 단위: 묶음에 버튼 하나, 바꾸면 그 집 기록 전부에 들어간다
+    expect(screen.getAllByRole('button', { name: '별명 추가' })).toHaveLength(
+      2,
+    );
+    fireEvent.click(screen.getAllByRole('button', { name: '별명 추가' })[0]);
+    const dialog = screen.getByRole('dialog', { name: '집 별명' });
+    fireEvent.change(within(dialog).getByRole('textbox'), {
+      target: { value: '역 앞 집' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: '저장' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
+    const after = (await evaluation.getSavedEvaluations(0)).items;
+    expect(after.filter((item) => item.nickname === '역 앞 집')).toHaveLength(
+      2,
+    );
     expect(
-      screen.queryByRole('button', { name: '10개 더 보기' }),
-    ).not.toBeInTheDocument();
+      after.find((item) => item.house.deposit === 2000)!.nickname,
+    ).toBeFalsy();
   });
 
   it('편집에서 고른 기록만 지운다 (H2S)', async () => {

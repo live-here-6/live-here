@@ -1,11 +1,17 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { SavedSummary } from '../../api/evaluation.ts';
-import { ChevronLeftIcon } from '../../components/icons.tsx';
-import { savedDate, savedMoney, savedTitle } from '../../utils/saved.ts';
+import { ChevronLeftIcon, ChevronRightIcon } from '../../components/icons.tsx';
+import { PRESET_LABEL } from '../../constants/score.ts';
+import {
+  savedDate,
+  savedMoney,
+  savedTitle,
+  savedWeights,
+} from '../../utils/saved.ts';
 import resultStyles from '../check/Result.module.css';
 import styles from './Saved.module.css';
-import { savedDetailPath, type useSavedList } from './savedList.ts';
+import { groupSaved, houseNickname, savedDetailPath } from './savedList.ts';
 
 export function SavedNav({
   title,
@@ -49,72 +55,170 @@ function RowText({ item }: { item: SavedSummary }) {
   );
 }
 
+// 묶음 위쪽: 집 이름(별명)과 금액, "같은 집 N개". 별명은 이 자리에서만 바꾼다
+function GroupHead({
+  items,
+  onEditNickname,
+}: {
+  items: SavedSummary[];
+  onEditNickname?: (items: SavedSummary[]) => void;
+}) {
+  const [first] = items;
+  const nickname = houseNickname(items);
+  return (
+    <div className={styles.groupHead}>
+      <span className={styles.rowText}>
+        <span className={styles.rowTitle}>
+          {nickname || savedTitle(first.house)}
+          <span className={styles.sameBadge}>같은 집 {items.length}개</span>
+        </span>
+        <span className={styles.rowDetail}>{savedMoney(first.house)}</span>
+      </span>
+      {onEditNickname && (
+        <button
+          type="button"
+          className={styles.nicknameButton}
+          onClick={() => onEditNickname(items)}
+        >
+          {nickname ? '별명 수정' : '별명 추가'}
+        </button>
+      )}
+    </div>
+  );
+}
+
+// 같은 집을 기준만 바꿔 여러 번 저장했으면 카드 하나로 모은다.
+// 제목과 금액은 한 번만 쓰고, 기록마다 프리셋 이름과 중요도를 보여 준다
+function GroupRows({ items }: { items: SavedSummary[] }) {
+  return (
+    <div className={styles.group}>
+      <GroupHead items={items} />
+      <ul className={styles.groupItems}>
+        {items.map((item) => (
+          <li key={item.id}>
+            <Link className={styles.groupItem} to={savedDetailPath(item.id)}>
+              <span className={styles.groupPreset}>
+                {PRESET_LABEL[item.criteria.preset]}
+              </span>
+              <span className={styles.groupText}>
+                {savedWeights(item.criteria.weights)}
+              </span>
+              <ChevronRightIcon
+                width={14}
+                height={14}
+                className={styles.groupChevron}
+                aria-hidden="true"
+              />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 // 점수와 판정은 저장하지 않아 목록에 없다 (카카오 정책)
 export function SavedRows({
   items,
+  limit,
   selected,
   onToggle,
   onEditNickname,
 }: {
   items: SavedSummary[];
+  // 묶음 개수 상한 (홈은 최근 몇 개만)
+  limit?: number;
   // 있으면 고르는 목록 (H2S, S2S)
   selected?: Set<string>;
   onToggle?: (id: string) => void;
-  onEditNickname?: (item: SavedSummary) => void;
+  // 별명은 집 단위라 같은 집 기록을 한꺼번에 넘긴다
+  onEditNickname?: (items: SavedSummary[]) => void;
 }) {
+  const groups = groupSaved(items).slice(0, limit);
+
+  // 고를 때도 같은 집은 묶어 두고, 기록마다 체크한다. 별명 버튼은 집마다 하나
+  if (selected && onToggle) {
+    return (
+      <ul className={styles.rows}>
+        {groups.map((group) => (
+          <li key={group.key}>
+            {group.items.length > 1 ? (
+              <div className={styles.group}>
+                <GroupHead
+                  items={group.items}
+                  onEditNickname={onEditNickname}
+                />
+                <ul className={styles.groupItems}>
+                  {group.items.map((item) => (
+                    <li key={item.id}>
+                      <label
+                        className={styles.groupItem}
+                        data-selected={selected.has(item.id) || undefined}
+                      >
+                        <input
+                          type="checkbox"
+                          className={styles.checkbox}
+                          checked={selected.has(item.id)}
+                          onChange={() => onToggle(item.id)}
+                        />
+                        <span className={styles.groupPreset}>
+                          {PRESET_LABEL[item.criteria.preset]}
+                        </span>
+                        <span className={styles.groupText}>
+                          {savedWeights(item.criteria.weights)}
+                        </span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <div className={styles.editRow}>
+                <label
+                  className={styles.row}
+                  data-selected={selected.has(group.items[0].id) || undefined}
+                >
+                  <input
+                    type="checkbox"
+                    className={styles.checkbox}
+                    checked={selected.has(group.items[0].id)}
+                    onChange={() => onToggle(group.items[0].id)}
+                  />
+                  <RowText item={group.items[0]} />
+                </label>
+                {onEditNickname && (
+                  <button
+                    type="button"
+                    className={styles.nicknameButton}
+                    onClick={() => onEditNickname(group.items)}
+                  >
+                    {group.items[0].nickname ? '별명 수정' : '별명 추가'}
+                  </button>
+                )}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
   return (
     <ul className={styles.rows}>
-      {items.map((item) => (
-        <li key={item.id}>
-          {selected && onToggle ? (
-            <div className={styles.editRow}>
-              <label
-                className={styles.row}
-                data-selected={selected.has(item.id) || undefined}
-              >
-                <input
-                  type="checkbox"
-                  className={styles.checkbox}
-                  checked={selected.has(item.id)}
-                  onChange={() => onToggle(item.id)}
-                />
-                <RowText item={item} />
-              </label>
-              {onEditNickname && (
-                <button
-                  type="button"
-                  className={styles.nicknameButton}
-                  onClick={() => onEditNickname(item)}
-                >
-                  {item.nickname ? '별명 수정' : '별명 추가'}
-                </button>
-              )}
-            </div>
+      {groups.map((group) => (
+        <li key={group.key}>
+          {group.items.length > 1 ? (
+            <GroupRows items={group.items} />
           ) : (
-            <Link className={styles.row} to={savedDetailPath(item.id)}>
-              <RowText item={item} />
+            <Link
+              className={styles.row}
+              to={savedDetailPath(group.items[0].id)}
+            >
+              <RowText item={group.items[0]} />
             </Link>
           )}
         </li>
       ))}
     </ul>
-  );
-}
-
-export function MoreButton({
-  query,
-}: {
-  query: ReturnType<typeof useSavedList>['query'];
-}) {
-  if (!query.hasNextPage) return null;
-  return (
-    <button
-      type="button"
-      className={styles.more}
-      disabled={query.isFetchingNextPage}
-      onClick={() => void query.fetchNextPage()}
-    >
-      {query.isFetchingNextPage ? '불러오는 중…' : '10개 더 보기'}
-    </button>
   );
 }

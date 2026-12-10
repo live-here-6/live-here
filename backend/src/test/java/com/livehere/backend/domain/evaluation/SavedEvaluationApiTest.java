@@ -145,7 +145,9 @@ class SavedEvaluationApiTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(2))
                 .andExpect(jsonPath("$.totalPages").value(2)).andExpect(jsonPath("$.items.length()").value(1))
                 .andExpect(jsonPath("$.items[0].id").value(second.id().toString()))
-                .andExpect(jsonPath("$.items[0].criteria").doesNotExist());
+                .andExpect(jsonPath("$.items[0].criteria.preset").value("CUSTOM"))
+                .andExpect(jsonPath("$.items[0].criteria.weights.price").value(40))
+                .andExpect(jsonPath("$.items[0].criteria.workplace.address").value("회사 도로 2"));
     }
 
     @Test

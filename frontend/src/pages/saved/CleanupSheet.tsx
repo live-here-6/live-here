@@ -5,7 +5,7 @@ import resultStyles from '../check/Result.module.css';
 import { BottomSheet } from '../check/ResultSheets.tsx';
 import styles from './Saved.module.css';
 import { toggled, useSavedList } from './savedList.ts';
-import { MoreButton, SavedRows } from './SavedRows.tsx';
+import { SavedRows } from './SavedRows.tsx';
 
 // S2S 기록 정리 시트: 저장 공간이 다 찼을 때 지울 기록을 골라 지우고, 보던 결과를 바로 저장한다.
 // 목록처럼 점수는 보여 주지 않는다 (점수를 저장하지 않음)
@@ -46,7 +46,6 @@ export default function CleanupSheet({
           selected={selected}
           onToggle={(id) => setSelected(toggled(selected, id))}
         />
-        <MoreButton query={query} />
       </div>
       {remove.isError && (
         <p className={resultStyles.saveError} role="alert">

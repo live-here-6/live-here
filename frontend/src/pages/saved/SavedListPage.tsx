@@ -11,7 +11,7 @@ import resultStyles from '../check/Result.module.css';
 import { CHECK_PATH, FROM_SAVED_STATE } from '../check/checkState.ts';
 import styles from './Saved.module.css';
 import { SAVED_QUERY_KEY, toggled, useSavedList } from './savedList.ts';
-import { MoreButton, SavedNav, SavedRows } from './SavedRows.tsx';
+import { SavedNav, SavedRows } from './SavedRows.tsx';
 import SavedEmptyCard from './SavedEmptyCard.tsx';
 import ModalLayer from '../../components/ModalLayer.tsx';
 import { showToast } from '../../hooks/useToast.ts';
@@ -26,7 +26,8 @@ export default function SavedListPage() {
   // null이면 보기, Set이면 고르는 중 (H2S)
   const [selected, setSelected] = useState<Set<string> | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const [editingNickname, setEditingNickname] = useState<SavedSummary | null>(
+  // 별명은 집 단위라 같은 집 기록을 한꺼번에 고친다
+  const [editingNickname, setEditingNickname] = useState<SavedSummary[] | null>(
     null,
   );
 
@@ -136,7 +137,6 @@ export default function SavedListPage() {
             onToggle={(id) => setSelected(toggled(selected, id))}
             onEditNickname={setEditingNickname}
           />
-          <MoreButton query={query} />
         </main>
         <footer className={resultStyles.footer}>
           <button
@@ -153,7 +153,7 @@ export default function SavedListPage() {
         </footer>
         {editingNickname && (
           <NicknameSheet
-            item={editingNickname}
+            items={editingNickname}
             onClose={() => setEditingNickname(null)}
           />
         )}
@@ -240,7 +240,6 @@ export default function SavedListPage() {
           </span>
         </div>
         <SavedRows items={items} />
-        <MoreButton query={query} />
         <p className={styles.note}>
           {SAVED_LIMIT}개까지 저장할 수 있고, 자동으로 지우지 않아요.{'\n'}다
           차면 오래된 기록을 지운 뒤에 저장해 주세요.

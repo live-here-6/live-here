@@ -8,24 +8,31 @@ import ModalLayer from '../../components/ModalLayer.tsx';
 import { showToast } from '../../hooks/useToast.ts';
 import { closeLayer } from '../../hooks/useModal.ts';
 import { savedMoney, savedTitle } from '../../utils/saved.ts';
-import { SAVED_QUERY_KEY } from './savedList.ts';
+import { houseNickname, SAVED_QUERY_KEY } from './savedList.ts';
 import resultStyles from '../check/Result.module.css';
 import styles from './Saved.module.css';
 
+// 별명은 집 단위다. 같은 집을 기준만 바꿔 여러 번 저장했으면 그 기록 전부에 같은 별명을 넣는다
 export default function NicknameSheet({
-  item,
+  items,
   onClose,
 }: {
-  item: SavedSummary;
+  items: SavedSummary[];
   onClose: () => void;
 }) {
-  const [value, setValue] = useState(item.nickname ?? '');
+  const [item] = items;
+  const current = houseNickname(items);
+  const [value, setValue] = useState(current ?? '');
   const client = useQueryClient();
   const update = useMutation({
     mutationFn: (nickname: string | null) =>
-      updateSavedNickname(item.id, nickname),
+      Promise.all(
+        items.map((target) => updateSavedNickname(target.id, nickname)),
+      ),
     onSuccess: async (saved, nickname) => {
-      client.setQueryData([...SAVED_QUERY_KEY, item.id], saved);
+      for (const one of saved) {
+        client.setQueryData([...SAVED_QUERY_KEY, one.id], one);
+      }
       await client.invalidateQueries({ queryKey: SAVED_QUERY_KEY });
       showToast(nickname ? '별명을 저장했어요.' : '별명을 지웠어요.');
       onClose();
@@ -104,7 +111,7 @@ export default function NicknameSheet({
             {update.isPending ? '저장하는 중…' : '저장'}
           </button>
         </div>
-        {item.nickname && (
+        {current && (
           <button
             type="button"
             className={styles.nicknameButton}
