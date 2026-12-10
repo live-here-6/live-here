@@ -100,27 +100,12 @@ describe('지도 배지 배치', () => {
     // 가로로 20px 겹침 → 비켜난다
     expect(place([260, 200])).not.toMatchObject({ x: 0, y: 0 });
   });
-  it('1순위가 내 집과 겹치면 점 아래로 뒤집고, 뒤집어도 겹치면 제자리', () => {
-    const home = { left: 220, top: 140, width: 80, height: 48 };
-    const pill = { left: 150, top: 162, width: 80, height: 42 };
-    const dot = { left: 186, top: 196, width: 8, height: 8 };
-    const [flipped] = placePills([pill], [dot], [home]);
-    expect(flipped).toMatchObject({ x: 0, y: 48, flip: true });
-    // 시설 점이 내 집 점과 거의 같은 높이여도 뒤집는다 (서대문역 실서버 사례)
-    const level = { left: 220, top: 152, width: 80, height: 48 };
-    const [side] = placePills([pill], [dot], [level]);
-    expect(side).toMatchObject({ flip: true });
-    // 내 집이 아래까지 길게 덮으면 뒤집지 않고 제자리 (내 집이 위에 그려진다)
-    const tall = { left: 220, top: 150, width: 80, height: 120 };
-    const [kept] = placePills([pill], [dot], [tall]);
-    expect(kept).toMatchObject({ x: 0, y: 0, flip: false });
-  });
-  it('1순위는 내 집과 겹쳐도 비켜나지 않고, 2순위는 비켜난다', () => {
+  it('1순위는 내 집과 겹쳐도 제자리, 2순위는 비켜난다', () => {
     const home = { left: 160, top: 150, width: 80, height: 48 };
     const pill = { left: 160, top: 162, width: 80, height: 42 };
     const dot = { left: 196, top: 196, width: 8, height: 8 };
     const [first, second] = placePills([pill, { ...pill }], [dot, dot], [home]);
-    expect(first).toMatchObject({ x: 0 });
+    expect(first).toMatchObject({ x: 0, y: 0 });
     expect(second).not.toMatchObject({ x: 0, y: 0 });
   });
   it('점선은 실제 위치에서 알약 한가운데를 향해 곧게 긋고 테두리에서 멈춘다', () => {

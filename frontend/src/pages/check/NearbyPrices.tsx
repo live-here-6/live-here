@@ -505,7 +505,6 @@ export default function NearbyPrices({
       // 꼬리와 점(알약 아래 14px)까지 한 덩어리로 자리를 잡는다
       const pills = placeMarks.current.map((mark) => {
         mark.label.style.transform = '';
-        mark.label.removeAttribute('data-flip');
         if (!mark.label.isConnected) return null;
         const pill = box(mark.label.getBoundingClientRect());
         return pill.width && pill.height
@@ -516,13 +515,11 @@ export default function NearbyPrices({
       placePills(pills, dots, occupied).forEach((layout, index) => {
         if (!layout) return;
         const mark = placeMarks.current[index];
-        // 뒤집은 1순위는 점 바로 아래에 꼬리로 붙어 점선이 없다
-        const flip = 'flip' in layout && layout.flip === true;
-        const moved = !flip && (layout.x !== 0 || layout.y !== 0);
-        mark.label.style.transform =
-          moved || flip ? `translate(${layout.x}px, ${layout.y}px)` : '';
+        const moved = layout.x !== 0 || layout.y !== 0;
+        mark.label.style.transform = moved
+          ? `translate(${layout.x}px, ${layout.y}px)`
+          : '';
         mark.label.toggleAttribute('data-moved', moved);
-        mark.label.toggleAttribute('data-flip', flip);
         mark.leader.style.display = moved ? '' : 'none';
         // 점선은 실제 위치 점에서 옮긴 알약 가장자리까지만 긋는다
         const end = pillLeaderEnd(layout, pills[index]?.width ?? 0);

@@ -45,16 +45,6 @@ export const PILL_OVERLAP = { x: 6, y: 9 };
 // 꼬리와 점 영역(알약 아래 14px)은 겹침 계산에서 뺀다. 점은 따로 지킨다
 const TAIL = 14;
 
-// 뒤집은 1순위: 알약(28px)이 점 아래 10px부터 놓이도록 이름표를 48px 내린다.
-// 배치용 덩어리(점과 꼬리 포함, 높이 42)는 34px 내려간 자리다
-export const FLIP_Y = 48;
-const FLIP_RECT = 34;
-const touches = (a: BadgeRect, b: BadgeRect, gap = 6) =>
-  a.left < b.left + b.width + gap &&
-  a.left + a.width + gap > b.left &&
-  a.top < b.top + b.height + gap &&
-  a.top + a.height + gap > b.top;
-
 // 시설 이름표(꼬리와 점 포함)를 1순위부터 놓는다. 1순위는 무조건 제자리, 뒤 순위는 앞 순위를 피한다:
 // 각 이름표는 occupied(내 집)와 앞 순위 점은 전혀 덮지 않고, 앞 순위 이름표와는 PILL_OVERLAP까지 겹쳐도 된다.
 // 뒤 순위 점은 신경 쓰지 않는다. 점은 움직이지 않고 늘 이름표 위에 그려 가려지지 않는다.
@@ -75,21 +65,10 @@ export function placePills(
   };
   const layouts = pills.map((pill, index) => {
     if (!pill) return null;
-    // 1순위는 늘 실제 위치에 꼬리로 꽂는다 (점선 없음). 내 집과 겹치면 점 아래로 뒤집어 붙이고,
-    // 뒤집어도 겹치면 위에 둔 채 내 집이 위에 그려진다
+    // 1순위는 늘 실제 위치에 꼬리로 꽂는다 (점선 없음). 내 집과 겹치면 내 집이 위에 그려진다
     if (placed.length === 0) {
-      const flipped = { ...pill, top: pill.top + FLIP_RECT };
-      // 뒤집을 수 있는지는 점 아래 꼬리와 알약만, 내 집은 점 영역(아래 8px)을 빼고 여백 없이 본다.
-      // 점끼리 가까운 건 괜찮고, 글자가 가리지만 않으면 된다
-      const below = { ...pill, top: pill.top + 42, height: 34 };
-      const flip =
-        occupied.some((other) => touches(pill, other)) &&
-        !occupied.some((other) =>
-          touches(below, { ...other, height: other.height - 8 }, 0),
-        );
-      const rect = flip ? flipped : pill;
-      placed.push(rect);
-      return { x: 0, y: flip ? FLIP_Y : 0, flip, rect };
+      placed.push(pill);
+      return { x: 0, y: 0, rect: pill };
     }
     const layout = placeBadge(
       pill,
