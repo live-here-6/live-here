@@ -96,7 +96,7 @@ function reevaluateError(error: unknown): {
   if (error instanceof ApiError && error.status === 429) {
     return error.code === 'DAILY_CHECK_LIMIT_EXCEEDED'
       ? {
-          text: '오늘은 확인 횟수를 다 썼어요.\n내일 다시 시도해 주세요.',
+          text: '오늘은 확인 횟수를 다 썼어요.\n내일 0시가 지나면 다시 확인할 수 있어요.',
           retry: true,
           blocked: true,
         }
@@ -394,7 +394,7 @@ export default function SavedDetailPage() {
                     {recheck.isPending
                       ? '확인하는 중…'
                       : failure?.blocked
-                        ? '내일 다시 볼 수 있어요'
+                        ? '내일 0시부터 볼 수 있어요'
                         : failure
                           ? '다시 시도'
                           : '예전 기준으로 보기'}
@@ -427,7 +427,7 @@ export default function SavedDetailPage() {
                 {recheck.isPending
                   ? '다시 확인하는 중…'
                   : failure?.blocked
-                    ? '내일 다시 확인할 수 있어요'
+                    ? '내일 0시부터 확인할 수 있어요'
                     : failure
                       ? '다시 시도'
                       : '현재 시세로 다시 확인하기'}

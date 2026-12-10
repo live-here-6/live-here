@@ -20,7 +20,7 @@ public enum ErrorCode {
     REEVALUATION_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "REEVALUATION_UNAVAILABLE",
             "집 위치 조회가 일시적으로 제한됐어요. 잠시 후 다시 시도해 주세요."),
     DAILY_CHECK_LIMIT_EXCEEDED(HttpStatus.TOO_MANY_REQUESTS, "DAILY_CHECK_LIMIT_EXCEEDED",
-            "오늘은 확인 횟수를 다 썼어요. 내일 다시 시도해 주세요."),
+            "오늘은 확인 횟수를 다 썼어요. 내일 0시가 지나면 다시 확인할 수 있어요."),
     TOO_MANY_REQUESTS(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_REQUESTS",
             "요청이 너무 많아요. 잠시 후 다시 시도해 주세요."),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR",

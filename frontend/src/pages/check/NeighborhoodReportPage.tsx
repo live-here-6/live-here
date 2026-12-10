@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { quotaLimit } from '../../api/client.ts';
 import { useState } from 'react';
 import {
   Navigate,
@@ -103,7 +104,11 @@ export default function NeighborhoodReportPage() {
           <div className={styles.heading}>
             <h1 className={styles.title}>정보를 불러오지 못했어요</h1>
             <p className={styles.subtitle} role="alert">
-              {dongName} 평가 정보를 받아 오지 못했어요.
+              {[criteria, point, amenity].some(
+                (q) => quotaLimit(q.error) !== null,
+              )
+                ? '짧은 시간에 확인을 많이 했어요.\n1분 뒤에 다시 시도해 주세요.'
+                : `${dongName} 평가 정보를 받아 오지 못했어요.`}
             </p>
           </div>
         </main>

@@ -107,3 +107,11 @@ export async function request<T>(
   if (!response.ok) throw toApiError(response, data);
   return data as T;
 }
+
+// 사람별 카카오 호출 한도 (429). daily: 오늘 집 확인 횟수를 다 씀, minute: 1분 동안 너무 많이 부름
+export type QuotaLimit = 'daily' | 'minute' | null;
+
+export function quotaLimit(error: unknown): QuotaLimit {
+  if (!(error instanceof ApiError) || error.status !== 429) return null;
+  return error.code === 'DAILY_CHECK_LIMIT_EXCEEDED' ? 'daily' : 'minute';
+}

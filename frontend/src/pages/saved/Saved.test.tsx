@@ -454,7 +454,7 @@ describe('H3 저장한 집 상세', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       '오늘은 확인 횟수를 다 썼어요.',
     );
-    expect(button('내일 다시 확인할 수 있어요')).toBeDisabled();
+    expect(button('내일 0시부터 확인할 수 있어요')).toBeDisabled();
     expect(
       screen.queryByRole('button', { name: '주소 다시 검색하기' }),
     ).not.toBeInTheDocument();

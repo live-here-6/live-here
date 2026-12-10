@@ -7,7 +7,7 @@ import {
   itemScores,
   scoredAmenities,
 } from '../../api/evaluation.ts';
-import { ApiError } from '../../api/client.ts';
+import { quotaLimit, type QuotaLimit } from '../../api/client.ts';
 import { commuteLine } from '../../utils/result.ts';
 import { CHECK_PATH, draftToRequest, useCheck } from './checkState.ts';
 import NearbyPrices from './NearbyPrices.tsx';
@@ -39,6 +39,8 @@ export default function CheckResultPage() {
     queryKey: ['evaluation', check, criteria.data],
     queryFn: () => evaluateHouse(check!),
     enabled: check !== null && !!criteria.data,
+    // 부를 때마다 하루 확인 횟수를 쓴다. 같은 입력이면 시간이 지나도 다시 부르지 않는다
+    staleTime: Infinity,
   });
   const [attempt, setAttempt] = useState(0);
   const failed = [criteria, evaluation].some(
@@ -69,7 +71,7 @@ export default function CheckResultPage() {
   if (failed) {
     return (
       <ConnectionError
-        limit={limitError(evaluation.error)}
+        limit={quotaLimit(evaluation.error)}
         onBack={backToInput}
         onRetry={() => {
           setAttempt((value) => value + 1);
@@ -190,19 +192,12 @@ function Checking({
   );
 }
 
-// 사람별 카카오 호출 한도 (429). 하루 한도는 다시 시도해도 같아서 다시 시도 버튼을 뺀다
-type LimitError = 'daily' | 'minute' | null;
-
-function limitError(error: unknown): LimitError {
-  if (!(error instanceof ApiError) || error.status !== 429) return null;
-  return error.code === 'DAILY_CHECK_LIMIT_EXCEEDED' ? 'daily' : 'minute';
-}
-
+// 하루 한도(429)는 다시 시도해도 같아서 다시 시도 버튼을 뺀다
 const LIMIT_TEXT = {
   daily: {
     title: '오늘은 확인 횟수를 다 썼어요',
     subtitle:
-      '집 확인은 하루에 할 수 있는 횟수가 정해져 있어요.\n입력한 조건은 유지돼요.\n내일 다시 시도해 주세요.',
+      '집 확인은 하루에 할 수 있는 횟수가 정해져 있어요.\n입력한 조건은 유지돼요.\n내일 0시가 지나면 다시 확인할 수 있어요.',
   },
   minute: {
     title: '잠시 후 다시 시도해 주세요',
@@ -217,7 +212,7 @@ function ConnectionError({
   onBack,
   onRetry,
 }: {
-  limit: LimitError;
+  limit: QuotaLimit;
   onBack: () => void;
   onRetry: () => void;
 }) {

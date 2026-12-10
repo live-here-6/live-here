@@ -25,6 +25,7 @@ const api = {
   recommendCalls: 0,
   good: false,
   criteriaFails: false,
+  recommendError: null as Error | null,
 };
 vi.mock('../../api/criteria.ts', async (importActual) => {
   const actual = await importActual<typeof criteriaApi>();
@@ -66,6 +67,7 @@ vi.mock('../../api/neighborhood.ts', async (importActual) => {
       api.resultScores.push(resultScore);
       api.weights.push(weights);
       api.recommendCalls += 1;
+      if (api.recommendError) return Promise.reject(api.recommendError);
       return actual.recommendNeighborhoods(check, resultScore, weights);
     },
   };
@@ -162,6 +164,7 @@ beforeEach(() => {
     recommendCalls: 0,
     good: false,
     criteriaFails: false,
+    recommendError: null,
   });
 });
 
@@ -427,6 +430,28 @@ describe('C3 더 나은 동네', () => {
         { timeout: 3000 },
       ),
     ).toBeInTheDocument();
+  });
+
+  it('1분 한도를 넘으면 잠시 뒤 다시 시도하라고 안내한다', async () => {
+    await openResult('75');
+    api.recommendError = new ApiError(429, 'TOO_MANY_REQUESTS', '');
+    fireEvent.click(button('더 나은 동네 보기'));
+    expect(
+      await screen.findByText(/1분 뒤에 다시 시도해 주세요\./),
+    ).toBeInTheDocument();
+    expect(button('다시 시도')).toBeInTheDocument();
+  });
+
+  it('결과 화면에 오래 머문 뒤 더 나은 동네를 열어도 집 확인을 다시 부르지 않는다', async () => {
+    const { client } = await openResult('75');
+    client.invalidateQueries({ queryKey: ['criteria'], refetchType: 'none' });
+    fireEvent.click(button('더 나은 동네 보기'));
+    await screen.findByRole(
+      'heading',
+      { name: /더 잘 맞는 동네가 있어요/ },
+      { timeout: 3000 },
+    );
+    expect(api.evaluated).toHaveLength(1);
   });
 
   it('저장된 기준이 없다는 응답이면 비교 중에 멈추지 않고 기준 만들기로 보낸다', async () => {
