@@ -100,6 +100,14 @@ describe('지도 배지 배치', () => {
     // 가로로 20px 겹침 → 비켜난다
     expect(place([260, 200])).not.toMatchObject({ x: 0, y: 0 });
   });
+  it('1순위는 내 집과 겹쳐도 제자리, 2순위는 비켜난다', () => {
+    const home = { left: 160, top: 150, width: 80, height: 48 };
+    const pill = { left: 160, top: 162, width: 80, height: 42 };
+    const dot = { left: 196, top: 196, width: 8, height: 8 };
+    const [first, second] = placePills([pill, { ...pill }], [dot, dot], [home]);
+    expect(first).toMatchObject({ x: 0, y: 0 });
+    expect(second).not.toMatchObject({ x: 0, y: 0 });
+  });
   it('점선은 실제 위치에서 알약 한가운데를 향해 곧게 긋고 테두리에서 멈춘다', () => {
     // 오른쪽 위로 비켜남 (알약 폭 100, 한가운데 (120, -84)): 한가운데 방향 위의 점
     const right = pillLeaderEnd({ x: 120, y: -60 }, 100);

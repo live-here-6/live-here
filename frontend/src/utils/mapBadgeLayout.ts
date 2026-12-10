@@ -45,7 +45,7 @@ export const PILL_OVERLAP = { x: 6, y: 9 };
 // 꼬리와 점 영역(알약 아래 14px)은 겹침 계산에서 뺀다. 점은 따로 지킨다
 const TAIL = 14;
 
-// 시설 이름표(꼬리와 점 포함)를 1순위부터 놓는다. 순위가 앞설수록 제자리를 지킨다:
+// 시설 이름표(꼬리와 점 포함)를 1순위부터 놓는다. 1순위는 무조건 제자리, 뒤 순위는 앞 순위를 피한다:
 // 각 이름표는 occupied(내 집)와 앞 순위 점은 전혀 덮지 않고, 앞 순위 이름표와는 PILL_OVERLAP까지 겹쳐도 된다.
 // 뒤 순위 점은 신경 쓰지 않는다. 점은 움직이지 않고 늘 이름표 위에 그려 가려지지 않는다.
 // occupied에 놓은 이름표와 모든 점을 더해, 뒤에 놓는 거래 가격표가 피하게 한다
@@ -65,6 +65,11 @@ export function placePills(
   };
   const layouts = pills.map((pill, index) => {
     if (!pill) return null;
+    // 1순위는 늘 실제 위치에 꼬리로 꽂는다 (점선 없음). 내 집과 겹치면 내 집이 위에 그려진다
+    if (placed.length === 0) {
+      placed.push(pill);
+      return { x: 0, y: 0, rect: pill };
+    }
     const layout = placeBadge(
       pill,
       [...occupied, ...dots.slice(0, index)],
