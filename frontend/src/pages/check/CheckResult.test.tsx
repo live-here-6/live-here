@@ -1,6 +1,10 @@
+// 안내 최소 1.7초를 포함한 실제 화면 전환을 기다린다.
+vi.setConfig({ testTimeout: 15000 });
+configure({ asyncUtilTimeout: 6000 });
 import { QueryClientProvider } from '@tanstack/react-query';
 import {
   act,
+  configure,
   cleanup,
   fireEvent,
   render,
@@ -143,7 +147,7 @@ describe('B2 살펴보는 중 → B3 확인 결과', () => {
       await screen.findByRole(
         'button',
         { name: '결과 공유하기' },
-        { timeout: 3000 },
+        { timeout: 6000 },
       ),
     );
     // 보내기 전에 나갈 문구를 보여 준다. 금액 보이기는 기본으로 켜져 있다
@@ -169,7 +173,7 @@ describe('B2 살펴보는 중 → B3 확인 결과', () => {
   it('새로고침하면 위치는 빼고 금액과 면적만 되살려 주소를 다시 고르게 한다 (#157 E-01)', async () => {
     saveMockCriteria(['SUBWAY']);
     await submitHouse();
-    await screen.findByText(/^\d+점$/, {}, { timeout: 3000 });
+    await screen.findByText(/^\d+점$/, {}, { timeout: 6000 });
     const kept = sessionStorage.getItem('livehere:check-draft')!;
     // 위치(주소, 좌표, 건물관리번호)는 저장하지 않는다 (#160)
     expect(kept).not.toMatch(/location|lat|lng|bdMgtSn|푸르지오|봉천/);
@@ -202,7 +206,7 @@ describe('B2 살펴보는 중 → B3 확인 결과', () => {
   it('미저장 결과의 새로고침은 경고하고 저장 후에는 경고를 해제한다', async () => {
     saveMockCriteria(['SUBWAY']);
     await submitHouse();
-    await screen.findByText(/^\d+점$/, {}, { timeout: 3000 });
+    await screen.findByText(/^\d+점$/, {}, { timeout: 6000 });
     const before = new Event('beforeunload', { cancelable: true });
     window.dispatchEvent(before);
     expect(before.defaultPrevented).toBe(true);
@@ -222,9 +226,14 @@ describe('B2 살펴보는 중 → B3 확인 결과', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('강남역까지 대중교통 경로')).toBeInTheDocument();
 
+    // 빠른 mock API가 끝나도 안내가 중간에 사라지지 않는다.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 1000)));
+    expect(screen.getByText('우선순위 시설 찾기')).toBeInTheDocument();
+    expect(screen.queryByText('71점')).not.toBeInTheDocument();
+
     // 공통 예시: 56 × 40% + 79 × 35% + 83 × 25% = 70.8 → 71점, 고민각
     expect(
-      await screen.findByText('71점', {}, { timeout: 3000 }),
+      await screen.findByText('71점', {}, { timeout: 6000 }),
     ).toBeInTheDocument();
     expect(screen.getByText('고민각')).toBeInTheDocument();
     expect(
@@ -276,7 +285,7 @@ describe('B3W 중요도 바꿔 보기', () => {
   it('프리셋을 고르면 점수가 바로 바뀌고, 적용하면 이 결과에만 반영된다', async () => {
     saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
     await submitHouse();
-    await screen.findByText('71점', {}, { timeout: 3000 });
+    await screen.findByText('71점', {}, { timeout: 6000 });
 
     fireEvent.click(button('중요도 바꿔 보기 ›'));
     const sheet = screen.getByRole('dialog', { name: '중요도 바꿔 보기' });
@@ -297,7 +306,7 @@ describe('B3W 중요도 바꿔 보기', () => {
   it('중요도를 바꾸면 API를 다시 부르지 않고, 입력값을 바꿔 다시 확인할 때만 부른다', async () => {
     saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
     await submitHouse();
-    await screen.findByText('71점', {}, { timeout: 3000 });
+    await screen.findByText('71점', {}, { timeout: 6000 });
     expect(api.calls).toBe(1);
 
     fireEvent.click(button('중요도 바꿔 보기 ›'));
@@ -316,7 +325,7 @@ describe('B3W 중요도 바꿔 보기', () => {
     });
     fireEvent.click(button('내 기준으로 확인하기'));
     expect(
-      await screen.findByText('82점', {}, { timeout: 3000 }),
+      await screen.findByText('82점', {}, { timeout: 6000 }),
     ).toBeInTheDocument();
     expect(api.calls).toBe(2);
   });
@@ -331,7 +340,7 @@ describe('B3W 중요도 바꿔 보기', () => {
     saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
     await submitHouse();
     expect(
-      await screen.findByText('80점', {}, { timeout: 3000 }),
+      await screen.findByText('80점', {}, { timeout: 6000 }),
     ).toBeInTheDocument();
     expect(screen.getByText('살각')).toBeInTheDocument();
 
@@ -347,7 +356,7 @@ describe('B3W 중요도 바꿔 보기', () => {
   it('합계가 100%가 아니면 적용할 수 없다', async () => {
     saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
     await submitHouse();
-    await screen.findByText('71점', {}, { timeout: 3000 });
+    await screen.findByText('71점', {}, { timeout: 6000 });
 
     fireEvent.click(button('중요도 바꿔 보기 ›'));
     const sheet = screen.getByRole('dialog', { name: '중요도 바꿔 보기' });
@@ -368,7 +377,7 @@ describe('S1 결과 저장', () => {
   it('주소로 고른 집은 행안부 주소와 조건, 적용한 중요도만 저장한다', async () => {
     saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
     await submitHouse();
-    await screen.findByText('71점', {}, { timeout: 3000 });
+    await screen.findByText('71점', {}, { timeout: 6000 });
 
     // 결과에서 가성비로 바꿨으면 그 중요도와 프리셋을 저장한다
     fireEvent.click(button('중요도 바꿔 보기 ›'));
@@ -412,7 +421,7 @@ describe('S1 결과 저장', () => {
   it('100개가 차면 확인 창을 띄우고, 이미 저장한 집이면 저장됨으로 알려 준다', async () => {
     saveMockCriteria(['SUBWAY']);
     await submitHouse();
-    await screen.findByText(/^\d+점$/, {}, { timeout: 3000 });
+    await screen.findByText(/^\d+점$/, {}, { timeout: 6000 });
 
     save.mockRejectedValueOnce(
       new ApiError(409, 'EVALUATION_LIMIT_EXCEEDED', '저장 개수 초과'),
@@ -438,7 +447,7 @@ describe('S1 결과 저장', () => {
   it('저장하지 않고 나가면 D4로 묻고, 저장하고 나가기를 누르면 저장한 뒤 홈으로 간다', async () => {
     saveMockCriteria(['SUBWAY']);
     await submitHouse();
-    await screen.findByText('확인 결과', {}, { timeout: 3000 });
+    await screen.findByText('확인 결과', {}, { timeout: 6000 });
 
     fireEvent.click(button('홈으로'));
     const dialog = screen.getByRole('alertdialog', {
@@ -455,7 +464,7 @@ describe('S1 결과 저장', () => {
       await screen.findByRole(
         'link',
         { name: /마이페이지/ },
-        { timeout: 3000 },
+        { timeout: 6000 },
       ),
     ).toBeInTheDocument();
     expect(save).toHaveBeenCalledTimes(1);
@@ -469,7 +478,7 @@ describe('S1 결과 저장', () => {
   it('저장하기 전 휴대폰 뒤로 가기는 D4로 묻고, 한 번 더 누르면 D4만 닫는다', async () => {
     saveMockCriteria(['SUBWAY']);
     await submitHouse();
-    await screen.findByText('확인 결과', {}, { timeout: 3000 });
+    await screen.findByText('확인 결과', {}, { timeout: 6000 });
 
     await phoneBack();
     expect(
@@ -486,7 +495,7 @@ describe('S1 결과 저장', () => {
   it('시트가 열려 있으면 휴대폰 뒤로 가기는 시트만 닫는다', async () => {
     saveMockCriteria(['SUBWAY']);
     await submitHouse();
-    await screen.findByText('확인 결과', {}, { timeout: 3000 });
+    await screen.findByText('확인 결과', {}, { timeout: 6000 });
 
     fireEvent.click(button('중요도 바꿔 보기 ›'));
     expect(
@@ -501,7 +510,7 @@ describe('S1 결과 저장', () => {
   it('이미 저장했으면 묻지 않고 나간다', async () => {
     saveMockCriteria(['SUBWAY']);
     await submitHouse();
-    await screen.findByText('확인 결과', {}, { timeout: 3000 });
+    await screen.findByText('확인 결과', {}, { timeout: 6000 });
     fireEvent.click(button('결과 저장'));
     await screen.findByRole('button', { name: '저장됨 ✓' });
 
@@ -518,7 +527,7 @@ describe('S1 결과 저장', () => {
     await screen.findByRole(
       'heading',
       { name: /가격을 판단할 만큼의 자료가/ },
-      { timeout: 3000 },
+      { timeout: 6000 },
     );
     fireEvent.click(button('결과 저장'));
     expect(await screen.findByRole('status')).toHaveTextContent('저장했어요.');
@@ -532,7 +541,7 @@ describe('점수 안내 (B3I1부터 B3I4)', () => {
   it('가격 ⓘ는 이 집의 값으로 설명한다', async () => {
     saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
     await submitHouse();
-    await screen.findByText('71점', {}, { timeout: 3000 });
+    await screen.findByText('71점', {}, { timeout: 6000 });
 
     fireEvent.click(button('가격 점수 안내'));
     const sheet = screen.getByRole('dialog', {
@@ -551,7 +560,7 @@ describe('점수 안내 (B3I1부터 B3I4)', () => {
   it('판정 안내는 계산식과 이 집 판정을 보여 준다', async () => {
     saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
     await submitHouse();
-    await screen.findByText('71점', {}, { timeout: 3000 });
+    await screen.findByText('71점', {}, { timeout: 6000 });
 
     fireEvent.click(button('판정 안내'));
     const sheet = screen.getByRole('dialog', { name: '판정은 이렇게 정해요' });
@@ -564,7 +573,7 @@ describe('점수 안내 (B3I1부터 B3I4)', () => {
   it('생활 시설 안내는 시설마다 걸어서 몇 분, 점수, 반영 비율', async () => {
     saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
     await submitHouse();
-    await screen.findByText('71점', {}, { timeout: 3000 });
+    await screen.findByText('71점', {}, { timeout: 6000 });
 
     fireEvent.click(button('생활 시설 점수 안내'));
     const sheet = screen.getByRole('dialog', {
@@ -585,7 +594,7 @@ describe('결과 상태별 화면', () => {
     saveMockCriteria([]);
     await submitHouse();
     // (56 × 55 + 79 × 45) ÷ 100 = 66.35 → 66점
-    await screen.findByText('66점', {}, { timeout: 3000 });
+    await screen.findByText('66점', {}, { timeout: 6000 });
     expect(
       screen.getByText(
         '생활 시설을 고르지 않아 가격 55%, 출퇴근 45%로 계산했어요',
@@ -616,7 +625,7 @@ describe('결과 상태별 화면', () => {
     saveMockCriteria(['SUBWAY', 'MART', 'PARK']);
     await submitHouse();
     expect(
-      await screen.findByText('67점', {}, { timeout: 3000 }),
+      await screen.findByText('67점', {}, { timeout: 6000 }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('article', { name: '생활 시설' }),
@@ -637,7 +646,7 @@ describe('결과 상태별 화면', () => {
     const card = await screen.findByRole(
       'article',
       { name: '가격' },
-      { timeout: 3000 },
+      { timeout: 6000 },
     );
     expect(card).toHaveTextContent('1km로 넓힘');
     expect(card).toHaveTextContent(
@@ -653,7 +662,7 @@ describe('결과 상태별 화면', () => {
       await screen.findByRole(
         'heading',
         { name: /가격을 판단할 만큼의 자료가/ },
-        { timeout: 3000 },
+        { timeout: 6000 },
       ),
     ).toBeInTheDocument();
     expect(screen.getByText('81점')).toBeInTheDocument();
@@ -684,7 +693,7 @@ describe('결과 상태별 화면', () => {
     api.fails = false;
     fireEvent.click(button('다시 시도'));
     expect(
-      await screen.findByText(/^\d+점$/, {}, { timeout: 3000 }),
+      await screen.findByText(/^\d+점$/, {}, { timeout: 6000 }),
     ).toBeInTheDocument();
   });
 });

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { getCriteria, workplaceName } from '../../api/criteria.ts';
 import {
@@ -13,6 +14,7 @@ import ResultNav from './ResultNav.tsx';
 import ResultReport from './ResultReport.tsx';
 import styles from './Result.module.css';
 import { useBack } from '../../hooks/useBack.ts';
+import { useAnalysisGuide } from './useAnalysisGuide.ts';
 
 // C1 주변 가격은 결과 화면 주소에 ?view=nearby를 붙여 연다.
 // 같은 화면 안에서 바꾸므로 받은 평가와 바꾼 중요도가 그대로 남고, 브라우저 뒤로 가기로 결과에 돌아온다
@@ -37,6 +39,15 @@ export default function CheckResultPage() {
     queryFn: () => evaluateHouse(check!),
     enabled: check !== null && !!criteria.data,
   });
+  const [attempt, setAttempt] = useState(0);
+  const failed = [criteria, evaluation].some(
+    (query) => query.isError && !query.isFetching,
+  );
+  const holdingGuide = useAnalysisGuide(
+    JSON.stringify([check, criteria.data, attempt]),
+    Boolean(evaluation.data),
+    failed,
+  );
 
   // 중요도는 이 결과에만 적용한다 (B3W). 나의 기준은 바꾸지 않는다
   // C3, C4로 가져가도록 입력과 같이 둔다 (#157)
@@ -54,14 +65,12 @@ export default function CheckResultPage() {
   }
 
   // 다시 시도하는 동안에는 B2를 보여 준다
-  const failed = [criteria, evaluation].some(
-    (query) => query.isError && !query.isFetching,
-  );
   if (failed) {
     return (
       <ConnectionError
         onBack={backToInput}
         onRetry={() => {
+          setAttempt((value) => value + 1);
           for (const query of [criteria, evaluation]) {
             if (query.isError) void query.refetch();
           }
@@ -70,7 +79,7 @@ export default function CheckResultPage() {
     );
   }
 
-  if (!criteria.data || !evaluation.data) {
+  if (!criteria.data || !evaluation.data || holdingGuide) {
     return (
       <Checking
         workplace={
