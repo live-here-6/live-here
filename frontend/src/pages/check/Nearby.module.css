@@ -964,11 +964,11 @@ button.place:not(:disabled) {
 }
 
 /* 처음 본 자리(내 집과 반경 원)로 돌아가기 */
-/* 생활시설 표시 켜고 끄기 ("내 집으로" 바로 위): 켜면 민트, 끄면 흰 바탕 회색 글자 */
+/* 생활시설 표시 켜고 끄기 (왼쪽 아래, 축척과 카카오 로고 바로 위. "내 집으로"와 같은 줄): 켜면 민트, 끄면 흰 바탕 회색 글자 */
 .layerToggle {
   position: absolute;
-  right: 12px;
-  bottom: 56px;
+  left: 12px;
+  bottom: 36px;
   z-index: 3;
   display: inline-flex;
   align-items: center;
@@ -1010,7 +1010,8 @@ button.place:not(:disabled) {
 .homeButton {
   position: absolute;
   right: 12px;
-  bottom: 12px;
+  /* 왼쪽 "생활시설"과 같은 줄 (아래는 축척과 카카오 로고 자리) */
+  bottom: 36px;
   z-index: 3;
   display: inline-flex;
   align-items: center;
