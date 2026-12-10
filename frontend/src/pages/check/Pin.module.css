@@ -56,10 +56,18 @@
   font-weight: 400;
 }
 
+/* 검색 안내는 검색창 바로 아래 작은 말풍선으로 띄운다. 검색창 안에 두면 긴 주소가 가려진다 */
 .searchHint {
-  flex-shrink: 0;
-  color: var(--color-text-tertiary);
-  font-size: 10px;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  box-shadow: 0 2px 8px rgb(31 41 51 / 10%);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  white-space: nowrap;
 }
 
 /* 핀 끝(아래 꼭짓점)이 지도 한가운데에 오도록 올린다. 지도가 16px 짧으니 가운데도 8px 위 */
