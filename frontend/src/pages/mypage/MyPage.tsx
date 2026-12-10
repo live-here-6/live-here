@@ -15,9 +15,12 @@ import {
   workplaceName,
   type Criteria,
 } from '../../api/criteria.ts';
-import { AMENITY_LABEL } from '../../constants/amenity.ts';
 import { BUILDING_TYPE_LABEL } from '../../constants/building.ts';
-import { PRESET_LABEL, SCORE_ITEM_LABEL } from '../../constants/score.ts';
+import { PRESET_LABEL, SCORE_ITEMS } from '../../constants/score.ts';
+import {
+  AmenityRankChips,
+  WeightSegments,
+} from '../../components/CriteriaParts.tsx';
 import { activeItems } from '../../utils/weights.ts';
 import { CRITERIA_EDIT_PATH } from '../onboarding/onboardingState.ts';
 import { CONTACT_FORM_URL, POLICY_PATH } from '../policy/policyPaths.ts';
@@ -169,44 +172,42 @@ export default function MyPage() {
   );
 }
 
+// 나의 기준. 저장한 집 상세의 나의 기준과 같은 모양 (이름 왼쪽, 값 오른쪽)
 function CriteriaCard({ criteria }: { criteria: Criteria }) {
   const items = activeItems(criteria.amenities.length > 0);
+  const weights = { ...criteria.weights };
+  for (const item of SCORE_ITEMS) if (!items.includes(item)) weights[item] = 0;
   return (
     <div className={styles.card}>
       <dl className={styles.criteria}>
         <div>
           <dt>회사</dt>
-          <dd className={styles.strong}>{workplaceName(criteria.workplace)}</dd>
+          <dd>{workplaceName(criteria.workplace)}</dd>
         </div>
         <div>
           <dt>찾는 집</dt>
           <dd>{BUILDING_TYPE_LABEL[criteria.buildingType]}</dd>
         </div>
         <div>
-          <dt>가까우면 좋은 시설</dt>
+          <dt>시설</dt>
           <dd>
             {criteria.amenities.length > 0 ? (
-              <ol className={styles.amenities}>
-                {criteria.amenities.map((type, index) => (
-                  <li key={type}>
-                    <span className={styles.rank}>{index + 1}</span>
-                    {AMENITY_LABEL[type]}
-                  </li>
-                ))}
-              </ol>
+              <AmenityRankChips
+                amenities={criteria.amenities}
+                className={styles.amenities}
+              />
             ) : (
               '고르지 않았어요'
             )}
           </dd>
         </div>
         <div>
-          <dt>중요도: {PRESET_LABEL[criteria.preset]}</dt>
+          <dt>중요도</dt>
           <dd className={styles.weights}>
-            {items.map((item) => (
-              <span key={item}>
-                {SCORE_ITEM_LABEL[item]} {criteria.weights[item]}%
-              </span>
-            ))}
+            <span className={styles.preset}>
+              {PRESET_LABEL[criteria.preset]}
+            </span>
+            <WeightSegments weights={weights} />
           </dd>
         </div>
       </dl>

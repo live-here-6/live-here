@@ -18,13 +18,12 @@ import {
   type TotalEvaluation,
 } from '../../api/evaluation.ts';
 import { addressToCoord } from '../../api/kakaoMap.ts';
-import { AMENITY_LABEL } from '../../constants/amenity.ts';
 import { BUILDING_TYPE_LABEL } from '../../constants/building.ts';
+import { type Weights } from '../../constants/score.ts';
 import {
-  SCORE_ITEM_SHORT,
-  SCORE_ITEMS,
-  type Weights,
-} from '../../constants/score.ts';
+  AmenityRankChips,
+  WeightSegments,
+} from '../../components/CriteriaParts.tsx';
 import { toPyeong } from '../../utils/house.ts';
 import { formatManwon } from '../../utils/money.ts';
 import {
@@ -40,7 +39,7 @@ import {
   usedWeights,
   weightsText,
 } from '../../utils/result.ts';
-import { savedDate, savedTitle, savedWeights } from '../../utils/saved.ts';
+import { savedDate, savedTitle } from '../../utils/saved.ts';
 import { calculateScore } from '../../utils/score.ts';
 import NearbyPrices from '../check/NearbyPrices.tsx';
 import resultStyles from '../check/Result.module.css';
@@ -493,13 +492,6 @@ function HouseSummary({
   );
 }
 
-// 중요도 막대. 0%인 항목은 뺀다
-const WEIGHT_COLOR: Record<(typeof SCORE_ITEMS)[number], string> = {
-  price: 'var(--color-primary)',
-  commute: '#5fdcc0',
-  amenity: '#b3efe1',
-};
-
 // 저장 당시 나의 기준. 외부 API 없이 보여 줄 수 있다
 function Inputs({ saved }: { saved: SavedEvaluation }) {
   const { criteria } = saved;
@@ -515,38 +507,17 @@ function Inputs({ saved }: { saved: SavedEvaluation }) {
           <dt>중요도</dt>
           {/* 막대 칸마다 이름과 숫자를 붙인다 (12/10 Henessy 안 1) */}
           <dd className={styles.weightCell}>
-            <span className="sr-only">{savedWeights(criteria.weights)}</span>
-            <span className={styles.weightBar} aria-hidden="true">
-              {SCORE_ITEMS.filter((item) => criteria.weights[item] > 0).map(
-                (item) => (
-                  <span
-                    key={item}
-                    className={styles.weightSegment}
-                    style={{ flexGrow: criteria.weights[item] }}
-                  >
-                    <i style={{ background: WEIGHT_COLOR[item] }} />
-                    <span className={styles.weightName}>
-                      {SCORE_ITEM_SHORT[item]}
-                    </span>
-                    <b>{criteria.weights[item]}%</b>
-                  </span>
-                ),
-              )}
-            </span>
+            <WeightSegments weights={criteria.weights} />
           </dd>
         </div>
         <div className={styles.inputRow}>
           <dt>시설</dt>
           <dd>
             {criteria.amenities.length > 0 ? (
-              <ol className={styles.amenityChips} aria-label="시설 순위">
-                {criteria.amenities.map((type, index) => (
-                  <li key={type} className={styles.placeChip}>
-                    <span className={styles.rank}>{index + 1}</span>
-                    {AMENITY_LABEL[type]}
-                  </li>
-                ))}
-              </ol>
+              <AmenityRankChips
+                amenities={criteria.amenities}
+                className={styles.amenityChips}
+              />
             ) : (
               '고르지 않았어요'
             )}
