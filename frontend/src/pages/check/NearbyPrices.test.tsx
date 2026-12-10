@@ -45,6 +45,7 @@ let mapLevel = 3;
 const overlayCreated = vi.fn();
 const boundsSet = vi.fn();
 const levelSet = vi.fn();
+const pannedBy = vi.fn();
 
 const testCoordinates = new Map<string, number>();
 function testCoord(address: string) {
@@ -104,7 +105,9 @@ function fakeMaps(): KakaoMaps {
       relayout() {}
       setCenter() {}
       panTo() {}
-      panBy() {}
+      panBy() {
+        pannedBy();
+      }
       setBounds() {
         boundsSet();
         idleMap();
@@ -703,8 +706,16 @@ describe('C1 주변 가격', () => {
     expect(within(second).queryByRole('link')).toBeNull();
     expect(label).toHaveAttribute('aria-pressed', 'false');
 
+    // 가짜 지도에서는 이름표가 늘 가장자리라 고르면 시트 모션 뒤 지도를 옮긴다
+    await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+    expect(pannedBy).toHaveBeenCalledTimes(1);
+
+    // 모션이 끝나기 전에 닫으면 지도는 움직이지 않는다 (PR #263 리뷰)
+    fireEvent.click(label);
     fireEvent.click(button('시설 정보 닫기'));
     expect(screen.getByRole('region', { name: /^주변 실거래/ })).toBeVisible();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+    expect(pannedBy).toHaveBeenCalledTimes(1);
 
     fireEvent.click(label);
     act(() => tapMap());

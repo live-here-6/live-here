@@ -566,17 +566,24 @@ export default function NearbyPrices({
     setSelectedRank(null);
     setListOpen(true);
   };
-  // 시설을 누르면 시트가 그 시설 정보로 바뀐다 (목록이 열려 있었으면 요약 높이로 내려오며).
-  // 시트 모션이 끝난 뒤 이름표가 지도 가장자리나 시트에 가리면 그만큼만 지도를 옮긴다
+  // 시설을 누르면 시트가 그 시설 정보로 바뀐다 (목록이 열려 있었으면 요약 높이로 내려오며)
   function selectPlace(rank: number) {
+    // 건물 가격표를 누른 뒤 예약된 지도 이동은 더 쓰지 않는다
+    window.clearTimeout(fitTimer.current);
     setListOpen(false);
     setFocusedAddress(null);
     setSelectedRank(rank);
-    const label = placeMarks.current.find((mark) => mark.rank === rank)?.label;
-    const element = mapElement.current;
-    if (!map || !label || !element) return;
-    window.clearTimeout(fitTimer.current);
-    fitTimer.current = window.setTimeout(() => {
+  }
+  // 시트 모션이 끝난 뒤 고른 이름표가 지도 가장자리나 시트에 가리면 그만큼만 지도를 옮긴다.
+  // 선택이 풀리거나 바뀌면 예약을 취소해 닫은 뒤에 지도가 움직이지 않는다
+  useEffect(() => {
+    if (!map || selectedRank === null) return;
+    const timer = window.setTimeout(() => {
+      const label = placeMarks.current.find(
+        (mark) => mark.rank === selectedRank,
+      )?.label;
+      const element = mapElement.current;
+      if (!label || !element) return;
       const area = element.getBoundingClientRect();
       const rect = label.getBoundingClientRect();
       const margin = 24;
@@ -588,7 +595,8 @@ export default function NearbyPrices({
         Math.max(0, rect.bottom - area.bottom + margin);
       if (dx || dy) map.map.panBy(dx, dy);
     }, SHEET_MOTION_MS + 40);
-  }
+    return () => window.clearTimeout(timer);
+  }, [map, selectedRank]);
   const selectedPlace = placed.find((item) => item.rank === selectedRank);
   const closeDetail = () => {
     setListOpen(false);
