@@ -493,14 +493,21 @@ export default function NearbyPrices({
         ? // 꼬리와 점(가격표 아래 14px)까지 비워 둔다
           [{ ...box(home.getBoundingClientRect()), height: 34 + 14 }]
         : [];
-      for (const mark of placeMarks.current) {
+      // 시설 실제 위치 점은 움직이지 않는다. 다른 시설 이름표가 그 점을 덮지 않게 미리 잡아 둔다
+      const dots = placeMarks.current.map((mark) =>
+        box(mark.dot.getBoundingClientRect()),
+      );
+      for (const [index, mark] of placeMarks.current.entries()) {
         mark.label.style.transform = '';
         if (!mark.label.isConnected) continue;
         // 꼬리와 점(알약 아래 14px)까지 한 덩어리로 자리를 잡는다
         const pill = box(mark.label.getBoundingClientRect());
         if (!pill.width || !pill.height) continue;
         const original = { ...pill, height: pill.height + 14 };
-        const layout = placeBadge(original, occupied);
+        const layout = placeBadge(original, [
+          ...occupied,
+          ...dots.filter((_, other) => other !== index),
+        ]);
         const moved = layout.x !== 0 || layout.y !== 0;
         mark.label.style.transform = moved
           ? `translate(${layout.x}px, ${layout.y}px)`
@@ -510,9 +517,9 @@ export default function NearbyPrices({
         mark.line.setAttribute('x2', String(layout.x));
         mark.line.setAttribute('y2', String(layout.y));
         occupied.push(layout.rect);
-        // 거래 가격표가 시설 실제 위치 점을 덮지 않게
-        if (moved) occupied.push(box(mark.dot.getBoundingClientRect()));
       }
+      // 거래 가격표도 시설 실제 위치 점을 덮지 않게
+      occupied.push(...dots);
       for (const anchor of anchors.values()) anchor.style.transform = '';
       for (const anchor of anchors.values()) {
         if (!anchor.isConnected) continue;
@@ -646,8 +653,21 @@ export default function NearbyPrices({
       <div className={styles.navWrap}>
         <ResultNav
           title={'주변 가격'}
-          onBack={listOpen ? closeDetail : onBack}
-          backLabel={listOpen ? '거래 목록 닫기' : '결과 화면으로 돌아가기'}
+          // 목록이나 시설 정보가 열려 있으면 ‹는 그것부터 닫는다
+          onBack={
+            listOpen
+              ? closeDetail
+              : selectedPlace
+                ? () => setSelectedRank(null)
+                : onBack
+          }
+          backLabel={
+            listOpen
+              ? '거래 목록 닫기'
+              : selectedPlace
+                ? '시설 정보 닫기'
+                : '결과 화면으로 돌아가기'
+          }
         />
       </div>
 
@@ -1092,7 +1112,7 @@ function PlaceInfo({
           type="button"
           className={styles.placeClose}
           onClick={onClose}
-          aria-label="시설 정보 닫기"
+          aria-label="닫기"
         >
           <XIcon width={20} height={20} aria-hidden="true" />
         </button>

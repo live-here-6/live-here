@@ -712,10 +712,21 @@ describe('C1 주변 가격', () => {
 
     // 모션이 끝나기 전에 닫으면 지도는 움직이지 않는다 (PR #263 리뷰)
     fireEvent.click(label);
-    fireEvent.click(button('시설 정보 닫기'));
+    fireEvent.click(
+      within(screen.getByRole('region', { name: '예시문고 예시점' })).getByRole(
+        'button',
+        { name: '닫기' },
+      ),
+    );
     expect(screen.getByRole('region', { name: /^주변 실거래/ })).toBeVisible();
     await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
     expect(pannedBy).toHaveBeenCalledTimes(1);
+
+    // ‹도 화면을 떠나지 않고 시설 정보부터 닫는다
+    fireEvent.click(label);
+    fireEvent.click(button('시설 정보 닫기'));
+    expect(screen.getByRole('region', { name: /^주변 실거래/ })).toBeVisible();
+    expect(button('결과 화면으로 돌아가기')).toBeInTheDocument();
 
     fireEvent.click(label);
     act(() => tapMap());
