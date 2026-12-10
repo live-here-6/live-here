@@ -972,7 +972,7 @@ button.place:not(:disabled) {
   z-index: 3;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   height: 32px;
   margin: 0;
   padding: 0 12px;
@@ -988,8 +988,8 @@ button.place:not(:disabled) {
 }
 .layerToggle::before {
   content: '';
-  width: 6px;
-  height: 6px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: #d1d5db;
 }
