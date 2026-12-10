@@ -331,7 +331,7 @@ describe('H3 저장한 집 상세', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(/\d+점$/)).not.toBeInTheDocument();
 
-    fireEvent.click(button('지금 시세로 다시 확인하기'));
+    fireEvent.click(button('현재 시세로 다시 확인하기'));
     // 공통 예시: 56 × 40% + 79 × 35% + 83 × 25% = 70.8 → 71점, 고민각
     expect(
       await screen.findByText('71점', {}, { timeout: 3000 }),
@@ -342,7 +342,7 @@ describe('H3 저장한 집 상세', () => {
 
   it('다시 확인한 뒤 중요도를 바꿔 보면 API 없이 다시 계산하고, 주변 거래 지도를 열 수 있다', async () => {
     await openDetail();
-    fireEvent.click(button('지금 시세로 다시 확인하기'));
+    fireEvent.click(button('현재 시세로 다시 확인하기'));
     await screen.findByText('71점', {}, { timeout: 3000 });
 
     fireEvent.click(button('중요도 바꿔 보기 ›'));
@@ -363,10 +363,63 @@ describe('H3 저장한 집 상세', () => {
     ).toBeInTheDocument();
   });
 
+  it('나의 기준이 저장할 때와 같으면 "현재 기준으로 보기"를 보여 주지 않는다', async () => {
+    await openDetail();
+    expect(
+      screen.queryByText(/저장한 뒤 나의 기준이 바뀌었어요./),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '현재 기준으로 보기' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('나의 기준을 바꿨으면 같은 집을 지금 기준으로 바로 확인하고, ‹로 채운 입력에 돌아온다', async () => {
+    await seed(1);
+    // 저장한 뒤 마이페이지에서 출퇴근형으로 바꿨다
+    const criteria = JSON.parse(
+      sessionStorage.getItem('livehere:mock-criteria')!,
+    );
+    sessionStorage.setItem(
+      'livehere:mock-criteria',
+      JSON.stringify({
+        ...criteria,
+        preset: 'COMMUTE',
+        weights: { price: 25, commute: 50, amenity: 25 },
+      }),
+    );
+    renderAt('/saved');
+    fireEvent.click(
+      await screen.findByRole('link', { name: /봉천동 빌라 24㎡/ }),
+    );
+    expect(
+      await screen.findByText(/저장한 뒤 나의 기준이 바뀌었어요./),
+    ).toBeInTheDocument();
+    // 기준이 다르면 "현재 시세로 다시 확인하기" 대신 두 기준 버튼이 나란히 보인다
+    expect(button('예전 기준으로 보기')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '현재 시세로 다시 확인하기' }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(button('현재 기준으로 보기'));
+
+    // 56 × 25% + 79 × 50% + 83 × 25% = 74.25 → 74점
+    expect(
+      await screen.findByText('74점', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('가격 25%, 출퇴근 50%, 생활 25%'),
+    ).toBeInTheDocument();
+
+    fireEvent.click(button('입력 화면으로 돌아가기'));
+    expect(
+      await screen.findByRole('heading', { name: /마음에 든 집의/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByDisplayValue('1000')).toBeInTheDocument();
+  });
+
   it('503이면 입력을 그대로 두고 다시 시도할 수 있다', async () => {
     fail.reevaluate = new ApiError(503, 'REEVALUATION_UNAVAILABLE', '');
     await openDetail();
-    fireEvent.click(button('지금 시세로 다시 확인하기'));
+    fireEvent.click(button('현재 시세로 다시 확인하기'));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       '집 위치를 불러오지 못했어요.',
     );
@@ -384,7 +437,7 @@ describe('H3 저장한 집 상세', () => {
   it('422면 같은 주소로 다시 하지 않고 주소 검색으로 보낸다', async () => {
     fail.reevaluate = new ApiError(422, 'REEVALUATION_ADDRESS_NOT_FOUND', '');
     await openDetail();
-    fireEvent.click(button('지금 시세로 다시 확인하기'));
+    fireEvent.click(button('현재 시세로 다시 확인하기'));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       '주소를 다시 검색해서 확인해 주세요.',
     );

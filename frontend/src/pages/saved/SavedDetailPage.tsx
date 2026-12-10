@@ -8,7 +8,8 @@ import {
   useSearchParams,
 } from 'react-router';
 import { ApiError } from '../../api/client.ts';
-import { workplaceName } from '../../api/criteria.ts';
+import { getCriteria, workplaceName } from '../../api/criteria.ts';
+import { locateHouse } from '../../api/address.ts';
 import {
   deleteSavedEvaluations,
   getSavedEvaluation,
@@ -43,7 +44,13 @@ import { savedDate, savedTitle } from '../../utils/saved.ts';
 import { calculateScore } from '../../utils/score.ts';
 import NearbyPrices from '../check/NearbyPrices.tsx';
 import resultStyles from '../check/Result.module.css';
-import { CHECK_PATH, FROM_SAVED_STATE } from '../check/checkState.ts';
+import {
+  CHECK_PATH,
+  FROM_SAVED_STATE,
+  sameCriteria,
+  savedHouseDraft,
+  type FromSavedPrefill,
+} from '../check/checkState.ts';
 import ResultNav from '../check/ResultNav.tsx';
 import { Card, VerdictWord } from '../check/ResultReport.tsx';
 import { WeightsSheet } from '../check/ResultSheets.tsx';
@@ -144,9 +151,29 @@ export default function SavedDetailPage() {
     : [];
   const nickname = houseNickname(sameHouse) ?? saved.data?.nickname ?? null;
   const recheck = useMutation({
-    mutationFn: () => reevaluateSaved(id),
+    // old: 기준이 달라 "예전 기준으로 보기"로 눌렀는지 (안내 문구만 다르다)
+    mutationFn: (_old: boolean) => reevaluateSaved(id),
     // 오늘 분석한 집은 다시 확인해도 점수가 같을 수 있어, 실행됐다는 걸 토스트로 알린다 (테스터 피드백 12/10)
-    onSuccess: () => showToast('지금 시세로 다시 확인했어요.'),
+    onSuccess: (_, old) =>
+      showToast(
+        old ? '예전 기준으로 다시 확인했어요.' : '현재 시세로 다시 확인했어요.',
+      ),
+  });
+  // 지금 나의 기준(마이페이지)으로 보기. 집은 그대로 두고 기존 집 확인하기 결과 화면을 바로 연다.
+  // 결과 화면의 저장도 기존 그대로라, 저장하면 같은 집 묶음에 한 줄로 들어가고 겹치면 "이미 저장한 집"이다
+  const criteria = useQuery({ queryKey: ['criteria'], queryFn: getCriteria });
+  const openCurrent = useMutation({
+    mutationFn: (house: SavedEvaluation['house']) => locateHouse(house),
+    onSuccess: (location, house) => {
+      if (!location) return;
+      navigate(CHECK_PATH.INPUT, {
+        state: {
+          fromSaved: true,
+          prefill: savedHouseDraft(location, house),
+          autoCheck: true,
+        } satisfies FromSavedPrefill,
+      });
+    },
   });
   // 다시 확인한 점수 영역이 아래 "나의 기준" 자리에 조용히 바뀌므로, 그 자리로 올려 보여 준다
   const resultTop = useRef<HTMLHRElement>(null);
@@ -248,6 +275,11 @@ export default function SavedDetailPage() {
 
   const { house } = saved.data;
   const failure = recheck.isError ? reevaluateError(recheck.error) : null;
+  // 저장할 때와 지금 나의 기준이 다를 때만 보여 준다. 같으면 다시 확인하기와 같은 결과다
+  const showCurrent =
+    !!criteria.data && !sameCriteria(saved.data.criteria, criteria.data);
+  const currentFailed =
+    openCurrent.isError || (openCurrent.isSuccess && !openCurrent.data);
   const nearby =
     searchParams.get('view') === NEARBY_PARAMS.view && !!recheck.data;
 
@@ -287,7 +319,7 @@ export default function SavedDetailPage() {
                 onChangeWeights={setWeights}
               />
             ) : (
-              <Inputs saved={saved.data} />
+              <Inputs saved={saved.data} changed={showCurrent} />
             )}
 
             {failure && (
@@ -295,12 +327,21 @@ export default function SavedDetailPage() {
                 {failure.text}
               </p>
             )}
+            {currentFailed && (
+              <p className={styles.errorBox} role="alert">
+                {openCurrent.isError
+                  ? '집 위치를 확인하지 못했어요.\n잠시 후 다시 시도해 주세요.'
+                  : '저장한 주소로 집 위치를 찾지 못했어요.\n주소를 다시 검색해서 확인해 주세요.'}
+              </p>
+            )}
           </main>
 
           <footer className={resultStyles.footer}>
             {!recheck.data && !failure && (
               <p className={styles.footerNote}>
-                점수는 저장하지 않아요. 이 기준으로 지금 시세를 다시 확인해요.
+                {showCurrent
+                  ? '점수는 저장하지 않아요.\n어느 기준이든 현재 시세로 확인해요.'
+                  : '점수는 저장하지 않아요.\n이 기준으로 현재 시세를 다시 확인해요.'}
               </p>
             )}
             {failure && !failure.retry ? (
@@ -313,6 +354,40 @@ export default function SavedDetailPage() {
               >
                 주소 다시 검색하기
               </button>
+            ) : showCurrent ? (
+              // 기준이 다르면 두 기준을 같은 폭으로 나란히 둔다. 지금 기준을 민트로 (12/10 Henessy). 지금 기준이 아니라 현재 기준 (용어)
+              <div className={styles.pairRow}>
+                {recheck.data ? (
+                  <button
+                    type="button"
+                    className={resultStyles.secondary}
+                    onClick={() => setSearchParams(NEARBY_PARAMS)}
+                  >
+                    주변 거래 지도
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className={resultStyles.secondary}
+                    disabled={recheck.isPending || openCurrent.isPending}
+                    onClick={() => recheck.mutate(true)}
+                  >
+                    {recheck.isPending
+                      ? '확인하는 중…'
+                      : failure
+                        ? '다시 시도'
+                        : '예전 기준으로 보기'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={resultStyles.primary}
+                  disabled={openCurrent.isPending || recheck.isPending}
+                  onClick={() => openCurrent.mutate(house)}
+                >
+                  {openCurrent.isPending ? '찾는 중…' : '현재 기준으로 보기'}
+                </button>
+              </div>
             ) : recheck.data ? (
               <button
                 type="button"
@@ -326,13 +401,13 @@ export default function SavedDetailPage() {
                 type="button"
                 className={resultStyles.primary}
                 disabled={recheck.isPending}
-                onClick={() => recheck.mutate()}
+                onClick={() => recheck.mutate(false)}
               >
                 {recheck.isPending
                   ? '다시 확인하는 중…'
                   : failure
                     ? '다시 시도'
-                    : '지금 시세로 다시 확인하기'}
+                    : '현재 시세로 다시 확인하기'}
               </button>
             )}
           </footer>
@@ -471,7 +546,7 @@ function SavedNearby({
   );
 }
 
-// 저장한 집 요약. 금액을 가장 크게, 집 종류와 크기는 칩으로 (토스형, 12/10 Henessy)
+// 저장한 집 요약. 금액을 가장 크게, 집 종류와 크기는 칩으로 (토스형, 12/10 Henessy). 지금 기준이 아니라 현재 기준 (용어)
 function HouseSummary({
   house,
   createdAt,
@@ -500,18 +575,37 @@ function HouseSummary({
       </div>
       <p className={styles.savedLine}>
         <ClockIcon width={14} height={14} aria-hidden="true" />
-        {savedDate(createdAt)} 저장. 그 사이 시세가 바뀌었을 수 있어요
+        {/* 저장 날짜와 안내를 두 줄로 나눈다. 좁은 화면에서 "있어요"만 떨어지지 않는다 */}
+        <span>
+          {savedDate(createdAt)} 저장.
+          <span className={styles.keepLine}>
+            그 사이 시세가 바뀌었을 수 있어요
+          </span>
+        </span>
       </p>
     </>
   );
 }
 
 // 저장 당시 나의 기준. 외부 API 없이 보여 줄 수 있다
-function Inputs({ saved }: { saved: SavedEvaluation }) {
+function Inputs({
+  saved,
+  changed,
+}: {
+  saved: SavedEvaluation;
+  // 마이페이지 나의 기준이 저장할 때와 다름
+  changed: boolean;
+}) {
   const { criteria } = saved;
   return (
     <section className={styles.inputs} aria-label="저장한 조건">
       <h2 className={styles.inputTitle}>나의 기준</h2>
+      {changed && (
+        <p className={styles.criteriaChanged}>
+          저장한 뒤 나의 기준이 바뀌었어요.{'\n'}아래는 저장할 때
+          기준이에요.
+        </p>
+      )}
       <dl className={styles.inputList}>
         <div className={styles.inputRow}>
           <dt>회사</dt>

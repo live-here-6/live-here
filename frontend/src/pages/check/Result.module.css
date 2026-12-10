@@ -528,6 +528,8 @@
 .cardLines {
   flex: 1;
   margin: 0;
+  /* 좁은 화면에서 마지막 줄에 한 단어("14건", "멀어요")만 남지 않게 */
+  text-wrap: pretty;
   font-size: 10px;
   line-height: 1.5;
   color: var(--color-text-tertiary);

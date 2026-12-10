@@ -11,6 +11,7 @@ import {
   forgetDraft,
   INITIAL_CHECK_DRAFT,
   keepDraft,
+  prefillOf,
   restoredDraft,
   type CheckContext,
   type CheckDraft,
@@ -18,14 +19,17 @@ import {
 
 // 집 확인하기(B1)부터 결과(B3), 더 나은 동네(C3, C4)까지 같이 쓰는 입력값을 들고 있는 틀
 export default function CheckLayout() {
-  const [draft, setDraft] = useState<CheckDraft>(restoredDraft);
+  const location = useLocation();
+  // 저장한 집에서 "지금 내 기준으로 보기"로 들어오면 그 집으로 채운 입력으로 시작한다
+  const [draft, setDraft] = useState<CheckDraft>(
+    () => prefillOf(location.state) ?? restoredDraft(),
+  );
   // 새로고침은 이 틀을 내리지 않으므로 남고, 집 확인하기를 떠나면 지워진다 (#157 E-01)
   useEffect(() => keepDraft(draft), [draft]);
   useEffect(() => forgetDraft, []);
   const update = (patch: Partial<CheckDraft>) =>
     setDraft((prev) => ({ ...prev, ...patch }));
   const navigate = useNavigate();
-  const location = useLocation();
 
   // B1의 방문 기록 칸. "나가기"는 이 칸 바로 앞(보통 홈)으로 간다
   const inputIndex = useRef<number | null>(null);
