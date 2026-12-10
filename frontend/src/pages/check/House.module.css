@@ -579,8 +579,9 @@
   cursor: not-allowed;
 }
 
-/* 검색 후보는 짧게 페이드로 나타난다 */
-.suggestions {
+/* 검색 후보와 결과 없음 안내는 짧게 페이드로 나타난다 */
+.suggestions,
+.noResults {
   animation: fade-in 0.15s ease-out both;
 }
 
@@ -591,7 +592,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .suggestions {
+  .suggestions,
+  .noResults {
     animation: none;
   }
 }

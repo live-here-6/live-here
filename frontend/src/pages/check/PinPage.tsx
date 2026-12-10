@@ -293,7 +293,11 @@ export default function PinPage() {
             </button>
           </div>
         ) : (
-          <p className={styles.notice} aria-live="polite">
+          <p
+            className={styles.notice}
+            aria-live="polite"
+            data-outside={outsideSeoul && notice !== null ? '' : undefined}
+          >
             {notice}
           </p>
         )}

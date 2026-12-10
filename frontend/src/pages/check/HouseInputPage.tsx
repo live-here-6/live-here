@@ -279,7 +279,7 @@ export default function HouseInputPage() {
             </p>
           )}
           {noResults && (
-            <p className={styles.note}>
+            <p className={`${styles.note} ${styles.noResults}`}>
               &apos;{keyword}&apos; 검색 결과가 서울에 없어요. 서울 안의
               건물명이나 도로명 주소로 찾아 주세요.
             </p>
