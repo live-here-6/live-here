@@ -58,6 +58,9 @@ const item = (
   placeName: null,
   lat: null,
   lng: null,
+  categoryName: null,
+  address: null,
+  placeUrl: null,
 });
 
 describe('결과 제목과 근거 (시안 B3, B3A, B3R)', () => {

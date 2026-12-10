@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   Fragment,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -27,6 +28,7 @@ import {
   ChevronDownIcon,
   HomeIcon,
   MapPinIcon,
+  XIcon,
 } from '../../components/icons.tsx';
 import { AMENITY_LABEL } from '../../constants/amenity.ts';
 import { BUILDING_TYPE_SHORT } from '../../constants/building.ts';
@@ -53,7 +55,7 @@ import type { CheckRequest } from './checkState.ts';
 import styles from './Nearby.module.css';
 import ResultNav from './ResultNav.tsx';
 import { formatDeposit, formatNumber } from '../../utils/house.ts';
-import { placeBadge } from '../../utils/mapBadgeLayout.ts';
+import { placeBadge, type BadgeRect } from '../../utils/mapBadgeLayout.ts';
 import { clampMapCenter } from '../../utils/mapPanLimit.ts';
 import {
   aloneLevel,
@@ -70,6 +72,16 @@ const MAP_LEVEL = { 500: 5, 1000: 6 } as Record<number, number>;
 const GEOCODE_CONCURRENCY = 4;
 
 type MapStatus = 'loading' | 'ready' | 'error';
+type PlacedItem = AmenityItem & { lat: number; lng: number };
+// 시설 하나의 지도 표시: 이름표(버튼), 실제 위치 점, 둘을 잇는 점선
+interface PlaceMark {
+  rank: number;
+  label: HTMLButtonElement;
+  dot: HTMLDivElement;
+  leader: HTMLDivElement;
+  line: SVGLineElement;
+  overlays: KakaoCustomOverlay[];
+}
 
 interface Props {
   // 지도 가운데(내 집)와 집 종류. H3에서는 저장한 주소를 그때그때 좌표로 바꿔 넘긴다
@@ -137,6 +149,8 @@ export default function NearbyPrices({
   const [sort, setSort] = useState<DealSort>('PRICE');
   // 거래 목록에서 누른 주소. 지도가 그 위치로 가고 그 가격표를 강조한다
   const [focusedAddress, setFocusedAddress] = useState<string | null>(null);
+  // 지도에서 누른 시설(순위). 아래 시트가 그 시설 정보로 바뀐다
+  const [selectedRank, setSelectedRank] = useState<number | null>(null);
   const overlays = useRef(new Map<string, KakaoCustomOverlay>());
   // 거래 상세를 열면 그 가격표를 지도 가운데에 둔다 (지도 높이가 바뀌어도)
 
@@ -227,10 +241,16 @@ export default function NearbyPrices({
         circle.setMap(kakaoMap);
         cleanups.push(() => circle.setMap(null));
 
-        // 내 집: 진한 가격표 "내 집 65만". 꼬리 끝이 내 집 위치다. 거래 가격표보다 위에 둔다
+        // 내 집: 진한 가격표 두 줄 "내 집 / 65만". 꼬리 끝이 내 집 위치다. 시설과 거래보다 늘 위에 둔다
         const base = document.createElement('div');
         base.className = styles.homePin;
-        base.textContent = `내 집 ${Math.round(myRent)}만`;
+        const homeLabel = document.createElement('span');
+        homeLabel.className = styles.homeLabel;
+        homeLabel.textContent = '내 집';
+        const homeRent = document.createElement('span');
+        homeRent.textContent = `${Math.round(myRent)}만`;
+        // 사이 공백은 줄 바꿈 배치에선 안 보이고 읽을 때만 띄운다
+        base.append(homeLabel, ' ', homeRent);
         base.setAttribute(
           'aria-label',
           `내 집, 환산월세 ${Math.round(myRent)}만원`,
@@ -238,7 +258,8 @@ export default function NearbyPrices({
         const homeOverlay = new maps.CustomOverlay({
           position: center,
           content: base,
-          yAnchor: 1.25,
+          // 가격표 34px + 꼬리 6px: 꼬리 끝이 내 집 위치에 온다
+          yAnchor: 40 / 34,
           zIndex: 30,
         });
         homeOverlay.setMap(kakaoMap);
@@ -246,7 +267,11 @@ export default function NearbyPrices({
 
         // 지도 빈 곳을 탭해도 시트와 목록은 그대로 둔다. 고른 주소의 위치 표시만 지운다.
         // 가격표는 clickable이라 여기로 오지 않는다
-        const clearFocus = () => setFocusedAddress(null);
+        // 시설 이름표도 clickable이라 빈 곳을 눌렀을 때만 시설 선택이 풀린다
+        const clearFocus = () => {
+          setFocusedAddress(null);
+          setSelectedRank(null);
+        };
         const refreshView = () => {
           setViewport({
             width: element.clientWidth || 390,
@@ -355,38 +380,70 @@ export default function NearbyPrices({
   }, [map]);
 
   // 시설은 거래 배지보다 위에, 같은 자리에서는 사용자의 우선순위대로 표시한다.
+  // 이름표가 비켜나면 실제 위치에 점을 찍고 점선으로 잇는다 (배치는 아래 단계에서)
   const placed = places.filter(
-    (item): item is AmenityItem & { lat: number; lng: number } =>
-      item.lat !== null && item.lng !== null,
+    (item): item is PlacedItem => item.lat !== null && item.lng !== null,
   );
+  const placeMarks = useRef<PlaceMark[]>([]);
+  const onPlaceClick = useEffectEvent((rank: number) => selectPlace(rank));
   useEffect(() => {
     if (!map) return;
-    const created = placed.map((item) => {
-      const label = `${AMENITY_LABEL[item.type]} ${walkText(item.nearestWalkMinutes ?? 0)}`;
-      const content = document.createElement('div');
-      content.className = styles.place;
-      content.setAttribute(
+    const marks = placed.map((item): PlaceMark => {
+      const position = new map.maps.LatLng(item.lat, item.lng);
+      const walk = walkText(item.nearestWalkMinutes ?? 0);
+      const label = document.createElement('button');
+      label.type = 'button';
+      label.className = styles.place;
+      label.setAttribute(
         'aria-label',
-        `${item.rank}순위 ${item.placeName ?? AMENITY_LABEL[item.type]}, 걸어서 ${walkText(item.nearestWalkMinutes ?? 0)}`,
+        `${item.rank}순위 ${item.placeName ?? AMENITY_LABEL[item.type]}, 걸어서 ${walk}`,
       );
       const rank = document.createElement('span');
       rank.className = styles.placeRank;
       rank.textContent = String(item.rank);
-      content.append(rank, label);
-      const overlay = new map.maps.CustomOverlay({
-        position: new map.maps.LatLng(item.lat, item.lng),
-        content,
-        zIndex: 20 - item.rank,
+      label.append(rank, `${AMENITY_LABEL[item.type]} ${walk}`);
+      label.addEventListener('click', () => onPlaceClick(item.rank));
+      const dot = document.createElement('div');
+      dot.className = styles.placeDot;
+      dot.style.display = 'none';
+      const leader = document.createElement('div');
+      leader.className = styles.placeLeader;
+      leader.style.display = 'none';
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      const line = document.createElementNS(
+        'http://www.w3.org/2000/svg',
+        'line',
+      );
+      svg.append(line);
+      leader.append(svg);
+      // 점선은 모든 표시 아래, 이름표는 거래 위, 점은 이름표 위, 내 집(30)이 맨 위
+      const overlays = [
+        { content: leader, zIndex: 1 },
+        { content: label, zIndex: 20 - item.rank, clickable: true },
+        { content: dot, zIndex: 25 },
+      ].map((options) => {
+        const overlay = new map.maps.CustomOverlay({ position, ...options });
+        overlay.setMap(map.map);
+        return overlay;
       });
-      overlay.setMap(map.map);
-      return overlay;
+      return { rank: item.rank, label, dot, leader, line, overlays };
     });
+    placeMarks.current = marks;
     return () => {
-      for (const overlay of created) overlay.setMap(null);
+      for (const mark of marks)
+        for (const overlay of mark.overlays) overlay.setMap(null);
+      placeMarks.current = [];
     };
     // places는 받은 평가가 바뀔 때만 바뀐다
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, places]);
+  useEffect(() => {
+    for (const mark of placeMarks.current) {
+      const selected = mark.rank === selectedRank;
+      mark.label.toggleAttribute('data-selected', selected);
+      mark.label.setAttribute('aria-pressed', String(selected));
+    }
+  }, [map, places, selectedRank]);
 
   // 옮겨 배치된 가격표 위에서 확대해도 실제 거래 위치를 놓치지 않는다.
   useEffect(() => {
@@ -424,39 +481,39 @@ export default function NearbyPrices({
       const element = mapElement.current;
       if (!element) return;
 
-      const occupied = Array.from(
-        element.querySelectorAll(`.${styles.place}, .${styles.homePin}`),
-        (node) => node.getBoundingClientRect(),
-      );
+      // 내 집은 늘 제자리. 시설은 1순위부터 내 집과 앞 순위를 피해 자리를 잡는다
+      const home = element.querySelector(`.${styles.homePin}`);
+      const occupied: BadgeRect[] = home
+        ? [box(home.getBoundingClientRect())]
+        : [];
+      for (const mark of placeMarks.current) {
+        mark.label.style.transform = '';
+        if (!mark.label.isConnected) continue;
+        const original = box(mark.label.getBoundingClientRect());
+        if (!original.width || !original.height) continue;
+        const layout = placeBadge(original, occupied);
+        const moved = layout.x !== 0 || layout.y !== 0;
+        mark.label.style.transform = moved
+          ? `translate(${layout.x}px, ${layout.y}px)`
+          : '';
+        mark.dot.style.display = moved ? '' : 'none';
+        mark.leader.style.display = moved ? '' : 'none';
+        mark.line.setAttribute('x2', String(layout.x));
+        mark.line.setAttribute('y2', String(layout.y));
+        occupied.push(layout.rect);
+        // 거래 가격표가 시설 실제 위치 점을 덮지 않게
+        if (moved) occupied.push(box(mark.dot.getBoundingClientRect()));
+      }
       for (const anchor of anchors.values()) anchor.style.transform = '';
       for (const anchor of anchors.values()) {
         if (!anchor.isConnected) continue;
-        const original = anchor.getBoundingClientRect();
+        const original = box(anchor.getBoundingClientRect());
         if (!original.width || !original.height) continue;
-        const layout = placeBadge(
-          {
-            left: original.left,
-            top: original.top,
-            width: original.width,
-            height: original.height,
-          },
-          occupied,
-        );
+        const layout = placeBadge(original, occupied);
         anchor.style.transform = `translate(${layout.x}px, ${layout.y}px)`;
         anchor.toggleAttribute('data-moved', layout.x !== 0 || layout.y !== 0);
         anchor.querySelector('[data-badge-leader]')?.remove();
-        occupied.push({
-          ...original,
-          left: layout.rect.left,
-          top: layout.rect.top,
-          right: layout.rect.left + original.width,
-          bottom: layout.rect.top + original.height,
-          width: original.width,
-          height: original.height,
-          x: layout.rect.left,
-          y: layout.rect.top,
-          toJSON: () => ({}),
-        });
+        occupied.push(layout.rect);
       }
     });
     return () => cancelAnimationFrame(frame);
@@ -465,6 +522,7 @@ export default function NearbyPrices({
   // 건수 원(여러 건물)을 누르면 확대만 한다. 안의 주소가 다 보이게 맞추고,
   // 그래도 묶여 있으면 실제로 나뉘는 단계까지 더 확대한다. 목록과 시트는 그대로 둔다
   const zoomGroup = (cluster: DealCluster) => {
+    setSelectedRank(null);
     if (!map) return;
     const level = map.map.getLevel();
     const bounds = new map.maps.LatLngBounds();
@@ -496,8 +554,33 @@ export default function NearbyPrices({
     }
     setListScope(cluster.members.map((member) => member.group.address));
     setFocusedAddress(null);
+    setSelectedRank(null);
     setListOpen(true);
   };
+  // 시설을 누르면 시트가 그 시설 정보로 바뀐다 (목록이 열려 있었으면 요약 높이로 내려오며).
+  // 시트 모션이 끝난 뒤 이름표가 지도 가장자리나 시트에 가리면 그만큼만 지도를 옮긴다
+  function selectPlace(rank: number) {
+    setListOpen(false);
+    setFocusedAddress(null);
+    setSelectedRank(rank);
+    const label = placeMarks.current.find((mark) => mark.rank === rank)?.label;
+    const element = mapElement.current;
+    if (!map || !label || !element) return;
+    window.clearTimeout(fitTimer.current);
+    fitTimer.current = window.setTimeout(() => {
+      const area = element.getBoundingClientRect();
+      const rect = label.getBoundingClientRect();
+      const margin = 24;
+      const dx =
+        Math.min(0, rect.left - area.left - margin) ||
+        Math.max(0, rect.right - area.right + margin);
+      const dy =
+        Math.min(0, rect.top - area.top - margin) ||
+        Math.max(0, rect.bottom - area.bottom + margin);
+      if (dx || dy) map.map.panBy(dx, dy);
+    }, SHEET_MOTION_MS + 40);
+  }
+  const selectedPlace = placed.find((item) => item.rank === selectedRank);
   const closeDetail = () => {
     setListOpen(false);
     setFocusedAddress(null);
@@ -532,6 +615,7 @@ export default function NearbyPrices({
   };
   const openList = () => {
     setListScope('all');
+    setSelectedRank(null);
     setListOpen(true);
   };
   const placedDeals = coords.data
@@ -661,7 +745,7 @@ export default function NearbyPrices({
       </div>
 
       <SheetMotion
-        mode={listOpen ? 'list' : 'peek'}
+        mode={listOpen ? 'list' : selectedPlace ? 'place' : 'peek'}
         onDrag={(direction) =>
           direction === 'up' ? openList() : closeDetail()
         }
@@ -685,6 +769,12 @@ export default function NearbyPrices({
             roadAddressOf={(address) =>
               coordsByAddress.get(address)?.roadAddress
             }
+          />
+        ) : selectedPlace ? (
+          <PlaceInfo
+            item={selectedPlace}
+            meters={distanceMeters(check, selectedPlace)}
+            onClose={() => setSelectedRank(null)}
           />
         ) : (
           <Peek
@@ -726,7 +816,7 @@ function SheetMotion({
   onDrag,
   children,
 }: {
-  mode: 'peek' | 'list';
+  mode: 'peek' | 'place' | 'list';
   onDrag: (direction: 'up' | 'down') => void;
   children: ReactNode;
 }) {
@@ -734,10 +824,15 @@ function SheetMotion({
   const lastHeight = useRef<number | null>(null);
   // 끌고 난 뒤 따라오는 click은 탭이 아니다
   const dragged = useRef(false);
+  // 시설 정보는 요약과 같은 높이로 열어 지도가 들썩이지 않게 한다
+  const peekHeight = useRef<number | null>(null);
   useLayoutEffect(() => {
     const sheet = ref.current;
     if (!sheet) return;
+    sheet.style.minHeight =
+      mode === 'place' && peekHeight.current ? `${peekHeight.current}px` : '';
     const height = sheet.offsetHeight;
+    if (mode === 'peek') peekHeight.current = height;
     const from = lastHeight.current;
     lastHeight.current = height;
     const reduced =
@@ -788,7 +883,7 @@ function SheetMotion({
       const height = sheet.offsetHeight;
       sheet.style.height = '';
       lastHeight.current = height;
-      if (delta > DRAG_SNAP && mode === 'peek') onDrag('up');
+      if (delta > DRAG_SNAP && mode !== 'list') onDrag('up');
       else if (delta < -DRAG_SNAP && mode === 'list') onDrag('down');
       else if (typeof sheet.animate === 'function')
         sheet.animate(
@@ -945,6 +1040,88 @@ function Peek({
       {action}
     </section>
   );
+}
+
+// 지도에서 누른 시설 정보: 순위와 종류, 업소 이름, 업종, 주소와 거리, 카카오맵 링크.
+// 모두 카카오 장소 검색 값이라 보여 주기만 한다
+function PlaceInfo({
+  item,
+  meters,
+  onClose,
+}: {
+  item: PlacedItem;
+  meters: number;
+  onClose: () => void;
+}) {
+  const walk = `걸어서 ${walkText(item.nearestWalkMinutes ?? 0)} (${formatNumber(meters)}m)`;
+  return (
+    <section className={styles.info} aria-labelledby="nearby-place-title">
+      <div className={styles.peekTop} data-sheet-drag>
+        <span
+          className={`${styles.handle} ${styles.placeHandle}`}
+          aria-hidden="true"
+        />
+      </div>
+      <div className={styles.placeHead}>
+        <div className={styles.placeTitle}>
+          <p className={styles.placeKicker}>
+            {item.rank}순위 {AMENITY_LABEL[item.type]}
+          </p>
+          <h1 id="nearby-place-title" className={styles.title}>
+            {item.placeName ?? AMENITY_LABEL[item.type]}
+          </h1>
+        </div>
+        <button
+          type="button"
+          className={styles.placeClose}
+          onClick={onClose}
+          aria-label="시설 정보 닫기"
+        >
+          <XIcon width={20} height={20} aria-hidden="true" />
+        </button>
+      </div>
+      {item.categoryName && (
+        <p className={styles.placeLine}>{item.categoryName}</p>
+      )}
+      <p className={styles.placeLine}>
+        {item.address ? `${item.address}, ${walk}` : walk}
+      </p>
+      {item.placeUrl && (
+        <a
+          className={styles.placeLink}
+          href={item.placeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          카카오맵에서 자세히 보기 &gt;
+        </a>
+      )}
+    </section>
+  );
+}
+
+// 내 집에서 시설까지 직선 거리(m). 서버가 걸음 수를 셀 때 쓴 카카오 거리와 같은 직선 거리다
+function distanceMeters(
+  from: { lat: number; lng: number },
+  to: { lat: number; lng: number },
+) {
+  const rad = Math.PI / 180;
+  const dLat = (to.lat - from.lat) * rad;
+  const dLng = (to.lng - from.lng) * rad;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(from.lat * rad) * Math.cos(to.lat * rad) * Math.sin(dLng / 2) ** 2;
+  return Math.round(2 * 6371000 * Math.asin(Math.sqrt(a)));
+}
+
+// DOMRect는 펼치면(...) 값이 빠져 배치 계산에 쓸 평범한 값으로 옮긴다
+function box(rect: DOMRect): BadgeRect {
+  return {
+    left: rect.left,
+    top: rect.top,
+    width: rect.width,
+    height: rect.height,
+  };
 }
 
 const SORT_OPTIONS = [

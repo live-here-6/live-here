@@ -10,7 +10,12 @@ import ResultNav from './check/ResultNav.tsx';
 import { Card, VerdictWord } from './check/ResultReport.tsx';
 import { WeightsSheet } from './check/ResultSheets.tsx';
 import styles from './check/Result.module.css';
-import { SAMPLE_CENTER, SAMPLE_PRICE, sampleGeocode } from './sampleData.ts';
+import {
+  SAMPLE_CENTER,
+  SAMPLE_PLACES,
+  SAMPLE_PRICE,
+  sampleGeocode,
+} from './sampleData.ts';
 
 // 샘플은 API를 부르지 않는 가짜 예시값이다. 실제 거래나 카카오 결과를 넣지 않는다
 const SCORES: ItemScores = { price: 85, commute: 70, amenity: 90 };
@@ -33,6 +38,7 @@ export default function SamplePage() {
       <NearbyPrices
         check={{ ...SAMPLE_CENTER, buildingType: 'VILLA' }}
         price={SAMPLE_PRICE}
+        places={SAMPLE_PLACES}
         commuteLine="회사 예시역, 38분"
         geocode={sampleGeocode}
         dealLabel="예시 거래"

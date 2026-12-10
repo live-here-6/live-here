@@ -112,6 +112,29 @@ class AmenityApiTest {
     }
 
     @ParameterizedTest
+    @CsvSource(delimiter = '|', nullValues = "NULL", value = {
+            "서울 마포구 예시로 1|서울 마포구 예시동 1|http://place.map.kakao.com/123|서울 마포구 예시로 1|http://place.map.kakao.com/123",
+            "|서울 마포구 예시동 1|https://place.map.kakao.com/9|서울 마포구 예시동 1|https://place.map.kakao.com/9",
+            "' '|' '|javascript:alert(1)|NULL|NULL",
+            "||https://evil.example/place.map.kakao.com/1|NULL|NULL"})
+    void detailFieldsForMapOnly(String road, String jibun, String url, String address, String placeUrl) throws Exception {
+        String doc = "{\"id\":\"b\",\"distance\":\"300\",\"category_name\":\"문화,예술 > 도서 > 서점\","
+                + "\"place_name\":\"예시문고\",\"x\":\"127.001\",\"y\":\"37.002\",\"road_address_name\":" + json(road)
+                + ",\"address_name\":" + json(jibun) + ",\"place_url\":" + json(url) + "}";
+        upstream.expect(queryParam("radius", "1500")).andRespond(withSuccess(response(doc, 1), MediaType.APPLICATION_JSON));
+        upstream.expect(queryParam("radius", "500")).andRespond(withSuccess(response(doc, 1), MediaType.APPLICATION_JSON));
+        mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", "BOOKSTORE"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].categoryName").value("도서, 서점"))
+                .andExpect(address == null ? jsonPath("$.items[0].address").isEmpty() : jsonPath("$.items[0].address").value(address))
+                .andExpect(placeUrl == null ? jsonPath("$.items[0].placeUrl").isEmpty() : jsonPath("$.items[0].placeUrl").value(placeUrl));
+        upstream.verify();
+    }
+
+    private static String json(String value) {
+        return value == null ? "null" : "\"" + value + "\"";
+    }
+
+    @ParameterizedTest
     @CsvSource({"GYM,헬스장", "PARK,공원", "DAISO,다이소", "LIBRARY,도서관"})
     void emptySearchIsZeroNotFailure(String type, String keyword) throws Exception {
         upstream.expect(queryParam("query", java.net.URLEncoder.encode(keyword, java.nio.charset.StandardCharsets.UTF_8)))
@@ -121,6 +144,7 @@ class AmenityApiTest {
                 .andExpect(jsonPath("$.items[0].nearestWalkMinutes").isEmpty())
                 .andExpect(jsonPath("$.items[0].placeName").isEmpty())
                 .andExpect(jsonPath("$.items[0].lat").isEmpty()).andExpect(jsonPath("$.items[0].lng").isEmpty())
+                .andExpect(jsonPath("$.items[0].categoryName").isEmpty()).andExpect(jsonPath("$.items[0].placeUrl").isEmpty())
                 .andExpect(jsonPath("$.items[0].status").value("FAR"));
         upstream.verify();
     }

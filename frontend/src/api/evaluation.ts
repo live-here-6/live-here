@@ -74,11 +74,15 @@ export interface AmenityItem {
   status: AmenityStatus;
   countWithin500m: number;
   score: number;
-  // 가장 가까운 시설. 1.5km 안에 없으면 셋 다 null.
+  // 가장 가까운 시설. 1.5km 안에 없으면 모두 null.
   // 카카오 장소 검색 값이라 화면에 보여 주기만 하고 저장하거나 다른 곳으로 보내지 않는다
   placeName: string | null;
   lat: number | null;
   lng: number | null;
+  // 짧은 업종 "도서, 서점", 주소(도로명 우선), 카카오맵 장소 페이지(place.map.kakao.com만)
+  categoryName: string | null;
+  address: string | null;
+  placeUrl: string | null;
 }
 
 // 생활 시설 평가
@@ -577,11 +581,21 @@ function mockAmenities(types: AmenityType[]): Amenities {
       score: minutes === null ? 0 : curveScore(SCORE_CURVE.facility, minutes),
       // 봉천동 예시 주소 근처. 다른 주소에서는 지도 밖에 찍힌다
       ...(minutes === null
-        ? { placeName: null, lat: null, lng: null }
+        ? {
+            placeName: null,
+            lat: null,
+            lng: null,
+            categoryName: null,
+            address: null,
+            placeUrl: null,
+          }
         : {
             placeName: `${AMENITY_LABEL[type]} 예시`,
             lat: 37.4836 + MOCK_PLACE_OFFSET[index][0],
             lng: 126.9475 + MOCK_PLACE_OFFSET[index][1],
+            categoryName: AMENITY_LABEL[type],
+            address: `예시구 예시로 ${index + 1}`,
+            placeUrl: null,
           }),
     };
   });

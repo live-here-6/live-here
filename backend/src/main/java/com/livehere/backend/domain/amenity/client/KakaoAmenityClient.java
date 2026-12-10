@@ -87,14 +87,17 @@ public class KakaoAmenityClient {
             }
         }
         if (nearest == null) {
-            return new Nearby(null, 0, null, null, null);
+            return new Nearby(null, 0, null, null, null, null, null, null);
         }
         double placeLat = coordinate(nearest.y(), 90);
         double placeLng = coordinate(nearest.x(), 180);
         // shortcut: 카테고리 검색 하나뿐이면 exclude(동물병원)를 거르지 않은 total_count를 쓴다. 개수는 참고용이라 점수에 안 들어간다.
         int count = queries.size() == 1 && queries.get(0).filter() == null
                 ? search(lat, lng, queries.get(0), 500, 1).meta().totalCount() : filteredCount(lat, lng, queries);
-        return new Nearby(distance(nearest, 1500), count, nearest.placeName(), placeLat, placeLng);
+        String address = nearest.roadAddressName() == null || nearest.roadAddressName().isBlank()
+                ? blankToNull(nearest.addressName()) : nearest.roadAddressName();
+        return new Nearby(distance(nearest, 1500), count, nearest.placeName(), placeLat, placeLng,
+                shortCategory(nearest.categoryName()), address, kakaoPlaceUrl(nearest.placeUrl()));
     }
 
     private Place nearest(double lat, double lng, Query query) {
@@ -206,12 +209,33 @@ public class KakaoAmenityClient {
         }
     }
 
+    // "가정,생활 > 문구,사무용품 > 서점"처럼 긴 분류에서 마지막 두 단계만 "문구,사무용품, 서점"으로 보여 준다.
+    static String shortCategory(String categoryName) {
+        if (categoryName == null || categoryName.isBlank()) {
+            return null;
+        }
+        List<String> parts = java.util.Arrays.stream(categoryName.split(">")).map(String::trim)
+                .filter(part -> !part.isEmpty()).toList();
+        return parts.isEmpty() ? null : String.join(", ", parts.subList(Math.max(0, parts.size() - 2), parts.size()));
+    }
+
+    // 화면이 새 창으로 여는 링크라 카카오 장소 페이지가 아니면 내보내지 않는다.
+    static String kakaoPlaceUrl(String url) {
+        return url != null && (url.startsWith("http://place.map.kakao.com/") || url.startsWith("https://place.map.kakao.com/"))
+                ? url : null;
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value;
+    }
+
     private static IllegalStateException malformed() {
         return new IllegalStateException("시설 검색 응답이 불완전합니다.");
     }
 
-    // 장소명·좌표는 카카오 정책상 지도 표시용으로만 응답에 싣고 저장·로그하지 않는다.
-    public record Nearby(Double nearestMeters, int countWithin500m, String placeName, Double lat, Double lng) {
+    // 장소명·좌표·업종·주소·링크는 카카오 정책상 지도 표시용으로만 응답에 싣고 저장·로그하지 않는다.
+    public record Nearby(Double nearestMeters, int countWithin500m, String placeName, Double lat, Double lng,
+            String categoryName, String address, String placeUrl) {
     }
 
     record Response(Meta meta, List<Place> documents) {
@@ -223,6 +247,9 @@ public class KakaoAmenityClient {
     }
 
     record Place(String id, String distance, @JsonProperty("category_name") String categoryName,
-            @JsonProperty("place_name") String placeName, String x, String y) {
+            @JsonProperty("place_name") String placeName, String x, String y,
+            @JsonProperty("place_url") String placeUrl,
+            @JsonProperty("road_address_name") String roadAddressName,
+            @JsonProperty("address_name") String addressName) {
     }
 }
