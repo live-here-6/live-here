@@ -18,6 +18,12 @@ export function workplaceName(workplace: Workplace): string {
   return workplace.buildingName ?? workplace.address;
 }
 
+// 회사, 집 주소 검색 결과 (GET /api/workplace-candidates). 저장하는 Workplace에 지번이 더 붙는다.
+// 카카오가 도로명으로 위치를 못 찾으면(예: 군자역5호선승강장 1) 지번으로 다시 찾는다 (api/address.ts locateAddress)
+export interface AddressSearchResult extends Workplace {
+  jibunAddress?: string | null;
+}
+
 // 나의 기준 (API 명세 GET, PUT /api/me/criteria)
 export interface Criteria {
   workplace: Workplace;

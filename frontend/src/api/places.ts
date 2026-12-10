@@ -1,10 +1,10 @@
 import { request } from './client.ts';
-import type { Workplace } from './criteria.ts';
+import type { AddressSearchResult } from './criteria.ts';
 import { mockDelay, USE_MOCK } from './mock.ts';
 
 // A1 회사 위치 검색 (API 명세 GET /api/workplace-candidates). 건물명, 도로명·지번 주소로만 찾는다.
 // 회사 이름 검색은 정식 출시 때 다시 본다 (카카오 장소 결과를 행안부로 넘기지 않기 위해)
-const MOCK_PLACES: Workplace[] = [
+const MOCK_PLACES: AddressSearchResult[] = [
   {
     address: '서울특별시 강남구 테헤란로 152 (역삼동)',
     buildingName: '강남파이낸스센터',
@@ -22,7 +22,7 @@ const MOCK_PLACES: Workplace[] = [
   },
 ];
 
-export function searchPlaces(query: string): Promise<Workplace[]> {
+export function searchPlaces(query: string): Promise<AddressSearchResult[]> {
   if (USE_MOCK) {
     const keyword = query.replace(/\s+/g, '');
     const results = MOCK_PLACES.filter((place) =>
@@ -32,7 +32,7 @@ export function searchPlaces(query: string): Promise<Workplace[]> {
     );
     return mockDelay(results, 200);
   }
-  return request<Workplace[]>(
+  return request<AddressSearchResult[]>(
     `/api/workplace-candidates?query=${encodeURIComponent(query)}`,
   );
 }

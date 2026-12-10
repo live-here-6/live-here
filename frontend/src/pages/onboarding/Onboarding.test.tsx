@@ -3,8 +3,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router';
 import App from '../../App.tsx';
 import { ApiError } from '../../api/client.ts';
+import { locateWorkplace } from '../../api/address.ts';
 import { saveCriteria } from '../../api/criteria.ts';
-import { addressToCoord, loadKakaoMaps } from '../../api/kakaoMap.ts';
 import { searchPlaces } from '../../api/places.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
@@ -20,14 +20,10 @@ vi.mock('../../api/places.ts', async (importOriginal) => {
   return { searchPlaces: vi.fn(actual.searchPlaces) };
 });
 
-// 회사 미리보기 지도. 기본은 실제 함수(테스트 환경에서는 지도를 못 그려 숨는다)
-vi.mock('../../api/kakaoMap.ts', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../api/kakaoMap.ts')>();
-  return {
-    ...actual,
-    loadKakaoMaps: vi.fn(actual.loadKakaoMaps),
-    addressToCoord: vi.fn(actual.addressToCoord),
-  };
+// 기본은 mock (고른 주소 그대로), 위치를 못 찾는 테스트에서만 바꾼다
+vi.mock('../../api/address.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/address.ts')>();
+  return { ...actual, locateWorkplace: vi.fn(actual.locateWorkplace) };
 });
 
 function Path() {
@@ -62,9 +58,9 @@ async function goToAmenities(before: string[] = []) {
   fireEvent.click(
     await screen.findByRole('button', { name: /강남파이낸스센터/ }),
   );
-  expect(screen.getByText('선택한 위치').nextSibling).toHaveTextContent(
-    '강남파이낸스센터',
-  );
+  expect(
+    (await screen.findByText('선택한 위치')).nextSibling,
+  ).toHaveTextContent('강남파이낸스센터');
   click('다음');
 
   expect(screen.getByRole('button', { name: '다음' })).toBeDisabled();
@@ -234,21 +230,40 @@ describe('온보딩', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('카카오가 고른 회사 주소의 위치를 못 찾으면 넘어가지 못하게 한다', async () => {
-    vi.mocked(loadKakaoMaps).mockResolvedValueOnce(
-      {} as Awaited<ReturnType<typeof loadKakaoMaps>>,
-    );
-    vi.mocked(addressToCoord).mockResolvedValueOnce(null);
+  it('고른 회사 주소의 위치를 못 찾으면 안내하고 고르지 않는다', async () => {
+    vi.mocked(locateWorkplace).mockResolvedValueOnce(null);
     renderAt('/onboarding/workplace');
     fireEvent.change(screen.getByLabelText('회사 위치 검색'), {
-      target: { value: '테헤란로 152' },
+      target: { value: '테헤란로' },
     });
     fireEvent.click(
       await screen.findByRole('button', { name: /강남파이낸스센터/ }),
     );
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      '이 주소의 위치를 찾지 못했어요.',
+    expect(
+      await screen.findByText(
+        '이 주소의 위치를 찾지 못했어요. 다른 주소로 찾아 주세요.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('선택한 위치')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '다음' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('위치 확인이 실패하면 다시 고르라고 안내한다', async () => {
+    vi.mocked(locateWorkplace).mockRejectedValueOnce(new Error('kakao'));
+    renderAt('/onboarding/workplace');
+    fireEvent.change(screen.getByLabelText('회사 위치 검색'), {
+      target: { value: '테헤란로' },
+    });
+    fireEvent.click(
+      await screen.findByRole('button', { name: /강남파이낸스센터/ }),
     );
+    expect(
+      await screen.findByText(
+        '위치를 확인하지 못했어요. 잠시 후 다시 골라 주세요.',
+      ),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: '다음' }),
     ).not.toBeInTheDocument();

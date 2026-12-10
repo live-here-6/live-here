@@ -35,7 +35,6 @@ public class WorkplaceCandidateController {
 
     @GetMapping
     @Operation(summary = "회사 위치 검색", description = "건물명이나 도로명·지번 주소로 행안부 주소를 찾습니다(최대 10개). "
-            + "카카오 주소 검색으로 위치를 찾을 수 없는 주소(지하철 승강장 등)는 뺍니다. "
             + "고른 값을 그대로 나의 기준 workplace로 저장합니다. 회사 이름 검색은 지원하지 않으며, 맞는 주소가 없거나 "
             + "검색어가 너무 짧으면 빈 목록입니다.")
     public List<WorkplaceCandidate> search(@RequestParam String query) {

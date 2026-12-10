@@ -1,20 +1,16 @@
 package com.livehere.backend.domain.workplace.controller;
 
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.livehere.backend.domain.address.client.JusoClient;
-import com.livehere.backend.domain.address.client.KakaoGeoClient;
 import com.livehere.backend.domain.auth.jwt.JwtProvider;
 import com.livehere.backend.domain.user.entity.User;
 import com.livehere.backend.domain.user.repository.UserRepository;
 import com.livehere.backend.global.common.enums.Provider;
 import java.util.List;
-import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -37,18 +33,12 @@ class WorkplaceCandidateControllerTest {
     // 실제 행안부를 부르지 않는다
     @MockitoBean
     private JusoClient jusoClient;
-    @MockitoBean
-    private KakaoGeoClient kakaoGeoClient;
-
-    @BeforeEach
-    void kakaoFindsEverything() {
-        when(kakaoGeoClient.addressToCoord(anyString())).thenReturn(Optional.of(new KakaoGeoClient.LatLng(37.5, 127.0)));
-    }
 
     @Test
     void returnsWorkplaceShape() throws Exception {
         when(jusoClient.search("테헤란로 152")).thenReturn(List.of(
-                juso("서울특별시 강남구 테헤란로 152 (역삼동)", "강남파이낸스센터", "1168010100107370000000001"),
+                new JusoClient.Juso("서울특별시 강남구 테헤란로 152 (역삼동)", "서울특별시 강남구 역삼동 737",
+                        "강남파이낸스센터", "1168010100107370000000001", null, null, null, null, null),
                 juso("서울특별시 강남구 테헤란로 152-1 (역삼동)", "", "1168010100107370001000001")));
 
         mockMvc.perform(get("/api/workplace-candidates").param("query", " 테헤란로 152 ").header("Authorization", token()))
@@ -57,31 +47,21 @@ class WorkplaceCandidateControllerTest {
                 .andExpect(jsonPath("$[0].buildingName").value("강남파이낸스센터"))
                 .andExpect(jsonPath("$[0].bdMgtSn").value("1168010100107370000000001"))
                 .andExpect(jsonPath("$[1].buildingName").doesNotExist())
-                .andExpect(jsonPath("$[0].jibunAddress").doesNotExist());
+                .andExpect(jsonPath("$[0].jibunAddress").value("서울특별시 강남구 역삼동 737"))
+                .andExpect(jsonPath("$[1].jibunAddress").doesNotExist());
     }
 
+    // 카카오가 도로명으로 못 찾는 승강장 주소도 지번은 찾는다 (12/10 군자역 실호출). 프론트가 지번으로 다시 찾는다
     @Test
-    void dropsAddressesKakaoCannotLocate() throws Exception {
-        when(jusoClient.search("군자역")).thenReturn(List.of(
-                juso("서울특별시 광진구 군자역5호선승강장 1", "", "1121510100100010000000001"),
-                juso("서울특별시 광진구 천호대로 550 (능동)", "", "1121510100100010000000002")));
-        when(kakaoGeoClient.addressToCoord("서울특별시 광진구 군자역5호선승강장 1")).thenReturn(Optional.empty());
+    void returnsJibunAddressForStationPlatform() throws Exception {
+        when(jusoClient.search("군자역")).thenReturn(List.of(new JusoClient.Juso(
+                "서울특별시 광진구 군자역5호선승강장 1 (중곡동)", "서울특별시 광진구 중곡동 661", "",
+                "1121510100106610000000001", null, null, null, null, null)));
 
         mockMvc.perform(get("/api/workplace-candidates").param("query", "군자역").header("Authorization", token()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].address").value("서울특별시 광진구 천호대로 550 (능동)"));
-    }
-
-    @Test
-    void keepsCandidatesWhenKakaoFails() throws Exception {
-        when(jusoClient.search("군자역")).thenReturn(List.of(
-                juso("서울특별시 광진구 군자역5호선승강장 1", "", "1121510100100010000000001")));
-        when(kakaoGeoClient.addressToCoord(anyString())).thenThrow(new IllegalStateException("카카오 오류"));
-
-        mockMvc.perform(get("/api/workplace-candidates").param("query", "군자역").header("Authorization", token()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1));
+                .andExpect(jsonPath("$[0].address").value("서울특별시 광진구 군자역5호선승강장 1 (중곡동)"))
+                .andExpect(jsonPath("$[0].jibunAddress").value("서울특별시 광진구 중곡동 661"));
     }
 
     @Test
