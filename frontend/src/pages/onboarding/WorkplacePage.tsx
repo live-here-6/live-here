@@ -29,6 +29,9 @@ export default function WorkplacePage() {
   });
 
   const current = draft.workplace;
+  // 카카오가 위치를 못 찾은 주소. 저장하면 출퇴근이 빠지니 넘어가지 못하게 한다 (지도 SDK 오류는 막지 않는다)
+  const [notFoundAddress, setNotFoundAddress] = useState<string | null>(null);
+  const notFound = current !== null && current.address === notFoundAddress;
   const selectedLabel = current && (current.buildingName ?? current.address);
   const noResults =
     keyword.length > 0 && !isFetching && !isError && places.length === 0;
@@ -50,16 +53,24 @@ export default function WorkplacePage() {
       footer={
         <>
           {/* 고른 곳이 있을 때만 넘어갈 버튼을 보인다 */}
-          {selectedLabel && (
-            <button
-              type="button"
-              className={styles.primaryButton}
-              onClick={goNext}
-            >
-              다음
-            </button>
+          {notFound ? (
+            <p className={styles.error} role="alert">
+              이 주소의 위치를 찾지 못했어요.
+              <br />
+              다른 주소로 찾아 주세요.
+            </p>
+          ) : (
+            selectedLabel && (
+              <button
+                type="button"
+                className={styles.primaryButton}
+                onClick={goNext}
+              >
+                다음
+              </button>
+            )
           )}
-          {edit && <SaveExitButton />}
+          {edit && !notFound && <SaveExitButton />}
         </>
       }
     >
@@ -128,7 +139,11 @@ export default function WorkplacePage() {
       {/* 검색하는 동안에는 결과 목록에 자리를 내준다 */}
       {current && query.trim() === '' && (
         <section className={styles.picked}>
-          <WorkplaceMap key={current.bdMgtSn} address={current.address} />
+          <WorkplaceMap
+            key={current.bdMgtSn}
+            address={current.address}
+            onNotFound={setNotFoundAddress}
+          />
           <div className={styles.pickedBody}>
             {/* 다른 곳을 찾으려면 위 검색창으로 간다 */}
             <button
