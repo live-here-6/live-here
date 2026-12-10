@@ -964,6 +964,49 @@ button.place:not(:disabled) {
 }
 
 /* 처음 본 자리(내 집과 반경 원)로 돌아가기 */
+/* 생활시설 표시 켜고 끄기 ("내 집으로" 바로 위): 켜면 민트, 끄면 흰 바탕 회색 글자 */
+.layerToggle {
+  position: absolute;
+  right: 12px;
+  bottom: 56px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: #fff;
+  color: var(--color-text-secondary);
+  box-shadow: 0 1px 4px rgb(31 41 51 / 18%);
+}
+.layerToggle::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d1d5db;
+}
+.layerToggle[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: #fff;
+}
+.layerToggle[aria-pressed='true']::before {
+  background: #fff;
+}
+/* 생활시설을 끄면 이름표, 점, 점선을 모두 숨긴다 */
+.place[data-off],
+.placeDot[data-off],
+.placeLeader[data-off] {
+  display: none !important;
+}
+
 .homeButton {
   position: absolute;
   right: 12px;

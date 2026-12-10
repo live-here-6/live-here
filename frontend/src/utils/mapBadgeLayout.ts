@@ -11,6 +11,7 @@ export function placeBadge(
   rect: BadgeRect,
   occupied: BadgeRect[],
   blocked: (moved: BadgeRect) => boolean = () => false,
+  maxRadius = 240,
 ) {
   const overlaps = (a: BadgeRect, b: BadgeRect) =>
     a.left < b.left + b.width + 6 &&
@@ -19,7 +20,7 @@ export function placeBadge(
     a.top + a.height + 6 > b.top;
   const candidates = [{ x: 0, y: 0 }];
   // 같은 주소의 계약은 대각선부터 방사형으로 펼친다.
-  for (let radius = 48; radius <= 240; radius += 24) {
+  for (let radius = 48; radius <= maxRadius; radius += 24) {
     for (let step = 0; step < 8; step++) {
       const angle = ((step * 45 + 30) * Math.PI) / 180;
       candidates.push({
@@ -44,6 +45,20 @@ export function placeBadge(
 export const PILL_OVERLAP = { x: 6, y: 9 };
 // 꼬리와 점 영역(알약 아래 14px)은 겹침 계산에서 뺀다. 점은 따로 지킨다
 const TAIL = 14;
+// 시설 이름표는 이만큼까지만 비켜난다. 더 멀리밖에 자리가 없으면 제자리에 두고 겹친다 (순위 높은 쪽이 위)
+export const PILL_MAX_SHIFT = 96;
+// 비켜난 이름표는 제 점과 이만큼은 떨어져야 점선이 보인다
+export const LEADER_MIN_GAP = 12;
+// 점 한가운데에서 알약(덩어리 위 28px)까지 가장 가까운 거리
+function gapToPill(rect: BadgeRect, dot: BadgeRect) {
+  const cx = dot.left + dot.width / 2;
+  const cy = dot.top + dot.height / 2;
+  const top = rect.top;
+  const bottom = rect.top + rect.height - TAIL;
+  const dx = Math.max(rect.left - cx, 0, cx - (rect.left + rect.width));
+  const dy = Math.max(top - cy, 0, cy - bottom);
+  return Math.hypot(dx, dy);
+}
 
 // 시설 이름표(꼬리와 점 포함)를 1순위부터 놓는다. 순위가 앞설수록 제자리를 지킨다:
 // 각 이름표는 occupied(내 집)와 앞 순위 점은 전혀 덮지 않고, 앞 순위 이름표와는 PILL_OVERLAP까지 겹쳐도 된다.
@@ -65,10 +80,17 @@ export function placePills(
   };
   const layouts = pills.map((pill, index) => {
     if (!pill) return null;
+    const own = dots[index];
     const layout = placeBadge(
       pill,
       [...occupied, ...dots.slice(0, index)],
-      (moved) => placed.some((other) => tooClose(moved, other)),
+      (moved) =>
+        placed.some((other) => tooClose(moved, other)) ||
+        // 제자리가 아니면 점선이 보이게 제 점과 떨어뜨린다
+        (moved.left !== pill.left || moved.top !== pill.top
+          ? own !== undefined && gapToPill(moved, own) < LEADER_MIN_GAP
+          : false),
+      PILL_MAX_SHIFT,
     );
     placed.push(layout.rect);
     return layout;

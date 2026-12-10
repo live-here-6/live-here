@@ -3,7 +3,14 @@ vi.mock('../check/useAnalysisGuide.ts', () => ({
   useAnalysisGuide: () => false,
 }));
 import { QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
 import * as evaluation from '../../api/evaluation.ts';
@@ -770,6 +777,16 @@ describe('C1 주변 가격', () => {
       screen.getByRole('region', { name: '주변 거래 목록' }),
     ).toBeInTheDocument();
     expect(label).toHaveAttribute('aria-pressed', 'false');
+    // "생활시설"을 끄면 이름표, 점, 점선이 숨고 열린 시설 정보도 닫힌다
+    fireEvent.click(label);
+    const toggle = screen.getByRole('button', { name: '생활시설' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('region', { name: /^주변 실거래/ })).toBeVisible();
+    await waitFor(() => expect(label).toHaveAttribute('data-off'));
+    fireEvent.click(toggle);
+    await waitFor(() => expect(label).not.toHaveAttribute('data-off'));
   });
 
   it('거래가 0건이면 손잡이와 목록 안내가 없다', () => {

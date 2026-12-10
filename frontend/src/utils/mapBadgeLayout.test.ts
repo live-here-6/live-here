@@ -100,6 +100,23 @@ describe('지도 배지 배치', () => {
     // 가로로 20px 겹침 → 비켜난다
     expect(place([260, 200])).not.toMatchObject({ x: 0, y: 0 });
   });
+  it('비켜난 이름표는 제 점과 12px 넘게 떨어지고, 96px 안에 자리가 없으면 제자리', () => {
+    const pill = { left: 160, top: 162, width: 80, height: 42 };
+    const dot = { left: 196, top: 196, width: 8, height: 8 };
+    // 내 집이 이름표 자리를 덮으면 비켜나는데, 알약과 제 점 사이가 12px 이상
+    const home = { left: 150, top: 150, width: 100, height: 40 };
+    const [moved] = placePills([pill], [dot], [home]);
+    expect(moved).not.toMatchObject({ x: 0, y: 0 });
+    const body = { ...moved!.rect, height: 28 };
+    const cx = 200;
+    const cy = 200;
+    const dx = Math.max(body.left - cx, 0, cx - (body.left + body.width));
+    const dy = Math.max(body.top - cy, 0, cy - (body.top + body.height));
+    expect(Math.hypot(dx, dy)).toBeGreaterThanOrEqual(12);
+    // 사방 200px을 막으면 제자리에 둔다 (멀리 보내지 않는다)
+    const wall = { left: 0, top: 0, width: 400, height: 400 };
+    expect(placePills([pill], [dot], [wall])[0]).toMatchObject({ x: 0, y: 0 });
+  });
   it('점선은 실제 위치에서 알약 한가운데를 향해 곧게 긋고 테두리에서 멈춘다', () => {
     // 오른쪽 위로 비켜남 (알약 폭 100, 한가운데 (120, -84)): 한가운데 방향 위의 점
     const right = pillLeaderEnd({ x: 120, y: -60 }, 100);
