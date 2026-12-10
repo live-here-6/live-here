@@ -81,7 +81,10 @@ export default function HouseInputPage() {
     draft.location ? houseName(draft.location) : '',
   );
   const keyword = useDebouncedValue(query.trim());
-  const searching = draft.location === null && keyword.length > 0;
+  // 디바운스 대기 중에는 이전 검색어의 후보와 오류를 표시하지 않는다.
+  const waitingForKeyword = query.trim() !== keyword;
+  const searching =
+    draft.location === null && keyword.length > 0 && !waitingForKeyword;
   const {
     data: suggestions = [],
     isFetching,
@@ -251,11 +254,15 @@ export default function HouseInputPage() {
               ))}
             </ul>
           )}
-          {searching && isFetching && !locating && suggestions.length === 0 && (
-            <p className={styles.note} role="status">
-              검색하는 중…
-            </p>
-          )}
+          {(waitingForKeyword ||
+            (searching && isFetching && suggestions.length === 0)) &&
+            query.trim().length > 0 &&
+            !draft.location &&
+            !locating && (
+              <p className={styles.note} role="status">
+                검색하는 중…
+              </p>
+            )}
           {locating && <p className={styles.note}>위치를 확인하고 있어요</p>}
           {draft.location && (
             <p className={styles.chosen} role="status">
@@ -469,8 +476,10 @@ function AreaExact() {
   const sqm = draft.exclusiveArea;
   const isPyeong = draft.unit === 'PYEONG';
   const shown = isPyeong ? toPyeong(sqm) : sqm;
+  // 오류가 있으면 실제 입력값을 보여줘 정상값처럼 보이는 상태로 막히지 않게 한다.
+  const displayed = draft.areaError && typed ? typed : shown;
   const startEditing = () => {
-    setTyped(String(shown));
+    setTyped(String(displayed));
     setEditing(true);
   };
   const unitLabel = isPyeong ? '평' : '㎡';
@@ -497,7 +506,11 @@ function AreaExact() {
     setEditing(false);
     const value = Number(typed);
     // 비우면 이전 값 그대로. 점만 넣는 등 숫자가 아니면 조용히 되돌리지 않고 안내를 남겨 다음 단계를 막는다
-    if (!typed) return;
+    if (!typed) {
+      setPyeongCandidate(null);
+      update({ areaError: null });
+      return;
+    }
     if (Number.isNaN(value)) {
       setPyeongCandidate(null);
       update({ areaError: '면적은 숫자로 넣어 주세요. (예: 24.5)' });
@@ -539,7 +552,10 @@ function AreaExact() {
               role="radio"
               aria-checked={draft.unit === unit}
               className={styles.unitOption}
-              onClick={() => update({ unit })}
+              onClick={() => {
+                setPyeongCandidate(null);
+                update({ unit, areaError: null });
+              }}
             >
               {unit === 'SQM' ? '㎡' : '평'}
             </button>
@@ -571,10 +587,10 @@ function AreaExact() {
             <button
               type="button"
               className={styles.value}
-              aria-label={`전용면적 ${shown}${unitLabel}, 눌러서 직접 입력`}
+              aria-label={`전용면적 ${displayed}${unitLabel}, 눌러서 직접 입력`}
               onClick={startEditing}
             >
-              <span className={styles.valueNumber}>{shown}</span>
+              <span className={styles.valueNumber}>{displayed}</span>
               <span className={styles.valueUnit}>{unitLabel}</span>
               <PencilIcon
                 className={styles.valuePencil}
