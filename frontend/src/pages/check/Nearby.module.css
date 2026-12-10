@@ -131,22 +131,30 @@
     0 0 0 4px var(--color-text-primary);
 }
 
-/* 내 집: 진한 알약 "내 집 65만"과 꼬리. 거래 가격표보다 위에 그린다 */
+/* 내 집: 진한 가격표 두 줄 "내 집 / 65만"과 꼬리. 시설과 거래 가격표보다 위에 그린다 */
 .homePin {
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  height: 24px;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 34px;
   padding: 0 10px;
-  border-radius: 999px;
+  border-radius: 12px;
   background: #1f2933;
   color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.1;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   box-shadow: 0 2px 6px rgb(31 41 51 / 30%);
+}
+.homeLabel {
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.75;
 }
 .homePin::before {
   content: '';
@@ -158,6 +166,21 @@
   border-bottom: 0;
   border-top-color: #1f2933;
   transform: translateX(-50%);
+}
+/* 꼬리 끝 바로 아래 내 집 실제 위치: 시설 점과 같은 모양의 검은 점 */
+.homePin::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #1f2933;
+  box-shadow: 0 1px 2px rgb(31 41 51 / 25%);
 }
 
 .cluster {
@@ -314,15 +337,20 @@
     0 0 3px #fff;
 }
 
-/* 내 1~3순위 시설 중 가장 가까운 곳 */
+/* 내 1~3순위 시설 중 가장 가까운 곳. 누르면 아래 시트에 시설 정보 */
 .place {
+  position: relative;
   display: flex;
   align-items: center;
   box-sizing: border-box;
   height: 28px;
   gap: 5px;
+  margin: 0;
   padding: 4px 9px 4px 4px;
+  border: 0;
   border-radius: 999px;
+  font-family: inherit;
+  cursor: pointer;
   background: rgb(255 255 255 / 92%);
   color: var(--color-text-primary);
   font-size: 11px;
@@ -330,6 +358,121 @@
   font-weight: 700;
   white-space: nowrap;
   box-shadow: 0 1px 3px rgb(31 41 51 / 20%);
+  transform-origin: 50% 100%;
+}
+/* 내 집 말풍선과 같은 꼬리. 비켜나면 꼬리 대신 점선이 실제 위치를 가리킨다 */
+.place::before {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: -1px;
+  border: 6px solid transparent;
+  border-bottom: 0;
+  border-top-color: rgb(255 255 255 / 92%);
+  transform: translateX(-50%);
+}
+.place[data-moved]::before {
+  display: none;
+}
+
+/* 전역 버튼의 transform 전환을 끈다. 켜 두면 배치 계산이 옮겨 가는 중인 위치를 읽는다 */
+button.place:not(:disabled) {
+  transition: scale 0.15s ease-out;
+}
+.place[data-selected] {
+  scale: 1.1;
+  box-shadow:
+    0 0 0 2px var(--color-primary),
+    0 1px 3px rgb(31 41 51 / 20%);
+}
+.place:focus-visible {
+  outline: 3px solid #173f49;
+  outline-offset: 3px;
+}
+/* 이름표가 비켜났을 때 시설 실제 위치 점과 이름표까지 점선 */
+.placeDot {
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 1px 2px rgb(31 41 51 / 25%);
+  pointer-events: none;
+}
+.placeLeader {
+  position: relative;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.placeLeader svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+}
+.placeLeader line {
+  stroke: var(--color-primary);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
+/* 아래 시트의 시설 정보 */
+.placeHandle {
+  align-self: center;
+  width: 40px;
+  margin: 4px 0;
+}
+.placeHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.placeTitle {
+  min-width: 0;
+}
+.placeKicker {
+  margin: 0 0 2px;
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+.placeClose {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -8px -12px 0 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.placeLine {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.placeLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 4px;
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .placeRank {

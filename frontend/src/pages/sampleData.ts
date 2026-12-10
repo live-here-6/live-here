@@ -1,4 +1,8 @@
-import type { ComparedDeal, PriceEvaluation } from '../api/evaluation.ts';
+import type {
+  AmenityItem,
+  ComparedDeal,
+  PriceEvaluation,
+} from '../api/evaluation.ts';
 import { convertedRent } from '../utils/house.ts';
 
 // 샘플(/sample) 주변 거래 지도의 예시 값. 실제 거래가 아니고, 카카오 주소 검색도 부르지 않는다.
@@ -77,3 +81,33 @@ const COORDS = new Map(
 
 export const sampleGeocode = (address: string) =>
   Promise.resolve(COORDS.get(address) ?? null);
+
+// 샘플 지도의 예시 1~3순위 시설. 이름과 주소는 가상이고, 카카오맵 링크는 없다.
+// 1·2순위는 내 집과 겹치게 두어 비켜 놓은 모습(점선), 3순위는 제자리 모습(꼬리)이 보인다
+export const SAMPLE_PLACES: AmenityItem[] = (
+  [
+    ['SUBWAY', '예시역 2호선', '지하철,전철 > 수도권2호선', -0.0002, 0.0002, 1],
+    [
+      'CONVENIENCE_STORE',
+      '예시편의점',
+      '가정,생활 > 편의점',
+      0.0009,
+      -0.0015,
+      3,
+    ],
+    ['BOOKSTORE', '예시문고 예시점', '도서 > 서점', -0.0038, -0.0005, 6],
+  ] as const
+).map(([type, placeName, categoryName, dLat, dLng, minutes], index) => ({
+  rank: index + 1,
+  type,
+  nearestWalkMinutes: minutes,
+  status: 'SATISFIED',
+  countWithin500m: 1,
+  score: 100,
+  placeName,
+  lat: SAMPLE_CENTER.lat + dLat,
+  lng: SAMPLE_CENTER.lng + dLng,
+  categoryName,
+  address: `예시구 예시로 ${index + 1}`,
+  placeUrl: null,
+}));

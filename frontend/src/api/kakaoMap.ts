@@ -44,6 +44,7 @@ export interface KakaoMap {
   getCenter(): KakaoLatLng;
   setCenter(latLng: KakaoLatLng): void;
   panTo(latLng: KakaoLatLng | KakaoLatLngBounds, padding?: number): void;
+  panBy(dx: number, dy: number): void;
   setLevel(
     level: number,
     options?: {

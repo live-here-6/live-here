@@ -1,5 +1,5 @@
 ﻿import { describe, expect, it } from 'vitest';
-import { placeBadge, type BadgeRect } from './mapBadgeLayout.ts';
+import { placeBadge, placePills, type BadgeRect } from './mapBadgeLayout.ts';
 const rect: BadgeRect = { left: 100, top: 100, width: 90, height: 36 };
 const move = (r: BadgeRect, x: number, y: number) => ({
   ...r,
@@ -32,5 +32,67 @@ describe('지도 배지 배치', () => {
     }
     expect(new Set(placed.map((p) => p.left)).size).toBeGreaterThan(2);
     expect(new Set(placed.map((p) => p.top)).size).toBeGreaterThan(2);
+  });
+  it('시설 이름표는 순위가 앞설수록 제자리를 지키고, 뒤 순위만 비켜난다', () => {
+    // 알약 80x28 + 꼬리와 점 14px. 점(8px) 가운데가 알약 아래 10px
+    const pill = (x: number, y: number) => ({
+      left: x - 40,
+      top: y - 38,
+      width: 80,
+      height: 42,
+    });
+    const dot = (x: number, y: number) => ({
+      left: x - 4,
+      top: y - 4,
+      width: 8,
+      height: 8,
+    });
+    // 같은 자리 두 시설
+    const occupied: BadgeRect[] = [];
+    const [first, second] = placePills(
+      [pill(200, 200), pill(200, 200)],
+      [dot(200, 200), dot(200, 200)],
+      occupied,
+    );
+    expect([first!.x, first!.y]).toEqual([0, 0]);
+    expect([second!.x, second!.y]).not.toEqual([0, 0]);
+    // 거래 가격표가 피하도록 이름표 둘과 점 둘이 occupied에 들어간다
+    expect(occupied).toHaveLength(4);
+
+    // 살짝 떨어진 두 시설: 2순위 점이 1순위 알약 아래에 있어도 1순위는 제자리
+    const [near] = placePills(
+      [pill(200, 200), pill(200, 175)],
+      [dot(200, 200), dot(200, 175)],
+      [],
+    );
+    expect([near!.x, near!.y]).toEqual([0, 0]);
+  });
+  it('시설 이름표끼리는 가장자리만 조금 겹쳐도 제자리, 더 겹치면 비켜난다', () => {
+    const pill = (x: number, y: number) => ({
+      left: x - 40,
+      top: y - 38,
+      width: 80,
+      height: 42,
+    });
+    const dot = (x: number, y: number) => ({
+      left: x - 4,
+      top: y - 4,
+      width: 8,
+      height: 8,
+    });
+    const place = (second: [number, number]) =>
+      placePills(
+        [pill(200, 200), pill(...second)],
+        [dot(200, 200), dot(...second)],
+        [],
+      )[1]!;
+    // 비스듬히 아래, 세로로 8px 겹침 (알약 28px) → 제자리. 앞 순위 점은 덮지 않는 자리
+    expect(place([260, 220])).toMatchObject({ x: 0, y: 0 });
+    // 세로로 14px 겹침 → 비켜난다
+    expect(place([260, 214])).not.toMatchObject({ x: 0, y: 0 });
+    // 같은 줄에서 가로로 5px 겹침 (여백 안) → 제자리
+    expect(place([275, 200])).toMatchObject({ x: 0, y: 0 });
+    // 가로로 20px 겹침 → 비켜난다
+    expect(place([260, 200])).not.toMatchObject({ x: 0, y: 0 });
   });
 });

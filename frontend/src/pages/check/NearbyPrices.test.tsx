@@ -45,6 +45,7 @@ let mapLevel = 3;
 const overlayCreated = vi.fn();
 const boundsSet = vi.fn();
 const levelSet = vi.fn();
+const pannedBy = vi.fn();
 
 const testCoordinates = new Map<string, number>();
 function testCoord(address: string) {
@@ -104,6 +105,9 @@ function fakeMaps(): KakaoMaps {
       relayout() {}
       setCenter() {}
       panTo() {}
+      panBy() {
+        pannedBy();
+      }
       setBounds() {
         boundsSet();
         idleMap();
@@ -122,7 +126,9 @@ function fakeMaps(): KakaoMaps {
         if (map) container.append(this.content);
         else this.content.remove();
       }
-      setZIndex() {}
+      setZIndex(zIndex: number) {
+        this.content.dataset.z = String(zIndex);
+      }
     },
     event: {
       removeListener() {},
@@ -620,6 +626,141 @@ describe('C1 주변 가격', () => {
 
     expect(screen.getByText('66점')).toBeInTheDocument();
     expect(apiCalls).toBe(1);
+  });
+
+  it('시설을 누르면 시트가 시설 정보로 바뀌고, 닫기나 지도 빈 곳을 누르면 요약으로 돌아간다', async () => {
+    const place = (
+      rank: number,
+      placeUrl: string | null,
+    ): evaluation.AmenityItem => ({
+      rank,
+      type: rank === 1 ? 'BOOKSTORE' : 'CAFE',
+      nearestWalkMinutes: 4,
+      status: 'SATISFIED',
+      countWithin500m: 1,
+      score: 100,
+      placeName: rank === 1 ? '예시문고 예시점' : '예시카페',
+      lat: 37.4827,
+      lng: 126.94,
+      categoryName: rank === 1 ? '도서 > 서점' : null,
+      address: rank === 1 ? '예시구 예시로 1' : null,
+      placeUrl,
+    });
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <NearbyPrices
+          check={{ lat: 37.48, lng: 126.94, buildingType: 'VILLA' }}
+          price={{
+            priceScore: 50,
+            medianConvertedRent: 60,
+            inputConvertedRent: 65,
+            diffRate: 0,
+            dealCount: 1,
+            radiusMeters: 500,
+            areaMin: 0,
+            areaMax: 0,
+            deals: [
+              {
+                address: '서울특별시 관악구 봉천동 1-1',
+                buildingName: null,
+                floor: 2,
+                exclusiveArea: 24,
+                contractType: 'NEW',
+                deposit: 1000,
+                monthlyRent: 60,
+                convertedRent: 60,
+                contractDate: '2026-10-01',
+              },
+            ],
+          }}
+          places={[place(1, 'https://place.map.kakao.com/123'), place(2, null)]}
+          onBack={() => {}}
+        />
+      </QueryClientProvider>,
+    );
+    // 목록이 열려 있어도 시설을 누르면 목록 대신 시설 정보
+    fireEvent.click(
+      await screen.findByRole('button', { name: '거래 목록 보기' }),
+    );
+    const label = screen.getByRole('button', {
+      name: '1순위 예시문고 예시점, 걸어서 4분',
+    });
+    fireEvent.click(label);
+    expect(screen.queryByRole('region', { name: '주변 거래 목록' })).toBeNull();
+    expect(label).toHaveAttribute('aria-pressed', 'true');
+    const info = screen.getByRole('region', { name: '예시문고 예시점' });
+    expect(info).toHaveTextContent('1순위 서점');
+    expect(info).toHaveTextContent('도서 > 서점');
+    // 37.48 → 37.4827: 약 300m
+    expect(info).toHaveTextContent('예시구 예시로 1, 걸어서 4분 (300m)');
+    const link = within(info).getByRole('link', {
+      name: '카카오맵에서 자세히 보기 >',
+    });
+    expect(link).toHaveAttribute('href', 'https://place.map.kakao.com/123');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link.getAttribute('rel')).toContain('noopener');
+
+    // 링크가 없으면 버튼을 숨기고, 업종이 없으면 그 줄도 없다
+    fireEvent.click(
+      screen.getByRole('button', { name: '2순위 예시카페, 걸어서 4분' }),
+    );
+    const second = screen.getByRole('region', { name: '예시카페' });
+    // 고른 2순위 이름표가 1순위보다 위에 온다 (점 25, 내 집 30보다는 아래)
+    const secondLabel = screen.getByRole('button', {
+      name: '2순위 예시카페, 걸어서 4분',
+    });
+    expect(Number(secondLabel.dataset.z)).toBeGreaterThan(19);
+    expect(Number(secondLabel.dataset.z)).toBeLessThan(25);
+    expect(label.dataset.z).toBe('19');
+    expect(within(second).queryByRole('link')).toBeNull();
+    expect(label).toHaveAttribute('aria-pressed', 'false');
+
+    // 가짜 지도에서는 이름표가 늘 가장자리라 고르면 시트 모션 뒤 지도를 옮긴다
+    await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+    expect(pannedBy).toHaveBeenCalledTimes(1);
+
+    // 모션이 끝나기 전에 닫으면 지도는 움직이지 않는다 (PR #263 리뷰)
+    fireEvent.click(label);
+    fireEvent.click(
+      within(screen.getByRole('region', { name: '예시문고 예시점' })).getByRole(
+        'button',
+        { name: '닫기' },
+      ),
+    );
+    expect(screen.getByRole('region', { name: /^주변 실거래/ })).toBeVisible();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+    expect(pannedBy).toHaveBeenCalledTimes(1);
+
+    // ‹도 화면을 떠나지 않고 시설 정보부터 닫는다
+    fireEvent.click(label);
+    fireEvent.click(button('시설 정보 닫기'));
+    expect(screen.getByRole('region', { name: /^주변 실거래/ })).toBeVisible();
+    expect(button('결과 화면으로 돌아가기')).toBeInTheDocument();
+
+    fireEvent.click(label);
+    act(() => tapMap());
+    expect(screen.getByRole('region', { name: /^주변 실거래/ })).toBeVisible();
+    expect(label).toHaveAttribute('aria-pressed', 'false');
+
+    // 시트를 아래로 끌면 요약으로, 위로 끌면 목록으로
+    const drag = (from: number, to: number) => {
+      const top = screen
+        .getByRole('region', { name: '예시문고 예시점' })
+        .querySelector('[data-sheet-drag]')!;
+      fireEvent.pointerDown(top, { clientY: from });
+      fireEvent.pointerMove(window, { clientY: to });
+      fireEvent.pointerUp(window, { clientY: to });
+    };
+    fireEvent.click(label);
+    drag(600, 700);
+    expect(screen.getByRole('region', { name: /^주변 실거래/ })).toBeVisible();
+    expect(label).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(label);
+    drag(700, 600);
+    expect(
+      screen.getByRole('region', { name: '주변 거래 목록' }),
+    ).toBeInTheDocument();
+    expect(label).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('거래가 0건이면 손잡이와 목록 안내가 없다', () => {
