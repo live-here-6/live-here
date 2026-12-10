@@ -378,6 +378,8 @@ p.detailBasis {
 /* 요약과 아래 내용을 나누는 굵은 회색 띠. 화면 끝까지 닿는다 */
 .sectionGap {
   flex-shrink: 0;
+  /* 다시 확인한 뒤 이 자리로 스크롤할 때 위 고정 헤더(50px)에 가리지 않게 */
+  scroll-margin-top: 56px;
   height: 10px;
   margin: 6px -24px 4px -25px;
   border: 0;
