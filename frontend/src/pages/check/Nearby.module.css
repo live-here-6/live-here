@@ -455,6 +455,9 @@ button.place:not(:disabled) {
   color: var(--color-text-secondary);
   cursor: pointer;
 }
+.listHeading .placeClose {
+  margin-top: 0;
+}
 .placeLine {
   margin: 0;
   color: var(--color-text-secondary);
@@ -689,17 +692,6 @@ button.place:not(:disabled) {
 .listHeading h2 {
   min-width: 0;
   font-size: 15px;
-}
-.listClose {
-  flex-shrink: 0;
-  min-height: 44px;
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  color: var(--color-text-secondary);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
 }
 
 .deals {
