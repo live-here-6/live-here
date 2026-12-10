@@ -186,10 +186,11 @@ class AmenityApiTest {
     }
 
     @Test
-    void martUsesCloserOfLargeMartAndSupermarket() throws Exception {
+    void martUsesCloserOfLargeMartAndChainOrOrganicSupermarket() throws Exception {
         String query = java.net.URLEncoder.encode("슈퍼마켓", java.nio.charset.StandardCharsets.UTF_8);
-        String supers = response(place("ice", 50, "가정,생활 > 슈퍼마켓").replace("ice 지점", "망원아이스크림") + ","
-                + place("super", 170, "가정,생활 > 슈퍼마켓") + ","
+        // 업종이 그냥 "슈퍼마켓"뿐인 곳(건물 안 매점 등)은 더 가까워도 빼고, 유기농슈퍼와 대형슈퍼만 남긴다
+        String supers = response(place("corner", 50, "가정,생활 > 슈퍼마켓").replace("corner 지점", "메트라이프 코너마") + ","
+                + place("organic", 300, "가정,생활 > 슈퍼마켓 > 유기농슈퍼 > 오아시스마켓") + ","
                 + place("big", 450, "가정,생활 > 슈퍼마켓 > 대형슈퍼"), 3);
         upstream.expect(queryParam("radius", "1500")).andExpect(queryParam("category_group_code", "MT1"))
                 .andRespond(withSuccess(response(place("big", 450, "가정,생활 > 슈퍼마켓 > 대형슈퍼"), 1),
@@ -202,8 +203,24 @@ class AmenityApiTest {
         upstream.expect(queryParam("radius", "500")).andExpect(queryParam("query", query))
                 .andRespond(withSuccess(supers, MediaType.APPLICATION_JSON));
         mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", "MART"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].placeName").value("super 지점"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].placeName").value("organic 지점"))
                 .andExpect(jsonPath("$.items[0].countWithin500m").value(2));
+        upstream.verify();
+    }
+
+    @Test
+    void bookstoreSkipsRacingFormAndPrintShops() throws Exception {
+        String query = java.net.URLEncoder.encode("서점", java.nio.charset.StandardCharsets.UTF_8);
+        String body = response(place("racing", 100, "문화,예술 > 도서 > 서점").replace("racing 지점", "유신예상종합지") + ","
+                + place("paper", 150, "문화,예술 > 도서 > 서점").replace("paper 지점", "동아일보 풍납성내독자센터") + ","
+                + place("books", 400, "문화,예술 > 도서 > 서점 > 중고서점"), 3);
+        upstream.expect(queryParam("radius", "1500")).andExpect(queryParam("query", query))
+                .andRespond(withSuccess(body, MediaType.APPLICATION_JSON));
+        upstream.expect(queryParam("radius", "500")).andExpect(queryParam("query", query))
+                .andRespond(withSuccess(body, MediaType.APPLICATION_JSON));
+        mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", "BOOKSTORE"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].placeName").value("books 지점"))
+                .andExpect(jsonPath("$.items[0].countWithin500m").value(1));
         upstream.verify();
     }
 
