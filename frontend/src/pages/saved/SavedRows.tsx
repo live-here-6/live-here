@@ -15,7 +15,12 @@ import {
 } from '../../utils/saved.ts';
 import resultStyles from '../check/Result.module.css';
 import styles from './Saved.module.css';
-import { groupSaved, houseNickname, savedDetailPath } from './savedList.ts';
+import {
+  groupSaved,
+  houseNickname,
+  SAVED_PATH,
+  savedDetailPath,
+} from './savedList.ts';
 
 export function SavedNav({
   title,
@@ -91,6 +96,25 @@ function GroupHead({
   );
 }
 
+// 홈: 같은 집 묶음을 펼치지 않고 한 줄로만 보여 주고, 누르면 저장한 집 목록으로 간다
+function GroupLine({ items }: { items: SavedSummary[] }) {
+  const [first] = items;
+  const latest = items[items.length - 1];
+  return (
+    <Link className={styles.row} to={SAVED_PATH}>
+      <span className={styles.rowText}>
+        <span className={styles.rowTitle}>
+          {houseNickname(items) || savedTitle(first.house)}
+          <span className={styles.sameBadge}>같은 집 {items.length}개</span>
+        </span>
+        <span className={styles.rowDetail}>
+          {savedMoney(first.house)} / {savedDate(latest.createdAt)}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 // 같은 집을 기준만 바꿔 여러 번 저장했으면 접히는 묶음 하나로 모은다.
 // 제목과 금액은 한 번만 쓰고, 펼치면 기록마다 프리셋 이름과 중요도를 보여 준다
 function GroupRows({ items }: { items: SavedSummary[] }) {
@@ -155,6 +179,7 @@ function GroupRows({ items }: { items: SavedSummary[] }) {
 export function SavedRows({
   items,
   limit,
+  compact,
   selected,
   onToggle,
   onEditNickname,
@@ -162,6 +187,8 @@ export function SavedRows({
   items: SavedSummary[];
   // 묶음 개수 상한 (홈은 최근 몇 개만)
   limit?: number;
+  // 홈: 같은 집 묶음을 펼칠 수 없는 한 줄로
+  compact?: boolean;
   // 있으면 고르는 목록 (H2S, S2S)
   selected?: Set<string>;
   onToggle?: (id: string) => void;
@@ -242,7 +269,11 @@ export function SavedRows({
       {groups.map((group) => (
         <li key={group.key}>
           {group.items.length > 1 ? (
-            <GroupRows items={group.items} />
+            compact ? (
+              <GroupLine items={group.items} />
+            ) : (
+              <GroupRows items={group.items} />
+            )
           ) : (
             <Link
               className={styles.row}
