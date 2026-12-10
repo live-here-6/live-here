@@ -53,9 +53,15 @@ const MOCK_LOCATIONS: (HouseAddress &
   },
 ];
 
-// 건물명이나 도로명·지번 주소로 행안부 주소를 찾는다. 회사 위치 검색 API를 같이 쓴다.
-// 카카오 장소 검색 결과는 행안부로 넘기지 않는다
-export function searchHouseAddresses(query: string): Promise<HouseAddress[]> {
+// 실거래가와 건물 좌표가 서울만 있어서 집은 서울만 확인한다. 회사는 전국 그대로
+export const isSeoulAddress = (address: string) =>
+  address.startsWith('서울특별시') || address.startsWith('서울 ');
+
+// 건물명이나 도로명·지번 주소로 행안부 주소를 찾는다. 회사 위치 검색 API를 같이 쓰고,
+// 집은 서울 주소만 남긴다. 카카오 장소 검색 결과는 행안부로 넘기지 않는다
+export async function searchHouseAddresses(
+  query: string,
+): Promise<HouseAddress[]> {
   if (USE_MOCK) {
     const keyword = query.replace(/\s+/g, '');
     const results = MOCK_LOCATIONS.filter((location) =>
@@ -69,9 +75,10 @@ export function searchHouseAddresses(query: string): Promise<HouseAddress[]> {
     }));
     return mockDelay(results, 200);
   }
-  return request<HouseAddress[]>(
+  const results = await request<HouseAddress[]>(
     `/api/workplace-candidates?query=${encodeURIComponent(query)}`,
   );
+  return results.filter((house) => isSeoulAddress(house.address));
 }
 
 // 고른 주소의 좌표를 카카오 주소 검색으로 구한다. 못 찾으면 null.

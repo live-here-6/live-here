@@ -199,6 +199,8 @@ export default function HouseInputPage() {
           </h1>
           <p className={styles.subtitle}>
             주소나 건물명까지 넣어 주세요. 동, 호수는 받지 않아요.
+            <br />
+            지금은 서울 집만 확인할 수 있어요.
           </p>
         </div>
 
@@ -285,9 +287,10 @@ export default function HouseInputPage() {
             </p>
           )}
           {noResults && (
-            <p className={styles.note}>
-              &apos;{keyword}&apos; 검색 결과가 없어요. 건물명이나 도로명 주소로
-              찾아 주세요.
+            <p className={`${styles.note} ${styles.noResults}`}>
+              검색 결과가 서울에 없어요.
+              <br />
+              서울 안의 건물명이나 도로명 주소로 찾아 주세요.
             </p>
           )}
           {showError('location') && !locateError && (

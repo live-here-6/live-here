@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router';
 import { useBack } from '../../hooks/useBack.ts';
-import { isPinned, type HouseLocation } from '../../api/address.ts';
+import {
+  isPinned,
+  isSeoulAddress,
+  type HouseLocation,
+} from '../../api/address.ts';
 import { SearchIcon } from '../../components/icons.tsx';
 import {
   loadKakaoMaps,
@@ -173,8 +177,17 @@ export default function PinPage() {
     if (maps && query.trim()) void moveTo(maps, query);
   };
 
+  // 집은 서울만 확인한다 (실거래가와 건물 좌표가 서울만 있다)
+  const outsideSeoul = pin !== null && !isSeoulAddress(pin.address);
+  // 서울 밖에서 정하기를 누를 때마다 늘려서 안내를 다시 흔든다
+  const [outsideTaps, setOutsideTaps] = useState(0);
+
   const handleConfirm = () => {
     if (!pin || locating || searchingPlace) return;
+    if (outsideSeoul) {
+      setOutsideTaps((count) => count + 1);
+      return;
+    }
     update({ location: pin, neighborhood: null });
     backToInput();
   };
@@ -185,6 +198,8 @@ export default function PinPage() {
     if (locating || status === 'loading') return '핀 위치를 확인하고 있어요';
     if (pinFailed) return null;
     if (!pin) return '이 위치는 동을 찾지 못했어요. 핀을 옮겨 주세요.';
+    if (outsideSeoul)
+      return '지금은 서울 집만 확인할 수 있어요.\n핀을 서울 안으로 옮겨 주세요.';
     return null;
   })();
 
@@ -215,7 +230,7 @@ export default function PinPage() {
                 enterKeyHint="search"
               />
               {hint && (
-                <span className={styles.searchHint}>
+                <span key={hint} className={styles.searchHint}>
                   {hint === 'region'
                     ? '동은 넓어서 핀이 필요해요'
                     : hint === 'failed'
@@ -262,6 +277,8 @@ export default function PinPage() {
           type="button"
           className={styles.primary}
           disabled={!pin || locating || searchingPlace || status !== 'ready'}
+          // 서울 밖이면 꺼진 모양이지만 누르면 안내가 흔들린다
+          aria-disabled={outsideSeoul || undefined}
           onClick={handleConfirm}
         >
           이 위치로 정하기
@@ -278,7 +295,12 @@ export default function PinPage() {
             </button>
           </div>
         ) : (
-          <p className={styles.notice} aria-live="polite">
+          <p
+            key={outsideSeoul ? `outside-${outsideTaps}` : 'notice'}
+            className={styles.notice}
+            aria-live="polite"
+            data-outside={outsideSeoul && notice !== null ? '' : undefined}
+          >
             {notice}
           </p>
         )}
