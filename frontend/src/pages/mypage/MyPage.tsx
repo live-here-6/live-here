@@ -186,7 +186,12 @@ function CriteriaCard({ criteria }: { criteria: Criteria }) {
         </div>
         <div>
           <dt>찾는 집</dt>
-          <dd>{BUILDING_TYPE_LABEL[criteria.buildingType]}</dd>
+          {/* 저장한 집 상세의 집 종류 칩과 같은 회색 배지 */}
+          <dd>
+            <span className={styles.typeChip}>
+              {BUILDING_TYPE_LABEL[criteria.buildingType]}
+            </span>
+          </dd>
         </div>
         <div>
           <dt>시설</dt>
