@@ -121,17 +121,20 @@ export default function SavedListPage() {
             <h1 className={styles.listTitle}>
               별명을 바꾸거나 지울 집을 선택하세요
             </h1>
-            <button
-              type="button"
-              className={styles.textButton}
-              onClick={() =>
-                setSelected(
-                  new Set(allSelected ? [] : items.map((item) => item.id)),
-                )
-              }
-            >
-              {allSelected ? '선택 해제' : '전체 선택'}
-            </button>
+            <label className={styles.allCheck}>
+              <input
+                type="checkbox"
+                className={styles.checkbox}
+                checked={allSelected}
+                onChange={() =>
+                  setSelected(
+                    new Set(allSelected ? [] : items.map((item) => item.id)),
+                  )
+                }
+                aria-label="전체 선택"
+              />
+              전체
+            </label>
           </div>
           <SavedRows
             items={items}
