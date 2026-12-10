@@ -100,11 +100,16 @@ describe('지도 배지 배치', () => {
     // 가로로 20px 겹침 → 비켜난다
     expect(place([260, 200])).not.toMatchObject({ x: 0, y: 0 });
   });
-  it('점선은 실제 위치에서 가장 가까운 알약 가장자리에서 끝난다', () => {
-    // 오른쪽 위로 비켜남 (알약 폭 100, 가운데 y = -60 - 24): 알약 아래 가장자리 왼쪽 끝 근처
+  it('점선은 실제 위치에서 알약 한가운데를 향해 곧게 긋고 테두리에서 멈춘다', () => {
+    // 오른쪽 위로 비켜남 (알약 폭 100, 한가운데 (120, -84)): 한가운데 방향 위의 점
     const right = pillLeaderEnd({ x: 120, y: -60 }, 100);
-    expect(right.y).toBeLessThanOrEqual(-60 - 10);
-    expect(right.x).toBeGreaterThanOrEqual(120 - 50);
+    expect(Math.abs(right.y / right.x - -84 / 120)).toBeLessThan(0.05);
+    // 알약 아랫변(y = -70)에서 멈춘다
+    expect(right.y).toBe(-70);
+    // 아래로 비켜났는데 가로로 조금 어긋남: 가장 가까운 윗변(x=0)이 아니라 한가운데 방향으로 비스듬히
+    const below = pillLeaderEnd({ x: 50, y: 90 }, 200);
+    expect(below.x).toBeGreaterThan(0);
+    expect(Math.abs(below.y / below.x - 66 / 50)).toBeLessThan(0.05);
     // 바로 아래로 비켜남: 알약 위 가장자리 가운데
     expect(pillLeaderEnd({ x: 0, y: 80 }, 100)).toEqual({ x: 0, y: 80 - 38 });
     // 바로 위로 비켜남: 알약 아래 가장자리 가운데

@@ -77,24 +77,33 @@ export function placePills(
   return layouts;
 }
 
-// 비켜난 시설 이름표까지 잇는 점선의 끝. 실제 위치(0, 0)에서 가장 가까운 알약 가장자리를 돌려준다.
-// 알약(높이 28px, 양끝 반원)은 실제 위치 점 기준 위로 38px~10px 자리에 있고 offset만큼 옮겨져 있다
+// 비켜난 시설 이름표까지 잇는 점선의 끝. 실제 위치(0, 0)에서 알약 한가운데를 향해 곧게 긋고
+// 알약 테두리(양끝 반원)에서 멈춘다. 가장 가까운 가장자리로 그으면 같은 점에서 나온 선들이 꺾인 선처럼 보인다.
+// 알약(높이 28px)은 실제 위치 점 기준 위로 38px~10px 자리에 있고 offset만큼 옮겨져 있다
 export function pillLeaderEnd(
   offset: { x: number; y: number },
   width: number,
   height = 28,
 ) {
   const radius = height / 2;
-  const centerY = offset.y - 10 - radius;
+  const center = { x: offset.x, y: offset.y - 10 - radius };
   const half = Math.max(0, width / 2 - radius);
-  // 알약 가운데 가로선 위에서 실제 위치와 가장 가까운 점, 거기서 반지름만큼 실제 위치 쪽으로
-  const nearX = Math.min(Math.max(0, offset.x - half), offset.x + half);
-  const dx = -nearX;
-  const dy = -centerY;
-  const length = Math.hypot(dx, dy);
-  if (length <= radius) return { x: 0, y: 0 };
+  // 점 p가 알약 안에 있는지: 가운데 가로선까지 거리가 반지름 이하
+  const inside = (px: number, py: number) => {
+    const nearX = Math.min(Math.max(px, center.x - half), center.x + half);
+    return Math.hypot(px - nearX, py - center.y) <= radius;
+  };
+  if (inside(0, 0)) return { x: 0, y: 0 };
+  // 실제 위치(t=0, 밖)와 알약 한가운데(t=1, 안) 사이에서 테두리를 이분 탐색
+  let outside = 0;
+  let within = 1;
+  for (let step = 0; step < 20; step++) {
+    const t = (outside + within) / 2;
+    if (inside(center.x * t, center.y * t)) within = t;
+    else outside = t;
+  }
   return {
-    x: Math.round(nearX + (dx / length) * radius),
-    y: Math.round(centerY + (dy / length) * radius),
+    x: Math.round(center.x * within),
+    y: Math.round(center.y * within),
   };
 }
