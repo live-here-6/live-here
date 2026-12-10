@@ -733,7 +733,8 @@
   flex-direction: column;
   gap: 22px;
   width: 100%;
-  max-height: 92dvh;
+  /* 키보드가 올라와 층이 줄면(keyboardInset) 그 높이 안에 들어오게 한다 */
+  max-height: min(92dvh, 100%);
   overflow-y: auto;
   /* 시트 끝까지 스크롤해도 뒤 화면이 따라 움직이지 않게 한다 */
   overscroll-behavior: contain;

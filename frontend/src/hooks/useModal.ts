@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { fitToVisibleArea } from './keyboardInset.ts';
 import { useBackGuard } from './useBackGuard.ts';
 
 // 확인 창, 시트처럼 화면을 덮는 층에 ref로 단다.
@@ -35,7 +36,10 @@ export function useModal<T extends HTMLElement>(onClose: () => void) {
     const root = document.documentElement;
     const overflow = root.style.overflow;
     root.style.overflow = 'hidden';
+    // 입력칸이 있는 창에서 키보드가 올라오면 층을 키보드 위로 맞춘다
+    const stopFitting = fitToVisibleArea(layer);
     return () => {
+      stopFitting();
       root.style.overflow = overflow;
       for (const element of blocked) element.removeAttribute('inert');
       if (opener instanceof HTMLElement && opener.isConnected)
