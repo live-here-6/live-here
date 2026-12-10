@@ -73,7 +73,7 @@ import {
 } from './savedList.ts';
 import { SavedNav } from './SavedRows.tsx';
 import NicknameSheet from './NicknameSheet.tsx';
-import { ClockIcon, PencilIcon } from '../../components/icons.tsx';
+import { ClockIcon, PencilIcon, TrashIcon } from '../../components/icons.tsx';
 import ModalLayer from '../../components/ModalLayer.tsx';
 import { showToast } from '../../hooks/useToast.ts';
 import { closeLayer } from '../../hooks/useModal.ts';
@@ -275,10 +275,11 @@ export default function SavedDetailPage() {
             )}
             <button
               type="button"
-              className={resultStyles.exit}
+              className={resultStyles.exitIcon}
               onClick={() => setConfirming(true)}
+              aria-label="삭제"
             >
-              삭제
+              <TrashIcon width={22} height={22} />
             </button>
           </>
         )

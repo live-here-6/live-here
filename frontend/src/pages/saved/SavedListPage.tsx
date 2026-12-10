@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { CheckIcon, PencilIcon } from '../../components/icons.tsx';
 import {
   deleteSavedEvaluations,
   SAVED_LIMIT,
@@ -107,10 +108,11 @@ export default function SavedListPage() {
           right={
             <button
               type="button"
-              className={resultStyles.exit}
+              className={resultStyles.exitIcon}
               onClick={() => setSelected(null)}
+              aria-label="완료"
             >
-              완료
+              <CheckIcon width={22} height={22} />
             </button>
           }
         />
@@ -222,13 +224,14 @@ export default function SavedListPage() {
         right={
           <button
             type="button"
-            className={resultStyles.exit}
+            className={resultStyles.exitIcon}
             onClick={() => {
               remove.reset();
               setSelected(new Set());
             }}
+            aria-label="편집"
           >
-            편집
+            <PencilIcon width={20} height={20} />
           </button>
         }
       />
