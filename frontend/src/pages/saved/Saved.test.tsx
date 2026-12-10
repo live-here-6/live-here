@@ -363,6 +363,52 @@ describe('H3 저장한 집 상세', () => {
     ).toBeInTheDocument();
   });
 
+  it('다시 확인한 결과는 휴대폰 뒤로 가기로 닫히고 상세 맨 위에 남는다. 한 번 더 가면 목록', async () => {
+    await openDetail();
+    fireEvent.click(button('현재 시세로 다시 확인하기'));
+    await screen.findByText('71점', {}, { timeout: 3000 });
+
+    // 주변 거래 지도에서 뒤로 가면 다시 확인한 결과로 돌아온다
+    fireEvent.click(button('주변 거래 지도 보기'));
+    fireEvent.click(
+      await screen.findByRole('button', { name: '저장한 집으로 돌아가기' }),
+    );
+    expect(await screen.findByText('71점')).toBeInTheDocument();
+
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+    fireEvent.click(button('휴대폰 뒤로 가기'));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+    expect(screen.queryByText('71점')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: '저장한 조건' }),
+    ).toBeInTheDocument();
+    expect(button('현재 시세로 다시 확인하기')).toBeInTheDocument();
+
+    fireEvent.click(button('휴대폰 뒤로 가기'));
+    expect(
+      await screen.findByRole('link', { name: /봉천동 빌라 24㎡/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('다시 확인한 결과에서 ‹를 누르면 결과만 닫고, 한 번 더 누르면 목록으로 간다', async () => {
+    await openDetail();
+    fireEvent.click(button('현재 시세로 다시 확인하기'));
+    await screen.findByText('71점', {}, { timeout: 3000 });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+
+    fireEvent.click(button('뒤로 가기'));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+    expect(screen.queryByText('71점')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: '저장한 조건' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(button('뒤로 가기'));
+    expect(
+      await screen.findByRole('link', { name: /봉천동 빌라 24㎡/ }),
+    ).toBeInTheDocument();
+  });
+
   it('나의 기준이 저장할 때와 같으면 "현재 기준으로 보기"를 보여 주지 않는다', async () => {
     await openDetail();
     expect(

@@ -71,6 +71,7 @@ import ModalLayer from '../../components/ModalLayer.tsx';
 import { showToast } from '../../hooks/useToast.ts';
 import { closeLayer } from '../../hooks/useModal.ts';
 import { useBack } from '../../hooks/useBack.ts';
+import { leaveGuard, useBackGuard } from '../../hooks/useBackGuard.ts';
 
 // C1 주변 가격은 결과 화면처럼 ?view=nearby로 연다. 다시 확인한 결과가 그대로 남는다
 const NEARBY_PARAMS = { view: 'nearby' };
@@ -166,7 +167,9 @@ export default function SavedDetailPage() {
     mutationFn: (house: SavedEvaluation['house']) => locateHouse(house),
     onSuccess: (location, house) => {
       if (!location) return;
+      // 다시 확인한 결과가 열려 있으면 뒤로 가기 가드를 이 화면으로 바꿔 연다 (가드가 기록에 남지 않게)
       navigate(CHECK_PATH.INPUT, {
+        ...leaveGuard(routerLocation),
         state: {
           fromSaved: true,
           prefill: savedHouseDraft(location, house),
@@ -185,6 +188,15 @@ export default function SavedDetailPage() {
       });
     }
   }, [recheck.data]);
+  // 다시 확인한 결과는 이 화면 안에서 펼쳐 보는 것이라, 뒤로 가기(휴대폰, ‹)는 결과만 닫고 상세 맨 위로 돌아온다 (12/10 Henessy).
+  // 주변 거래 지도를 연 동안은 지도가 뒤로 가기를 받는다 (결과 화면 SaveResult와 같다)
+  const closeRecheck = () => {
+    recheck.reset();
+    setWeights(null);
+    window.scrollTo?.({ top: 0 });
+  };
+  const nearbyOpen = searchParams.get('view') === NEARBY_PARAMS.view;
+  useBackGuard(!!recheck.data && !nearbyOpen, closeRecheck);
   const remove = useMutation({
     mutationFn: () => deleteSavedEvaluations([id]),
     onSuccess: () => {
@@ -198,7 +210,7 @@ export default function SavedDetailPage() {
     <SavedNav
       title="저장한 집"
       backLabel="뒤로 가기"
-      onBack={back}
+      onBack={recheck.data ? closeRecheck : back}
       right={
         saved.data && (
           <>
@@ -602,8 +614,7 @@ function Inputs({
       <h2 className={styles.inputTitle}>나의 기준</h2>
       {changed && (
         <p className={styles.criteriaChanged}>
-          저장한 뒤 나의 기준이 바뀌었어요.{'\n'}아래는 저장할 때
-          기준이에요.
+          저장한 뒤 나의 기준이 바뀌었어요.{'\n'}아래는 저장할 때 기준이에요.
         </p>
       )}
       <dl className={styles.inputList}>
