@@ -1,4 +1,4 @@
-// 안내 최소 3초를 포함한 실제 화면 전환을 기다린다.
+// 안내 최소 2.5초를 포함한 실제 화면 전환을 기다린다.
 vi.setConfig({ testTimeout: 15000 });
 configure({ asyncUtilTimeout: 6000 });
 import { QueryClientProvider } from '@tanstack/react-query';
