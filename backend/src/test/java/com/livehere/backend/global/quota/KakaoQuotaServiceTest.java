@@ -73,6 +73,21 @@ class KakaoQuotaServiceTest {
     }
 
     @Test
+    void refundGivesBackDailyAndMinuteCount() {
+        service.consume(1L, Kind.CHECK);
+        service.consume(1L, Kind.CHECK);
+        service.refund(1L, Kind.CHECK);
+        // 1분 한도 2번 중 1번을 돌려받아 한 번 더 된다
+        assertThatCode(() -> service.consume(1L, Kind.CHECK)).doesNotThrowAnyException();
+        clock.plus(Duration.ofSeconds(61));
+        service.refund(1L, Kind.CHECK);
+        // 하루 3번 중 1번을 돌려받아 두 번 더 된다
+        service.consume(1L, Kind.CHECK);
+        service.consume(1L, Kind.CHECK);
+        assertError(() -> service.consume(1L, Kind.CHECK), ErrorCode.DAILY_CHECK_LIMIT_EXCEEDED);
+    }
+
+    @Test
     void forgetsUsersFromPastDays() {
         service.consume(1L, Kind.CHECK);
         clock.plus(Duration.ofMinutes(10));

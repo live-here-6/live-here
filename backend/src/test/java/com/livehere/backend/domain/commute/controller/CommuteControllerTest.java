@@ -113,6 +113,15 @@ class CommuteControllerTest {
         verify(kakaoGeoClient, times(5)).addressToCoord("테스트 도로 1");
     }
 
+    // 기준이 없어 카카오 전에 끝난 요청(404)은 횟수에 넣지 않는다
+    @Test
+    void clientErrorsDoNotUseQuota() throws Exception {
+        User user = user("kakao-commute-refund");
+        for (int i = 0; i < 6; i++) {
+            mockMvc.perform(get(QUERY).header("Authorization", token(user))).andExpect(status().isNotFound());
+        }
+    }
+
     @Test
     void requiresLogin() throws Exception {
         mockMvc.perform(get(QUERY)).andExpect(status().isUnauthorized());

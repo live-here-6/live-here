@@ -60,6 +60,28 @@ public class KakaoQuotaService {
         }
     }
 
+    /**
+     * 카카오를 부르기 전에 끝난 요청(입력 오류, 기준 없음 등 4xx)은 센 것을 돌려준다.
+     * 같은 사람의 요청이 겹치면 마지막 기록을 돌려주지만, 횟수는 같아서 결과는 같다
+     */
+    public void refund(Long userId, KakaoQuota.Kind kind) {
+        Usage usage = usages.get(userId);
+        if (usage == null) {
+            return;
+        }
+        LocalDate today = LocalDate.ofInstant(clock.instant(), SEOUL);
+        synchronized (usage) {
+            if (kind == KakaoQuota.Kind.CHECK) {
+                if (today.equals(usage.day) && usage.dailyChecks > 0) {
+                    usage.dailyChecks--;
+                }
+                usage.recentChecks.pollLast();
+            } else {
+                usage.recentLookups.pollLast();
+            }
+        }
+    }
+
     private static void take(Deque<Instant> recent, Instant now, int limit) {
         Instant from = now.minus(WINDOW);
         while (!recent.isEmpty() && !recent.peekFirst().isAfter(from)) {
