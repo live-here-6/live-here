@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import CountUpScore from '../../components/CountUpScore.tsx';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   useLocation,
   useNavigate,
@@ -143,7 +143,21 @@ export default function SavedDetailPage() {
         .reverse()
     : [];
   const nickname = houseNickname(sameHouse) ?? saved.data?.nickname ?? null;
-  const recheck = useMutation({ mutationFn: () => reevaluateSaved(id) });
+  const recheck = useMutation({
+    mutationFn: () => reevaluateSaved(id),
+    // 오늘 분석한 집은 다시 확인해도 점수가 같을 수 있어, 실행됐다는 걸 토스트로 알린다 (테스터 피드백 12/10)
+    onSuccess: () => showToast('지금 시세로 다시 확인했어요.'),
+  });
+  // 다시 확인한 점수 영역이 아래 "나의 기준" 자리에 조용히 바뀌므로, 그 자리로 올려 보여 준다
+  const resultTop = useRef<HTMLHRElement>(null);
+  useEffect(() => {
+    if (recheck.data) {
+      resultTop.current?.scrollIntoView?.({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }
+  }, [recheck.data]);
   const remove = useMutation({
     mutationFn: () => deleteSavedEvaluations([id]),
     onSuccess: () => {
@@ -263,7 +277,7 @@ export default function SavedDetailPage() {
               </p>
               <HouseSummary house={house} createdAt={saved.data.createdAt} />
             </section>
-            <hr className={styles.sectionGap} />
+            <hr ref={resultTop} className={styles.sectionGap} />
 
             {recheck.data ? (
               <Recheck
@@ -302,7 +316,7 @@ export default function SavedDetailPage() {
             ) : recheck.data ? (
               <button
                 type="button"
-                className={resultStyles.secondary}
+                className={resultStyles.primary}
                 onClick={() => setSearchParams(NEARBY_PARAMS)}
               >
                 주변 거래 지도 보기

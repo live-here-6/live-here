@@ -67,7 +67,7 @@ export default function SamplePage() {
       <main className={styles.body}>
         <section className={styles.verdict} aria-label="판정">
           <h1 className={styles.place}>
-            예시동 원룸 23㎡
+            예시동 빌라 23㎡
             <span className={styles.cardBadge}>샘플</span>
           </h1>
           <p className={styles.basis}>
@@ -101,7 +101,7 @@ export default function SamplePage() {
             tag="가격"
             title="주변보다 8% 낮아요"
             lines={
-              '월세로 치면 65만원, 보통 가격 71만원\n최근 1년, 반경 500m, 전용 19~29㎡ 원룸 12건'
+              '월세로 치면 65만원, 보통 가격 71만원\n최근 1년, 반경 500m, 전용 19~29㎡ 빌라 12건'
             }
             score={SCORES.price}
           />
