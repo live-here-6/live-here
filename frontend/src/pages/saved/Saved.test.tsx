@@ -79,9 +79,20 @@ async function seed(count: number) {
 function PhoneBack() {
   const navigate = useNavigate();
   return (
-    <button type="button" onClick={() => navigate(-1)}>
-      휴대폰 뒤로 가기
-    </button>
+    <>
+      <button type="button" onClick={() => navigate(-1)}>
+        휴대폰 뒤로 가기
+      </button>
+      <button
+        type="button"
+        onClick={async () => {
+          const { items } = await evaluation.getSavedEvaluations(0);
+          navigate(`/saved/${items[0].id}`);
+        }}
+      >
+        저장한 집 열기
+      </button>
+    </>
   );
 }
 
@@ -424,6 +435,22 @@ describe('H3 저장한 집 상세', () => {
     // 확인 횟수를 또 쓰지 않고 바꾼 중요도 그대로 펼쳐 둔다
     expect(await screen.findByText('66점')).toBeInTheDocument();
     expect(button('더 나은 동네 보기')).toBeInTheDocument();
+  });
+
+  it('더 나은 동네에서 뒤로 가지 않고 다른 길로 상세를 새로 열면 예전 결과를 펼치지 않는다', async () => {
+    await openDetail();
+    fireEvent.click(button('현재 시세로 다시 확인하기'));
+    await screen.findByText('71점', {}, { timeout: 3000 });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+    fireEvent.click(button('더 나은 동네 보기'));
+    await screen.findByText('주변 동네를 비교하고 있어요');
+
+    // 목록에서 다시 누른 것처럼 상세를 새로 쌓는다
+    fireEvent.click(button('저장한 집 열기'));
+    expect(
+      await screen.findByRole('region', { name: '저장한 조건' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('71점')).not.toBeInTheDocument();
   });
 
   it('다시 확인한 결과에서 ‹를 누르면 결과만 닫고, 한 번 더 누르면 목록으로 간다', async () => {

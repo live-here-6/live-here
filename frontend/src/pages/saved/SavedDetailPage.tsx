@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   useLocation,
   useNavigate,
+  useNavigationType,
   useParams,
   useSearchParams,
 } from 'react-router';
@@ -130,7 +131,11 @@ export default function SavedDetailPage() {
   const [confirming, setConfirming] = useState(false);
   const [editingNickname, setEditingNickname] = useState(false);
   // 더 나은 동네에서 뒤로 돌아오면 그때 다시 확인한 결과와 중요도를 그대로 펼쳐 둔다 (확인 횟수를 또 쓰지 않게)
-  const [restored, setRestored] = useState(() => takeKeptRecheck(id));
+  // 뒤로 가기(POP)로 돌아왔을 때만 쓴다. 다른 길(홈, 목록)로 새로 열면 예전 결과를 펼치지 않는다
+  const navigationType = useNavigationType();
+  const [restored, setRestored] = useState(() =>
+    navigationType === 'POP' ? takeKeptRecheck(id) : null,
+  );
   useEffect(() => {
     keptRecheck = null;
   }, []);
