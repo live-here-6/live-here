@@ -64,7 +64,7 @@
 /* 지도 위 안내 (거래 위치를 찾는 중). 카카오 로고를 가리지 않게 위에 둔다 */
 .mapNotice {
   position: absolute;
-  top: 12px;
+  top: 52px; /* 오른쪽 위 생활시설 버튼 줄 아래 */
   left: 50%;
   z-index: 2;
   margin: 0;
