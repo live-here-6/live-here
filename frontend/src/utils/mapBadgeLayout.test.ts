@@ -38,7 +38,7 @@ describe('지도 배지 배치', () => {
     expect(new Set(placed.map((p) => p.left)).size).toBeGreaterThan(2);
     expect(new Set(placed.map((p) => p.top)).size).toBeGreaterThan(2);
   });
-  it('시설 이름표는 순위가 앞설수록 제자리를 지키고, 뒤 순위만 비켜난다', () => {
+  it('같은 자리 시설은 1순위가 제자리, 다른 시설 점은 순위 상관없이 덮지 않는다', () => {
     // 알약 80x28 + 꼬리와 점 14px. 점(8px) 가운데가 알약 아래 10px
     const pill = (x: number, y: number) => ({
       left: x - 40,
@@ -64,13 +64,20 @@ describe('지도 배지 배치', () => {
     // 거래 가격표가 피하도록 이름표 둘과 점 둘이 occupied에 들어간다
     expect(occupied).toHaveLength(4);
 
-    // 살짝 떨어진 두 시설: 2순위 점이 1순위 알약 아래에 있어도 1순위는 제자리
-    const [near] = placePills(
-      [pill(200, 200), pill(200, 175)],
-      [dot(200, 200), dot(200, 175)],
+    // 2순위 점이 1순위 알약 자리 안에 있으면 1순위도 비켜나 그 점을 덮지 않는다
+    const near = placePills(
+      [pill(200, 200), pill(200, 180)],
+      [dot(200, 200), dot(200, 180)],
       [],
     );
-    expect([near!.x, near!.y]).toEqual([0, 0]);
+    expect([near[0]!.x, near[0]!.y]).not.toEqual([0, 0]);
+    const covers = (a: BadgeRect, b: BadgeRect) =>
+      a.left < b.left + b.width &&
+      a.left + a.width > b.left &&
+      a.top < b.top + b.height &&
+      a.top + a.height > b.top;
+    expect(covers(near[0]!.rect, dot(200, 180))).toBe(false);
+    expect(covers(near[1]!.rect, dot(200, 200))).toBe(false);
   });
   it('시설 이름표끼리는 가장자리만 조금 겹쳐도 제자리, 더 겹치면 비켜난다', () => {
     const pill = (x: number, y: number) => ({
