@@ -55,7 +55,11 @@ import type { CheckRequest } from './checkState.ts';
 import styles from './Nearby.module.css';
 import ResultNav from './ResultNav.tsx';
 import { formatDeposit, formatNumber } from '../../utils/house.ts';
-import { placeBadge, type BadgeRect } from '../../utils/mapBadgeLayout.ts';
+import {
+  placeBadge,
+  placePills,
+  type BadgeRect,
+} from '../../utils/mapBadgeLayout.ts';
 import { clampMapCenter } from '../../utils/mapPanLimit.ts';
 import {
   aloneLevel,
@@ -447,6 +451,8 @@ export default function NearbyPrices({
     for (const mark of placeMarks.current) {
       const selected = mark.rank === selectedRank;
       mark.label.toggleAttribute('data-selected', selected);
+      // 고른 이름표는 다른 이름표 위로 (점 25, 내 집 30보다는 아래)
+      mark.overlays[1].setZIndex(selected ? 24 : 20 - mark.rank);
       mark.label.setAttribute('aria-pressed', String(selected));
     }
   }, [map, places, selectedRank]);
@@ -493,21 +499,23 @@ export default function NearbyPrices({
         ? // 꼬리와 점(가격표 아래 14px)까지 비워 둔다
           [{ ...box(home.getBoundingClientRect()), height: 34 + 14 }]
         : [];
-      // 시설 실제 위치 점은 움직이지 않는다. 다른 시설 이름표가 그 점을 덮지 않게 미리 잡아 둔다
+      // 시설 실제 위치 점은 움직이지 않고 늘 이름표 위(zIndex 25)에 그린다
       const dots = placeMarks.current.map((mark) =>
         box(mark.dot.getBoundingClientRect()),
       );
-      for (const [index, mark] of placeMarks.current.entries()) {
+      // 꼬리와 점(알약 아래 14px)까지 한 덩어리로 자리를 잡는다
+      const pills = placeMarks.current.map((mark) => {
         mark.label.style.transform = '';
-        if (!mark.label.isConnected) continue;
-        // 꼬리와 점(알약 아래 14px)까지 한 덩어리로 자리를 잡는다
+        if (!mark.label.isConnected) return null;
         const pill = box(mark.label.getBoundingClientRect());
-        if (!pill.width || !pill.height) continue;
-        const original = { ...pill, height: pill.height + 14 };
-        const layout = placeBadge(original, [
-          ...occupied,
-          ...dots.filter((_, other) => other !== index),
-        ]);
+        return pill.width && pill.height
+          ? { ...pill, height: pill.height + 14 }
+          : null;
+      });
+      // occupied에 시설 이름표와 점이 더해져 거래 가격표가 피한다
+      placePills(pills, dots, occupied).forEach((layout, index) => {
+        if (!layout) return;
+        const mark = placeMarks.current[index];
         const moved = layout.x !== 0 || layout.y !== 0;
         mark.label.style.transform = moved
           ? `translate(${layout.x}px, ${layout.y}px)`
@@ -516,10 +524,7 @@ export default function NearbyPrices({
         mark.leader.style.display = moved ? '' : 'none';
         mark.line.setAttribute('x2', String(layout.x));
         mark.line.setAttribute('y2', String(layout.y));
-        occupied.push(layout.rect);
-      }
-      // 거래 가격표도 시설 실제 위치 점을 덮지 않게
-      occupied.push(...dots);
+      });
       for (const anchor of anchors.values()) anchor.style.transform = '';
       for (const anchor of anchors.values()) {
         if (!anchor.isConnected) continue;
@@ -605,9 +610,11 @@ export default function NearbyPrices({
     return () => window.clearTimeout(timer);
   }, [map, selectedRank]);
   const selectedPlace = placed.find((item) => item.rank === selectedRank);
+  // 목록이나 시설 정보를 닫고 요약으로 (아래로 끌기, 목록 닫기)
   const closeDetail = () => {
     setListOpen(false);
     setFocusedAddress(null);
+    setSelectedRank(null);
   };
   // 목록의 주소 카드를 누르면 그 주소가 다른 주소와 묶이지 않고 혼자 보이는 단계까지 확대하고
   // 그 자리로 옮긴다. 좌표는 지도 이동에만 쓰고 화면에 보이지 않는다
@@ -921,7 +928,7 @@ function SheetMotion({
       sheet.style.height = '';
       lastHeight.current = height;
       if (delta > DRAG_SNAP && mode !== 'list') onDrag('up');
-      else if (delta < -DRAG_SNAP && mode === 'list') onDrag('down');
+      else if (delta < -DRAG_SNAP && mode !== 'peek') onDrag('down');
       else if (typeof sheet.animate === 'function')
         sheet.animate(
           [{ height: `${height}px` }, { height: `${sheet.offsetHeight}px` }],

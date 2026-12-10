@@ -17,7 +17,7 @@ public record AmenityResponse(
             @Schema(description = "가장 가까운 시설 이름. 지도 표시 전용, 저장 금지. 1.5km 내 없으면 null", nullable = true) String placeName,
             @Schema(description = "가장 가까운 시설 위도. 지도 표시 전용, 저장 금지", nullable = true) Double lat,
             @Schema(description = "가장 가까운 시설 경도. 지도 표시 전용, 저장 금지", nullable = true) Double lng,
-            @Schema(description = "가장 가까운 시설 업종(카카오 분류 마지막 두 단계, 예: \"도서, 서점\"). 지도 표시 전용, 저장 금지", nullable = true) String categoryName,
+            @Schema(description = "가장 가까운 시설 업종(카카오 분류 마지막 두 단계, 예: \"도서 > 서점\"). 지도 표시 전용, 저장 금지", nullable = true) String categoryName,
             @Schema(description = "가장 가까운 시설 주소(도로명 우선, 없으면 지번). 지도 표시 전용, 저장 금지", nullable = true) String address,
             @Schema(description = "카카오맵 장소 페이지 링크(place.map.kakao.com만). 지도 표시 전용, 저장 금지", nullable = true) String placeUrl) {
     }

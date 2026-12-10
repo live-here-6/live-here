@@ -79,7 +79,7 @@ export interface AmenityItem {
   placeName: string | null;
   lat: number | null;
   lng: number | null;
-  // 짧은 업종 "도서, 서점", 주소(도로명 우선), 카카오맵 장소 페이지(place.map.kakao.com만)
+  // 짧은 업종 "도서 > 서점", 주소(도로명 우선), 카카오맵 장소 페이지(place.map.kakao.com만)
   categoryName: string | null;
   address: string | null;
   placeUrl: string | null;

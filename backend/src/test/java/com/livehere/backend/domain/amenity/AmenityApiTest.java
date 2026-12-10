@@ -124,7 +124,7 @@ class AmenityApiTest {
         upstream.expect(queryParam("radius", "1500")).andRespond(withSuccess(response(doc, 1), MediaType.APPLICATION_JSON));
         upstream.expect(queryParam("radius", "500")).andRespond(withSuccess(response(doc, 1), MediaType.APPLICATION_JSON));
         mvc.perform(get("/api/amenities").param("lat", "37").param("lng", "127").param("types", "BOOKSTORE"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].categoryName").value("도서, 서점"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].categoryName").value("도서 > 서점"))
                 .andExpect(address == null ? jsonPath("$.items[0].address").isEmpty() : jsonPath("$.items[0].address").value(address))
                 .andExpect(placeUrl == null ? jsonPath("$.items[0].placeUrl").isEmpty() : jsonPath("$.items[0].placeUrl").value(placeUrl));
         upstream.verify();

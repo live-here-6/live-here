@@ -209,14 +209,14 @@ public class KakaoAmenityClient {
         }
     }
 
-    // "가정,생활 > 문구,사무용품 > 서점"처럼 긴 분류에서 마지막 두 단계만 "문구,사무용품, 서점"으로 보여 준다.
+    // "문화,예술 > 도서 > 서점"처럼 긴 분류에서 마지막 두 단계만 "도서 > 서점"으로 보여 준다. 단계 안 쉼표는 그대로 둔다.
     static String shortCategory(String categoryName) {
         if (categoryName == null || categoryName.isBlank()) {
             return null;
         }
         List<String> parts = java.util.Arrays.stream(categoryName.split(">")).map(String::trim)
                 .filter(part -> !part.isEmpty()).toList();
-        return parts.isEmpty() ? null : String.join(", ", parts.subList(Math.max(0, parts.size() - 2), parts.size()));
+        return parts.isEmpty() ? null : String.join(" > ", parts.subList(Math.max(0, parts.size() - 2), parts.size()));
     }
 
     // 화면이 새 창으로 여는 링크라 카카오 장소 페이지가 아니면 내보내지 않는다.

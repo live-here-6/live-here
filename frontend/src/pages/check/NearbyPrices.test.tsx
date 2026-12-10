@@ -126,7 +126,9 @@ function fakeMaps(): KakaoMaps {
         if (map) container.append(this.content);
         else this.content.remove();
       }
-      setZIndex() {}
+      setZIndex(zIndex: number) {
+        this.content.dataset.z = String(zIndex);
+      }
     },
     event: {
       removeListener() {},
@@ -640,7 +642,7 @@ describe('C1 주변 가격', () => {
       placeName: rank === 1 ? '예시문고 예시점' : '예시카페',
       lat: 37.4827,
       lng: 126.94,
-      categoryName: rank === 1 ? '도서, 서점' : null,
+      categoryName: rank === 1 ? '도서 > 서점' : null,
       address: rank === 1 ? '예시구 예시로 1' : null,
       placeUrl,
     });
@@ -688,7 +690,7 @@ describe('C1 주변 가격', () => {
     expect(label).toHaveAttribute('aria-pressed', 'true');
     const info = screen.getByRole('region', { name: '예시문고 예시점' });
     expect(info).toHaveTextContent('1순위 서점');
-    expect(info).toHaveTextContent('도서, 서점');
+    expect(info).toHaveTextContent('도서 > 서점');
     // 37.48 → 37.4827: 약 300m
     expect(info).toHaveTextContent('예시구 예시로 1, 걸어서 4분 (300m)');
     const link = within(info).getByRole('link', {
@@ -703,6 +705,13 @@ describe('C1 주변 가격', () => {
       screen.getByRole('button', { name: '2순위 예시카페, 걸어서 4분' }),
     );
     const second = screen.getByRole('region', { name: '예시카페' });
+    // 고른 2순위 이름표가 1순위보다 위에 온다 (점 25, 내 집 30보다는 아래)
+    const secondLabel = screen.getByRole('button', {
+      name: '2순위 예시카페, 걸어서 4분',
+    });
+    expect(Number(secondLabel.dataset.z)).toBeGreaterThan(19);
+    expect(Number(secondLabel.dataset.z)).toBeLessThan(25);
+    expect(label.dataset.z).toBe('19');
     expect(within(second).queryByRole('link')).toBeNull();
     expect(label).toHaveAttribute('aria-pressed', 'false');
 
@@ -731,6 +740,26 @@ describe('C1 주변 가격', () => {
     fireEvent.click(label);
     act(() => tapMap());
     expect(screen.getByRole('region', { name: /^주변 실거래/ })).toBeVisible();
+    expect(label).toHaveAttribute('aria-pressed', 'false');
+
+    // 시트를 아래로 끌면 요약으로, 위로 끌면 목록으로
+    const drag = (from: number, to: number) => {
+      const top = screen
+        .getByRole('region', { name: '예시문고 예시점' })
+        .querySelector('[data-sheet-drag]')!;
+      fireEvent.pointerDown(top, { clientY: from });
+      fireEvent.pointerMove(window, { clientY: to });
+      fireEvent.pointerUp(window, { clientY: to });
+    };
+    fireEvent.click(label);
+    drag(600, 700);
+    expect(screen.getByRole('region', { name: /^주변 실거래/ })).toBeVisible();
+    expect(label).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(label);
+    drag(700, 600);
+    expect(
+      screen.getByRole('region', { name: '주변 거래 목록' }),
+    ).toBeInTheDocument();
     expect(label).toHaveAttribute('aria-pressed', 'false');
   });
 

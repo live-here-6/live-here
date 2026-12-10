@@ -86,16 +86,16 @@ export const sampleGeocode = (address: string) =>
 // 1·2순위는 내 집과 겹치게 두어 비켜 놓은 모습(점선), 3순위는 제자리 모습(꼬리)이 보인다
 export const SAMPLE_PLACES: AmenityItem[] = (
   [
-    ['SUBWAY', '예시역 2호선', '지하철,전철, 수도권2호선', -0.0002, 0.0002, 1],
+    ['SUBWAY', '예시역 2호선', '지하철,전철 > 수도권2호선', -0.0002, 0.0002, 1],
     [
       'CONVENIENCE_STORE',
       '예시편의점',
-      '가정,생활, 편의점',
+      '가정,생활 > 편의점',
       0.0009,
       -0.0015,
       3,
     ],
-    ['BOOKSTORE', '예시문고 예시점', '도서, 서점', -0.0038, -0.0005, 6],
+    ['BOOKSTORE', '예시문고 예시점', '도서 > 서점', -0.0038, -0.0005, 6],
   ] as const
 ).map(([type, placeName, categoryName, dLat, dLng, minutes], index) => ({
   rank: index + 1,
