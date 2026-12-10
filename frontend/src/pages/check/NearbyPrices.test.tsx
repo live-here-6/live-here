@@ -232,7 +232,7 @@ describe('C1 주변 가격', () => {
       );
       fireEvent.click(
         await screen.findByRole('button', {
-          name: '지금 시세로 다시 확인하기',
+          name: '현재 시세로 다시 확인하기',
         }),
       );
       fireEvent.click(

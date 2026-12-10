@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import CountUpScore from '../../components/CountUpScore.tsx';
 import {
@@ -40,7 +40,10 @@ import {
 } from '../../utils/house.ts';
 import {
   CHECK_PATH,
+  draftToRequest,
+  FROM_SAVED_STATE,
   invalidFields,
+  isAutoCheck,
   isRentMissing,
   isAreaValid,
   missingFields,
@@ -163,6 +166,16 @@ export default function HouseInputPage() {
   const rentMissing = isRentMissing(draft);
   const canSubmit =
     missingCount === 0 && invalid.length === 0 && areaValid && !rentMissing;
+
+  // 저장한 집 "현재 기준으로 보기": 채운 입력으로 바로 결과를 연다.
+  // 이 칸의 표시를 먼저 지워서 결과에서 ‹로 돌아오면 채운 B1에 머문다 (StrictMode에서 두 번 돌지 않게 ref로 막는다)
+  const autoChecked = useRef(false);
+  useLayoutEffect(() => {
+    if (autoChecked.current || !isAutoCheck(routerLocation.state)) return;
+    autoChecked.current = true;
+    navigate(CHECK_PATH.INPUT, { replace: true, state: FROM_SAVED_STATE });
+    if (draftToRequest(draft)) navigate(CHECK_PATH.RESULT);
+  }, [draft, navigate, routerLocation.state]);
 
   const handleSubmit = () => {
     if (!canSubmit || !buildingType) return;

@@ -439,6 +439,7 @@ p.detailBasis {
 
 .footerNote {
   margin: 0 0 2px;
+  white-space: pre-line;
   font-size: 13px;
   line-height: 1.5;
   text-align: center;
@@ -566,4 +567,39 @@ p.detailBasis {
   .editRow .checkbox {
     animation: none;
   }
+}
+
+/* 집 별명 창: 키보드가 뜨면 보이는 영역이 작아지므로 넘치면 창 안에서 스크롤한다 */
+.nicknameDialog {
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 14px;
+}
+
+/* 저장한 집 상세: 마이페이지 나의 기준이 저장할 때와 다를 때 한 줄 */
+.criteriaChanged {
+  margin: 6px 0 0;
+  white-space: pre-line;
+  word-break: keep-all;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+/* 저장한 집 상세: 기존 기준과 지금 기준 버튼을 같은 폭으로 나란히 */
+.pairRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pairRow > button {
+  height: 52px;
+  padding: 0 8px;
+  word-break: keep-all;
+}
+
+.keepLine {
+  display: block;
+  white-space: nowrap;
 }
