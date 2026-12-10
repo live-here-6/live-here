@@ -309,78 +309,181 @@
   font-size: 12px;
 }
 
-.dateBanner {
-  margin: 0;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: var(--color-surface);
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--color-text-secondary);
-}
-
-/* 저장한 집 상세 제목은 결과 화면보다 크게. 이 화면의 주인공이다 */
+/* 저장한 집 상세 (토스형, 12/10). 금액을 크게, 나의 기준은 이름 왼쪽 값 오른쪽 */
 h1.detailTitle {
-  font-size: 20px;
+  /* 320px에서도 "빌라 19.8㎡"가 한 줄에 남게 화면 폭에 맞춰 줄인다 */
+  font-size: clamp(19px, 5.6vw, 22px);
+  overflow-wrap: break-word;
   line-height: 1.35;
 }
 
 p.detailBasis {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-secondary);
+}
+
+.money {
+  margin: 16px 0 0;
+  font-size: 15px;
+  color: var(--color-text-secondary);
+}
+
+.money strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--color-text-primary);
+}
+
+.chips,
+.amenityChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chips {
+  margin-top: 8px;
+}
+
+.amenityChips {
+  justify-content: flex-end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 시설 1~3순위. 주변 가격 지도의 시설 이름표와 같은 흰 알약 + 민트 순위 동그라미 */
+.placeChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  box-shadow: 0 1px 3px rgb(31 41 51 / 20%);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rank {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 14px;
+  /* 저장한 집 목록의 "같은 집 N개" 배지와 같은 진한 민트 */
+  background: var(--color-primary-pressed);
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.savedLine {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+}
+
+.savedLine svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* 요약과 아래 내용을 나누는 굵은 회색 띠. 화면 끝까지 닿는다 */
+.sectionGap {
+  flex-shrink: 0;
+  height: 10px;
+  margin: 6px -24px 4px -25px;
+  border: 0;
+  background: var(--color-surface);
 }
 
 .inputs {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-}
-
-.inputGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  gap: 4px;
 }
 
 .inputTitle {
   margin: 0;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
 }
 
 .inputList {
   margin: 0;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
 }
 
 .inputRow {
   display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
   gap: 16px;
-  padding: 12px 16px;
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-.inputRow + .inputRow {
-  border-top: 1px solid var(--color-border);
+  padding: 14px 0;
+  font-size: clamp(15px, 4.1vw, 16px);
+  line-height: 1.4;
 }
 
 .inputRow dt {
   flex-shrink: 0;
-  width: 56px;
   color: var(--color-text-secondary);
 }
 
 .inputRow dd {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
   min-width: 0;
   margin: 0;
   font-weight: 600;
+  text-align: right;
 }
 
-/* 표 아래 안내. 목록의 작은 안내보다 한 단계 크게 읽힌다 */
-p.detailNote {
+.weightBar {
+  display: flex;
+  gap: 2px;
+  width: 180px;
+  max-width: 100%;
+  height: 8px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.weightBar i {
+  display: block;
+}
+
+.footerNote {
+  margin: 0 0 2px;
   font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  word-break: keep-all;
   color: var(--color-text-secondary);
 }
 

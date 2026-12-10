@@ -143,21 +143,30 @@
   list-style: none;
 }
 
+/* 주변 가격 지도의 시설 이름표와 같은 흰 알약 + 민트 순위 동그라미 */
 .amenities li {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 10px 3px 4px;
+  gap: 5px;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 4px 10px 4px 4px;
   border-radius: 999px;
-  background: var(--color-mint-50);
+  background: var(--color-bg);
+  box-shadow: 0 1px 3px rgb(31 41 51 / 20%);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .rank {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
+  line-height: 1;
   border-radius: 50%;
   background: var(--color-primary);
   color: #fff;
