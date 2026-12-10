@@ -355,16 +355,15 @@ p.detailBasis {
   list-style: none;
 }
 
-/* 시설 1~3순위. 주변 가격 지도의 시설 이름표와 같은 흰 알약 + 민트 순위 동그라미 */
+/* 시설 1~3순위. 연민트 알약 + 민트 순위 동그라미, 이름은 굵게 (12/10 Henessy) */
 .placeChip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   height: 28px;
-  padding: 4px 10px 4px 4px;
+  padding: 3px 10px 3px 4px;
   border-radius: 999px;
-  background: var(--color-bg);
-  box-shadow: 0 1px 3px rgb(31 41 51 / 20%);
+  background: var(--color-mint-50);
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
