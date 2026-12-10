@@ -41,6 +41,11 @@ import {
   usedWeights,
   weightsText,
 } from '../../utils/result.ts';
+import {
+  clearKeptRecheck,
+  keepRecheck,
+  peekKeptRecheck,
+} from '../../utils/keptRecheck.ts';
 import { savedDate, savedTitle } from '../../utils/saved.ts';
 import { calculateScore } from '../../utils/score.ts';
 import NearbyPrices from '../check/NearbyPrices.tsx';
@@ -134,11 +139,9 @@ export default function SavedDetailPage() {
   // 뒤로 가기(POP)로 돌아왔을 때만 쓴다. 다른 길(홈, 목록)로 새로 열면 예전 결과를 펼치지 않는다
   const navigationType = useNavigationType();
   const [restored, setRestored] = useState(() =>
-    navigationType === 'POP' ? takeKeptRecheck(id) : null,
+    navigationType === 'POP' ? peekKeptRecheck(id) : null,
   );
-  useEffect(() => {
-    keptRecheck = null;
-  }, []);
+  useEffect(() => clearKeptRecheck(), []);
   // 중요도는 이 화면에서 다시 계산만 한다. 저장하지 않는다 (B3W)
   const [weights, setWeights] = useState<Weights | null>(
     restored?.weights ?? null,
@@ -215,7 +218,7 @@ export default function SavedDetailPage() {
     mutationFn: (house: SavedEvaluation['house']) => locateHouse(house),
     onSuccess: (location, house) => {
       if (!location || !rechecked) return;
-      keptRecheck = { id, result: rechecked, weights };
+      keepRecheck({ id, result: rechecked, weights });
       const draft = { ...savedHouseDraft(location, house), weights };
       const request = draftToRequest(draft);
       if (request) {
@@ -733,18 +736,6 @@ function Inputs({
       </dl>
     </section>
   );
-}
-
-// 더 나은 동네로 넘어갈 때 펼쳐 둔 다시 확인 결과. 돌아와 이 화면이 다시 열리면 한 번만 꺼내 쓴다
-let keptRecheck: {
-  id: string;
-  result: TotalEvaluation;
-  weights: Weights | null;
-} | null = null;
-
-// 그리는 중에는 읽기만 한다 (StrictMode가 초기값 함수를 두 번 부른다). 비우는 건 열린 뒤 effect에서
-function takeKeptRecheck(id: string) {
-  return keptRecheck?.id === id ? keptRecheck : null;
 }
 
 // 다시 확인한 항목 점수와 총점. 바꾼 중요도가 없으면 서버가 저장한 중요도로 계산한 총점을 쓴다

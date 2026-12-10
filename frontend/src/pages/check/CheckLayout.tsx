@@ -6,6 +6,7 @@ import {
   removingGuard,
   skipGuard,
 } from '../../hooks/useBackGuard.ts';
+import { clearKeptRecheck } from '../../utils/keptRecheck.ts';
 import {
   CHECK_PATH,
   forgetDraft,
@@ -65,8 +66,16 @@ export default function CheckLayout() {
   // 맨 처음 B1에서 어디서 왔는지 적는다 (렌더 중에 맞춘다)
   const openedFromSaved =
     (location.state as { fromSaved?: boolean } | null)?.fromSaved === true;
+  // 집 확인하기에 들어온 첫 화면. 보통 B1이고, 저장한 집 상세의 "더 나은 동네 보기"는 B1 없이 C3로 바로 들어온다.
+  // 그 C3를 맨 처음 B1처럼 적어야 결과 저장 뒤 "보기"와 나가기가 상세 앞으로 돌아간다 (아니면 빈 B1 기록이 남는다)
+  const entryPath =
+    location.pathname === CHECK_PATH.NEIGHBORHOODS &&
+    openedFromSaved &&
+    prefillOf(location.state) !== null
+      ? CHECK_PATH.NEIGHBORHOODS
+      : CHECK_PATH.INPUT;
   if (
-    location.pathname === CHECK_PATH.INPUT &&
+    location.pathname === entryPath &&
     // 위 단계 맞추기가 끝난 뒤(at이 이 위치)에만 본다. 아니면 이어 간 B1을 맨 처음 B1로 적는다
     location.key === at.key &&
     at.level === 0 &&
@@ -78,11 +87,11 @@ export default function CheckLayout() {
   // 부모(이 화면)의 effect는 자식보다 늦게 돌아 그때는 기록 칸이 이미 결과라 나가기가 상세 대신 B1로 갔다.
   // 기록이 이미 다른 주소로 넘어갔으면(그리는 중에 앞선 이동) 적지 않는다
   if (
-    location.pathname === CHECK_PATH.INPUT &&
+    location.pathname === entryPath &&
     // 위 단계 맞추기가 끝난 뒤(at이 이 위치)에만 본다. 아니면 이어 간 B1을 맨 처음 B1로 적는다
     location.key === at.key &&
     at.level === 0 &&
-    window.location.pathname === CHECK_PATH.INPUT &&
+    window.location.pathname === entryPath &&
     now !== inputIndex
   )
     setInputIndex(now);
@@ -106,6 +115,7 @@ export default function CheckLayout() {
   // 홈을 새로 쌓으면 홈에서 뒤로 가기로 입력이 사라진 결과에 다시 들어간다 (#165).
   // to를 주면 그 화면 위에 to를 연다. 결과 위에 쌓으면 뒤로 갈 때 입력이 지워진 결과가 B1로 튕긴다
   const leave = (to?: string) => {
+    clearKeptRecheck();
     const first = inputIndex;
     const { replace } = leaveGuard(location);
     if (
