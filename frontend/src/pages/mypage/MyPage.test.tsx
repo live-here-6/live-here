@@ -8,6 +8,7 @@ import {
 } from '@testing-library/react';
 import { MemoryRouter, useLocation, useNavigate } from 'react-router';
 import App from '../../App.tsx';
+import { locateWorkplace } from '../../api/address.ts';
 import * as auth from '../../api/auth.ts';
 import { ApiError } from '../../api/client.ts';
 import * as criteriaApi from '../../api/criteria.ts';
@@ -31,6 +32,12 @@ vi.mock('../../api/auth.ts', async (importActual) => {
       return actual.withdraw();
     },
   };
+});
+
+// 회사 위치 확인은 기본 mock, 확인 중 상태를 보는 테스트에서만 바꾼다
+vi.mock('../../api/address.ts', async (importActual) => {
+  const actual = await importActual<typeof import('../../api/address.ts')>();
+  return { ...actual, locateWorkplace: vi.fn(actual.locateWorkplace) };
 });
 
 // mock API를 그대로 쓴다 (기준은 sessionStorage에 저장)
@@ -279,6 +286,22 @@ describe('마이페이지', () => {
       ...CRITERIA,
       buildingType: 'OFFICETEL',
     });
+  });
+
+  it('새 회사 위치를 확인하는 동안에는 이전 회사로 넘어가거나 저장하지 못한다', async () => {
+    vi.mocked(locateWorkplace).mockReturnValueOnce(new Promise(() => {}));
+    renderAt('/mypage/criteria');
+    expect(await screen.findByText('나의 기준 수정')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('회사 위치 검색'), {
+      target: { value: '테헤란로' },
+    });
+    fireEvent.click(
+      await screen.findByRole('button', { name: /강남파이낸스센터/ }),
+    );
+    expect(screen.getByRole('button', { name: '다음' })).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: '저장하고 나가기' }),
+    ).toBeDisabled();
   });
 
   it('마지막 단계에서 저장하면 마이페이지로 돌아온다 (M1E4)', async () => {

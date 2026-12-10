@@ -80,16 +80,18 @@ export default function WorkplacePage() {
       footer={
         <>
           {/* 고른 곳이 있을 때만 넘어갈 버튼을 보인다 */}
+          {/* 새로 고른 곳의 위치를 확인하는 동안에는 이전 선택으로 넘어가거나 저장하지 못하게 한다 */}
           {selectedLabel && (
             <button
               type="button"
               className={styles.primaryButton}
+              disabled={locating}
               onClick={goNext}
             >
               다음
             </button>
           )}
-          {edit && <SaveExitButton />}
+          {edit && <SaveExitButton disabled={locating} />}
         </>
       }
     >
