@@ -632,7 +632,7 @@ describe('C1 주변 가격', () => {
     expect(apiCalls).toBe(1);
   });
 
-  it('시설을 누르면 시트가 시설 정보로 바뀌고, 닫기나 지도 빈 곳을 누르면 요약으로 돌아간다', async () => {
+  it('시설을 누르면 시트가 시설 정보로 바뀌고, 닫기를 누르면 요약으로 돌아간다 (지도 빈 곳은 그대로)', async () => {
     const place = (
       rank: number,
       placeUrl: string | null,
@@ -743,10 +743,13 @@ describe('C1 주변 가격', () => {
     expect(screen.getByRole('region', { name: /^주변 실거래/ })).toBeVisible();
     expect(button('결과 화면으로 돌아가기')).toBeInTheDocument();
 
+    // 지도 빈 곳을 눌러도 시설 정보는 닫히지 않는다 (닫기는 X, 아래로 끌기, ‹)
     fireEvent.click(label);
     act(() => tapMap());
-    expect(screen.getByRole('region', { name: /^주변 실거래/ })).toBeVisible();
-    expect(label).toHaveAttribute('aria-pressed', 'false');
+    expect(
+      screen.getByRole('region', { name: '예시문고 예시점' }),
+    ).toBeVisible();
+    expect(label).toHaveAttribute('aria-pressed', 'true');
 
     // 시트를 아래로 끌면 요약으로, 위로 끌면 목록으로
     const drag = (from: number, to: number) => {

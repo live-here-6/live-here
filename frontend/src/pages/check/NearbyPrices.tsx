@@ -270,12 +270,10 @@ export default function NearbyPrices({
         homeOverlay.setMap(kakaoMap);
         cleanups.push(() => homeOverlay.setMap(null));
 
-        // 지도 빈 곳을 탭해도 시트와 목록은 그대로 둔다. 고른 주소의 위치 표시만 지운다.
-        // 가격표는 clickable이라 여기로 오지 않는다
-        // 시설 이름표도 clickable이라 빈 곳을 눌렀을 때만 시설 선택이 풀린다
+        // 지도 빈 곳을 탭해도 시트(목록, 시설 정보)는 그대로 둔다. 고른 주소의 위치 표시만 지운다.
+        // 가격표와 시설 이름표는 clickable이라 여기로 오지 않는다
         const clearFocus = () => {
           setFocusedAddress(null);
-          setSelectedRank(null);
         };
         const refreshView = () => {
           setViewport({
@@ -544,9 +542,8 @@ export default function NearbyPrices({
   }, [map, anchors, places, viewRevision]);
 
   // 건수 원(여러 건물)을 누르면 확대만 한다. 안의 주소가 다 보이게 맞추고,
-  // 그래도 묶여 있으면 실제로 나뉘는 단계까지 더 확대한다. 목록과 시트는 그대로 둔다
+  // 그래도 묶여 있으면 실제로 나뉘는 단계까지 더 확대한다. 목록과 시설 정보 시트는 그대로 둔다
   const zoomGroup = (cluster: DealCluster) => {
-    setSelectedRank(null);
     if (!map) return;
     const level = map.map.getLevel();
     const bounds = new map.maps.LatLngBounds();
