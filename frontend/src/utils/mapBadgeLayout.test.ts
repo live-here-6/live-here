@@ -1,5 +1,10 @@
 ﻿import { describe, expect, it } from 'vitest';
-import { placeBadge, placePills, type BadgeRect } from './mapBadgeLayout.ts';
+import {
+  placeBadge,
+  pillLeaderEnd,
+  placePills,
+  type BadgeRect,
+} from './mapBadgeLayout.ts';
 const rect: BadgeRect = { left: 100, top: 100, width: 90, height: 36 };
 const move = (r: BadgeRect, x: number, y: number) => ({
   ...r,
@@ -94,5 +99,17 @@ describe('지도 배지 배치', () => {
     expect(place([275, 200])).toMatchObject({ x: 0, y: 0 });
     // 가로로 20px 겹침 → 비켜난다
     expect(place([260, 200])).not.toMatchObject({ x: 0, y: 0 });
+  });
+  it('점선은 실제 위치에서 가장 가까운 알약 가장자리에서 끝난다', () => {
+    // 오른쪽 위로 비켜남 (알약 폭 100, 가운데 y = -60 - 24): 알약 아래 가장자리 왼쪽 끝 근처
+    const right = pillLeaderEnd({ x: 120, y: -60 }, 100);
+    expect(right.y).toBeLessThanOrEqual(-60 - 10);
+    expect(right.x).toBeGreaterThanOrEqual(120 - 50);
+    // 바로 아래로 비켜남: 알약 위 가장자리 가운데
+    expect(pillLeaderEnd({ x: 0, y: 80 }, 100)).toEqual({ x: 0, y: 80 - 38 });
+    // 바로 위로 비켜남: 알약 아래 가장자리 가운데
+    expect(pillLeaderEnd({ x: 0, y: -40 }, 100)).toEqual({ x: 0, y: -40 - 10 });
+    // 왼쪽 같은 높이로 비켜남: 알약 오른쪽 끝
+    expect(pillLeaderEnd({ x: -150, y: 24 }, 100)).toEqual({ x: -100, y: 0 });
   });
 });

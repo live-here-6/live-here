@@ -57,6 +57,7 @@ import ResultNav from './ResultNav.tsx';
 import { formatDeposit, formatNumber } from '../../utils/house.ts';
 import {
   placeBadge,
+  pillLeaderEnd,
   placePills,
   type BadgeRect,
 } from '../../utils/mapBadgeLayout.ts';
@@ -522,8 +523,10 @@ export default function NearbyPrices({
           : '';
         mark.label.toggleAttribute('data-moved', moved);
         mark.leader.style.display = moved ? '' : 'none';
-        mark.line.setAttribute('x2', String(layout.x));
-        mark.line.setAttribute('y2', String(layout.y));
+        // 점선은 실제 위치 점에서 옮긴 알약 가장자리까지만 긋는다
+        const end = pillLeaderEnd(layout, pills[index]?.width ?? 0);
+        mark.line.setAttribute('x2', String(end.x));
+        mark.line.setAttribute('y2', String(end.y));
       });
       for (const anchor of anchors.values()) anchor.style.transform = '';
       for (const anchor of anchors.values()) {
