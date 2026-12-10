@@ -339,6 +339,7 @@
 
 /* 내 1~3순위 시설 중 가장 가까운 곳. 누르면 아래 시트에 시설 정보 */
 .place {
+  position: relative;
   display: flex;
   align-items: center;
   box-sizing: border-box;
@@ -357,6 +358,22 @@
   font-weight: 700;
   white-space: nowrap;
   box-shadow: 0 1px 3px rgb(31 41 51 / 20%);
+  transform-origin: 50% 100%;
+}
+/* 내 집 말풍선과 같은 꼬리. 비켜나면 꼬리 대신 점선이 실제 위치를 가리킨다 */
+.place::before {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: -1px;
+  border: 6px solid transparent;
+  border-bottom: 0;
+  border-top-color: rgb(255 255 255 / 92%);
+  transform: translateX(-50%);
+}
+.place[data-moved]::before {
+  display: none;
 }
 
 /* 전역 버튼의 transform 전환을 끈다. 켜 두면 배치 계산이 옮겨 가는 중인 위치를 읽는다 */

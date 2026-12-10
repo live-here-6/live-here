@@ -404,8 +404,8 @@ export default function NearbyPrices({
       label.append(rank, `${AMENITY_LABEL[item.type]} ${walk}`);
       label.addEventListener('click', () => onPlaceClick(item.rank));
       const dot = document.createElement('div');
+      // 실제 위치 점은 늘 보인다. 제자리면 꼬리 바로 밑, 비켜나면 점선 끝에 남는다
       dot.className = styles.placeDot;
-      dot.style.display = 'none';
       const leader = document.createElement('div');
       leader.className = styles.placeLeader;
       leader.style.display = 'none';
@@ -419,7 +419,13 @@ export default function NearbyPrices({
       // 점선은 모든 표시 아래, 이름표는 거래 위, 점은 이름표 위, 내 집(30)이 맨 위
       const overlays = [
         { content: leader, zIndex: 1 },
-        { content: label, zIndex: 20 - item.rank, clickable: true },
+        // 알약 28px + 꼬리 6px + 점: 점 한가운데가 시설 위치 (내 집과 같은 방식)
+        {
+          content: label,
+          zIndex: 20 - item.rank,
+          clickable: true,
+          yAnchor: 38 / 28,
+        },
         { content: dot, zIndex: 25 },
       ].map((options) => {
         const overlay = new map.maps.CustomOverlay({ position, ...options });
@@ -490,14 +496,16 @@ export default function NearbyPrices({
       for (const mark of placeMarks.current) {
         mark.label.style.transform = '';
         if (!mark.label.isConnected) continue;
-        const original = box(mark.label.getBoundingClientRect());
-        if (!original.width || !original.height) continue;
+        // 꼬리와 점(알약 아래 14px)까지 한 덩어리로 자리를 잡는다
+        const pill = box(mark.label.getBoundingClientRect());
+        if (!pill.width || !pill.height) continue;
+        const original = { ...pill, height: pill.height + 14 };
         const layout = placeBadge(original, occupied);
         const moved = layout.x !== 0 || layout.y !== 0;
         mark.label.style.transform = moved
           ? `translate(${layout.x}px, ${layout.y}px)`
           : '';
-        mark.dot.style.display = moved ? '' : 'none';
+        mark.label.toggleAttribute('data-moved', moved);
         mark.leader.style.display = moved ? '' : 'none';
         mark.line.setAttribute('x2', String(layout.x));
         mark.line.setAttribute('y2', String(layout.y));
