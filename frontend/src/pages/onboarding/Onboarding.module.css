@@ -582,15 +582,15 @@
   gap: 16px;
   min-height: 66px;
   padding: 0 24px 0 20px;
-  /* 알약 모양 진한 민트 (12/10 Henessy). 순위 동그라미는 흰색으로 뒤집는다 */
+  /* 알약 모양 메인 민트 (12/10 Henessy). 순위 동그라미는 흰색으로 뒤집는다 */
   border-radius: 999px;
-  background: var(--color-primary-pressed);
+  background: var(--color-primary);
   color: #fff;
 }
 
 .priority .rank {
   background: #fff;
-  color: var(--color-primary-pressed);
+  color: var(--color-primary);
 }
 
 .priorityTexts {
