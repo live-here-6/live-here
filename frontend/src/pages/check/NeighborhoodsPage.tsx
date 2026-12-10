@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { quotaLimit } from '../../api/client.ts';
 import { Navigate, useNavigate } from 'react-router';
 import { getCriteria } from '../../api/criteria.ts';
 import { evaluateHouse, itemScores } from '../../api/evaluation.ts';
@@ -32,6 +33,8 @@ export default function NeighborhoodsPage() {
     queryKey: ['evaluation', check, criteria.data],
     queryFn: () => evaluateHouse(check!),
     enabled: check !== null && !!criteria.data,
+    // 결과 화면과 같이, 하루 확인 횟수를 쓰지 않도록 같은 입력이면 다시 부르지 않는다
+    staleTime: Infinity,
   });
   // 결과 화면에서 중요도를 바꿨으면 그 중요도로 다시 계산한 점수가 화면 점수다 (ResultReport와 같은 계산)
   const weights = draft.weights ?? null;
@@ -60,31 +63,52 @@ export default function NeighborhoodsPage() {
     (query) => query.isError && !query.isFetching,
   );
   if (failedQuery) {
+    const limit = quotaLimit(failedQuery.error);
     return (
       <div className={styles.screen}>
         <ResultNav
-          title="연결 오류"
+          title={limit ? '확인 횟수 초과' : '연결 오류'}
           onBack={backToResult}
           backLabel="확인 결과로 돌아가기"
         />
         <main className={styles.message}>
           <div className={styles.heading}>
-            <h1 className={styles.title}>정보를 불러오지 못했어요</h1>
+            <h1 className={styles.title}>
+              {limit === 'daily'
+                ? '오늘은 확인 횟수를 다 썼어요'
+                : limit === 'minute'
+                  ? '잠시 후 다시 시도해 주세요'
+                  : '정보를 불러오지 못했어요'}
+            </h1>
             <p className={styles.subtitle} role="alert">
-              {criteriaFailed
-                ? '내 기준을 불러오지 못했어요.'
-                : '주변 동네를 비교하지 못했어요.'}
+              {limit === 'daily'
+                ? '집 확인은 하루에 할 수 있는 횟수가 정해져 있어요.\n내일 0시가 지나면 다시 확인할 수 있어요.'
+                : limit === 'minute'
+                  ? '짧은 시간에 확인을 많이 했어요.\n1분 뒤에 다시 시도해 주세요.'
+                  : criteriaFailed
+                    ? '내 기준을 불러오지 못했어요.'
+                    : '주변 동네를 비교하지 못했어요.'}
             </p>
           </div>
         </main>
         <footer className={styles.footer}>
-          <button
-            type="button"
-            className={styles.primary}
-            onClick={() => void failedQuery.refetch()}
-          >
-            다시 시도
-          </button>
+          {limit === 'daily' ? (
+            <button
+              type="button"
+              className={styles.primary}
+              onClick={backToResult}
+            >
+              확인 결과로 돌아가기
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={styles.primary}
+              onClick={() => void failedQuery.refetch()}
+            >
+              다시 시도
+            </button>
+          )}
         </footer>
       </div>
     );

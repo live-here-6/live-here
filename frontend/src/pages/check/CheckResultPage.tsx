@@ -7,6 +7,7 @@ import {
   itemScores,
   scoredAmenities,
 } from '../../api/evaluation.ts';
+import { quotaLimit, type QuotaLimit } from '../../api/client.ts';
 import { commuteLine } from '../../utils/result.ts';
 import { CHECK_PATH, draftToRequest, useCheck } from './checkState.ts';
 import NearbyPrices from './NearbyPrices.tsx';
@@ -38,6 +39,8 @@ export default function CheckResultPage() {
     queryKey: ['evaluation', check, criteria.data],
     queryFn: () => evaluateHouse(check!),
     enabled: check !== null && !!criteria.data,
+    // 부를 때마다 하루 확인 횟수를 쓴다. 같은 입력이면 시간이 지나도 다시 부르지 않는다
+    staleTime: Infinity,
   });
   const [attempt, setAttempt] = useState(0);
   const failed = [criteria, evaluation].some(
@@ -68,6 +71,9 @@ export default function CheckResultPage() {
   if (failed) {
     return (
       <ConnectionError
+        limit={quotaLimit(evaluation.error)}
+        exitHome={exitHome}
+        onExit={exit}
         onBack={backToInput}
         onRetry={() => {
           setAttempt((value) => value + 1);
@@ -188,34 +194,71 @@ function Checking({
   );
 }
 
+// 하루 한도(429)는 다시 시도해도 같아서 다시 시도 버튼을 뺀다
+const LIMIT_TEXT = {
+  daily: {
+    title: '오늘은 확인 횟수를 다 썼어요',
+    subtitle:
+      '집 확인은 하루에 할 수 있는 횟수가 정해져 있어요.\n내일 0시가 지나면 다시 확인할 수 있어요.',
+  },
+  minute: {
+    title: '잠시 후 다시 시도해 주세요',
+    subtitle:
+      '짧은 시간에 확인을 많이 했어요.\n입력한 조건은 유지돼요.\n1분 뒤에 다시 시도해 주세요.',
+  },
+};
+
 // E3 연결 오류: 입력값은 그대로 두고, 임의의 점수나 판정을 만들지 않는다 (FR-ST-07)
 function ConnectionError({
+  limit,
+  exitHome,
+  onExit,
   onBack,
   onRetry,
 }: {
+  limit: QuotaLimit;
+  exitHome: boolean;
+  onExit: () => void;
   onBack: () => void;
   onRetry: () => void;
 }) {
+  const text = limit
+    ? LIMIT_TEXT[limit]
+    : {
+        title: '정보를 불러오지 못했어요',
+        subtitle:
+          '집 평가 정보를 받아 오지 못했어요.\n입력한 조건은 유지돼요.\n다시 시도하거나 조건을 수정해 주세요.',
+      };
   return (
     <div className={styles.screen}>
-      <ResultNav title="연결 오류" onBack={onBack} />
+      <ResultNav
+        title={limit ? '확인 횟수 초과' : '연결 오류'}
+        onBack={onBack}
+      />
       <main className={styles.message}>
         <div className={styles.heading}>
-          <h1 className={styles.title}>정보를 불러오지 못했어요</h1>
+          <h1 className={styles.title}>{text.title}</h1>
           <p className={styles.subtitle} role="alert">
-            {
-              '집 평가 정보를 받아 오지 못했어요.\n입력한 조건은 유지돼요.\n다시 시도하거나 조건을 수정해 주세요.'
-            }
+            {text.subtitle}
           </p>
         </div>
       </main>
       <footer className={styles.footer}>
-        <button type="button" className={styles.secondary} onClick={onBack}>
-          입력 수정하기
-        </button>
-        <button type="button" className={styles.primary} onClick={onRetry}>
-          다시 시도
-        </button>
+        {limit === 'daily' ? (
+          // 입력을 고쳐도 오늘은 확인할 수 없어서 나가기만 둔다
+          <button type="button" className={styles.primary} onClick={onExit}>
+            {exitHome ? '홈으로' : '나가기'}
+          </button>
+        ) : (
+          <>
+            <button type="button" className={styles.secondary} onClick={onBack}>
+              입력 수정하기
+            </button>
+            <button type="button" className={styles.primary} onClick={onRetry}>
+              다시 시도
+            </button>
+          </>
+        )}
       </footer>
     </div>
   );

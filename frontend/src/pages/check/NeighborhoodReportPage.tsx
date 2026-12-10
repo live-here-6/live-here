@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { quotaLimit } from '../../api/client.ts';
 import { useState } from 'react';
 import {
   Navigate,
@@ -92,18 +93,27 @@ export default function NeighborhoodReportPage() {
     [criteria, point, amenity].some((q) => q.isError && !q.isFetching) ||
     (point.isSuccess && point.data === null);
   if (failed) {
+    const limited = [criteria, point, amenity].some(
+      (q) => quotaLimit(q.error) !== null,
+    );
     return (
       <div className={styles.screen}>
         <ResultNav
-          title="연결 오류"
+          title={limited ? '확인 횟수 초과' : '연결 오류'}
           onBack={backToList}
           backLabel="더 나은 동네로 돌아가기"
         />
         <main className={styles.message}>
           <div className={styles.heading}>
-            <h1 className={styles.title}>정보를 불러오지 못했어요</h1>
+            <h1 className={styles.title}>
+              {limited
+                ? '잠시 후 다시 시도해 주세요'
+                : '정보를 불러오지 못했어요'}
+            </h1>
             <p className={styles.subtitle} role="alert">
-              {dongName} 평가 정보를 받아 오지 못했어요.
+              {limited
+                ? '짧은 시간에 확인을 많이 했어요.\n1분 뒤에 다시 시도해 주세요.'
+                : `${dongName} 평가 정보를 받아 오지 못했어요.`}
             </p>
           </div>
         </main>

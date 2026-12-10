@@ -83,12 +83,27 @@ function reevaluateError(error: unknown): {
   text: string;
   // 같은 주소로 다시 해도 안 되면 false (422)
   retry: boolean;
+  // 오늘 확인 횟수를 다 써서 내일까지 다시 시도할 수 없음 (429)
+  blocked?: boolean;
 } {
   if (error instanceof ApiError && error.status === 422) {
     return {
       text: '저장한 주소로 집 위치를 찾지 못했어요.\n주소를 다시 검색해서 확인해 주세요.',
       retry: false,
     };
+  }
+  // 사람별 카카오 호출 한도. 하루 한도는 오늘 다시 해도 같다
+  if (error instanceof ApiError && error.status === 429) {
+    return error.code === 'DAILY_CHECK_LIMIT_EXCEEDED'
+      ? {
+          text: '오늘은 확인 횟수를 다 썼어요.\n내일 0시가 지나면 다시 확인할 수 있어요.',
+          retry: true,
+          blocked: true,
+        }
+      : {
+          text: '짧은 시간에 확인을 많이 했어요.\n1분 뒤에 다시 시도해 주세요.',
+          retry: true,
+        };
   }
   if (error instanceof ApiError && error.status === 503) {
     return {
@@ -344,7 +359,12 @@ export default function SavedDetailPage() {
                   : '점수는 저장하지 않아요.\n이 기준으로 현재 시세를 다시 확인해요.'}
               </p>
             )}
-            {failure && !failure.retry ? (
+            {failure?.blocked ? (
+              // 하루 한도: 예전 기준, 현재 기준 모두 집 확인 횟수를 쓰므로 버튼 하나로 막는다
+              <button type="button" className={resultStyles.primary} disabled>
+                오늘은 더 확인할 수 없어요
+              </button>
+            ) : failure && !failure.retry ? (
               <button
                 type="button"
                 className={resultStyles.primary}
@@ -602,8 +622,7 @@ function Inputs({
       <h2 className={styles.inputTitle}>나의 기준</h2>
       {changed && (
         <p className={styles.criteriaChanged}>
-          저장한 뒤 나의 기준이 바뀌었어요.{'\n'}아래는 저장할 때
-          기준이에요.
+          저장한 뒤 나의 기준이 바뀌었어요.{'\n'}아래는 저장할 때 기준이에요.
         </p>
       )}
       <dl className={styles.inputList}>

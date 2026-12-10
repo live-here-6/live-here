@@ -1,3 +1,4 @@
+import { ApiError } from '../../api/client.ts';
 // 안내 시간은 useAnalysisGuide.test.tsx에서 검증하고, 이 테스트는 화면 기능에 집중한다.
 vi.mock('../check/useAnalysisGuide.ts', () => ({
   useAnalysisGuide: () => false,
@@ -322,6 +323,26 @@ describe('B1P 위치 찍기', () => {
       bdMgtSn: '1162010100117140000000001',
     });
     expect(body).not.toHaveProperty('lat');
+  });
+
+  it('주소 후보가 1분 한도에 걸리면 안내하고 다시 시도로 다시 찾는다', async () => {
+    loadMaps.mockResolvedValue(fakeMaps());
+    vi.mocked(address.getAddressCandidates).mockRejectedValueOnce(
+      new ApiError(429, 'TOO_MANY_REQUESTS', ''),
+    );
+    await pinAndCheck();
+
+    fireEvent.click(button('결과 저장'));
+    const sheet = await screen.findByRole('dialog', {
+      name: '저장할 주소 고르기',
+    });
+    expect(await within(sheet).findByRole('alert')).toHaveTextContent(
+      '1분 뒤에 다시 시도해 주세요.',
+    );
+    fireEvent.click(within(sheet).getByRole('button', { name: '다시 시도' }));
+    expect(
+      await within(sheet).findByRole('button', { name: /관악 푸르지오/ }),
+    ).toBeInTheDocument();
   });
 
   it('핀 근처에 저장할 주소가 없으면 알려 준다', async () => {

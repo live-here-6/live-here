@@ -627,6 +627,7 @@
   font-size: 13px;
   line-height: 1.5;
   color: var(--color-negative);
+  white-space: pre-line;
 }
 
 /* S2 저장 공간 꽉 참: 가운데 확인 창 */

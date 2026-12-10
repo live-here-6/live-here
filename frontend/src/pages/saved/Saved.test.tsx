@@ -447,6 +447,32 @@ describe('H3 저장한 집 상세', () => {
     expect(button('주소 다시 검색하기')).toBeInTheDocument();
   });
 
+  it('하루 확인 횟수를 다 쓰면 내일 다시 하라고 안내하고 버튼을 막는다', async () => {
+    fail.reevaluate = new ApiError(429, 'DAILY_CHECK_LIMIT_EXCEEDED', '');
+    await openDetail();
+    fireEvent.click(button('현재 시세로 다시 확인하기'));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '오늘은 확인 횟수를 다 썼어요.',
+    );
+    expect(button('오늘은 더 확인할 수 없어요')).toBeDisabled();
+    expect(
+      screen.queryByRole('button', { name: '다시 시도' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '주소 다시 검색하기' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('1분 한도를 넘으면 잠시 뒤 다시 시도할 수 있다', async () => {
+    fail.reevaluate = new ApiError(429, 'TOO_MANY_REQUESTS', '');
+    await openDetail();
+    fireEvent.click(button('현재 시세로 다시 확인하기'));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '1분 뒤에 다시 시도해 주세요.',
+    );
+    expect(button('다시 시도')).toBeEnabled();
+  });
+
   it('삭제 확인 창은 휴대폰 뒤로 가기로 닫히고 상세에 남는다', async () => {
     await openDetail();
     fireEvent.click(button('삭제'));

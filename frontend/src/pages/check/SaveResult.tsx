@@ -6,7 +6,7 @@ import {
   getAddressCandidates,
   type HouseAddress,
 } from '../../api/address.ts';
-import { ApiError } from '../../api/client.ts';
+import { ApiError, quotaLimit } from '../../api/client.ts';
 import type { Criteria } from '../../api/criteria.ts';
 import { saveEvaluation } from '../../api/evaluation.ts';
 import { CircleCheckIcon, InfoIcon } from '../../components/icons.tsx';
@@ -358,9 +358,21 @@ function AddressPicker({
         <p className={styles.hint}>주소를 찾고 있어요</p>
       )}
       {candidates.isError && (
-        <p className={styles.saveError} role="alert">
-          주소를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.
-        </p>
+        <>
+          <p className={styles.saveError} role="alert">
+            {quotaLimit(candidates.error)
+              ? '짧은 시간에 확인을 많이 했어요.\n1분 뒤에 다시 시도해 주세요.'
+              : '주소를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'}
+          </p>
+          <button
+            type="button"
+            className={styles.primary}
+            disabled={candidates.isFetching}
+            onClick={() => void candidates.refetch()}
+          >
+            {candidates.isFetching ? '찾는 중…' : '다시 시도'}
+          </button>
+        </>
       )}
       {candidates.data?.length === 0 && (
         <>

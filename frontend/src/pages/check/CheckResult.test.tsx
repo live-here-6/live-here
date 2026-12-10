@@ -25,6 +25,7 @@ import type { CheckRequest } from './checkState.ts';
 const api = {
   calls: 0,
   fails: false,
+  error: null as Error | null,
   change: null as
     ((result: evaluation.TotalEvaluation) => evaluation.TotalEvaluation) | null,
 };
@@ -34,6 +35,7 @@ vi.mock('../../api/evaluation.ts', async (importActual) => {
     ...actual,
     evaluateHouse: async (check: CheckRequest) => {
       api.calls += 1;
+      if (api.error) throw api.error;
       if (api.fails) throw new Error('연결 실패');
       const result = await actual.evaluateHouse(check);
       return api.change ? api.change(result) : result;
@@ -111,7 +113,7 @@ async function submitHouse(keyword = '봉천', name = /관악 푸르지오/) {
 beforeEach(() => {
   sessionStorage.setItem(MOCK_TERMS_AGREED_KEY, '1');
   setAccessToken('test-token');
-  Object.assign(api, { calls: 0, fails: false, change: null });
+  Object.assign(api, { calls: 0, fails: false, error: null, change: null });
 });
 
 afterEach(() => {
@@ -691,6 +693,44 @@ describe('결과 상태별 화면', () => {
     expect(screen.queryByText(/^\d+점$/)).not.toBeInTheDocument();
 
     api.fails = false;
+    fireEvent.click(button('다시 시도'));
+    expect(
+      await screen.findByText(/^\d+점$/, {}, { timeout: 6000 }),
+    ).toBeInTheDocument();
+  });
+
+  it('하루 확인 횟수를 다 쓰면 다시 시도 없이 내일 하라고 안내한다', async () => {
+    api.error = new ApiError(429, 'DAILY_CHECK_LIMIT_EXCEEDED', '');
+    saveMockCriteria(['SUBWAY']);
+    await submitHouse();
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: '오늘은 확인 횟수를 다 썼어요' },
+        { timeout: 4000 },
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '다시 시도' }),
+    ).not.toBeInTheDocument();
+    expect(button('홈으로')).toBeInTheDocument();
+    // 429는 자동으로 다시 부르지 않는다
+    expect(api.calls).toBe(1);
+  });
+
+  it('1분 한도를 넘으면 잠시 뒤 다시 시도할 수 있다', async () => {
+    api.error = new ApiError(429, 'TOO_MANY_REQUESTS', '');
+    saveMockCriteria(['SUBWAY']);
+    await submitHouse();
+    expect(
+      await screen.findByText(
+        /1분 뒤에 다시 시도해 주세요\./,
+        {},
+        { timeout: 4000 },
+      ),
+    ).toBeInTheDocument();
+
+    api.error = null;
     fireEvent.click(button('다시 시도'));
     expect(
       await screen.findByText(/^\d+점$/, {}, { timeout: 6000 }),
