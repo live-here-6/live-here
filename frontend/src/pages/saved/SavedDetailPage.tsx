@@ -577,7 +577,7 @@ function HouseSummary({
         <ClockIcon width={14} height={14} aria-hidden="true" />
         {/* 저장 날짜와 안내를 두 줄로 나눈다. 좁은 화면에서 "있어요"만 떨어지지 않는다 */}
         <span>
-          {savedDate(createdAt)} 저장.{' '}
+          {savedDate(createdAt)} 저장.
           <span className={styles.keepLine}>
             그 사이 시세가 바뀌었을 수 있어요
           </span>
