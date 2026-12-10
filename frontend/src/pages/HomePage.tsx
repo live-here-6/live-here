@@ -6,7 +6,7 @@ import {
   ArrowRightIcon,
   ChevronRightIcon,
   LogoMark,
-  UserRoundIcon,
+  UserIcon,
 } from '../components/icons.tsx';
 import InstallBanner from '../components/InstallBanner.tsx';
 import StatusScreen from '../components/StatusScreen.tsx';
@@ -58,7 +58,7 @@ export default function HomePage() {
           여기살각
         </h1>
         <Link to="/mypage" className={styles.myPage} aria-label="마이페이지">
-          <UserRoundIcon width={22} height={22} />
+          <UserIcon width={24} height={24} />
         </Link>
       </header>
       {me.hasCriteria ? (

@@ -38,8 +38,8 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--color-mint-50);
-  color: var(--color-primary);
+  background: none;
+  color: var(--color-text-primary);
 }
 
 .body {
