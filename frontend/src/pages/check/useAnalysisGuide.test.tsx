@@ -6,7 +6,7 @@ afterEach(() => vi.useRealTimers());
 
 const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 
-it('빠른 응답도 안내를 2초 표시한다', () => {
+it('빠른 응답도 안내를 1.7초 표시한다', () => {
   const { result, rerender } = renderHook(
     ({ ready }) => useAnalysisGuide('house', ready, false),
     { initialProps: { ready: false } },
