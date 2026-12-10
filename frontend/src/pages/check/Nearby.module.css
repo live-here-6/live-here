@@ -375,6 +375,18 @@
 .place[data-moved]::before {
   display: none;
 }
+/* 내 집과 겹쳐 점 아래로 뒤집은 1순위: 꼬리가 위로 점을 가리킨다 */
+.place[data-flip] {
+  transform-origin: 50% 0;
+}
+.place[data-flip]::before {
+  top: auto;
+  bottom: 100%;
+  margin-top: 0;
+  margin-bottom: -1px;
+  border-top: 0;
+  border-bottom: 6px solid rgb(255 255 255 / 92%);
+}
 
 /* 전역 버튼의 transform 전환을 끈다. 켜 두면 배치 계산이 옮겨 가는 중인 위치를 읽는다 */
 button.place:not(:disabled) {
