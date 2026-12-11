@@ -216,7 +216,7 @@ function Notes({ items }: { items: string[] }) {
 }
 
 // 기준 그래프: 꺾은선 기준점을 같은 간격으로 놓고, 이 집 위치를 표시한다.
-// 순위가 있는 표시(생활 시설)는 이름 대신 순위 번호 점으로 그리고, 같은 자리에 겹치면 위로 쌓는다
+// 순위가 있는 표시(생활 시설)는 시설마다 회색 줄을 하나씩 두고, 그 줄 위에 순위 번호 점을 찍는다
 function Scale({
   curve,
   criteria,
@@ -229,65 +229,54 @@ function Scale({
   const last = curve.length - 1;
   const at = (ratio: number) =>
     ({ '--at': `${ratio * 100}%` }) as CSSProperties;
-  const placed = rankStack(
-    marks.map((mark) => ({ ...mark, ratio: curvePosition(curve, mark.x) })),
-  );
-  const lift = Math.max(0, ...placed.map(({ level }) => level));
+  const placed = marks.map((mark) => ({
+    ...mark,
+    ratio: curvePosition(curve, mark.x),
+  }));
+  const ranked = placed
+    .filter((mark) => mark.rank !== undefined)
+    .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
+  const plain = placed.filter((mark) => mark.rank === undefined);
   return (
-    <div className={styles.scale} style={{ '--lift': lift } as CSSProperties}>
-      <div className={styles.scaleTrack}>
-        {curve.map(([x, score], index) => (
-          <span key={x} className={styles.scaleTick} style={at(index / last)}>
-            <strong>{score}</strong>
-            <span>{criteria[index]}</span>
-          </span>
-        ))}
-        {placed.map(({ label, ratio, rank, level }) =>
-          rank === undefined ? (
-            <span key={label} className={styles.scaleMark} style={at(ratio)}>
-              {label}
-            </span>
-          ) : (
+    <div className={styles.scaleWrap}>
+      {ranked.map(({ label, ratio, rank }) => (
+        <div key={label} className={styles.scaleLane}>
+          <div className={styles.scaleLaneTrack}>
+            {curve.map(([x], index) => (
+              <span
+                key={x}
+                className={styles.scaleLaneTick}
+                style={at(index / last)}
+              />
+            ))}
             <span
-              key={label}
               className={styles.scaleRank}
-              style={{ ...at(ratio), '--level': level } as CSSProperties}
+              style={at(ratio)}
               role="img"
               aria-label={`${rank}순위 ${label}`}
             >
               {rank}
             </span>
-          ),
-        )}
+          </div>
+        </div>
+      ))}
+      <div className={styles.scale} data-lanes={ranked.length > 0 || undefined}>
+        <div className={styles.scaleTrack}>
+          {curve.map(([x, score], index) => (
+            <span key={x} className={styles.scaleTick} style={at(index / last)}>
+              <strong>{score}</strong>
+              <span>{criteria[index]}</span>
+            </span>
+          ))}
+          {plain.map(({ label, ratio }) => (
+            <span key={label} className={styles.scaleMark} style={at(ratio)}>
+              {label}
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );
-}
-
-// 순위 번호 점끼리 이 거리(눈금 폭 대비)보다 가까우면 겹친 것으로 보고 한 칸 위로 올린다
-const RANK_GAP = 0.08;
-
-function rankStack<T extends { ratio: number; rank?: number }>(
-  marks: T[],
-): (T & { level: number })[] {
-  const placed: (T & { level: number })[] = [];
-  const byRank = [...marks].sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
-  for (const mark of byRank) {
-    let level = 0;
-    if (mark.rank !== undefined) {
-      while (
-        placed.some(
-          (other) =>
-            other.rank !== undefined &&
-            other.level === level &&
-            Math.abs(other.ratio - mark.ratio) < RANK_GAP,
-        )
-      )
-        level++;
-    }
-    placed.push({ ...mark, level });
-  }
-  return placed;
 }
 
 const PRICE_CRITERIA = [
