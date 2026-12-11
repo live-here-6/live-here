@@ -60,7 +60,7 @@ import {
 } from '../check/checkState.ts';
 import ResultNav from '../check/ResultNav.tsx';
 import { Card, VerdictWord } from '../check/ResultReport.tsx';
-import { WeightsSheet } from '../check/ResultSheets.tsx';
+import ResultSheets, { type SheetKind } from '../check/ResultSheets.tsx';
 import ShareButton from '../check/ShareButton.tsx';
 import type { ShareInput } from '../../utils/share.ts';
 import styles from './Saved.module.css';
@@ -73,7 +73,12 @@ import {
 } from './savedList.ts';
 import { SavedNav } from './SavedRows.tsx';
 import NicknameSheet from './NicknameSheet.tsx';
-import { ClockIcon, PencilIcon, TrashIcon } from '../../components/icons.tsx';
+import {
+  ClockIcon,
+  InfoIcon,
+  PencilIcon,
+  TrashIcon,
+} from '../../components/icons.tsx';
 import ModalLayer from '../../components/ModalLayer.tsx';
 import { showToast } from '../../hooks/useToast.ts';
 import { closeLayer } from '../../hooks/useModal.ts';
@@ -769,7 +774,8 @@ function Recheck({
   weights: Weights | null;
   onChangeWeights: (weights: Weights) => void;
 }) {
-  const [sheet, setSheet] = useState(false);
+  // 확인 결과 화면과 같은 점수 안내(i)와 중요도 바꿔 보기 시트
+  const [sheet, setSheet] = useState<SheetKind | null>(null);
   const { price, commute } = result;
   const { amenities, scores, scored } = recheckScore(result, weights);
   const shownWeights = weights ?? result.weights;
@@ -791,31 +797,43 @@ function Recheck({
         <div className={resultStyles.weightsRow}>
           <span className={resultStyles.weightsText}>
             {weightsText(usedWeights(scores, shownWeights))}
+            <button
+              type="button"
+              className={resultStyles.infoButton}
+              aria-label="판정 안내"
+              onClick={() => setSheet('verdict')}
+            >
+              <InfoIcon width={12} height={12} />
+            </button>
           </span>
           <button
             type="button"
             className={resultStyles.weightsLink}
-            onClick={() => setSheet(true)}
+            onClick={() => setSheet('weights')}
           >
             중요도 바꿔 보기 ›
           </button>
         </div>
       </section>
-      {sheet && (
-        <WeightsSheet
-          data={{
-            amenities,
-            amenityFailed: !amenities && saved.criteria.amenities.length > 0,
-            scores,
-          }}
-          weights={shownWeights}
-          onClose={() => setSheet(false)}
-          onApply={(next) => {
-            onChangeWeights(next);
-            setSheet(false);
-          }}
-        />
-      )}
+      <ResultSheets
+        kind={sheet}
+        data={{
+          check: { buildingType: saved.house.buildingType },
+          criteria: { workplace: saved.criteria.workplace },
+          price,
+          commute,
+          amenities,
+          amenityFailed: !amenities && saved.criteria.amenities.length > 0,
+          scores,
+        }}
+        weights={shownWeights}
+        onOpen={setSheet}
+        onClose={() => setSheet(null)}
+        onApplyWeights={(next) => {
+          onChangeWeights(next);
+          setSheet(null);
+        }}
+      />
       <div className={resultStyles.cards}>
         {price.diffRate !== null && price.medianConvertedRent !== null ? (
           <Card
@@ -824,6 +842,7 @@ function Recheck({
             title={priceTitle(price.diffRate)}
             lines={`월세로 치면 ${manwon(price.inputConvertedRent)}, 보통 가격 ${manwon(price.medianConvertedRent)}\n${priceBasis(price, saved.house.buildingType)}`}
             score={price.priceScore}
+            onInfo={() => setSheet('price')}
           />
         ) : (
           <Card
@@ -839,6 +858,7 @@ function Recheck({
             title="출퇴근 경로를 찾지 못했어요"
             lines="출퇴근은 빼고 계산했어요"
             score={null}
+            onInfo={() => setSheet('commute')}
           />
         ) : (
           <Card
@@ -846,6 +866,7 @@ function Recheck({
             title={`${workplaceName(saved.criteria.workplace)}까지 ${commute.totalMinutes}분`}
             lines={`도보 ${commute.walkMinutes ?? 0}분, ${transferText(commute.transferCount ?? 0)}, 대중교통 기준`}
             score={commute.commuteScore}
+            onInfo={() => setSheet('commute')}
           />
         )}
         {amenities ? (
@@ -854,6 +875,7 @@ function Recheck({
             title={amenityTitle(amenities.items)}
             lines={amenityBasis(amenities.items)}
             score={amenities.amenityScore}
+            onInfo={() => setSheet('amenity')}
           />
         ) : saved.criteria.amenities.length > 0 ? (
           <Card

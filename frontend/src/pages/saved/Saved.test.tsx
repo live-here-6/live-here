@@ -352,6 +352,29 @@ describe('H3 저장한 집 상세', () => {
     expect(screen.getByText('강남역까지 38분')).toBeInTheDocument();
   });
 
+  it('다시 확인한 결과도 확인 결과처럼 판정과 항목마다 점수 안내(i)를 연다', async () => {
+    await openDetail();
+    fireEvent.click(button('현재 시세로 다시 확인하기'));
+    await screen.findByText('71점', {}, { timeout: 3000 });
+
+    const sheets: [string, string][] = [
+      ['판정 안내', '판정은 이렇게 정해요'],
+      ['가격 점수 안내', '가격 점수는 이렇게 매겨요'],
+      ['출퇴근 점수 안내', '출퇴근 점수는 이렇게 매겨요'],
+      ['생활 시설 점수 안내', '생활 시설 점수는 이렇게 매겨요'],
+    ];
+    for (const [label, title] of sheets) {
+      fireEvent.click(button(label));
+      const sheet = await screen.findByRole('dialog', { name: title });
+      fireEvent.click(within(sheet).getByRole('button', { name: '닫기' }));
+      await waitFor(() =>
+        expect(
+          screen.queryByRole('dialog', { name: title }),
+        ).not.toBeInTheDocument(),
+      );
+    }
+  });
+
   it('다시 확인한 뒤 중요도를 바꿔 보면 API 없이 다시 계산하고, 주변 거래 지도를 열 수 있다', async () => {
     await openDetail();
     fireEvent.click(button('현재 시세로 다시 확인하기'));
