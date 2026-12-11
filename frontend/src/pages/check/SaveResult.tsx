@@ -9,7 +9,11 @@ import {
 import { ApiError, quotaLimit } from '../../api/client.ts';
 import type { Criteria } from '../../api/criteria.ts';
 import { saveEvaluation } from '../../api/evaluation.ts';
-import { CircleCheckIcon, InfoIcon } from '../../components/icons.tsx';
+import {
+  CheckIcon,
+  CircleCheckIcon,
+  InfoIcon,
+} from '../../components/icons.tsx';
 import type { Weights } from '../../constants/score.ts';
 import { appliedPreset } from '../../utils/weights.ts';
 import CleanupSheet from '../saved/CleanupSheet.tsx';
@@ -131,13 +135,24 @@ export default function SaveResult({
 
   // 이미 있던 집은 새로 저장한 것처럼 보이지 않게 회색으로 따로 알린다
   const duplicate = error === 'duplicate';
-  const saveLabel = duplicate
-    ? '이미 저장한 집'
-    : done
-      ? '저장됨 ✓'
-      : save.isPending
-        ? '저장하는 중…'
-        : '결과 저장';
+  // 저장됨 체크는 글자(✓) 대신 아이콘으로 그려 글자 높이에 맞춘다
+  const saveLabel = duplicate ? (
+    '이미 저장한 집'
+  ) : done ? (
+    <span className={styles.savedLabel}>
+      저장됨
+      <CheckIcon
+        width={16}
+        height={16}
+        strokeWidth={2.75}
+        className={styles.savedCheck}
+      />
+    </span>
+  ) : save.isPending ? (
+    '저장하는 중…'
+  ) : (
+    '결과 저장'
+  );
 
   const onSave = () => {
     if (!location) return;

@@ -388,7 +388,7 @@ describe('S1 결과 저장', () => {
     expect(await screen.findByRole('status')).toHaveTextContent(
       '저장했어요. 저장한 집에서 다시 볼 수 있어요.',
     );
-    expect(button('저장됨 ✓')).toBeDisabled();
+    expect(button('저장됨')).toBeDisabled();
     expect(save).toHaveBeenCalledTimes(1);
     // 좌표, 점수, 판정은 보내지 않는다
     expect(save.mock.calls[0][0]).toEqual({
@@ -509,7 +509,7 @@ describe('S1 결과 저장', () => {
     await submitHouse();
     await screen.findByText('확인 결과', {}, { timeout: 6000 });
     fireEvent.click(button('결과 저장'));
-    await screen.findByRole('button', { name: '저장됨 ✓' });
+    await screen.findByRole('button', { name: '저장됨' });
 
     fireEvent.click(button('홈으로'));
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
@@ -583,6 +583,13 @@ describe('점수 안내 (B3I1부터 B3I4)', () => {
       '세 점수를 반영 비율대로 합쳐서 83점이에요.',
     );
     expect(sheet).toHaveTextContent('그래서 이 집은 2 / 3 충족이에요.');
+    // 기준 눈금에는 이름 대신 위 표와 같은 순위 번호 점을 찍는다
+    expect(
+      within(sheet).getByRole('img', { name: '1순위 지하철역' }),
+    ).toHaveTextContent('1');
+    expect(
+      within(sheet).getByRole('img', { name: '3순위 공원' }),
+    ).toHaveTextContent('3');
   });
 });
 

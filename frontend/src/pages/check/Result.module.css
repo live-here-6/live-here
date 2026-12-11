@@ -708,6 +708,18 @@
   cursor: not-allowed;
 }
 
+/* 저장됨 글자 뒤 체크 아이콘 */
+.savedLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+}
+
+.savedCheck {
+  flex: none;
+}
+
 /* 이미 저장한 집: 민트 "저장됨"과 구분되게 회색 */
 .primary.alreadySaved:disabled {
   background: var(--color-surface);
@@ -862,6 +874,8 @@
 .scale {
   position: relative;
   height: 94px;
+  /* 순위 번호 점이 위로 쌓인 만큼 위를 띄운다 */
+  margin-top: calc(var(--lift, 0) * 22px);
 }
 
 .scaleTrack {
@@ -942,6 +956,26 @@
   border-radius: 50%;
   background: var(--color-primary);
   transform: translateX(-50%);
+}
+
+/* 생활 시설 눈금: 이름 대신 위 표와 같은 순위 번호 점. 같은 자리면 22px씩 위로 쌓는다 */
+.scaleRank {
+  position: absolute;
+  top: calc(32px - var(--level, 0) * 22px);
+  left: var(--at);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  transform: translate(-50%, -50%);
 }
 
 /* B3I3 시설 표 */
@@ -1338,7 +1372,8 @@
 }
 
 /* 안내 시트 눈금: 이 집 마커가 왼쪽 끝에서 제자리로 미끄러져 온다 */
-.scaleMark {
+.scaleMark,
+.scaleRank {
   animation: mark-slide 0.5s ease-out 0.2s both;
 }
 
@@ -1350,7 +1385,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .verdictDot[data-pop],
-  .scaleMark {
+  .scaleMark,
+  .scaleRank {
     animation: none;
   }
 }
