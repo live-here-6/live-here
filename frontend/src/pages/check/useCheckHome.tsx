@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import DiscardDialog from '../../components/DiscardDialog.tsx';
 import { useHome } from '../../hooks/useHome.ts';
-import { INITIAL_CHECK_DRAFT, useCheck } from './checkState.ts';
+import { useCheck } from './checkState.ts';
 
 export function useCheckHome(hasLocalInput = false) {
-  const { draft } = useCheck();
+  const { draft, startDraft } = useCheck();
   const home = useHome();
   const [exiting, setExiting] = useState(false);
+  // 저장한 집으로 채운 입력은 사용자가 넣은 것이 아니므로, 시작한 입력과 달라진 것만 본다
   const hasInput =
     hasLocalInput ||
     Object.entries(draft).some(
       ([key, value]) =>
-        value != null &&
-        value !== INITIAL_CHECK_DRAFT[key as keyof typeof INITIAL_CHECK_DRAFT],
+        value != null && value !== startDraft[key as keyof typeof startDraft],
     );
   return {
     askHome: () => setExiting(true),
