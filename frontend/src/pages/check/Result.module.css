@@ -921,8 +921,49 @@
 .scale {
   position: relative;
   height: 94px;
-  /* 순위 번호 점이 위로 쌓인 만큼 위를 띄운다 */
-  margin-top: calc(var(--lift, 0) * 22px);
+}
+
+/* 시설 줄 아래에는 점수와 기준 글자만 둔다 (줄과 점은 시설 줄이 대신한다) */
+.scale[data-lanes] {
+  margin-top: -22px;
+}
+
+.scale[data-lanes] .scaleTrack::before,
+.scale[data-lanes] .scaleTick::before {
+  display: none;
+}
+
+/* 생활 시설: 시설마다 회색 줄 하나 */
+.scaleLane {
+  position: relative;
+  height: 30px;
+}
+
+.scaleLaneTrack {
+  position: absolute;
+  inset: 0 26px;
+}
+
+.scaleLaneTrack::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--color-border);
+  transform: translateY(-50%);
+}
+
+.scaleLaneTick {
+  position: absolute;
+  top: 50%;
+  left: var(--at);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d1d5db;
+  transform: translate(-50%, -50%);
 }
 
 .scaleTrack {
@@ -1005,10 +1046,10 @@
   transform: translateX(-50%);
 }
 
-/* 생활 시설 눈금: 이름 대신 위 표와 같은 순위 번호 점. 같은 자리면 22px씩 위로 쌓는다 */
+/* 생활 시설 눈금: 이름 대신 위 표와 같은 순위 번호 점. 자기 줄 위에 찍는다 */
 .scaleRank {
   position: absolute;
-  top: calc(32px - var(--level, 0) * 22px);
+  top: 50%;
   left: var(--at);
   display: flex;
   align-items: center;
