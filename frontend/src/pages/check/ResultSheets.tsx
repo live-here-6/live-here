@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from 'react';
 import { workplaceName } from '../../api/criteria.ts';
+import type { NeighborhoodCandidate } from '../../api/neighborhood.ts';
 import { XIcon } from '../../components/icons.tsx';
 import {
   AMENITY_LABEL,
@@ -55,6 +56,8 @@ import ThumbSlider from '../../components/ThumbSlider.tsx';
 export type SheetData = Omit<ResultData, 'check' | 'criteria'> & {
   check: Pick<ResultData['check'], 'buildingType'>;
   criteria: Pick<ResultData['criteria'], 'workplace'>;
+  // C4 대안 동네 리포트: 가격, 출퇴근은 동 기준 계산이라 전용 안내를 보여 준다
+  alternative?: { candidate: NeighborhoodCandidate };
 };
 
 // verdict: B3I4 판정 안내, weights: B3W 중요도 바꿔 보기, 나머지: B3I1부터 B3I3 점수 안내
@@ -79,9 +82,25 @@ export default function ResultSheets({
 }: Props) {
   switch (kind) {
     case 'price':
-      return <PriceInfo data={data} onClose={onClose} />;
+      return data.alternative ? (
+        <DongPriceInfo
+          data={data}
+          candidate={data.alternative.candidate}
+          onClose={onClose}
+        />
+      ) : (
+        <PriceInfo data={data} onClose={onClose} />
+      );
     case 'commute':
-      return <CommuteInfo data={data} onClose={onClose} />;
+      return data.alternative ? (
+        <DongCommuteInfo
+          data={data}
+          candidate={data.alternative.candidate}
+          onClose={onClose}
+        />
+      ) : (
+        <CommuteInfo data={data} onClose={onClose} />
+      );
     case 'amenity':
       return <AmenityInfo data={data} onClose={onClose} />;
     case 'verdict':
@@ -170,10 +189,16 @@ export function BottomSheet({
   );
 }
 
-function ThisHouse({ children }: { children: ReactNode }) {
+function ThisHouse({
+  children,
+  label = '이 집은',
+}: {
+  children: ReactNode;
+  label?: string;
+}) {
   return (
     <div className={styles.thisHouse}>
-      <span className={styles.thisHouseLabel}>이 집은</span>
+      <span className={styles.thisHouseLabel}>{label}</span>
       {children}
     </div>
   );
@@ -272,7 +297,7 @@ const PRICE_CRITERIA = [
   '비슷',
   '10% 비쌈',
   '20% 비쌈',
-  '30% 이상 비쌈',
+  '30% 이상\n비쌈',
 ];
 const COMMUTE_CRITERIA = ['20분 이하', '30분', '45분', '60분', '90분 이상'];
 const FACILITY_CRITERIA = [
@@ -374,6 +399,153 @@ function CommuteInfo({
         items={[
           '실제 출근 시간은 날씨나 배차에 따라 조금 달라질 수 있어요.',
           '회사 위치는 "내 정보"에서 바꿀 수 있어요.',
+        ]}
+      />
+    </BottomSheet>
+  );
+}
+
+// C4 가격 점수 안내: 그 동 거래의 보통 가격을 지금 생각하는 금액과 비교한다
+function DongPriceInfo({
+  data,
+  candidate,
+  onClose,
+}: {
+  data: SheetData;
+  candidate: NeighborhoodCandidate;
+  onClose: () => void;
+}) {
+  const { price, check } = data;
+  const { priceDiffRate, priceScore, medianConvertedRent, dongName } =
+    candidate;
+  return (
+    <BottomSheet title="가격 점수는 이렇게 매겨요" onClose={onClose}>
+      <p className={styles.lead}>
+        {
+          '이 동네 거래의 보통 가격을\n지금 생각하는 금액과 비교해요.\n보증금은 월세로 바꿔 더해요.'
+        }
+      </p>
+      <ThisHouse label="이 동네는">
+        <p className={styles.thisHouseText}>
+          {priceDiffRate === null || priceScore === null ? (
+            '보통 가격을 비교하지 못해 가격은 빼고 계산했어요.'
+          ) : (
+            <>
+              {`${dongName} 보통 가격 ${manwon(medianConvertedRent)}은`}
+              <br />
+              {`지금 금액 ${manwon(price.inputConvertedRent)}보다`}
+              <br />
+              <strong>
+                {dongDiffText(priceDiffRate)} {priceScore}점
+              </strong>
+              이에요.
+            </>
+          )}
+        </p>
+      </ThisHouse>
+      <section className={styles.sheetSection}>
+        <h3 className={styles.sectionTitle}>기준</h3>
+        <Scale
+          curve={SCORE_CURVE.price}
+          criteria={DONG_PRICE_CRITERIA}
+          marks={
+            priceDiffRate === null
+              ? []
+              : [{ label: `이 동네 ${priceScore}점`, x: priceDiffRate }]
+          }
+        />
+        <p className={styles.hint}>사이 값은 자연스럽게 이어서 계산해요.</p>
+      </section>
+      <Notes
+        items={[
+          `${dongName} 안 같은 ${BUILDING_TYPE_SHORT[check.buildingType]}, ${areaRangeText(price)}\n최근 1년 실거래 ${candidate.dealCount}건과 비교했어요.`,
+          '실제 집 주소로 확인하면\n그 집 주변 500m 거래와 다시 비교해요.',
+          '관리비는 넣지 않았어요.',
+        ]}
+      />
+    </BottomSheet>
+  );
+}
+
+// 기준 눈금: 동 보통 가격이 지금 금액보다 얼마나 싼지, 비싼지
+const DONG_PRICE_CRITERIA = [
+  '10% 이상 쌈',
+  '비슷',
+  '10% 비쌈',
+  '20% 비쌈',
+  '30% 이상\n비쌈',
+];
+
+function dongDiffText(diffRate: number): string {
+  const rate = Math.round(Math.abs(diffRate));
+  if (rate === 0) return '비슷해서';
+  return `${rate}% ${diffRate < 0 ? '저렴해서' : '비싸서'}`;
+}
+
+// C4 출퇴근 점수 안내: 동 중심은 실제 집이 아니라 경로를 찾지 않고 지하철 기준으로 어림한다
+function DongCommuteInfo({
+  data,
+  candidate,
+  onClose,
+}: {
+  data: SheetData;
+  candidate: NeighborhoodCandidate;
+  onClose: () => void;
+}) {
+  const { commuteMinutes, commuteScore } = candidate;
+  const workplace = workplaceName(data.criteria.workplace);
+  return (
+    <BottomSheet title="출퇴근 점수는 이렇게 매겨요" onClose={onClose}>
+      <p className={styles.lead}>
+        {
+          '동네 중심에서 회사까지\n지하철로 가는 시간을 어림해요.\n실제 집이 아니라 길찾기는 하지 않아요.'
+        }
+      </p>
+      <ThisHouse label="이 동네는">
+        <p className={styles.thisHouseText}>
+          {commuteMinutes === null || commuteScore === null ? (
+            '회사까지 가는 시간을 어림하지 못해 출퇴근은 빼고 계산했어요.'
+          ) : (
+            <>
+              {workplace}까지 약 <strong>{commuteMinutes}분</strong>이라{' '}
+              <strong>{commuteScore}점</strong>이에요.
+            </>
+          )}
+        </p>
+      </ThisHouse>
+      <section className={styles.sheetSection}>
+        <h3 className={styles.sectionTitle}>어림하는 방법</h3>
+        <ol className={styles.estimateSteps}>
+          <li>
+            {
+              '동네 중심에서 가까운 역까지\n1km 이하는 걷고, 넘으면 버스 등으로 가요.'
+            }
+          </li>
+          <li>
+            {
+              '역에서 역까지\n서울교통공사 최단 경로 시간에\n역 안 이동과 기다리는 시간 4분을 더해요.'
+            }
+          </li>
+          <li>{'회사 쪽 역에서 회사까지\n1번과 같은 방식으로 더해요.'}</li>
+          <li>{'가까운 역 2곳씩 맞춰 보고\n가장 빠른 길을 써요.'}</li>
+        </ol>
+      </section>
+      <section className={styles.sheetSection}>
+        <h3 className={styles.sectionTitle}>기준</h3>
+        <Scale
+          curve={SCORE_CURVE.commute}
+          criteria={COMMUTE_CRITERIA}
+          marks={
+            commuteMinutes === null
+              ? []
+              : [{ label: `이 동네 ${commuteScore}점`, x: commuteMinutes }]
+          }
+        />
+      </section>
+      <Notes
+        items={[
+          '걷는 거리는 직선거리의 1.2배로 잡아요.',
+          '실제 집 주소로 확인하면\n카카오맵 대중교통 경로로 다시 계산해요.',
         ]}
       />
     </BottomSheet>
@@ -499,10 +671,16 @@ function VerdictInfo({
     (sum, item) => (data.scores[item] === null ? sum : sum + weights[item]),
     0,
   );
+  // ÷ 뒤 숫자만 다음 줄로 떨어지지 않게 묶는다
   const formula =
-    usedSum === 100
-      ? terms.join(' + ')
-      : `(${terms.join(' + ')}) ÷ ${usedSum}%`;
+    usedSum === 100 ? (
+      terms.join(' + ')
+    ) : (
+      <>
+        ({terms.join(' + ')}){' '}
+        <span className={styles.nowrap}>÷ {usedSum}%</span>
+      </>
+    );
   return (
     <BottomSheet title="판정은 이렇게 정해요" onClose={onClose}>
       <p className={styles.lead}>
@@ -512,7 +690,7 @@ function VerdictInfo({
       {result && (
         <ThisHouse>
           <p className={styles.thisHouseText}>
-            {formula} = <strong>{result.displayScore}점</strong>
+            {formula} <br />= <strong>{result.displayScore}점</strong>
           </p>
         </ThisHouse>
       )}
@@ -656,6 +834,62 @@ export function WeightsSheet({
       >
         이 중요도로 보기
       </button>
+    </BottomSheet>
+  );
+}
+
+// C3I 더 나은 동네 예상 점수 안내
+export function EstimateInfo({
+  dongName,
+  currentScore,
+  onClose,
+}: {
+  dongName: string;
+  currentScore: number | null;
+  onClose: () => void;
+}) {
+  return (
+    <BottomSheet title="예상 점수는 이렇게 계산해요" onClose={onClose}>
+      <p className={styles.lead}>
+        {
+          '실제 집이 아니라 동네 중심을 기준으로\n세 점수를 어림하고, 내가 정한 중요도대로 합쳐요.'
+        }
+      </p>
+      {currentScore !== null && (
+        <ThisHouse label="지금 집은">
+          <p className={styles.thisHouseText}>
+            {dongName} <strong>{currentScore}점</strong>이라
+            <br />
+            <strong>{currentScore + 10}점 이상</strong>인 동네만 보여줘요.
+          </p>
+        </ThisHouse>
+      )}
+      <section className={styles.sheetSection}>
+        <h3 className={styles.sectionTitle}>어림하는 방법</h3>
+        <ol className={styles.estimateSteps}>
+          <li>
+            {
+              '가격\n그 동네 같은 유형, 비슷한 면적 거래의\n보통 가격을 지금 금액과 비교해요.'
+            }
+          </li>
+          <li>
+            {'출퇴근\n동네 중심에서 회사까지\n지하철로 가는 시간을 어림해요.'}
+          </li>
+          <li>
+            {
+              '생활 시설\n동네 중심에서 내가 고른 시설까지\n걷는 시간으로 매겨요.'
+            }
+          </li>
+          <li>{'세 점수를 내가 정한 중요도대로 합쳐요.'}</li>
+        </ol>
+      </section>
+      <Notes
+        items={[
+          '지금 집에서 3km 안,\n최근 1년 거래가 5건 이상인 동네만 비교해요.',
+          '지금 집보다 10점 이상 높은 곳만\n최대 2곳 보여줘요.',
+          '동네를 누르면 항목마다 자세한 계산을 볼 수 있어요.\n정확한 점수는 실제 집 주소로 확인해요.',
+        ]}
+      />
     </BottomSheet>
   );
 }

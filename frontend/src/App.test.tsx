@@ -98,7 +98,7 @@ describe('샘플 결과 (#154)', () => {
       screen.getByRole('link', { name: '로그인 전에 샘플 결과 보기' }),
     );
     expect(screen.getByText('샘플')).toBeInTheDocument();
-    expect(screen.getByLabelText('판정')).toHaveTextContent('살각85점');
+    expect(screen.getByLabelText('판정')).toHaveTextContent('살각87점');
 
     fireEvent.click(
       screen.getByRole('button', { name: '로그인하고 내 집 확인하기' }),

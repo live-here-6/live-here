@@ -319,6 +319,7 @@
 
 .shortageText {
   margin: 0;
+  white-space: pre-line;
   font-size: 12px;
   line-height: 1.6;
   color: var(--color-text-secondary);
@@ -476,6 +477,14 @@
   background: none;
   color: var(--color-text-tertiary);
   cursor: pointer;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.inlineInfo {
+  vertical-align: -1px;
 }
 
 /* 카드 제목 옆 회색 태그 (B3R 1km로 넓힘, 샘플) */
@@ -860,6 +869,8 @@
 .notes li {
   display: flex;
   gap: 6px;
+  /* 긴 안내는 뜻 단위로 \n을 넣어 끊는다 */
+  white-space: pre-line;
   font-size: 12px;
   line-height: 1.5;
   color: var(--color-text-secondary);
@@ -868,6 +879,42 @@
 .notes li::before {
   content: '•';
   color: var(--color-text-tertiary);
+}
+
+/* C4 출퇴근 어림 방법: 번호 매긴 단계 */
+.estimateSteps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: estimate;
+}
+
+.estimateSteps li {
+  display: flex;
+  gap: 8px;
+  white-space: pre-line;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  counter-increment: estimate;
+}
+
+.estimateSteps li::before {
+  content: counter(estimate);
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 /* 기준 그래프: 막대는 좌우 26px 안쪽, 막대 높이 31px, 점수 42px, 기준 60px (시안 Scale) */
@@ -1011,9 +1058,14 @@
   text-align: center;
 }
 
+.facilityTable th:nth-child(2),
+.facilityTable td:nth-child(2) {
+  padding-right: 8px;
+}
+
 .facilityTable th:nth-child(n + 3),
 .facilityTable td:nth-child(n + 3) {
-  width: 50px;
+  width: 44px;
 }
 
 .rank {
