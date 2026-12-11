@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import App from './App.tsx';
+import InAppBrowserGate from './components/InAppBrowserGate.tsx';
 import { createQueryClient } from './api/queryClient.ts';
 // 안드로이드 설치 창(beforeinstallprompt)을 앱이 뜨기 전에 받아 둔다
 import './utils/installPrompt.ts';
@@ -16,7 +17,9 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <App />
+        <InAppBrowserGate>
+          <App />
+        </InAppBrowserGate>
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,
