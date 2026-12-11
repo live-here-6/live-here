@@ -51,12 +51,18 @@ import CountUpScore from '../../components/CountUpScore.tsx';
 import { closeLayer, useModal } from '../../hooks/useModal.ts';
 import ThumbSlider from '../../components/ThumbSlider.tsx';
 
+// 안내 시트에 필요한 결과. 저장한 집 상세의 다시 확인한 결과도 같은 시트를 쓰도록 집 조건과 기준은 쓰는 값만 받는다
+export type SheetData = Omit<ResultData, 'check' | 'criteria'> & {
+  check: Pick<ResultData['check'], 'buildingType'>;
+  criteria: Pick<ResultData['criteria'], 'workplace'>;
+};
+
 // verdict: B3I4 판정 안내, weights: B3W 중요도 바꿔 보기, 나머지: B3I1부터 B3I3 점수 안내
 export type SheetKind = 'price' | 'commute' | 'amenity' | 'verdict' | 'weights';
 
 interface Props {
   kind: SheetKind | null;
-  data: ResultData;
+  data: SheetData;
   weights: Weights;
   onOpen: (kind: SheetKind) => void;
   onClose: () => void;
@@ -281,7 +287,7 @@ function PriceInfo({
   data,
   onClose,
 }: {
-  data: ResultData;
+  data: SheetData;
   onClose: () => void;
 }) {
   const { price, check } = data;
@@ -329,7 +335,7 @@ function CommuteInfo({
   data,
   onClose,
 }: {
-  data: ResultData;
+  data: SheetData;
   onClose: () => void;
 }) {
   const { totalMinutes, walkMinutes, transferCount, commuteScore } =
@@ -381,7 +387,7 @@ function AmenityInfo({
   data,
   onClose,
 }: {
-  data: ResultData;
+  data: SheetData;
   onClose: () => void;
 }) {
   const { amenities } = data;
@@ -477,7 +483,7 @@ function VerdictInfo({
   onClose,
   onChangeWeights,
 }: {
-  data: ResultData;
+  data: SheetData;
   weights: Weights;
   onClose: () => void;
   onChangeWeights: () => void;
