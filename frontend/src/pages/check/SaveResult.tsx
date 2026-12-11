@@ -1,32 +1,39 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { createPortal } from 'react-dom';
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import DiscardDialog from '../../components/DiscardDialog.tsx';
+import { Link, useLocation, useNavigate } from 'react-router';
 import {
   candidateAddress,
   getAddressCandidates,
   type HouseAddress,
 } from '../../api/address.ts';
-import { ApiError } from '../../api/client.ts';
+import { ApiError, quotaLimit } from '../../api/client.ts';
 import type { Criteria } from '../../api/criteria.ts';
 import { saveEvaluation } from '../../api/evaluation.ts';
-import { CircleCheckIcon } from '../../components/icons.tsx';
+import {
+  CheckIcon,
+  CircleCheckIcon,
+  InfoIcon,
+} from '../../components/icons.tsx';
 import type { Weights } from '../../constants/score.ts';
 import { appliedPreset } from '../../utils/weights.ts';
 import CleanupSheet from '../saved/CleanupSheet.tsx';
 import { SAVED_PATH, SAVED_QUERY_KEY } from '../saved/savedList.ts';
-import { useCheck, type CheckRequest } from './checkState.ts';
+import { CHECK_PATH, useCheck, type CheckRequest } from './checkState.ts';
 import houseStyles from './House.module.css';
 import styles from './Result.module.css';
 import { BottomSheet } from './ResultSheets.tsx';
 import ModalLayer from '../../components/ModalLayer.tsx';
-import { useBackGuard } from '../../hooks/useBackGuard.ts';
+import { closeLayer } from '../../hooks/useModal.ts';
+import { toastMotion, useToast } from '../../hooks/useToast.ts';
+import { leaveGuard, useBackGuard } from '../../hooks/useBackGuard.ts';
 
 // S1 저장 완료 안내. 이미 저장한 집도 같은 자리에 알린다
 const SAVED_TOAST = {
   saved: '저장했어요.\n저장한 집에서 다시 볼 수 있어요.',
   duplicate: '이미 저장한 집이에요.\n저장한 집에서 다시 볼 수 있어요.',
 } as const;
-const TOAST_MS = 3000;
 
 type SaveError = 'duplicate' | 'full' | 'failed';
 
@@ -54,6 +61,8 @@ interface Props {
   hidden: boolean;
   onCancelExit: () => void;
   onExit: () => void;
+  // 나가기가 저장한 집 상세로 돌아가는지 (확인창 제목이 바뀐다)
+  exitToSaved?: boolean;
 }
 
 // "결과 저장" (FR-HI-01). 주소로 고른 집은 바로 저장하고,
@@ -70,18 +79,22 @@ export default function SaveResult({
   hidden,
   onCancelExit,
   onExit,
+  exitToSaved = false,
 }: Props) {
-  const { draft } = useCheck();
+  const { draft, update, leaveTo } = useCheck();
+  const navigate = useNavigate();
+  const routerLocation = useLocation();
   const location = draft.location;
   const [picking, setPicking] = useState(false);
-  const [toast, setToast] = useState<keyof typeof SAVED_TOAST | null>(null);
+  const [savingToExit, setSavingToExit] = useState(false);
+  const {
+    toast,
+    leaving,
+    show: showToast,
+  } = useToast<keyof typeof SAVED_TOAST>();
   const queryClient = useQueryClient();
   // S2 저장 공간 꽉 참 → S2S 기록 정리
   const [full, setFull] = useState<'dialog' | 'cleanup' | null>(null);
-  const showToast = (kind: keyof typeof SAVED_TOAST) => {
-    setToast(kind);
-    setTimeout(() => setToast(null), TOAST_MS);
-  };
   const save = useMutation({
     mutationFn: (house: HouseAddress) =>
       saveEvaluation({
@@ -92,7 +105,6 @@ export default function SaveResult({
         deposit: check.deposit,
         monthlyRent: check.monthlyRent,
         exclusiveArea: check.exclusiveArea,
-        areaBand: check.areaBand,
         appliedWeights: weights,
         appliedPreset: appliedPreset(weights, customWeights, criteria),
       }),
@@ -124,29 +136,64 @@ export default function SaveResult({
   // 저장했거나 이미 있는 집이면 묻지 않고 나간다. "저장하고 나가기"도 저장이 끝나면 여기서 나간다.
   // 가드를 걷는 타이머보다 먼저 나가야 해서 layout effect로 부른다 (useBackGuard의 leaveGuard)
   useLayoutEffect(() => {
-    if (exiting && done) onExit();
-  }, [exiting, done, onExit]);
+    if (exiting && done && savingToExit) onExit();
+  }, [exiting, done, onExit, savingToExit]);
 
-  const saveLabel = done
-    ? '저장됨 ✓'
-    : save.isPending
-      ? '저장하는 중…'
-      : '결과 저장';
+  // 이미 있던 집은 새로 저장한 것처럼 보이지 않게 회색으로 따로 알린다
+  const duplicate = error === 'duplicate';
+  // 저장됨 체크는 글자(✓) 대신 아이콘으로 그려 글자 높이에 맞춘다
+  const saveLabel = duplicate ? (
+    '이미 저장한 집'
+  ) : done ? (
+    <span className={styles.savedLabel}>
+      저장됨
+      <CheckIcon
+        width={16}
+        height={16}
+        strokeWidth={2.75}
+        className={styles.savedCheck}
+      />
+    </span>
+  ) : save.isPending ? (
+    '저장하는 중…'
+  ) : (
+    '결과 저장'
+  );
 
   const onSave = () => {
     if (!location) return;
+    setSavingToExit(exiting);
     const { address, buildingName, bdMgtSn } = location;
     if (bdMgtSn === null) setPicking(true);
     else save.mutate({ address, buildingName, bdMgtSn });
   };
 
+  // 결과 화면이 숨겨진 지도에서도 저장 상태는 공유하고 확인창만 지도 위에 띄운다.
+  const renderDialogs = (dialogs: ReactNode) =>
+    hidden ? createPortal(dialogs, document.body) : dialogs;
+
   return (
     <>
       {toast && (
-        <div className={styles.toast} role="status">
-          <CircleCheckIcon width={16} height={16} />
+        <div
+          className={`${styles.toast} ${toastMotion(leaving)}`}
+          role="status"
+        >
+          {toast === 'duplicate' ? (
+            <InfoIcon width={16} height={16} className={styles.toastInfo} />
+          ) : (
+            <CircleCheckIcon width={16} height={16} />
+          )}
           <p>{SAVED_TOAST[toast]}</p>
-          <Link to={SAVED_PATH} className={styles.toastLink}>
+          {/* 결과 위에 쌓지 않는다. 저장한 집에서 뒤로 가면 홈(집 확인하기 전 화면)으로 간다 */}
+          <Link
+            to={SAVED_PATH}
+            className={styles.toastLink}
+            onClick={(event) => {
+              event.preventDefault();
+              leaveTo(SAVED_PATH);
+            }}
+          >
             보기
           </Link>
         </div>
@@ -176,7 +223,7 @@ export default function SaveResult({
           {children}
           <button
             type="button"
-            className={styles.primary}
+            className={`${styles.primary} ${duplicate ? styles.alreadySaved : ''}`}
             disabled={!location || done || save.isPending}
             onClick={onSave}
           >
@@ -185,105 +232,125 @@ export default function SaveResult({
         </>
       )}
       {/* D4 저장 안 하고 나가기 확인. 주소 고르기나 S2가 열려 있으면 그쪽을 먼저 보여 준다 */}
-      {exiting && !done && !picking && !save.isPending && full === null && (
-        <ModalLayer className={styles.sheetLayer} onClose={onCancelExit}>
-          <div
-            className={styles.dim}
-            onClick={onCancelExit}
-            aria-hidden="true"
-          />
-          <div
-            className={styles.dialog}
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="exit-title"
-          >
-            <h2 id="exit-title" className={styles.sheetTitle}>
-              저장하지 않은 결과는 사라져요
-            </h2>
-            <p className={styles.lead}>
-              나가기 전에 저장하면 저장한 집에서 다시 볼 수 있어요.
-            </p>
-            {error === 'failed' && (
-              <p className={styles.saveError} role="alert">
-                저장하지 못했어요. 잠시 후 다시 시도해 주세요.
-              </p>
-            )}
-            <div className={styles.secondaryRow}>
-              <button
-                type="button"
-                className={styles.secondary}
-                onClick={onExit}
+      {renderDialogs(
+        <>
+          {exiting && done && !savingToExit && (
+            <DiscardDialog
+              toSaved={exitToSaved}
+              onCancel={onCancelExit}
+              onConfirm={onExit}
+            />
+          )}
+          {exiting && !done && !picking && !save.isPending && full === null && (
+            <ModalLayer className={styles.sheetLayer} onClose={onCancelExit}>
+              <div
+                className={styles.dim}
+                onClick={(event) =>
+                  closeLayer(event.currentTarget, onCancelExit)
+                }
+                aria-hidden="true"
+              />
+              <div
+                className={styles.dialog}
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="exit-title"
               >
-                그냥 나가기
-              </button>
-              <button
-                type="button"
-                className={styles.primary}
-                disabled={!location}
-                onClick={onSave}
-                data-autofocus
+                <h2 id="exit-title" className={styles.sheetTitle}>
+                  결과를 저장할까요?
+                </h2>
+                <p className={styles.lead}>저장하지 않으면 결과가 사라져요.</p>
+                {error === 'failed' && (
+                  <p className={styles.saveError} role="alert">
+                    저장하지 못했어요. 잠시 후 다시 시도해 주세요.
+                  </p>
+                )}
+                <div className={styles.secondaryRow}>
+                  <button
+                    type="button"
+                    className={styles.secondary}
+                    onClick={onExit}
+                  >
+                    그냥 나가기
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.primary}
+                    disabled={!location}
+                    onClick={onSave}
+                    data-autofocus
+                  >
+                    저장하고 나가기
+                  </button>
+                </div>
+              </div>
+            </ModalLayer>
+          )}
+          {/* S2 저장 공간 꽉 참 */}
+          {full === 'dialog' && (
+            <ModalLayer
+              className={styles.sheetLayer}
+              onClose={() => setFull(null)}
+            >
+              <div className={styles.dim} aria-hidden="true" />
+              <div
+                className={styles.dialog}
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="save-full-title"
               >
-                저장하고 나가기
-              </button>
-            </div>
-          </div>
-        </ModalLayer>
-      )}
-      {/* S2 저장 공간 꽉 참 */}
-      {full === 'dialog' && (
-        <ModalLayer className={styles.sheetLayer} onClose={() => setFull(null)}>
-          <div className={styles.dim} aria-hidden="true" />
-          <div
-            className={styles.dialog}
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="save-full-title"
-          >
-            <h2 id="save-full-title" className={styles.sheetTitle}>
-              저장 공간이 다 찼어요
-            </h2>
-            <p className={styles.lead}>
-              기록은 100개까지 저장할 수 있어요.{'\n'}오래된 기록을 지우면 다시
-              저장할 수 있어요.{'\n'}보던 결과는 그대로 남아요.
-            </p>
-            <div className={styles.secondaryRow}>
-              <button
-                type="button"
-                className={styles.secondary}
-                onClick={() => setFull(null)}
-                data-autofocus
-              >
-                닫기
-              </button>
-              <button
-                type="button"
-                className={styles.secondary}
-                onClick={() => setFull('cleanup')}
-              >
-                기록 정리하기
-              </button>
-            </div>
-          </div>
-        </ModalLayer>
-      )}
-      {full === 'cleanup' && save.variables && (
-        <CleanupSheet
-          onClose={() => setFull(null)}
-          onDeleted={() => {
-            setFull(null);
-            save.mutate(save.variables!);
-          }}
-        />
-      )}
-      {picking && location && (
-        <AddressPicker
-          lat={location.lat}
-          lng={location.lng}
-          saving={save.isPending}
-          onPick={(house) => save.mutate(house)}
-          onClose={() => setPicking(false)}
-        />
+                <h2 id="save-full-title" className={styles.sheetTitle}>
+                  저장 공간이 다 찼어요
+                </h2>
+                <p className={styles.lead}>
+                  기록은 100개까지 저장할 수 있어요.{'\n'}오래된 기록을 지우면
+                  다시 저장할 수 있어요.{'\n'}보던 결과는 그대로 남아요.
+                </p>
+                <div className={styles.secondaryRow}>
+                  <button
+                    type="button"
+                    className={styles.secondary}
+                    onClick={(event) =>
+                      closeLayer(event.currentTarget, () => setFull(null))
+                    }
+                    data-autofocus
+                  >
+                    닫기
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.secondary}
+                    onClick={() => setFull('cleanup')}
+                  >
+                    기록 정리하기
+                  </button>
+                </div>
+              </div>
+            </ModalLayer>
+          )}
+          {full === 'cleanup' && save.variables && (
+            <CleanupSheet
+              onClose={() => setFull(null)}
+              onDeleted={() => {
+                setFull(null);
+                save.mutate(save.variables!);
+              }}
+            />
+          )}
+          {picking && location && (
+            <AddressPicker
+              lat={location.lat}
+              lng={location.lng}
+              saving={save.isPending}
+              onPick={(house) => save.mutate(house)}
+              onClose={() => setPicking(false)}
+              onSearch={() => {
+                update({ location: null });
+                navigate(CHECK_PATH.INPUT, leaveGuard(routerLocation));
+              }}
+            />
+          )}
+        </>,
       )}
     </>
   );
@@ -296,12 +363,14 @@ function AddressPicker({
   saving,
   onPick,
   onClose,
+  onSearch,
 }: {
   lat: number;
   lng: number;
   saving: boolean;
   onPick: (house: HouseAddress) => void;
   onClose: () => void;
+  onSearch: () => void;
 }) {
   const candidates = useQuery({
     queryKey: ['address-candidates', lat, lng],
@@ -318,15 +387,32 @@ function AddressPicker({
         <p className={styles.hint}>주소를 찾고 있어요</p>
       )}
       {candidates.isError && (
-        <p className={styles.saveError} role="alert">
-          주소를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.
-        </p>
+        <>
+          <p className={styles.saveError} role="alert">
+            {quotaLimit(candidates.error)
+              ? '짧은 시간에 확인을 많이 했어요.\n1분 뒤에 다시 시도해 주세요.'
+              : '주소를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'}
+          </p>
+          <button
+            type="button"
+            className={styles.primary}
+            disabled={candidates.isFetching}
+            onClick={() => void candidates.refetch()}
+          >
+            {candidates.isFetching ? '찾는 중…' : '다시 시도'}
+          </button>
+        </>
       )}
       {candidates.data?.length === 0 && (
-        <p className={styles.lead} role="status">
-          근처에서 저장할 수 있는 주소를 찾지 못했어요.{'\n'}주소로 검색해서
-          다시 확인하면 저장할 수 있어요.
-        </p>
+        <>
+          <p className={styles.lead} role="status">
+            근처에서 저장할 수 있는 주소를 찾지 못했어요.{'\n'}주소로 검색해서
+            다시 확인하면 저장할 수 있어요.
+          </p>
+          <button type="button" className={styles.primary} onClick={onSearch}>
+            주소로 다시 검색하기
+          </button>
+        </>
       )}
       {!!candidates.data?.length && (
         <ul className={houseStyles.suggestions} aria-label="주소 후보">

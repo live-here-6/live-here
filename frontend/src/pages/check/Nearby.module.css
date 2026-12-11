@@ -1,9 +1,24 @@
 /* C1 주변 가격 (시안 KI4DX, C1R WdIxz), C2 거래 상세 (시안 ZXNGu) */
 .screen {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100dvh;
   line-height: 1.45;
+}
+
+.navWrap {
+  position: relative;
+  flex-shrink: 0;
+}
+/* 하단 시트: 지도 위로 옅은 그림자. 높이 모션 중엔 넘치는 내용을 가린다 (SheetMotion) */
+.sheet {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--color-bg);
+  box-shadow: 0 -2px 12px rgb(31 41 51 / 10%);
 }
 
 .mapArea {
@@ -49,7 +64,7 @@
 /* 지도 위 안내 (거래 위치를 찾는 중). 카카오 로고를 가리지 않게 위에 둔다 */
 .mapNotice {
   position: absolute;
-  top: 12px;
+  top: 52px; /* 오른쪽 위 생활시설 버튼 줄 아래 */
   left: 50%;
   z-index: 2;
   margin: 0;
@@ -76,34 +91,38 @@
    실제 거래는 몇 블록 안에 몰려 있어 시안(76px)보다 좁게 그린다 */
 .tag {
   --tone: var(--color-primary);
+  position: relative;
+  width: max-content;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 28px;
+  box-sizing: border-box;
+  height: 26px;
   padding: 0 8px;
   border: 1.5px solid var(--tone);
-  border-radius: 3px;
+  border-radius: 999px;
   background: var(--tone);
   color: #fff;
   font: inherit;
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 20px;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
 }
 
-/* 비쌈, 비슷: 시안 Price Tag expensive ($price-exp = text-secondary) */
-.tag[data-tone='PRICIER'],
-.tag[data-tone='SIMILAR'] {
-  --tone: var(--color-text-secondary);
-  --renewal-border: var(--color-text-tertiary);
+.tag::after {
+  content: '';
+  position: absolute;
+  inset: -9px 0;
+  border-radius: inherit;
 }
 
-/* 갱신 계약: 흰 바탕에 테두리. 회색 테두리는 진하면 검은색처럼 보여 한 단계 연한 회색을 쓴다 */
-.tag[data-contract='RENEWAL'] {
-  border-color: var(--renewal-border, var(--tone));
-  background: var(--color-bg);
-  color: var(--tone);
+/* 비쌈, 비슷: 시안 Price Tag expensive ($price-exp = text-secondary) */
+.tag[data-tone='PRICIER'] {
+  --tone: var(--color-text-secondary);
+  --renewal-border: var(--color-text-tertiary);
 }
 
 .tag[aria-pressed='true'] {
@@ -112,14 +131,201 @@
     0 0 0 4px var(--color-text-primary);
 }
 
-/* 내 집 (기준점) */
-.basePoint {
-  width: 16px;
-  height: 16px;
+/* 내 집: 진한 가격표 두 줄 "내 집 / 65만"과 꼬리. 시설과 거래 가격표보다 위에 그린다 */
+.homePin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: #1f2933;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 6px rgb(31 41 51 / 30%);
+}
+.homeLabel {
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.75;
+}
+.homePin::before {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: -1px;
+  border: 6px solid transparent;
+  border-bottom: 0;
+  border-top-color: #1f2933;
+  transform: translateX(-50%);
+}
+/* 꼬리 끝 바로 아래 내 집 실제 위치: 시설 점과 같은 모양의 검은 점 */
+.homePin::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
   border: 2px solid #fff;
   border-radius: 50%;
+  background: #1f2933;
+  box-shadow: 0 1px 2px rgb(31 41 51 / 25%);
+}
+
+.cluster {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 50px;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
   background: var(--color-primary);
-  box-shadow: 0 1px 4px rgb(31 41 51 / 25%);
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgb(31 41 51 / 16%);
+  --tail: var(--color-primary);
+}
+.cluster[data-tone='PRICIER'] {
+  background: var(--color-text-secondary);
+  border-color: var(--color-text-secondary);
+  --tail: var(--color-text-secondary);
+}
+/* 알약 아래 꼬리: 끝이 거래 위치를 가리킨다. 겹침을 피해 옆으로 옮긴 가격표는 위치가 어긋나니 숨긴다 */
+.cluster::before {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: -1px;
+  border: 6px solid transparent;
+  border-bottom: 0;
+  border-top-color: var(--tail);
+  transform: translateX(-50%);
+  filter: drop-shadow(0 1px 1px rgb(31 41 51 / 12%));
+  pointer-events: none;
+}
+[data-moved] > .cluster::before {
+  display: none;
+}
+.clusterCount {
+  position: absolute;
+  top: -8px;
+  left: calc(100% - 7px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  border: 1px solid;
+  border-color: inherit;
+  background: inherit;
+  color: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cluster::after {
+  content: '';
+  position: absolute;
+  inset: -10px -4px;
+  border-radius: inherit;
+}
+/* 거래 목록에서 고른 주소의 가격표: 색(저렴/비쌈)은 그대로, 살짝 커지고
+   꼬리 끝 실제 위치에 같은 색 동그라미가 퍼진다 */
+.cluster[data-focus] {
+  z-index: 1;
+  transform: scale(1.15);
+  transform-origin: 50% calc(100% + 6px);
+  box-shadow: 0 4px 12px rgb(31 41 51 / 25%);
+  animation: focus-pop 0.35s ease-out;
+}
+/* 꼬리 끝 바로 아래 실제 위치: 바닥에 깔린 납작한 원(::before) 위에 점(::after).
+   점이 꼬리 끝을 덮지 않고, 원은 위로 번지지 않아 꼬리가 또렷하다 */
+.focusSpot {
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 50%;
+  z-index: -1;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.focusSpot::before,
+.focusSpot::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: var(--spot, var(--tail));
+}
+.focusSpot::before {
+  width: 28px;
+  height: 11px;
+  margin: -5.5px 0 0 -14px;
+  opacity: 0.28;
+  animation: spot-pulse 1.6s ease-out 2;
+}
+.focusSpot::after {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 2px rgb(31 41 51 / 25%);
+}
+[data-moved] .focusSpot {
+  display: none;
+}
+
+@keyframes spot-pulse {
+  0% {
+    transform: scale(0.3);
+    opacity: 0.5;
+  }
+  70% {
+    transform: scale(1.25);
+    opacity: 0.12;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.28;
+  }
+}
+
+@keyframes focus-pop {
+  0% {
+    transform: scale(1);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+}
+
+.cluster:focus-visible {
+  outline: 3px solid #173f49;
+  outline-offset: 3px;
 }
 
 .radiusLabel {
@@ -131,47 +337,185 @@
     0 0 3px #fff;
 }
 
-/* 내 1~3순위 시설 중 가장 가까운 곳 */
+/* 내 1~3순위 시설 중 가장 가까운 곳. 누르면 아래 시트에 시설 정보 */
 .place {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 8px 2px 2px;
-  border-radius: 11px;
+  box-sizing: border-box;
+  height: 28px;
+  gap: 5px;
+  margin: 0;
+  padding: 4px 9px 4px 4px;
+  border: 0;
+  border-radius: 999px;
+  font-family: inherit;
+  cursor: pointer;
   background: rgb(255 255 255 / 92%);
   color: var(--color-text-primary);
   font-size: 11px;
+  line-height: 20px;
   font-weight: 700;
   white-space: nowrap;
   box-shadow: 0 1px 3px rgb(31 41 51 / 20%);
+  transform-origin: 50% 100%;
+}
+/* 내 집 말풍선과 같은 꼬리. 비켜나면 꼬리 대신 점선이 실제 위치를 가리킨다 */
+.place::before {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: -1px;
+  border: 6px solid transparent;
+  border-bottom: 0;
+  border-top-color: rgb(255 255 255 / 92%);
+  transform: translateX(-50%);
+}
+.place[data-moved]::before {
+  display: none;
+}
+
+/* 전역 버튼의 transform 전환을 끈다. 켜 두면 배치 계산이 옮겨 가는 중인 위치를 읽는다 */
+button.place:not(:disabled) {
+  transition: scale 0.15s ease-out;
+}
+.place[data-selected] {
+  scale: 1.1;
+  box-shadow:
+    0 0 0 2px var(--color-primary),
+    0 1px 3px rgb(31 41 51 / 20%);
+}
+.place:focus-visible {
+  outline: 3px solid #173f49;
+  outline-offset: 3px;
+}
+/* 이름표가 비켜났을 때 시설 실제 위치 점과 이름표까지 점선 */
+.placeDot {
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 1px 2px rgb(31 41 51 / 25%);
+  pointer-events: none;
+}
+.placeLeader {
+  position: relative;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.placeLeader svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+}
+.placeLeader line {
+  stroke: var(--color-primary);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
+/* 아래 시트의 시설 정보 */
+.placeHandle {
+  align-self: center;
+  width: 40px;
+  margin: 4px 0;
+}
+.placeHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.placeTitle {
+  min-width: 0;
+}
+.placeKicker {
+  margin: 0 0 2px;
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+.placeClose {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -8px -12px 0 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.listHeading .placeClose {
+  margin-top: 0;
+}
+.placeLine {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.placeLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 4px;
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .placeRank {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: var(--color-primary);
   color: #fff;
   font-size: 10px;
+  line-height: 1;
 }
 
-/* 회사까지 출퇴근 (지도 오른쪽 위) */
+/* 회사까지 출퇴근 (하단 주변 실거래 제목 옆) */
 .commute {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 2;
+  flex-shrink: 0;
+  max-width: 50%;
   margin: 0;
-  padding: 5px 10px;
-  border-radius: 6px;
-  background: var(--color-text-primary);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--color-primary);
   color: #fff;
   font-size: 11px;
   font-weight: 700;
-  white-space: nowrap;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.infoHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.infoHeading h1 {
+  min-width: 0;
 }
 
 /* 아래 정보 (C1) */
@@ -179,27 +523,70 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 20px 24px var(--safe-bottom) 25px;
+  padding: 0 24px calc(var(--safe-bottom) - 16px) 25px;
 }
 
-.banner {
-  margin-bottom: 4px;
-  padding: 12px 14px;
-  border-radius: 8px;
-  background: var(--color-caution-50);
+/* 손잡이와 제목: 누르거나 끌어 올리면 목록이 열린다 */
+.peekTop {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  cursor: pointer;
+}
+.sheet [data-sheet-drag] {
+  touch-action: none;
+  user-select: none;
+}
+.handleButton {
+  display: flex;
+  justify-content: center;
+  align-self: center;
+  width: 72px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+}
+.handleButton .handle {
+  width: 40px;
 }
 
-.bannerTitle {
-  display: block;
-  color: var(--color-caution);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.bannerText {
-  margin: 4px 0 0;
-  color: var(--color-text-secondary);
+.listHint {
+  align-self: center;
+  margin-top: -4px;
   font-size: 12px;
+  line-height: 1;
+  color: var(--color-text-tertiary);
+}
+
+/* 내 집, 주변 중간값, 차이: 작은 칸 셋 */
+.compare {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0;
+}
+.compare > div {
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+.compare dt {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+.compare dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.compare > [data-tone='CHEAPER'] dd {
+  color: var(--color-primary);
+}
+.compare > [data-tone='PRICIER'] dd {
+  color: var(--color-text-secondary);
 }
 
 .title {
@@ -221,7 +608,7 @@
   align-items: center;
   gap: 6px 14px;
   margin: 0;
-  padding: 4px 0 0;
+  padding: 0;
   list-style: none;
   color: var(--color-text-secondary);
   font-size: 11px;
@@ -237,12 +624,44 @@
   width: 22px;
   height: 12px;
   border: 1px solid var(--color-primary);
-  border-radius: 2px;
+  border-radius: 999px;
   background: var(--color-primary);
 }
 
 .swatch[data-contract='RENEWAL'] {
   background: var(--color-bg);
+}
+
+.swatch[data-tone='PRICIER'] {
+  background: var(--color-text-secondary);
+  border-color: var(--color-text-secondary);
+}
+
+/* 범례의 건수 원 (여러 건물) */
+.groupSwatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(31 41 51 / 12%),
+    0 1px 3px rgb(31 41 51 / 20%);
+}
+
+.contractBadge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 400;
+  vertical-align: middle;
+}
+
+.rentAmount {
+  display: inline-block;
+  white-space: nowrap;
 }
 
 .legendNote {
@@ -254,14 +673,35 @@
   display: flex;
   flex-direction: column;
   max-height: 50dvh;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+.listHeading {
+  position: sticky;
+  top: -8px;
+  z-index: 1;
+  padding: 0;
+  background: var(--color-bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.listHeading h2 {
+  min-width: 0;
+  font-size: 15px;
 }
 
 .deals {
   flex: 1;
   min-height: 0;
   margin: 0;
-  padding: 22px 24px var(--safe-bottom) 25px;
+  padding: 8px 24px var(--safe-bottom) 25px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 .dealList {
@@ -270,10 +710,77 @@
   list-style: none;
 }
 
+.addressCard {
+  padding: 14px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-bg);
+}
+.addressCard[data-focusable] {
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease-out,
+    background-color 0.15s ease-out;
+}
+.addressCard[data-focus] {
+  border-color: var(--color-primary);
+  background: var(--color-mint-50);
+}
+.cardFocus {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cardFocus svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-primary);
+}
+/* 도로명 아래 작은 지번 */
+.jibun {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+  font-weight: 400;
+}
+.noCoord {
+  color: var(--color-text-tertiary);
+}
+.addressCard + .addressCard {
+  margin-top: 14px;
+}
+.addressCard .dealTag {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 .deal + .deal {
   margin-top: 16px;
-  padding-top: 16px;
   border-top: 1px solid var(--color-border);
+}
+
+.deal {
+  padding-top: 12px;
+}
+.dealHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .dealTag {
@@ -284,24 +791,297 @@
 }
 
 .dealPrice {
-  margin: 12px 0 0;
-  font-size: 22px;
+  min-width: 0;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
   font-weight: 700;
 }
 
 .dealMeta {
-  margin: 12px 0 0;
+  margin: 6px 0 0;
   color: var(--color-text-secondary);
   font-size: 12px;
 }
 
 .dealCompare {
-  margin: 12px 0 0;
+  margin: 8px 0 0;
   color: var(--color-primary);
   font-size: 12px;
 }
 
-.dealCompare[data-tone='PRICIER'],
-.dealCompare[data-tone='SIMILAR'] {
+.dealCompare[data-tone='PRICIER'] {
   color: var(--color-text-secondary);
+}
+
+/* 목록 위 손잡이: 아래로 끌면 요약으로 돌아간다 */
+.listTop {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 2px;
+  cursor: grab;
+}
+
+/* 목록 위 줄: 왼쪽 "신규 계약만" 체크박스, 오른쪽 정렬 글자 버튼 */
+.sortBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -6px 0 4px;
+}
+.newOnly {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--color-text-primary);
+  font-size: 13px;
+  cursor: pointer;
+}
+.newOnly input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.sortMenu {
+  position: relative;
+}
+.sortTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.sortBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+}
+.sortOptions {
+  position: absolute;
+  top: calc(100% - 4px);
+  right: 0;
+  z-index: 3;
+  min-width: 140px;
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  border-radius: 10px;
+  background: var(--color-bg);
+  box-shadow:
+    0 0 0 1px rgb(31 41 51 / 8%),
+    0 6px 16px rgb(31 41 51 / 18%);
+  animation: menu-in 0.15s ease-out;
+  transform-origin: top right;
+}
+.sortOptions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.sortOptions button[aria-checked='true'] {
+  font-weight: 700;
+}
+.sortOptions svg {
+  color: var(--color-primary);
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sortOptions {
+    animation: none;
+  }
+}
+
+.handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cluster[data-focus],
+  .focusSpot::before {
+    animation: none;
+  }
+}
+
+/* 여러 건물이 묶인 자리: 가격 없이 건수만. 저렴/비쌈 색을 쓰지 않는 흰 원, 누르면 확대 */
+.group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 1px rgb(31 41 51 / 10%),
+    0 2px 6px rgb(31 41 51 / 22%);
+}
+.group[data-size='m'] {
+  width: 42px;
+  height: 42px;
+}
+.group[data-size='l'] {
+  width: 48px;
+  height: 48px;
+  font-size: 13px;
+}
+
+/* 처음 본 자리(내 집과 반경 원)로 돌아가기 */
+/* 생활시설 표시 켜고 끄기 (오른쪽 위): 켜면 민트, 끄면 흰 바탕 회색 글자 */
+.layerToggle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: #fff;
+  color: var(--color-text-secondary);
+  box-shadow: 0 1px 4px rgb(31 41 51 / 18%);
+}
+.layerToggle::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d1d5db;
+}
+.layerToggle[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: #fff;
+}
+.layerToggle[aria-pressed='true']::before {
+  background: #fff;
+}
+/* 생활시설을 끄면 이름표, 점, 점선을 모두 숨긴다 */
+.place[data-off],
+.placeDot[data-off],
+.placeLeader[data-off] {
+  display: none !important;
+}
+
+.homeButton {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgb(31 41 51 / 20%);
+}
+.homeButton svg {
+  color: var(--color-primary);
+}
+
+/* 전체 거래 목록: 거래 한 줄씩. 누르면 지도가 그 건물로 가고 줄이 민트로 강조된다 */
+.deal[data-row] {
+  margin-inline: -12px;
+  padding: 12px 12px 12px;
+  border-radius: 8px;
+  transition: background-color 0.15s ease-out;
+}
+.deal[data-row] + .deal[data-row] {
+  margin-top: 0;
+}
+.deal[data-row][data-focusable] {
+  cursor: pointer;
+}
+.deal[data-row][data-focus] {
+  background: var(--color-mint-50);
+}
+.dealMeta .cardFocus {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: auto;
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+.dealMeta .cardFocus svg {
+  margin-top: 0;
+}
+
+/* 낮은 가격순 목록에서 내 집 가격 자리: 가는 선 사이 "내 집 65만" */
+.myLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  color: var(--color-text-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+.myLine::before,
+.myLine::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #1f2933;
+}
+.myLine span {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #1f2933;
+  color: #fff;
+}
+.myLine + .deal[data-row] {
+  border-top: 0;
 }

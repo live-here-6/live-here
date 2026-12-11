@@ -4,6 +4,10 @@
   --safe-bottom: max(35px, calc(env(safe-area-inset-bottom) + 12px));
   --color-primary: #00c89d;
   --color-mint-50: #e8fbf6;
+  /* 고른 칩을 누르는 동안의 한 톤 진한 민트 */
+  --color-primary-pressed: #00a885;
+  /* 안 고른 칩을 누르는 동안의 회색 */
+  --color-pressed: #eef0f2;
   --color-disabled: #a7e9da;
   --color-text-primary: #1f2933;
   --color-text-secondary: #6b7280;
@@ -32,6 +36,9 @@
   color: var(--color-text-primary);
   background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
+  /* 한글은 단어(어절) 단위로 줄바꿈. 칸보다 긴 단어만 글자 단위로 끊는다 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 *,
@@ -40,8 +47,41 @@
   box-sizing: border-box;
 }
 
+/* 앱처럼: 스크롤 끝에서 화면 전체가 튕기거나 당겨서 새로고침되지 않게 하고, 누를 때 회색 박스를 없앤다 */
+html,
+body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 두 번 탭 확대만 막는다. 두 손가락 확대는 접근성 때문에 그대로 둔다 */
+a,
+button,
+label,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+/* 화면 상단 바는 스크롤해도 위에 붙어 있다 */
+.app header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--color-bg);
+}
+
 body {
   margin: 0;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
 }
 
 /* 모바일 화면(390px) 기준. 넓은 화면에서는 가운데에 둔다 */
@@ -55,22 +95,150 @@ body {
   padding: 24px 20px;
 }
 
-/* 기본 체크박스는 밝은 메인 컬러 위에 검정 체크를 그려서 직접 그린다 */
+/* 기본 체크박스: 체크하면 메인 컬러로 채워지고 흰 체크 표시가 그려지듯 나타난다 (약관 동의, 저장한 집 편집) */
 input[type='checkbox'] {
+  display: inline-grid;
+  place-content: center;
   appearance: none;
   border: 1.5px solid var(--color-text-tertiary);
   border-radius: 4px;
-  background: var(--color-bg) center / 80% no-repeat;
+  background: var(--color-bg);
   cursor: pointer;
+  transition:
+    background-color 0.15s ease-out,
+    border-color 0.15s ease-out;
 }
 
 input[type='checkbox']:checked {
   border-color: var(--color-primary);
   background-color: var(--color-primary);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.2l2.6 2.6L11 4.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+input[type='checkbox']::after {
+  content: '';
+  width: 9px;
+  height: 4.5px;
+  border-bottom: 2px solid #fff;
+  border-left: 2px solid #fff;
+  transform: translateY(-1px) rotate(-45deg);
+  clip-path: inset(0 100% 0 0);
+}
+
+input[type='checkbox']:checked::after {
+  clip-path: inset(0);
+  animation: check-draw 0.25s ease-out;
+}
+
+@keyframes check-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input[type='checkbox'] {
+    transition: none;
+  }
+
+  input[type='checkbox']:checked::after {
+    animation: none;
+  }
 }
 
 input[type='checkbox']:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+/* 화면엔 안 보이고 스크린리더만 읽는 글자 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 버튼은 누르는 동안 살짝 작아진다 */
+/* 고른 칩, 토글은 색이 부드럽게 바뀐다 */
+button:not(:disabled) {
+  transition:
+    transform 0.1s ease-out,
+    background-color 0.15s ease-out,
+    border-color 0.15s ease-out,
+    color 0.15s ease-out;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled) {
+    transition: none;
+  }
+
+  button:not(:disabled):active {
+    transform: none;
+  }
+}
+
+/* 토스트: 아래에서 살짝 올라오며 나타나고, 사라질 때는 내려가며 옅어진다 (components/Toast.tsx) */
+.toast-motion {
+  animation: toast-in 0.25s ease-out both;
+}
+
+.toast-motion.toast-leaving {
+  animation: toast-out 0.2s ease-in both;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* 화면 전환: 새 화면은 옅게 시작해 나타난다.
+   transform을 쓰면 화면 안의 고정(fixed) 요소 기준이 바뀌므로 투명도만 바꾼다 */
+.app > *,
+.screen-fade {
+  animation: page-in 0.2s ease-out both;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 뼈대(스켈레톤): 불러오는 동안 은은하게 숨쉰다 */
+.skeleton {
+  border-radius: 8px;
+  background: var(--color-surface);
+  animation: skeleton-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-motion,
+  .toast-motion.toast-leaving,
+  .app > *,
+  .screen-fade,
+  .skeleton {
+    animation: none;
+  }
 }

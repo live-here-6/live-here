@@ -56,10 +56,33 @@
   font-weight: 400;
 }
 
+/* 검색 안내는 검색창 바로 아래 작은 말풍선으로 띄운다. 검색창 안에 두면 긴 주소가 가려진다 */
 .searchHint {
-  flex-shrink: 0;
-  color: var(--color-text-tertiary);
-  font-size: 10px;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  box-shadow: 0 2px 8px rgb(31 41 51 / 10%);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  white-space: nowrap;
+  animation: hint-in 0.2s ease-out both;
+}
+
+/* 검색창 아래에서 살짝 내려오며 나타난다 */
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .searchHint {
+    animation: none;
+  }
 }
 
 /* 핀 끝(아래 꼭짓점)이 지도 한가운데에 오도록 올린다. 지도가 16px 짧으니 가운데도 8px 위 */
@@ -144,17 +167,43 @@
   cursor: pointer;
 }
 
-.primary:disabled {
+.primary:disabled,
+.primary[aria-disabled='true'] {
   background: var(--color-disabled);
   cursor: not-allowed;
 }
 
 .notice {
   min-height: 17px;
+  white-space: pre-line;
   margin: 8px 0 0;
   color: var(--color-text-tertiary);
   font-size: 12px;
   text-align: center;
+}
+
+/* 서울 밖 안내는 핀이 내려앉으면, 그리고 정하기를 누를 때마다 좌우로 흔들린다 (B1 입력 오류와 같은 흔들림).
+   움직이는 중 안내는 자주 바뀌어서 그대로 둔다 */
+.notice[data-outside] {
+  animation: notice-shake 0.32s ease-in-out;
+}
+
+@keyframes notice-shake {
+  25% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice[data-outside] {
+    animation: none;
+  }
 }
 
 .noticeRetry {
@@ -165,4 +214,19 @@
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
+}
+
+/* 지도를 움직이는 동안 핀이 들려 있다가 멈추면 내려앉는다 */
+.pin {
+  transition: transform 0.15s ease-out;
+}
+
+.pin[data-lifted] {
+  transform: translate(-50%, -47px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin {
+    transition: none;
+  }
 }

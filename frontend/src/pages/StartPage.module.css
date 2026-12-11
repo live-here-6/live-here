@@ -1,41 +1,135 @@
 /* S0 시작: livehere.pen 화면 치수 기준 (390px) */
 .screen {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
   line-height: 1.45;
 }
 
+/* 로고가 화면 정가운데에 와야 진입 화면 로고와 겹쳐 이어진다 */
 .body {
   display: flex;
   flex: 1;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
   padding: 0 32px;
+}
+
+.brand {
+  position: relative;
+  /* 아래 버튼과 겹쳐 보이지 않게 가운데보다 살짝 위 */
+  transform: translateY(-40px);
 }
 
 .logo {
   display: flex;
   align-items: center;
-  gap: 12px;
   margin: 0;
   font-size: 36px;
   font-weight: 800;
 }
 
+.name {
+  padding-left: 12px;
+  white-space: nowrap;
+}
+
 .tagline {
+  position: absolute;
+  top: calc(100% + 18px);
+  left: 50%;
+  width: max-content;
   margin: 0;
   font-size: 15px;
   line-height: 1.6;
   color: var(--color-text-secondary);
   text-align: center;
   white-space: pre-line;
+  transform: translateX(-50%);
+}
+
+/* 첫 진입 연출: 집 → 체크가 그려짐 → 이름이 옆으로 펼쳐짐 → 슬로건 → 아래 버튼 */
+.intro .logo path:last-child {
+  /* 체크 선 길이(약 45)만큼 점선 간격을 줘서 그려지는 것처럼 보이게 */
+  stroke-dasharray: 46 60;
+  animation: check-in 0.4s ease-out 0.9s both;
+}
+
+.intro .name {
+  overflow: hidden;
+  animation: name-in 0.7s ease-out 1.4s both;
+}
+
+.intro .tagline {
+  animation: fade-in 0.5s ease-out 2.2s both;
+}
+
+.intro .footer {
+  animation: rise-in 0.5s ease-out 2.8s both;
+}
+
+/* 처음엔 정가운데(진입 화면 로고 자리), 버튼이 올라올 때 같이 위로 */
+.intro .brand {
+  animation: lift 0.5s ease-out 2.8s both;
+}
+
+@keyframes lift {
+  from {
+    transform: none;
+  }
+}
+
+@keyframes check-in {
+  0% {
+    stroke-dashoffset: 46;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes name-in {
+  /* 왼쪽 여백도 0에서 시작해야 처음에 로고가 정가운데 */
+  from {
+    max-width: 0;
+    padding-left: 0;
+    opacity: 0;
+  }
+  to {
+    max-width: 200px;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro * {
+    animation: none !important;
+  }
 }
 
 .footer {
-  position: relative;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -68,10 +162,13 @@
   color: var(--color-text-primary);
 }
 
-.googleMark {
-  font-size: 18px;
-  font-weight: 700;
-  color: #4285f4;
+/* 로그인 전 샘플 결과 (#154) */
+.sample {
+  align-self: center;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  text-decoration: underline;
 }
 
 /* S0F, S0X 안내: 버튼 묶음 바로 위에 뜬다 */

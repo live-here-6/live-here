@@ -17,9 +17,10 @@
 
 .back {
   position: absolute;
-  left: 18px;
+  /* 누르는 영역 44px (아이콘 22px + 여백). 아이콘 자리는 그대로 */
+  left: 11px;
   display: flex;
-  padding: 4px;
+  padding: 11px;
   border: 0;
   background: none;
   color: var(--color-text-primary);
@@ -36,7 +37,8 @@
   flex: 1;
   flex-direction: column;
   gap: 10px;
-  padding: 16px 24px 0 25px;
+  /* 아래 고정 버튼과 6/9/12/15평 버튼이 붙어 잘못 눌리지 않게 */
+  padding: 16px 24px 16px 25px;
 }
 
 .heading {
@@ -117,6 +119,8 @@
 
 .link,
 .inlineLink {
+  min-height: 44px;
+  min-width: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -129,8 +133,6 @@
 
 .link {
   align-self: flex-start;
-  /* 손가락으로 누르기 쉽게 위아래 터치 영역을 32px로 늘린다. 위 입력칸을 덮지 않게 바깥 여백은 4px만 당긴다 */
-  margin: -4px 0;
   padding: 8px 0;
 }
 
@@ -152,8 +154,11 @@
 }
 
 .suggestions {
+  /* 후보가 많아도 아래 입력칸이 밀려나지 않게 4개 반 정도만 보이고 안에서 스크롤 (#153) */
+  max-height: 240px;
   margin: 0;
   padding: 0;
+  overflow-y: auto;
   border: 1px solid var(--color-border);
   border-radius: 8px;
   list-style: none;
@@ -188,6 +193,21 @@
   color: var(--color-text-tertiary);
 }
 
+/* 고른 주소 (#153) */
+.chosen {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-primary);
+}
+
+.chosen svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
 /* 건물 종류 */
 .group {
   display: flex;
@@ -203,10 +223,10 @@
 .chip {
   /* 기본 96px, 320px처럼 좁은 화면에서는 글자 너비까지 줄어 한 줄에 들어간다 */
   flex: 0 1 96px;
-  height: 42px;
+  min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: 999px;
   background: var(--color-bg);
   color: var(--color-text-secondary);
   font: inherit;
@@ -216,11 +236,34 @@
   cursor: pointer;
 }
 
+/* 고른 칸은 진한 민트에 흰 글씨 (주변 가격 지도 필터 칩과 같은 모양) */
 .chip[aria-checked='true'] {
   border-color: var(--color-primary);
-  background: var(--color-mint-50);
-  color: var(--color-text-primary);
-  font-weight: 700;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* 누르는 동안: 조금 더 작아지고 한 톤 진해진다 (안 고른 칩은 회색, 고른 칩은 진한 민트) */
+.chip:not(:disabled):active {
+  transform: scale(0.95);
+  background: var(--color-pressed);
+}
+
+.chip[aria-checked='true']:active {
+  border-color: var(--color-primary-pressed);
+  background: var(--color-primary-pressed);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip:not(:disabled):active {
+    transform: none;
+  }
+}
+
+/* 6, 9, 12, 15평 바로 고르기 (#153). 폰에서 손가락으로 누르기 쉽게 .chip과 같은 44px */
+.presets .chip {
+  flex: 1;
 }
 
 /* 보증금, 월세 */
@@ -252,17 +295,44 @@
 }
 
 .unitToggle {
+  position: relative;
   display: flex;
   padding: 2px;
-  border-radius: 8px;
+  border-radius: 999px;
   background: var(--color-surface);
 }
 
+/* 고른 칸의 흰 알약. 하나만 그려서 단위를 바꾸면 옆 칸으로 미끄러진다 */
+.unitToggle::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 44px;
+  height: 32px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg);
+  transition: transform 0.2s ease-out;
+}
+
+.unitToggle[data-unit='PYEONG']::before {
+  transform: translateX(44px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unitToggle::before {
+    transition: none;
+  }
+}
+
 .unitOption {
-  width: 36px;
-  height: 26px;
+  position: relative;
+  width: 44px;
+  height: 32px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 999px;
   background: none;
   color: var(--color-text-tertiary);
   font: inherit;
@@ -271,9 +341,14 @@
   cursor: pointer;
 }
 
+/* 누를 수 있는 영역만 위아래 44px로 넓힌다 */
+.unitOption::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+
 .unitOption[aria-checked='true'] {
-  border-color: var(--color-border);
-  background: var(--color-bg);
   color: var(--color-text-primary);
   font-weight: 700;
 }
@@ -293,11 +368,19 @@
 }
 
 .value {
-  padding: 0;
+  padding: 8px 12px 8px 0;
+  margin: -8px -12px -8px 0;
   border: 0;
   background: none;
   color: var(--color-text-primary);
   font: inherit;
+  cursor: pointer;
+}
+
+.valuePencil {
+  margin-left: 4px;
+  align-self: center;
+  color: var(--color-text-tertiary);
 }
 
 .valueNumber {
@@ -322,22 +405,6 @@
   color: var(--color-text-secondary);
 }
 
-.editHint {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  /* 손가락으로 누르기 쉽게 누를 수 있는 영역만 넓힌다 */
-  padding: 8px 0 8px 8px;
-  margin: -8px 0 -8px -8px;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--color-text-tertiary);
-  cursor: pointer;
-}
-
 /* 숫자 줄과 슬라이더는 8px 간격 (시안 Area Slider) */
 .areaSlider {
   display: flex;
@@ -351,16 +418,19 @@
   height: 44px;
 }
 
-.range {
+.rangeBox {
   position: absolute;
   top: 1px;
   left: 12px;
   width: calc(100% - 24px);
+}
+
+.range {
+  width: 100%;
   height: 22px;
   margin: 0;
   background: transparent;
   appearance: none;
-  cursor: pointer;
 }
 
 .range::-webkit-slider-runnable-track {
@@ -411,8 +481,9 @@
 .ticks {
   position: absolute;
   top: 28px;
-  left: 12px;
-  right: 12px;
+  /* 손잡이 가운데가 움직이는 범위(막대 안쪽 12px + 손잡이 반 11px)에 맞춰야 10, 85 눈금이 손잡이와 맞는다 (#153) */
+  left: 23px;
+  right: 23px;
   height: 16px;
 }
 
@@ -445,62 +516,6 @@
   font-size: 11px;
   font-weight: 500;
   color: var(--color-positive);
-}
-
-/* B1S 크기 구간 */
-.bands {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.band {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  /* 시안은 테두리를 안쪽에 그리므로 높이 58px 안에 테두리를 포함한다 */
-  height: 58px;
-  padding: 0 13px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-bg);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.band[aria-checked='true'] {
-  border-color: var(--color-primary);
-  background: var(--color-mint-50);
-}
-
-.bandText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.bandTitle {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--color-text-primary);
-}
-
-.bandDesc {
-  font-size: 11px;
-  color: var(--color-text-secondary);
-}
-
-.bandSize {
-  font-size: 11px;
-  color: var(--color-text-tertiary);
-  white-space: nowrap;
-}
-
-.band[aria-checked='true'] .bandSize {
-  font-weight: 700;
-  color: var(--color-primary);
 }
 
 /* 월세로 치면 */
@@ -562,4 +577,59 @@
 .primaryButton:disabled {
   background: var(--color-disabled);
   cursor: not-allowed;
+}
+
+/* 검색 후보와 결과 없음 안내는 짧게 페이드로 나타난다 */
+.suggestions,
+.noResults {
+  animation: fade-in 0.15s ease-out both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suggestions,
+  .noResults {
+    animation: none;
+  }
+}
+
+/* 월세로 치면: 아래에서 올라온다 */
+.converted {
+  animation: rise-in 0.3s ease-out both;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* 입력 오류가 생기면 그 칸이 살짝 좌우로 흔들린다 */
+.inputRow[data-error] {
+  animation: field-shake 0.32s ease-in-out;
+}
+
+@keyframes field-shake {
+  25% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .converted,
+  .inputRow[data-error] {
+    animation: none;
+  }
 }

@@ -8,7 +8,7 @@ import {
 } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
-import { locateHouse } from '../../api/address.ts';
+import { locateHouse, searchHouseAddresses } from '../../api/address.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
 import {
@@ -16,18 +16,27 @@ import {
   missingFields,
   toCheckRequest,
   INITIAL_CHECK_DRAFT,
+  type CheckDraft,
 } from './checkState.ts';
 
 // 기본은 mock 좌표, 실패 테스트에서만 바꾼다
 vi.mock('../../api/address.ts', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../api/address.ts')>();
-  return { ...actual, locateHouse: vi.fn(actual.locateHouse) };
+  return {
+    ...actual,
+    locateHouse: vi.fn(actual.locateHouse),
+    searchHouseAddresses: vi.fn(actual.searchHouseAddresses),
+  };
 });
 
-function renderCheck() {
+function renderCheck(prefill?: CheckDraft) {
   return render(
     <QueryClientProvider client={createQueryClient()}>
-      <MemoryRouter initialEntries={['/check']}>
+      <MemoryRouter
+        initialEntries={[
+          { pathname: '/check', state: prefill ? { prefill } : null },
+        ]}
+      >
         <App />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -77,6 +86,98 @@ afterEach(() => {
 });
 
 describe('B1 집 확인하기', () => {
+  it('추천 동네는 수정 가능한 검색어로만 채우고 삭제 후 다시 채우지 않는다', () => {
+    renderCheck({
+      ...INITIAL_CHECK_DRAFT,
+      neighborhood: { name: '강남구 삼성동', lat: 37.51, lng: 127.05 },
+    });
+    const input = screen.getByPlaceholderText('주소나 건물명');
+    expect(input).toHaveValue('강남구 삼성동');
+    expect(button('검색 결과에서 주소를 선택해 주세요')).toBeDisabled();
+    fireEvent.change(input, { target: { value: '삼성동 다른 집' } });
+    fireEvent.blur(input);
+    expect(input).toHaveValue('삼성동 다른 집');
+    fireEvent.change(input, { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText('생각하는 보증금'), {
+      target: { value: '1000' },
+    });
+    expect(input).toHaveValue('');
+  });
+
+  it('일반 진입에는 추천 검색어를 넣지 않는다', () => {
+    renderCheck();
+    expect(screen.getByPlaceholderText('주소나 건물명')).toHaveValue('');
+  });
+  it('선택하지 않은 검색어도 홈 이동 전에 확인하고 취소하면 유지한다', () => {
+    renderCheck();
+    const input = screen.getByPlaceholderText('주소나 건물명');
+    fireEvent.change(input, { target: { value: '잠실' } });
+    fireEvent.click(button('홈으로'));
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    fireEvent.click(button('취소'));
+    expect(input).toHaveValue('잠실');
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
+  it('입력이 없어도 홈 이동을 확인한다', () => {
+    renderCheck();
+    fireEvent.click(button('홈으로'));
+    expect(
+      screen.getByRole('alertdialog', { name: '홈으로 이동할까요?' }),
+    ).toBeInTheDocument();
+    fireEvent.click(button('이동'));
+    expect(
+      screen.queryByPlaceholderText('주소나 건물명'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('검색어가 바뀌면 디바운스와 새 응답을 기다리는 동안 이전 후보를 숨긴다', async () => {
+    renderCheck();
+    const input = screen.getByPlaceholderText('주소나 건물명');
+    fireEvent.change(input, { target: { value: '봉천' } });
+    await screen.findByRole('button', { name: /관악 푸르지오/ });
+    let finish!: (
+      value: Awaited<ReturnType<typeof searchHouseAddresses>>,
+    ) => void;
+    vi.mocked(searchHouseAddresses).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    fireEvent.change(input, { target: { value: '새주소' } });
+    expect(screen.queryByRole('list', { name: '위치 검색 결과' })).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('검색하는 중');
+    await waitFor(() => expect(finish).toBeDefined());
+    expect(screen.queryByRole('button', { name: /관악 푸르지오/ })).toBeNull();
+    // 요청이 진행 중이어도 입력을 지우면 늦게 도착한 결과를 보여주지 않는다.
+    fireEvent.change(input, { target: { value: '' } });
+    await act(async () =>
+      finish([
+        {
+          address: '서울 테스트로 1',
+          buildingName: '늦은 후보',
+          bdMgtSn: '1',
+        },
+      ]),
+    );
+    expect(screen.queryByRole('button', { name: /늦은 후보/ })).toBeNull();
+  });
+
+  it('입력만 한 주소는 빈 칸이 아니라 검색 결과 선택이 필요하다고 안내한다', async () => {
+    saveMockCriteria();
+    renderCheck();
+    await screen.findByRole('radio', { name: '오피스텔', checked: true });
+    fireEvent.change(screen.getByPlaceholderText('주소나 건물명'), {
+      target: { value: '봉천' },
+    });
+    fireEvent.blur(screen.getByPlaceholderText('주소나 건물명'));
+    expect(
+      screen.getByText('검색 결과에서 주소를 선택해 주세요', { selector: 'p' }),
+    ).toBeInTheDocument();
+    expect(button('검색 결과에서 주소를 선택해 주세요')).toBeDisabled();
+  });
+
   it('나의 기준의 건물 종류를 미리 고른다', async () => {
     saveMockCriteria();
     renderCheck();
@@ -114,7 +215,7 @@ describe('B1 집 확인하기', () => {
         '이 주소의 위치를 찾지 못했어요. 다른 주소로 찾아 주세요.',
       ),
     ).toBeInTheDocument();
-    expect(button('빈 칸 3개를 채워 주세요')).toBeDisabled();
+    expect(button('검색 결과에서 주소를 선택해 주세요')).toBeDisabled();
   });
 
   it('좌표 변환이 실패하면 결과 없음이 아니라 다시 고르라고 안내한다', async () => {
@@ -126,7 +227,7 @@ describe('B1 집 확인하기', () => {
     expect(
       screen.getByText('위치를 확인하지 못했어요. 잠시 후 다시 골라 주세요.'),
     ).toBeInTheDocument();
-    expect(button('빈 칸 3개를 채워 주세요')).toBeDisabled();
+    expect(button('검색 결과에서 주소를 선택해 주세요')).toBeDisabled();
   });
 
   it('좌표를 찾는 중에 입력을 지우면, 늦게 온 이전 좌표로 위치를 채우지 않는다', async () => {
@@ -169,6 +270,54 @@ describe('B1 집 확인하기', () => {
     expect(input).toHaveValue('');
   });
 
+  // 줄바꿈(<br>) 앞뒤 문장이 복사나 스크린리더에서 "않아요.지금은"처럼 붙지 않는다
+  it('줄바꿈한 안내도 마침표 뒤에 띄어쓰기가 있다', async () => {
+    renderCheck();
+    expect(
+      screen.getByText(/받지 않아요\. 지금은 서울 집만/),
+    ).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText('주소나 건물명'), {
+      target: { value: '판교역로' },
+    });
+    expect(
+      await screen.findByText(/서울에 없어요\. 서울 안의/),
+    ).toBeInTheDocument();
+  });
+
+  it('주소를 고르면 어느 주소로 확인하는지 알려 준다', async () => {
+    renderCheck();
+    expect(
+      screen.queryByRole('region', { name: '선택한 집 위치' }),
+    ).not.toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText('주소나 건물명'), {
+      target: { value: '봉천' },
+    });
+    expect(
+      screen.queryByRole('region', { name: '선택한 집 위치' }),
+    ).not.toBeInTheDocument();
+    await chooseLocation();
+    expect(
+      screen.getByRole('region', { name: '선택한 집 위치' }),
+    ).toHaveTextContent('서울특별시 관악구 봉천로 123 (봉천동)');
+    fireEvent.change(screen.getByPlaceholderText('주소나 건물명'), {
+      target: { value: '' },
+    });
+    expect(
+      screen.queryByRole('region', { name: '선택한 집 위치' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('위치 변경은 선택을 해제하고 주소 검색창에 포커스를 돌린다', async () => {
+    renderCheck();
+    await chooseLocation();
+    fireEvent.click(button('집 위치 변경'));
+    expect(
+      screen.queryByRole('region', { name: '선택한 집 위치' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByPlaceholderText('주소나 건물명')).toHaveFocus();
+    expect(button('검색 결과에서 주소를 선택해 주세요')).toBeDisabled();
+  });
+
   it('기준이 없으면 건물 종류도 빈 칸으로 센다', async () => {
     renderCheck();
     expect(
@@ -199,7 +348,7 @@ describe('B1 집 확인하기', () => {
 
     fireEvent.click(button('내 기준으로 확인하기'));
     expect(
-      screen.getByRole('heading', { name: '집의 조건을 살펴보고 있어요' }),
+      screen.getByRole('heading', { name: '집 조건을 확인하고 있어요' }),
     ).toBeInTheDocument();
   });
 });
@@ -227,7 +376,7 @@ describe('B1 금액 입력 검사 (리뷰 반영 회귀 테스트)', () => {
     expect(button('내 기준으로 확인하기')).toBeEnabled();
     fireEvent.click(button('내 기준으로 확인하기'));
     expect(
-      screen.getByRole('heading', { name: '집의 조건을 살펴보고 있어요' }),
+      screen.getByRole('heading', { name: '집 조건을 확인하고 있어요' }),
     ).toBeInTheDocument();
   });
 
@@ -288,22 +437,19 @@ describe('B1 금액 입력 검사 (리뷰 반영 회귀 테스트)', () => {
     expect(button('내 기준으로 확인하기')).toBeEnabled();
   });
 
-  it('잘 모르겠어요를 누르면 크기 구간을 고른다 (B1S)', async () => {
+  it('면적 크기 구간 선택(잘 모르겠어요)은 없다 (#180)', async () => {
     renderCheck();
-    fireEvent.click(
-      await screen.findByRole('button', { name: '잘 모르겠어요 ›' }),
-    );
-
+    await screen.findByRole('radio', { name: '9평' });
     expect(
-      screen.getByRole('radio', { name: /작은 원룸/, checked: true }),
-    ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('radio', { name: /보통 크기/ }));
-    expect(
-      screen.getByText('보통 크기(20~33㎡) 전체와 비교해요'),
-    ).toBeInTheDocument();
+      screen.queryByRole('button', { name: '잘 모르겠어요 ›' }),
+    ).not.toBeInTheDocument();
+  });
 
-    fireEvent.click(button('면적 입력하기 ›'));
-    expect(screen.getByText('전용 19~29㎡ 집과 비교해요')).toBeInTheDocument();
+  it('9평을 누르면 29.8㎡로 맞추고 그 버튼을 고른 것으로 보여 준다', async () => {
+    renderCheck();
+    fireEvent.click(await screen.findByRole('radio', { name: '9평' }));
+    expect(button('전용면적 29.8㎡, 눌러서 직접 입력')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: '9평' })).toBeChecked();
   });
 
   it('평으로 바꾸면 면적을 평으로 보여 준다', async () => {
@@ -312,10 +458,35 @@ describe('B1 금액 입력 검사 (리뷰 반영 회귀 테스트)', () => {
     expect(button('전용면적 7.3평, 눌러서 직접 입력')).toBeInTheDocument();
   });
 
-  it('여기를 눌러 직접 입력 안내를 누르면 직접 입력이 열린다', async () => {
+  it('면적 숫자(연필 아이콘)를 누르면 직접 입력이 열린다', async () => {
     renderCheck();
-    fireEvent.click(await screen.findByText('여기를 눌러 직접 입력'));
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: '전용면적 24㎡, 눌러서 직접 입력',
+      }),
+    );
     expect(screen.getByLabelText('전용면적 (㎡)')).toHaveValue('24');
+  });
+
+  it('슬라이더 막대는 손가락을 받지 않고, 손잡이를 가로로 끌어야 값이 바뀐다', async () => {
+    renderCheck();
+    const slider = await screen.findByRole('slider');
+    const handle = slider.nextElementSibling as HTMLElement;
+    const track = slider.parentElement as HTMLElement;
+    track.getBoundingClientRect = () =>
+      ({ left: 0, width: 346, top: 0, height: 44 }) as DOMRect;
+    handle.setPointerCapture = () => {};
+
+    fireEvent.pointerDown(handle, { clientX: 70 });
+    expect(slider).toHaveValue('24');
+
+    // 손잡이 반지름 11px 안쪽부터: 11 + (346 - 22) * (60 - 10) / 75 = 227
+    fireEvent.pointerMove(handle, { clientX: 227 });
+    fireEvent.pointerUp(handle);
+    expect(slider).toHaveValue('60');
+
+    fireEvent.pointerMove(handle, { clientX: 23 });
+    expect(slider).toHaveValue('60');
   });
 
   it('㎡로 10보다 작게 넣으면 평인지 묻고 바꿔 준다', async () => {
@@ -362,6 +533,37 @@ describe('B1 면적 범위 검사 (리뷰 반영 회귀 테스트)', () => {
     fireEvent.blur(input);
   };
 
+  it.each(['0', '999'])(
+    '잘못된 면적 %s를 그대로 표시하고 다시 입력해 복구한다',
+    async (value) => {
+      await renderFilled();
+      typeArea(value);
+      expect(button(`전용면적 ${value}㎡, 눌러서 직접 입력`)).toBeVisible();
+      expect(button('면적을 다시 확인해 주세요')).toBeDisabled();
+      fireEvent.click(button(`전용면적 ${value}㎡, 눌러서 직접 입력`));
+      const input = screen.getByRole('textbox', { name: '전용면적 (㎡)' });
+      expect(input).toHaveValue(value);
+      fireEvent.change(input, { target: { value: '30' } });
+      fireEvent.blur(input);
+      expect(button('전용면적 30㎡, 눌러서 직접 입력')).toBeVisible();
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(button('내 기준으로 확인하기')).toBeEnabled();
+    },
+  );
+
+  it('잘못된 면적을 비우거나 평수 칩으로 고르면 정상값과 오류 상태를 함께 복구한다', async () => {
+    await renderFilled();
+    typeArea('999');
+    typeArea('');
+    expect(button('전용면적 24㎡, 눌러서 직접 입력')).toBeVisible();
+    expect(button('내 기준으로 확인하기')).toBeEnabled();
+    typeArea('0');
+    fireEvent.click(screen.getByRole('radio', { name: '9평' }));
+    expect(button('전용면적 29.8㎡, 눌러서 직접 입력')).toBeVisible();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(button('내 기준으로 확인하기')).toBeEnabled();
+  });
+
   it('1㎡는 평으로 바꿔도 3.3㎡라 바꾸기를 권하지 않고, 이전 면적으로 넘어가지 않게 막는다', async () => {
     await renderFilled();
     typeArea('1');
@@ -375,14 +577,43 @@ describe('B1 면적 범위 검사 (리뷰 반영 회귀 테스트)', () => {
     expect(button('면적을 다시 확인해 주세요')).toBeDisabled();
   });
 
-  it('12..3처럼 숫자가 아닌 면적은 이전 값으로 조용히 넘어가지 않고 막는다', async () => {
+  it('보증금과 월세가 둘 다 0이면 막고, 하나만 0이면 진행한다 (#180)', async () => {
     await renderFilled();
-    typeArea('12..3');
+    const deposit = screen.getByLabelText('생각하는 보증금');
+    const rent = screen.getByLabelText('생각하는 월세');
+    fireEvent.change(deposit, { target: { value: '0' } });
+    expect(button('내 기준으로 확인하기')).toBeEnabled();
+    fireEvent.change(rent, { target: { value: '0' } });
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      '보증금이나 월세 중 하나는 넣어 주세요',
+    );
+    expect(button('금액을 다시 확인해 주세요')).toBeDisabled();
+    fireEvent.change(deposit, { target: { value: '30000' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(button('내 기준으로 확인하기')).toBeEnabled();
+  });
+
+  it('점만 넣은 면적은 이전 값으로 조용히 넘어가지 않고 막는다', async () => {
+    await renderFilled();
+    typeArea('.');
 
     expect(screen.getByRole('alert')).toHaveTextContent(
       '면적은 숫자로 넣어 주세요. (예: 24.5)',
     );
     expect(button('면적을 다시 확인해 주세요')).toBeDisabled();
+  });
+
+  it('면적 칸은 붙여넣어도 정수 3자리, 소수 1자리까지만 받는다 (#180)', async () => {
+    await renderFilled();
+    fireEvent.click(
+      screen.getByRole('button', { name: /전용면적 .*눌러서 직접 입력/ }),
+    );
+    const input = screen.getByRole('textbox', { name: '전용면적 (㎡)' });
+    expect(input).toHaveAttribute('maxLength', '5');
+    fireEvent.change(input, { target: { value: '23.149' } });
+    expect(input).toHaveValue('23.1');
+    fireEvent.change(input, { target: { value: '123456' } });
+    expect(input).toHaveValue('123');
   });
 
   it('평 단위로 1평(3.3㎡)을 넣어도 거부한다', async () => {
@@ -421,13 +652,6 @@ describe('B1 면적 범위 검사 (리뷰 반영 회귀 테스트)', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(button('내 기준으로 확인하기')).toBeEnabled();
   });
-
-  it('크기 구간으로 바꾸면 면적 직접 입력 오류와 상관없이 진행할 수 있다', async () => {
-    await renderFilled();
-    typeArea('1');
-    fireEvent.click(button('잘 모르겠어요 ›'));
-    expect(button('내 기준으로 확인하기')).toBeEnabled();
-  });
 });
 
 describe('넘기는 값 (평가 API 요청)', () => {
@@ -448,7 +672,7 @@ describe('넘기는 값 (평가 API 요청)', () => {
     ]);
   });
 
-  it('면적을 넣었으면 exclusiveArea, 구간을 골랐으면 areaBand만 보낸다', () => {
+  it('입력한 전용면적을 요청에 담는다', () => {
     const draft = {
       ...INITIAL_CHECK_DRAFT,
       location,
@@ -461,19 +685,13 @@ describe('넘기는 값 (평가 API 요청)', () => {
       bdMgtSn: '1162010100115220022028589',
       locationSource: 'ADDRESS',
       placeName: '서울특별시 관악구 장군봉3길 33 (봉천동)',
+      buildingName: null,
       dongName: '봉천동',
       buildingType: 'VILLA',
       deposit: 1000,
       monthlyRent: 60,
       exclusiveArea: 24,
-      areaBand: null,
     });
-    expect(
-      toCheckRequest(
-        { ...draft, areaMode: 'BAND', areaBand: 'LARGE' },
-        'VILLA',
-      ),
-    ).toMatchObject({ exclusiveArea: null, areaBand: 'LARGE' });
   });
 
   it('잘못된 금액은 다른 금액으로 바뀌어 요청에 들어가지 않는다', () => {
@@ -490,6 +708,12 @@ describe('넘기는 값 (평가 API 요청)', () => {
     expect(
       toCheckRequest({ ...draft, monthlyRentText: '0' }, 'VILLA'),
     ).toMatchObject({ deposit: 1000, monthlyRent: 0 });
+    expect(
+      toCheckRequest(
+        { ...draft, depositText: '0', monthlyRentText: '0' },
+        'VILLA',
+      ),
+    ).toBeNull();
   });
 
   it('면적이 범위 밖이거나 안내가 남아 있으면 요청을 만들지 않는다', () => {
@@ -511,12 +735,5 @@ describe('넘기는 값 (평가 API 요청)', () => {
     expect(
       toCheckRequest({ ...draft, exclusiveArea: 26.4 }, 'VILLA'),
     ).toMatchObject({ exclusiveArea: 26.4 });
-    // 크기 구간이면 면적 직접 입력 값은 보내지 않는다
-    expect(
-      toCheckRequest(
-        { ...draft, areaMode: 'BAND', areaError: '범위 밖' },
-        'VILLA',
-      ),
-    ).toMatchObject({ exclusiveArea: null, areaBand: 'SMALL' });
   });
 });

@@ -23,6 +23,7 @@ import com.livehere.backend.global.common.enums.AmenityType;
 import com.livehere.backend.global.common.enums.BuildingType;
 import com.livehere.backend.global.exception.BusinessException;
 import com.livehere.backend.global.exception.ErrorCode;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -31,7 +32,7 @@ import org.junit.jupiter.api.Test;
 
 class TotalEvaluationServiceTest {
     private static final TotalEvaluationRequest REQUEST =
-            new TotalEvaluationRequest(37.5, 127.0, null, BuildingType.OFFICETEL, 1000, 52, null, null);
+            new TotalEvaluationRequest(37.5, 127.0, null, BuildingType.OFFICETEL, 1000, 52, new BigDecimal("24"));
     private static final List<AmenityType> TYPES = List.of(AmenityType.GYM);
     private static final Weights WEIGHTS = new Weights((short) 40, (short) 30, (short) 30);
 

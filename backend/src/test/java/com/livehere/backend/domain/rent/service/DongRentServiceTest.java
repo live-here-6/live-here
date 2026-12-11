@@ -3,7 +3,6 @@ package com.livehere.backend.domain.rent.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-import com.livehere.backend.global.common.enums.AreaBand;
 import com.livehere.backend.global.common.enums.BuildingType;
 import com.livehere.backend.global.config.JpaAuditingConfig;
 import java.math.BigDecimal;
@@ -61,7 +60,7 @@ class DongRentServiceTest {
             deal(c, "남현동", "ROW_HOUSE", "24.00", TODAY.minusMonths(1), 0, 50);
         }
 
-        var dongs = service.nearbyDongs(LAT, LNG, 3000, BuildingType.VILLA, new BigDecimal("24"), null, TODAY);
+        var dongs = service.nearbyDongs(LAT, LNG, 3000, BuildingType.VILLA, new BigDecimal("24"), TODAY);
 
         assertThat(dongs).hasSize(1);
         DongRent a = dongs.getFirst();
@@ -72,21 +71,6 @@ class DongRentServiceTest {
         assertThat(a.medianConvertedRent()).isCloseTo(60.0, within(1e-9));
         // 거래 가중 평균: (0.009×3 + 0.011×2) / 5 = 0.0098
         assertThat(a.centerLat()).isCloseTo(LAT + 0.0098, within(1e-9));
-    }
-
-    @Test
-    void areaBandUsesWholeBand() {
-        long p = parcel("1162010100", LAT + 0.005, LNG);
-        for (String area : List.of("12.00", "15.00", "18.00", "19.00", "20.00")) {
-            deal(p, "봉천동", "OFFICETEL", area, TODAY.minusMonths(1), 1200, 50); // 오피스텔 6.1%: 50 + 6.1
-        }
-
-        var dongs = service.nearbyDongs(LAT, LNG, 3000, BuildingType.OFFICETEL, null, AreaBand.SMALL, TODAY);
-
-        assertThat(dongs).singleElement().satisfies(d -> {
-            assertThat(d.dealCount()).isEqualTo(5);
-            assertThat(d.medianConvertedRent()).isCloseTo(56.1, within(1e-9));
-        });
     }
 
     private long parcel(String bjdCode, double lat, double lng) {

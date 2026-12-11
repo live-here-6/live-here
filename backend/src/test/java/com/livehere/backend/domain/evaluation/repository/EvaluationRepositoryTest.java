@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.livehere.backend.domain.evaluation.entity.Evaluation;
 import com.livehere.backend.domain.user.entity.User;
 import com.livehere.backend.global.common.enums.AmenityType;
-import com.livehere.backend.global.common.enums.AreaBand;
 import com.livehere.backend.global.common.enums.BuildingType;
 import com.livehere.backend.global.common.enums.Preset;
 import com.livehere.backend.global.common.enums.Provider;
@@ -71,7 +70,7 @@ class EvaluationRepositoryTest {
     @Test
     void deleteUserCascadesAllSavedInputs() {
         User owner = user();
-        var saved = repository.saveAndFlush(evaluation(owner).exclusiveArea(null).areaBand(AreaBand.SMALL).build());
+        var saved = repository.saveAndFlush(evaluation(owner).build());
         jdbc.update("DELETE FROM users WHERE id = ?", owner.getId());
         entityManager.clear();
         assertThat(repository.findById(saved.getId())).isEmpty();
@@ -80,13 +79,13 @@ class EvaluationRepositoryTest {
     }
 
     @Test
-    void rejectAmbiguousAreaAndNegativeMoney() {
+    void rejectMissingAreaAndNegativeMoney() {
         User owner = user();
-        assertThatThrownBy(() -> evaluation(owner).areaBand(AreaBand.SMALL).build())
+        assertThatThrownBy(() -> evaluation(owner).exclusiveArea(null).build())
                 .isInstanceOf(BusinessException.class);
         assertThatThrownBy(() -> evaluation(owner).deposit(-1).build()).isInstanceOf(BusinessException.class);
         var saved = repository.saveAndFlush(evaluation(owner).build());
-        assertThatThrownBy(() -> jdbc.update("UPDATE evaluations SET area_band = 'SMALL' WHERE id = ?", saved.getId()))
+        assertThatThrownBy(() -> jdbc.update("UPDATE evaluations SET exclusive_area = NULL WHERE id = ?", saved.getId()))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 

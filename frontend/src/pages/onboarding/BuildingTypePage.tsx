@@ -29,7 +29,7 @@ export default function BuildingTypePage() {
             type="button"
             className={styles.primaryButton}
             disabled={!selected}
-            onClick={() => navigate(paths.AMENITIES)}
+            onClick={() => navigate(paths.AMENITIES, { replace: true })}
           >
             다음
           </button>

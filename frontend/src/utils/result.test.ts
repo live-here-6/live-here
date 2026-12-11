@@ -3,6 +3,9 @@ import { SCORE_CURVE } from '../constants/score.ts';
 import type { CheckRequest } from '../pages/check/checkState.ts';
 import {
   amenityBasis,
+  commuteDetail,
+  commuteLine,
+  commuteTarget,
   amenityTitle,
   areaRangeText,
   curvePosition,
@@ -11,6 +14,7 @@ import {
   placeTitle,
   priceBasis,
   priceTitle,
+  radiusTag,
   reasonLine,
   scoreTone,
   usedWeights,
@@ -29,7 +33,6 @@ const check: CheckRequest = {
   deposit: 1000,
   monthlyRent: 61,
   exclusiveArea: 24,
-  areaBand: null,
 };
 
 const price: PriceEvaluation = {
@@ -58,14 +61,14 @@ const item = (
   placeName: null,
   lat: null,
   lng: null,
+  categoryName: null,
+  address: null,
+  placeUrl: null,
 });
 
 describe('결과 제목과 근거 (시안 B3, B3A, B3R)', () => {
   it('제목은 동, 건물 종류, 면적', () => {
     expect(placeTitle(check)).toBe('봉천동 빌라 24㎡');
-    expect(
-      placeTitle({ ...check, exclusiveArea: null, areaBand: 'MEDIUM' }),
-    ).toBe('봉천동 빌라 (보통 크기, 20~33㎡)');
   });
 
   it('핀으로 정했으면 찍은 위치 기준 (FR-IN-11)', () => {
@@ -79,11 +82,14 @@ describe('결과 제목과 근거 (시안 B3, B3A, B3R)', () => {
     expect(priceBasis(price, 'VILLA')).toBe(
       '최근 1년, 반경 500m, 전용 19~29㎡ 빌라 14건',
     );
-    expect(areaRangeText({ ...price, areaMin: 33, areaMax: null })).toBe(
-      '전용 33㎡ 이상',
+    const wide = { ...price, radiusMeters: 1000, dealCount: 9 };
+    expect(priceBasis(wide, 'VILLA')).toBe(
+      '500m 안 거래가 적어 1km까지 넓혀 9건과 비교',
     );
-    expect(areaRangeText({ ...price, areaMin: 0, areaMax: 20 })).toBe(
-      '전용 20㎡ 이하',
+    expect(radiusTag(wide)).toBe('1km로 넓힘');
+    expect(radiusTag(price)).toBeUndefined();
+    expect(areaRangeText({ ...price, areaMin: 19.2, areaMax: 28.8 })).toBe(
+      '전용 19~29㎡',
     );
     expect(formatRadius(1000)).toBe('1km');
   });
@@ -192,5 +198,23 @@ describe('점수 글자 색과 기준 그래프 위치', () => {
     expect(curvePosition(SCORE_CURVE.price, 5)).toBe(0.375);
     expect(curvePosition(SCORE_CURVE.price, 40)).toBe(1);
     expect(curvePosition(SCORE_CURVE.facility, 1)).toBe(0);
+  });
+});
+
+describe('commuteDetail', () => {
+  it('환승 횟수에 맞춰 조사를 붙이고, 환승이 없으면 따로 말한다', () => {
+    expect(commuteDetail(9, 1)).toBe('걷는 시간 9분, 환승 1회가 포함돼요.');
+    expect(commuteDetail(12, 0)).toBe(
+      '걷는 시간 12분이 포함되고, 환승은 없어요.',
+    );
+  });
+});
+
+describe('commuteLine, commuteTarget', () => {
+  it('회사 이름 대신 "회사까지"로 쓰고, 카드 제목은 건물 이름이 없을 때만 "회사"로', () => {
+    expect(commuteLine(38)).toBe('회사까지 38분');
+    expect(commuteLine(null)).toBeNull();
+    expect(commuteTarget({ buildingName: '강남역' })).toBe('강남역');
+    expect(commuteTarget({ buildingName: null })).toBe('회사');
   });
 });

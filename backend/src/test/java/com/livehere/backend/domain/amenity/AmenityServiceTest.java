@@ -24,7 +24,7 @@ class AmenityServiceTest {
     @ParameterizedTest
     @CsvSource({"615,10,SATISFIED", "677,11,A_BIT_FAR", "923,15,A_BIT_FAR", "985,16,FAR"})
     void statusBoundary(double meters, int minutes, String status) {
-        when(client.find(37, 127, AmenityType.GYM)).thenReturn(java.util.Optional.of(new KakaoAmenityClient.Nearby(meters, 0, "체육관", 37.0, 127.0)));
+        when(client.find(37, 127, AmenityType.GYM)).thenReturn(java.util.Optional.of(new KakaoAmenityClient.Nearby(meters, 0, "체육관", 37.0, 127.0, null, null, null)));
         var result = service.evaluate(37, 127, List.of(AmenityType.GYM));
         assertThat(result.items().getFirst().nearestWalkMinutes()).isEqualTo(minutes);
         assertThat(result.items().getFirst().status().name()).isEqualTo(status);
@@ -32,8 +32,8 @@ class AmenityServiceTest {
 
     @Test
     void rankOrderChangesWeightAndNeverSortsUserChoice() {
-        when(client.find(37, 127, AmenityType.GYM)).thenReturn(java.util.Optional.of(new KakaoAmenityClient.Nearby(0.0, 1, "체육관", 37.0, 127.0)));
-        when(client.find(37, 127, AmenityType.PARK)).thenReturn(java.util.Optional.of(new KakaoAmenityClient.Nearby(null, 0, null, null, null)));
+        when(client.find(37, 127, AmenityType.GYM)).thenReturn(java.util.Optional.of(new KakaoAmenityClient.Nearby(0.0, 1, "체육관", 37.0, 127.0, null, null, null)));
+        when(client.find(37, 127, AmenityType.PARK)).thenReturn(java.util.Optional.of(new KakaoAmenityClient.Nearby(null, 0, null, null, null, null, null, null)));
         var first = service.evaluate(37, 127, List.of(AmenityType.GYM, AmenityType.PARK));
         var second = service.evaluate(37, 127, List.of(AmenityType.PARK, AmenityType.GYM));
         assertThat(first.amenityScore()).isEqualTo(60);
@@ -52,7 +52,7 @@ class AmenityServiceTest {
             allStarted.countDown();
             assertThat(allStarted.await(1, TimeUnit.SECONDS)).isTrue();
             AmenityType type = invocation.getArgument(2);
-            return Optional.of(new KakaoAmenityClient.Nearby(100.0, 1, type.name(), 37.0, 127.0));
+            return Optional.of(new KakaoAmenityClient.Nearby(100.0, 1, type.name(), 37.0, 127.0, null, null, null));
         });
         var result = service.evaluate(37, 127, List.of(AmenityType.PARK, AmenityType.GYM, AmenityType.MART));
         assertThat(result.items()).extracting(item -> item.placeName()).containsExactly("PARK", "GYM", "MART");
@@ -61,7 +61,7 @@ class AmenityServiceTest {
 
     @Test
     void anyQuotaExceededTypeDropsWholeAmenity() {
-        when(client.find(37, 127, AmenityType.GYM)).thenReturn(Optional.of(new KakaoAmenityClient.Nearby(0.0, 1, "체육관", 37.0, 127.0)));
+        when(client.find(37, 127, AmenityType.GYM)).thenReturn(Optional.of(new KakaoAmenityClient.Nearby(0.0, 1, "체육관", 37.0, 127.0, null, null, null)));
         when(client.find(37, 127, AmenityType.PARK)).thenReturn(Optional.empty());
         var result = service.evaluate(37, 127, List.of(AmenityType.GYM, AmenityType.PARK));
         assertThat(result.amenityScore()).isNull();

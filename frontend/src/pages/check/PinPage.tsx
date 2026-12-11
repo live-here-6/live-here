@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router';
 import { useBack } from '../../hooks/useBack.ts';
-import { isPinned, type HouseLocation } from '../../api/address.ts';
+import {
+  isPinned,
+  isSeoulAddress,
+  type HouseLocation,
+} from '../../api/address.ts';
 import { SearchIcon } from '../../components/icons.tsx';
 import {
   loadKakaoMaps,
@@ -53,6 +57,8 @@ export default function PinPage() {
   const [hint, setHint] = useState<SearchHint>(null);
   const [pin, setPin] = useState<HouseLocation | null>(null);
   const [locating, setLocating] = useState(false);
+  // 지도를 움직이는 동안 핀을 살짝 들어 올린다
+  const [moving, setMoving] = useState(false);
   // 핀 위치를 찾다가 통신 오류가 났는지. 동이 없는 곳(null)과 구분해 다시 시도를 보여 준다
   const [pinFailed, setPinFailed] = useState(false);
   // 장소를 찾는 동안에는 지금 핀으로 정하지 못하게 하고, 마지막 검색 결과만 지도에 쓴다
@@ -113,7 +119,7 @@ export default function PinPage() {
       .then((maps) => {
         if (cancelled || !element) return;
         // B1에서 고른 위치(전에 찍은 핀 포함)가 있으면 거기서 시작한다
-        const start = draft.location ?? DEFAULT_CENTER;
+        const start = draft.location ?? draft.neighborhood ?? DEFAULT_CENTER;
         const map = new maps.Map(element, {
           center: new maps.LatLng(start.lat, start.lng),
           level: MAP_LEVEL,
@@ -134,8 +140,12 @@ export default function PinPage() {
           circle.setPosition(map.getCenter());
           locateCount.current += 1;
           setLocating(true);
+          setMoving(true);
         });
-        maps.event.addListener(map, 'idle', () => locate(maps, map));
+        maps.event.addListener(map, 'idle', () => {
+          setMoving(false);
+          locate(maps, map);
+        });
 
         mapsRef.current = maps;
         mapRef.current = map;
@@ -167,9 +177,18 @@ export default function PinPage() {
     if (maps && query.trim()) void moveTo(maps, query);
   };
 
+  // 집은 서울만 확인한다 (실거래가와 건물 좌표가 서울만 있다)
+  const outsideSeoul = pin !== null && !isSeoulAddress(pin.address);
+  // 서울 밖에서 정하기를 누를 때마다 늘려서 안내를 다시 흔든다
+  const [outsideTaps, setOutsideTaps] = useState(0);
+
   const handleConfirm = () => {
     if (!pin || locating || searchingPlace) return;
-    update({ location: pin });
+    if (outsideSeoul) {
+      setOutsideTaps((count) => count + 1);
+      return;
+    }
+    update({ location: pin, neighborhood: null });
     backToInput();
   };
 
@@ -179,6 +198,8 @@ export default function PinPage() {
     if (locating || status === 'loading') return '핀 위치를 확인하고 있어요';
     if (pinFailed) return null;
     if (!pin) return '이 위치는 동을 찾지 못했어요. 핀을 옮겨 주세요.';
+    if (outsideSeoul)
+      return '지금은 서울 집만 확인할 수 있어요.\n핀을 서울 안으로 옮겨 주세요.';
     return null;
   })();
 
@@ -209,7 +230,7 @@ export default function PinPage() {
                 enterKeyHint="search"
               />
               {hint && (
-                <span className={styles.searchHint}>
+                <span key={hint} className={styles.searchHint}>
                   {hint === 'region'
                     ? '동은 넓어서 핀이 필요해요'
                     : hint === 'failed'
@@ -218,7 +239,7 @@ export default function PinPage() {
                 </span>
               )}
             </form>
-            <PinMark />
+            <PinMark lifted={moving} />
           </>
         )}
 
@@ -256,6 +277,8 @@ export default function PinPage() {
           type="button"
           className={styles.primary}
           disabled={!pin || locating || searchingPlace || status !== 'ready'}
+          // 서울 밖이면 꺼진 모양이지만 누르면 안내가 흔들린다
+          aria-disabled={outsideSeoul || undefined}
           onClick={handleConfirm}
         >
           이 위치로 정하기
@@ -272,7 +295,12 @@ export default function PinPage() {
             </button>
           </div>
         ) : (
-          <p className={styles.notice} aria-live="polite">
+          <p
+            key={outsideSeoul ? `outside-${outsideTaps}` : 'notice'}
+            className={styles.notice}
+            aria-live="polite"
+            data-outside={outsideSeoul && notice !== null ? '' : undefined}
+          >
             {notice}
           </p>
         )}
@@ -281,11 +309,18 @@ export default function PinPage() {
   );
 }
 
-// 지도 가운데에 고정한 핀. 핀 끝이 지도 중심을 가리킨다
-function PinMark() {
+// 지도 가운데에 고정한 핀. 핀 끝이 지도 중심을 가리킨다. 회사 위치 미리보기(A1)도 쓴다
+export function PinMark({
+  lifted = false,
+  className = styles.pin,
+}: {
+  lifted?: boolean;
+  className?: string;
+}) {
   return (
     <svg
-      className={styles.pin}
+      className={className}
+      data-lifted={lifted || undefined}
       width="32"
       height="44"
       viewBox="0 0 32 44"

@@ -87,16 +87,19 @@
   font-weight: 700;
 }
 
+/* 세 칸의 제목, 값, 안내를 같은 줄에 맞춘다. 좁은 화면에서 제목이 두 줄로 꺾여도 값 높이가 같다 */
 .metrics {
-  display: flex;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto auto auto auto;
+  gap: 2px 8px;
 }
 
 .metric {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  align-content: start;
   padding: 10px;
   border-radius: 8px;
   background: var(--color-surface);
@@ -151,4 +154,67 @@
   line-height: 1.5;
   color: var(--color-text-tertiary);
   white-space: pre-line;
+}
+
+/* 결과 카드처럼 차례로 올라온다 */
+.list > * {
+  animation: rise-in 0.4s ease-out both;
+}
+
+.list > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.list > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+.list > :nth-child(n + 4) {
+  animation-delay: 0.24s;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list > * {
+    animation: none;
+  }
+}
+
+/* +N점 배지: 카드가 올라온 뒤 톡 커지며 나타난다 */
+.gain {
+  animation: badge-pop 0.3s ease-out 0.35s both;
+}
+
+.list > :nth-child(2) .gain {
+  animation-delay: 0.43s;
+}
+
+.list > :nth-child(3) .gain {
+  animation-delay: 0.51s;
+}
+
+.list > :nth-child(n + 4) .gain {
+  animation-delay: 0.59s;
+}
+
+@keyframes badge-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  70% {
+    transform: scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gain {
+    animation: none;
+  }
 }

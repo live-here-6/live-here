@@ -1,12 +1,17 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useLocation } from 'react-router';
 import App from '../../App.tsx';
 import { ApiError } from '../../api/client.ts';
+import { locateWorkplace } from '../../api/address.ts';
 import { saveCriteria } from '../../api/criteria.ts';
 import { searchPlaces } from '../../api/places.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
+import {
+  MOCK_HAS_CRITERIA_KEY,
+  MOCK_TERMS_AGREED_KEY,
+} from '../../api/mock.ts';
 
 vi.mock('../../api/criteria.ts', () => ({
   saveCriteria: vi.fn(() => Promise.resolve()),
@@ -19,11 +24,26 @@ vi.mock('../../api/places.ts', async (importOriginal) => {
   return { searchPlaces: vi.fn(actual.searchPlaces) };
 });
 
-function renderAt(path: string) {
+// 기본은 mock (고른 주소 그대로), 위치를 못 찾는 테스트에서만 바꾼다
+vi.mock('../../api/address.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/address.ts')>();
+  return { ...actual, locateWorkplace: vi.fn(actual.locateWorkplace) };
+});
+
+function Path() {
+  return <output data-testid="path">{useLocation().pathname}</output>;
+}
+
+// entries: 앞에 쌓인 방문 기록. 마지막이 path다
+function renderAt(path: string, before: string[] = []) {
   return render(
     <QueryClientProvider client={createQueryClient()}>
-      <MemoryRouter initialEntries={[path]}>
+      <MemoryRouter
+        initialEntries={[...before, path]}
+        initialIndex={before.length}
+      >
         <App />
+        <Path />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -33,15 +53,19 @@ const click = (name: string | RegExp) =>
   fireEvent.click(screen.getByRole('button', { name }));
 
 // A1에서 강남파이낸스센터를 고르고 A2에서 오피스텔을 골라 A3까지 간다
-async function goToAmenities() {
-  renderAt('/onboarding');
+async function goToAmenities(before: string[] = []) {
+  renderAt('/onboarding', before);
   fireEvent.change(screen.getByLabelText('회사 위치 검색'), {
     target: { value: '테헤란로 152' },
   });
-  // 목록에서 고르면 '이 위치로 다음' 없이 바로 A2로 넘어간다
+  // 목록에서 고르면 검색을 접고 고른 곳을 보여 준다. '다음'으로 A2로 넘어간다
   fireEvent.click(
     await screen.findByRole('button', { name: /강남파이낸스센터/ }),
   );
+  expect(
+    (await screen.findByText('선택한 위치')).nextSibling,
+  ).toHaveTextContent('강남파이낸스센터');
+  click('다음');
 
   expect(screen.getByRole('button', { name: '다음' })).toBeDisabled();
   fireEvent.click(screen.getByRole('radio', { name: '오피스텔' }));
@@ -63,11 +87,13 @@ afterEach(() => {
 });
 
 describe('온보딩', () => {
-  it('A1~A4를 거쳐 나의 기준을 한 번 저장하고 B1 집 확인하기로 간다', async () => {
-    await goToAmenities();
+  it('온보딩을 완료하면 기준을 한 번 저장하고 홈으로 간다', async () => {
+    await goToAmenities(['/']);
 
     click('지하철역');
     click('마트');
+    // 칩 이름은 짧게, 함께 찾는 범위는 고른 시설 카드에 한 줄로 보여 준다
+    expect(screen.getByText('체인 슈퍼 포함')).toBeInTheDocument();
     expect(
       screen.getByText('2개 선택, 선택한 순서가 우선순위예요'),
     ).toBeInTheDocument();
@@ -82,6 +108,10 @@ describe('온보딩', () => {
       'true',
     );
     expect(screen.getByText('60%')).toBeInTheDocument();
+    vi.mocked(saveCriteria).mockImplementationOnce(async () => {
+      sessionStorage.setItem(MOCK_HAS_CRITERIA_KEY, '1');
+      sessionStorage.setItem(MOCK_TERMS_AGREED_KEY, '1');
+    });
     click('이 기준으로 시작하기');
 
     await waitFor(() => expect(saveCriteria).toHaveBeenCalledTimes(1));
@@ -96,10 +126,16 @@ describe('온보딩', () => {
       preset: 'VALUE',
       weights: { price: 60, commute: 25, amenity: 15 },
     });
-    // 저장 후 B1 집 확인하기로 (PRD 9.2)
+    // 저장 후 홈에서 집 확인하기를 시작할 수 있다.
     expect(
-      await screen.findByRole('heading', { name: /마음에 든 집의/ }),
+      await screen.findByRole('link', { name: /집 확인하기/ }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: '마이페이지' }),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId('path')).toHaveTextContent(/^\/$/),
+    );
   });
 
   it('시설을 건너뛰면 생활 시설 0%, 가격과 출퇴근을 직접 맞춰 합계 100이어야 시작할 수 있다 (A4S)', async () => {
@@ -198,6 +234,45 @@ describe('온보딩', () => {
       await screen.findByText("'없는회사' 검색 결과가 없어요"),
     ).toBeInTheDocument();
     // 고른 곳이 없으면 넘어갈 버튼도 없다
+    expect(
+      screen.queryByRole('button', { name: '다음' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('고른 회사 주소의 위치를 못 찾으면 안내하고 고르지 않는다', async () => {
+    vi.mocked(locateWorkplace).mockResolvedValueOnce(null);
+    renderAt('/onboarding/workplace');
+    fireEvent.change(screen.getByLabelText('회사 위치 검색'), {
+      target: { value: '테헤란로' },
+    });
+    fireEvent.click(
+      await screen.findByRole('button', { name: /강남파이낸스센터/ }),
+    );
+    expect(
+      await screen.findByText(
+        '이 주소의 위치를 찾지 못했어요. 다른 주소로 찾아 주세요.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('선택한 위치')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '다음' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('위치 확인이 실패하면 다시 고르라고 안내한다', async () => {
+    vi.mocked(locateWorkplace).mockRejectedValueOnce(new Error('kakao'));
+    renderAt('/onboarding/workplace');
+    fireEvent.change(screen.getByLabelText('회사 위치 검색'), {
+      target: { value: '테헤란로' },
+    });
+    fireEvent.click(
+      await screen.findByRole('button', { name: /강남파이낸스센터/ }),
+    );
+    expect(
+      await screen.findByText(
+        '위치를 확인하지 못했어요. 잠시 후 다시 골라 주세요.',
+      ),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: '다음' }),
     ).not.toBeInTheDocument();

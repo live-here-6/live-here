@@ -1,0 +1,76 @@
+/* 나의 기준 공통 조각 (저장한 집 상세, 마이페이지) */
+
+/* 중요도: 막대 칸 아래에 이름과 숫자. 작은 비율도 글자가 들어가게 칸 최소 폭을 둔다 */
+.weightBar {
+  display: flex;
+  gap: 3px;
+  width: 100%;
+}
+
+.weightSegment {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 48px;
+}
+
+.weightSegment i {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+}
+
+.weightName {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.weightSegment b {
+  margin-top: -4px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+/* 시설 1~3순위. 연민트 알약 + 민트 순위 동그라미, 이름은 굵게 */
+.amenityChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.amenityChips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 3px 10px 3px 4px;
+  border-radius: 999px;
+  background: var(--color-mint-50);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.rank {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}

@@ -86,7 +86,7 @@ class TotalEvaluationApiTest {
                 .andExpect(jsonPath("$.weights.price").value(40))
                 .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-store")));
         verify(price).evaluate(new PriceEvaluationRequest(37.5665, 126.978, "1".repeat(25),
-                BuildingType.OFFICETEL, new BigDecimal("24"), null, 1000, 52));
+                BuildingType.OFFICETEL, new BigDecimal("24"), 1000, 52));
         verify(commute).evaluate(37.5665, 126.978, "테스트 회사 주소");
         verify(amenity).evaluate(37.5665, 126.978, List.of(AmenityType.MART));
         assertThat(evaluations.count()).isEqualTo(count);
@@ -160,7 +160,7 @@ class TotalEvaluationApiTest {
 
     @ParameterizedTest
     @CsvSource({"lat,91", "lng,-181", "lat,null", "deposit,-1", "deposit,null",
-            "monthlyRent,-1", "exclusiveArea,9.99", "exclusiveArea,85.01", "exclusiveArea,null"})
+            "monthlyRent,-1", "deposit,1000001", "monthlyRent,1001", "exclusiveArea,9.99", "exclusiveArea,85.01", "exclusiveArea,null"})
     void invalidInputContainsFieldAndDoesNotCallProvider(String field, String value) throws Exception {
         String original = switch (field) {
             case "lat" -> "37.5665";
@@ -178,22 +178,33 @@ class TotalEvaluationApiTest {
     }
 
     @Test
-    void bothAreaInputsAreRejected() throws Exception {
-        String request = REQUEST.replace("\"exclusiveArea\":24", "\"exclusiveArea\":24,\"areaBand\":\"SMALL\"");
+    void maxDepositAndMaxRentAreAccepted() throws Exception {
+        saveCriteria();
+        scores(0, 79, 83);
+        String request = REQUEST.replace("\"deposit\":1000", "\"deposit\":1000000")
+                .replace("\"monthlyRent\":52", "\"monthlyRent\":1000");
         mvc.perform(post("/api/evaluations").header("Authorization", token)
                 .contentType(MediaType.APPLICATION_JSON).content(request))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[*].field").value(org.hamcrest.Matchers.hasItems("exclusiveArea", "areaBand")));
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void zeroDepositAndZeroRentAreRejected() throws Exception {
+        String request = REQUEST.replace("\"deposit\":1000", "\"deposit\":0")
+                .replace("\"monthlyRent\":52", "\"monthlyRent\":0");
+        mvc.perform(post("/api/evaluations").header("Authorization", token)
+                .contentType(MediaType.APPLICATION_JSON).content(request))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_INPUT"));
         verifyNoInteractions(price, commute, amenity);
     }
 
     @Test
-    void areaBandAlternativeIsPassedToPriceService() throws Exception {
-        saveCriteria();
-        scores(56, 79, 83);
-        mvc.perform(post("/api/evaluations").header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
-                .content(REQUEST.replace("\"exclusiveArea\":24", "\"areaBand\":\"MEDIUM\"")))
-                .andExpect(status().isOk());
-        verify(price).evaluate(argThat(r -> r.exclusiveArea() == null && r.areaBand() == AreaBand.MEDIUM));
+    void missingAreaIsRejected() throws Exception {
+        String request = REQUEST.replace(",\"exclusiveArea\":24", "");
+        mvc.perform(post("/api/evaluations").header("Authorization", token)
+                .contentType(MediaType.APPLICATION_JSON).content(request))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[*].field").value(org.hamcrest.Matchers.hasItem("exclusiveArea")));
+        verifyNoInteractions(price, commute, amenity);
     }
 }

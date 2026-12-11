@@ -5,7 +5,7 @@ import resultStyles from '../check/Result.module.css';
 import { BottomSheet } from '../check/ResultSheets.tsx';
 import styles from './Saved.module.css';
 import { toggled, useSavedList } from './savedList.ts';
-import { MoreButton, SavedRows } from './SavedRows.tsx';
+import { SavedRows } from './SavedRows.tsx';
 
 // S2S 기록 정리 시트: 저장 공간이 다 찼을 때 지울 기록을 골라 지우고, 보던 결과를 바로 저장한다.
 // 목록처럼 점수는 보여 주지 않는다 (점수를 저장하지 않음)
@@ -32,7 +32,8 @@ export default function CleanupSheet({
   return (
     <BottomSheet title="지울 기록을 골라 주세요" onClose={close}>
       <p className={resultStyles.lead}>
-        저장한 집 {total} / {SAVED_LIMIT}. 지우면 보던 결과를 바로 저장해요.
+        저장한 집 {total} / {SAVED_LIMIT}개<br />
+        선택한 기록을 지우고 이 집을 저장해요.
       </p>
       {query.isError && (
         <p className={resultStyles.saveError} role="alert">
@@ -45,7 +46,6 @@ export default function CleanupSheet({
           selected={selected}
           onToggle={(id) => setSelected(toggled(selected, id))}
         />
-        <MoreButton query={query} />
       </div>
       {remove.isError && (
         <p className={resultStyles.saveError} role="alert">
@@ -58,9 +58,11 @@ export default function CleanupSheet({
         disabled={selected.size === 0 || remove.isPending}
         onClick={() => remove.mutate()}
       >
-        {selected.size > 0
-          ? `${selected.size}개 지우고 이 결과 저장하기`
-          : '지울 기록을 골라 주세요'}
+        {isPending
+          ? '지우는 중…'
+          : selected.size > 0
+            ? `${selected.size}개 지우고 이 결과 저장하기`
+            : '지울 기록을 골라 주세요'}
       </button>
     </BottomSheet>
   );

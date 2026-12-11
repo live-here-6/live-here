@@ -81,7 +81,7 @@ class RentComparisonControllerTest {
 
     @Test
     void notEnoughDealsHasNullScore() throws Exception {
-        mockMvc.perform(get(QUERY.replace("lat=37.0", "lat=37.1") + "&areaBand=MEDIUM").header("Authorization", token))
+        mockMvc.perform(get(QUERY.replace("lat=37.0", "lat=37.1") + "&exclusiveArea=24").header("Authorization", token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.dealCount").value(0))
                 .andExpect(jsonPath("$.radiusMeters").value(1000))
@@ -89,8 +89,8 @@ class RentComparisonControllerTest {
     }
 
     @Test
-    void areaAndBandTogetherIsBadRequest() throws Exception {
-        mockMvc.perform(get(QUERY + "&exclusiveArea=24&areaBand=MEDIUM").header("Authorization", token))
+    void areaOutOfRangeIsBadRequest() throws Exception {
+        mockMvc.perform(get(QUERY + "&exclusiveArea=9").header("Authorization", token))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
     }

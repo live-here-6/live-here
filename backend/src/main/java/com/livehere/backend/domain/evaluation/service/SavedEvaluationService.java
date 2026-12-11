@@ -57,7 +57,7 @@ public class SavedEvaluationService {
         var entity = Evaluation.builder().user(user).address(request.address())
                 .buildingName(request.buildingName()).buildingManagementNo(request.bdMgtSn())
                 .buildingType(request.buildingType()).deposit(request.deposit()).monthlyRent(request.monthlyRent())
-                .exclusiveArea(request.exclusiveArea()).areaBand(request.areaBand())
+                .exclusiveArea(request.exclusiveArea())
                 .workplaceAddress(workplace.address()).workplaceBuildingName(workplace.buildingName())
                 .workplaceBuildingManagementNo(workplace.bdMgtSn()).preset(request.appliedPreset())
                 .weightPrice(weights.price()).weightCommute(weights.commute()).weightAmenity(weights.amenity())
@@ -80,11 +80,27 @@ public class SavedEvaluationService {
     }
 
     @Transactional
-    public void delete(Long userId, List<UUID> ids) {
-        if (ids == null || ids.isEmpty() || ids.size() > LIMIT || ids.stream().anyMatch(java.util.Objects::isNull)
-                || ids.stream().distinct().count() != ids.size()) {
-            throw new BusinessException(ErrorCode.INVALID_INPUT);
+    public SavedEvaluationResponse updateNickname(Long userId, UUID id, String nickname) {
+        lockUser(userId);
+        var saved = findOwned(userId, id);
+        saved.updateNickname(nickname);
+        return SavedEvaluationResponse.from(saved);
+    }
+
+    /** 같은 집 묶음의 별명. 전부 내 기록인지 먼저 확인하고, 하나라도 아니면 아무것도 바꾸지 않는다 */
+    @Transactional
+    public void updateNicknames(Long userId, List<UUID> ids, String nickname) {
+        requireIds(ids);
+        lockUser(userId);
+        if (repository.countByUserIdAndPublicIdIn(userId, ids) != ids.size()) {
+            throw new BusinessException(ErrorCode.EVALUATION_NOT_FOUND);
         }
+        repository.findAllByUserIdAndPublicIdIn(userId, ids).forEach(saved -> saved.updateNickname(nickname));
+    }
+
+    @Transactional
+    public void delete(Long userId, List<UUID> ids) {
+        requireIds(ids);
         lockUser(userId);
         // 전부 소유자 검증 후 삭제한다. 타인/없는 ID가 섞이면 아무것도 지우지 않는다.
         // 집마다 조회, 삭제하지 않고 개수 확인 1번 + 삭제 1번으로 끝낸다 (시설은 DB CASCADE)
@@ -92,6 +108,13 @@ public class SavedEvaluationService {
             throw new BusinessException(ErrorCode.EVALUATION_NOT_FOUND);
         }
         repository.deleteAllOwned(userId, ids);
+    }
+
+    private void requireIds(List<UUID> ids) {
+        if (ids == null || ids.isEmpty() || ids.size() > LIMIT || ids.stream().anyMatch(java.util.Objects::isNull)
+                || ids.stream().distinct().count() != ids.size()) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
+        }
     }
 
     private Evaluation findOwned(Long userId, UUID id) {

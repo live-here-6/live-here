@@ -51,6 +51,14 @@ export function isAreaInRange(sqm: number): boolean {
   return sqm >= AREA_MIN && sqm <= AREA_MAX;
 }
 
+// 면적 직접 입력 칸 글자 제한 (#180). 붙여넣기도 같다. 숫자와 점 하나만 남기고 정수 3자리, 소수 1자리까지.
+// 정수 3자리는 범위(85㎡, 25.7평)보다 넉넉하게 두어 151처럼 넘친 값도 범위 안내로 알려 준다
+export function limitAreaText(text: string): string {
+  const [whole, ...rest] = text.replace(/[^\d.]/g, '').split('.');
+  const decimal = rest.length > 0 ? `.${rest.join('').slice(0, 1)}` : '';
+  return whole.slice(0, 3) + decimal;
+}
+
 // ㎡로 10보다 작게 넣었으면 평으로 넣은 것일 수 있다 (예: 8 → 8평은 26.4㎡)
 export function looksLikePyeong(value: number, unit: AreaUnit): boolean {
   return unit === 'SQM' && value > 0 && value < AREA_MIN;
@@ -58,6 +66,12 @@ export function looksLikePyeong(value: number, unit: AreaUnit): boolean {
 
 // 금액은 백엔드에서 Integer(만원 단위)라 int 최댓값을 넘지 않게 한다
 export const MAX_MANWON = 2_147_483_647;
+
+// 현실적인 금액 상한 (만원). 백엔드 MoneyLimit과 같은 값이라 넘으면 서버도 400으로 막는다
+export const MONEY_LIMIT = {
+  deposit: { max: 1_000_000, message: '보증금은 100억 원까지 넣을 수 있어요' },
+  monthlyRent: { max: 1_000, message: '월세는 1,000만원까지 넣을 수 있어요' },
+} as const;
 
 export type ManwonResult =
   | { status: 'empty' }
@@ -67,11 +81,15 @@ export type ManwonResult =
 // 금액 칸 검사. 붙여넣기도 받되, 다른 금액으로 바꾸지 않고 잘못된 입력은 그대로 오류로 알린다
 // - 허용: 1000, 1,000(세 자리마다 쉼표), 0
 // - 소수, 음수, 글자나 단위, 잘못된 쉼표, int 범위를 넘는 값은 오류
-export function validateManwon(text: string): ManwonResult {
+export function validateManwon(
+  text: string,
+  limit?: { max: number; message: string },
+): ManwonResult {
   const trimmed = text.trim();
   if (trimmed === '') return { status: 'empty' };
 
-  if (/^-/.test(trimmed)) {
+  // -60처럼 숫자만 있는 음수일 때만 0 이상으로 넣으라고 알린다 (-50abc는 아래에서 숫자만)
+  if (/^-[\d,]+(\.\d*)?$/.test(trimmed)) {
     return { status: 'invalid', message: '0 이상으로 입력해 주세요' };
   }
   if (/^[\d,]*\.\d*$/.test(trimmed)) {
@@ -88,9 +106,19 @@ export function validateManwon(text: string): ManwonResult {
   if (!Number.isSafeInteger(value) || value > MAX_MANWON) {
     return { status: 'invalid', message: '입력할 수 있는 금액을 넘었어요' };
   }
+  if (limit && value > limit.max) {
+    return { status: 'invalid', message: limit.message };
+  }
   return { status: 'valid', value };
 }
 
 export function formatNumber(value: number | null): string {
   return value === null ? '' : value.toLocaleString('ko-KR');
+}
+
+// API 금액은 만원 단위. 큰 보증금은 억 단위로 나눠 읽기 쉽게 표시한다.
+export function formatDeposit(value: number): string {
+  if (value < 10_000) return formatNumber(value);
+  const remainder = value % 10_000;
+  return `${formatNumber(Math.floor(value / 10_000))}억${remainder ? ` ${formatNumber(remainder)}` : ''}`;
 }

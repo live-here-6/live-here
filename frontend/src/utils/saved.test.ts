@@ -9,7 +9,6 @@ const house: SavedHouse = {
   deposit: 1000,
   monthlyRent: 55,
   exclusiveArea: 24,
-  areaBand: null,
 };
 
 test('제목은 동 이름, 집 종류, 면적', () => {
@@ -18,15 +17,26 @@ test('제목은 동 이름, 집 종류, 면적', () => {
     savedTitle({
       ...house,
       address: '서울특별시 관악구 봉천로 1',
-      exclusiveArea: null,
-      areaBand: 'SMALL',
     }),
-  ).toMatch(/^관악 푸르지오 빌라 /);
+  ).toBe('관악 푸르지오 빌라 24㎡');
 });
 
 test('금액과 날짜', () => {
   expect(savedMoney(house)).toBe('보증금 1,000 / 월세 55');
   expect(savedDate('2026-09-01T10:20:30')).toBe('2026.09.01');
+});
+
+test.each([
+  [0, '0'],
+  [9999, '9,999'],
+  [10000, '1억'],
+  [10001, '1억 1'],
+  [15000, '1억 5,000'],
+  [20000, '2억'],
+])('보증금 %i만원은 지도와 같은 %s 표기를 쓴다', (deposit, expected) => {
+  expect(savedMoney({ ...house, deposit })).toBe(
+    `보증금 ${expected} / 월세 55`,
+  );
 });
 
 test('얼마 전에 저장했는지', () => {

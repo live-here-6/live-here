@@ -33,6 +33,95 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @Transactional
 class SavedEvaluationApiTest {
+    @Test
+    void nicknameCanBeUpdatedAndClearedWithoutDeletingHouse() throws Exception {
+        var saved = service.save(user.getId(), request(1000));
+        mvc.perform(patch("/api/me/evaluations/" + saved.id() + "/nickname")
+                        .header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nickname\":\"  햇살집  \"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.nickname").value("햇살집"));
+        em.flush();
+        em.clear();
+        mvc.perform(get("/api/me/evaluations").header("Authorization", token))
+                .andExpect(jsonPath("$.items[0].nickname").value("햇살집"));
+        mvc.perform(patch("/api/me/evaluations/" + saved.id() + "/nickname")
+                        .header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nickname\":null}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.nickname").isEmpty());
+        assertThat(repository.countByUserId(user.getId())).isEqualTo(1);
+        assertThat(service.get(user.getId(), saved.id()).house()).isEqualTo(saved.house());
+    }
+
+    @Test
+    void nicknameRejectsTooLongInputAndOtherUsersRecord() throws Exception {
+        var saved = service.save(user.getId(), request(1000));
+        mvc.perform(patch("/api/me/evaluations/" + saved.id() + "/nickname")
+                        .header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nickname\":\"" + "가".repeat(21) + "\"}"))
+                .andExpect(status().isBadRequest());
+        var other = users.save(User.builder().nickname("다른 사용자").provider(Provider.KAKAO)
+                .providerUserId("nickname-" + UUID.randomUUID()).build());
+        mvc.perform(patch("/api/me/evaluations/" + saved.id() + "/nickname")
+                        .header("Authorization", "Bearer " + jwt.createAccessToken(other.getId()))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"nickname\":\"변경\"}"))
+                .andExpect(status().isNotFound());
+        assertThat(service.get(user.getId(), saved.id()).nickname()).isNull();
+    }
+
+    @Test
+    void sameHouseNicknamesChangeTogetherOrNotAtAll() throws Exception {
+        var first = service.save(user.getId(), request(1000));
+        var second = service.save(user.getId(), request(2000));
+        mvc.perform(patch("/api/me/evaluations/nickname")
+                        .header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ids\":[\"" + first.id() + "\",\"" + second.id() + "\"],\"nickname\":\"  역 앞 집  \"}"))
+                .andExpect(status().isNoContent());
+        em.flush();
+        em.clear();
+        assertThat(service.get(user.getId(), first.id()).nickname()).isEqualTo("역 앞 집");
+        assertThat(service.get(user.getId(), second.id()).nickname()).isEqualTo("역 앞 집");
+
+        // 남의 기록이나 없는 ID가 하나라도 섞이면 아무것도 바꾸지 않는다
+        var other = users.save(User.builder().nickname("다른 사용자").provider(Provider.KAKAO)
+                .providerUserId("nicknames-" + UUID.randomUUID()).build());
+        mvc.perform(patch("/api/me/evaluations/nickname")
+                        .header("Authorization", "Bearer " + jwt.createAccessToken(other.getId()))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ids\":[\"" + first.id() + "\"],\"nickname\":\"바뀜\"}"))
+                .andExpect(status().isNotFound());
+        mvc.perform(patch("/api/me/evaluations/nickname")
+                        .header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ids\":[\"" + first.id() + "\",\"" + UUID.randomUUID() + "\"],\"nickname\":\"바뀜\"}"))
+                .andExpect(status().isNotFound());
+        em.flush();
+        em.clear();
+        assertThat(service.get(user.getId(), first.id()).nickname()).isEqualTo("역 앞 집");
+
+        // 중복 ID, 빈 목록, 21자는 400
+        mvc.perform(patch("/api/me/evaluations/nickname")
+                        .header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ids\":[\"" + first.id() + "\",\"" + first.id() + "\"],\"nickname\":\"바뀜\"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(patch("/api/me/evaluations/nickname")
+                        .header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ids\":[],\"nickname\":\"바뀜\"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(patch("/api/me/evaluations/nickname")
+                        .header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ids\":[\"" + first.id() + "\"],\"nickname\":\"" + "가".repeat(21) + "\"}"))
+                .andExpect(status().isBadRequest());
+
+        // 공백은 별명 삭제
+        mvc.perform(patch("/api/me/evaluations/nickname")
+                        .header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ids\":[\"" + first.id() + "\",\"" + second.id() + "\"],\"nickname\":\"  \"}"))
+                .andExpect(status().isNoContent());
+        em.flush();
+        em.clear();
+        assertThat(service.get(user.getId(), first.id()).nickname()).isNull();
+        assertThat(service.get(user.getId(), second.id()).nickname()).isNull();
+    }
+
     private static final String BODY = """
             {"address":"집 도로 1","bdMgtSn":"1111111111111111111111111","buildingType":"VILLA",
              "deposit":1000,"monthlyRent":50,"exclusiveArea":24,"appliedWeights":{"price":40,"commute":35,"amenity":25},"appliedPreset":"CUSTOM"}
@@ -60,7 +149,7 @@ class SavedEvaluationApiTest {
 
     static SavedEvaluationRequest request(int deposit) {
         return new SavedEvaluationRequest("집 도로 1", null, "1".repeat(25), BuildingType.VILLA,
-                deposit, 50, new BigDecimal("24"), null, new CriteriaRequest.Weights((short)40, (short)35, (short)25), Preset.CUSTOM);
+                deposit, 50, new BigDecimal("24"), new CriteriaRequest.Weights((short)40, (short)35, (short)25), Preset.CUSTOM);
     }
 
     @Test
@@ -111,7 +200,9 @@ class SavedEvaluationApiTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(2))
                 .andExpect(jsonPath("$.totalPages").value(2)).andExpect(jsonPath("$.items.length()").value(1))
                 .andExpect(jsonPath("$.items[0].id").value(second.id().toString()))
-                .andExpect(jsonPath("$.items[0].criteria").doesNotExist());
+                .andExpect(jsonPath("$.items[0].criteria.preset").value("CUSTOM"))
+                .andExpect(jsonPath("$.items[0].criteria.weights.price").value(40))
+                .andExpect(jsonPath("$.items[0].criteria.workplace.address").value("회사 도로 2"));
     }
 
     @Test
@@ -159,7 +250,7 @@ class SavedEvaluationApiTest {
     @ValueSource(strings = {"{}", "{\"address\":\"\"}",
             "{\"address\":\"집\",\"bdMgtSn\":\"1\",\"buildingType\":\"VILLA\",\"deposit\":-1,\"monthlyRent\":50}",
             "{\"address\":\"집\",\"bdMgtSn\":\"1111111111111111111111111\",\"buildingType\":\"VILLA\",\"deposit\":1,\"monthlyRent\":50,\"exclusiveArea\":24.001}",
-            "{\"address\":\"집\",\"bdMgtSn\":\"1111111111111111111111111\",\"buildingType\":\"VILLA\",\"deposit\":1,\"monthlyRent\":50,\"exclusiveArea\":24,\"areaBand\":\"SMALL\"}"})
+            "{\"address\":\"집\",\"bdMgtSn\":\"1111111111111111111111111\",\"buildingType\":\"VILLA\",\"deposit\":1,\"monthlyRent\":50}"})
     void invalidInputHasFieldsAndDoesNotWrite(String body) throws Exception {
         mvc.perform(post("/api/me/evaluations").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON).content(body))

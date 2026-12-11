@@ -24,7 +24,11 @@ public class WorkplaceCandidateService {
         }
         return jusoClient.search(query.strip()).stream()
                 .map(j -> new WorkplaceCandidate(j.roadAddr(),
-                        j.bdNm() == null || j.bdNm().isBlank() ? null : j.bdNm(), j.bdMgtSn()))
+                        blankToNull(j.bdNm()), j.bdMgtSn(), blankToNull(j.jibunAddr())))
                 .toList();
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value;
     }
 }

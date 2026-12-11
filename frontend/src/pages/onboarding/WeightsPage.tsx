@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import { Link, Navigate } from 'react-router';
 import { ApiError } from '../../api/client.ts';
 import { LockIcon } from '../../components/icons.tsx';
@@ -19,6 +18,7 @@ import {
   type StepPaths,
 } from './onboardingState.ts';
 import OnboardingScreen from './OnboardingScreen.tsx';
+import ThumbSlider from '../../components/ThumbSlider.tsx';
 
 const PRESET_TABS: { preset: Exclude<Preset, 'CUSTOM'>; label: string }[] = [
   { preset: 'BALANCED', label: '균형형' },
@@ -70,7 +70,7 @@ export default function WeightsPage() {
   const isTotalValid = total === 100;
   const canSave = isValidWeights(weights, hasAmenities) && !save.isPending;
   const totalHint = isTotalValid
-    ? '5% 단위, 합계가 100%면 시작할 수 있어요'
+    ? '중요도는 5%씩 조절할 수 있어요.\n합계가 100%로 맞춰졌어요.'
     : total < 100
       ? `${100 - total}% 더 나눠 주세요`
       : `${total - 100}% 줄여 주세요`;
@@ -84,7 +84,7 @@ export default function WeightsPage() {
       title="무엇을 더 중요하게 볼까요?"
       description={
         edit
-          ? '바꾼 기준은 다음 확인부터 적용돼요. 저장한 집은 그대로예요.'
+          ? '바꾼 기준은 새로 확인하는 집에 적용돼요.\n저장한 집은 저장 당시 기준으로 다시 확인해요.'
           : '추천 기준을 내 생활에 맞춰 조절해요.'
       }
       footer={
@@ -97,7 +97,7 @@ export default function WeightsPage() {
             </p>
           )}
           {fix && (
-            <Link to={fix.path} className={styles.link}>
+            <Link to={fix.path} replace className={styles.link}>
               {fix.label}
             </Link>
           )}
@@ -145,19 +145,17 @@ export default function WeightsPage() {
               </label>
               <span className={styles.sliderValue}>{weights[item]}%</span>
             </div>
-            <input
+            <ThumbSlider
               id={`weight-${item}`}
-              type="range"
               min={0}
               max={100}
               step={WEIGHT_STEP}
               value={weights[item]}
-              className={styles.range}
-              style={{ '--fill': `${weights[item]}%` } as CSSProperties}
-              onChange={(e) =>
+              inputClassName={styles.range}
+              onChange={(value) =>
                 update({
                   preset: 'CUSTOM',
-                  weights: setWeight(weights, item, Number(e.target.value)),
+                  weights: setWeight(weights, item, value),
                 })
               }
             />
@@ -175,7 +173,7 @@ export default function WeightsPage() {
         )}
 
         {!hasAmenities && (
-          <Link to={paths.AMENITIES} className={styles.link}>
+          <Link to={paths.AMENITIES} replace className={styles.link}>
             시설 고르러 가기 ›
           </Link>
         )}

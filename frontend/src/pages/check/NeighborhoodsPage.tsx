@@ -1,6 +1,12 @@
+import type { ComponentProps } from 'react';
+import { useConfirmHome } from '../../hooks/useConfirmHome.tsx';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { quotaLimit } from '../../api/client.ts';
 import { Navigate, useNavigate } from 'react-router';
 import { getCriteria } from '../../api/criteria.ts';
+import { evaluateHouse, itemScores } from '../../api/evaluation.ts';
+import { calculateScore } from '../../utils/score.ts';
 import {
   recommendNeighborhoods,
   type NeighborhoodCandidate,
@@ -13,6 +19,8 @@ import { CHECK_PATH, draftToRequest, useCheck } from './checkState.ts';
 import styles from './Result.module.css';
 import n from './Neighborhood.module.css';
 import ResultNav from './ResultNav.tsx';
+import { EstimateInfo } from './ResultSheets.tsx';
+import { InfoIcon } from '../../components/icons.tsx';
 import { useBack } from '../../hooks/useBack.ts';
 
 // 추천 조건 (PRD FR-RC-04). 서버와 같은 값이어야 한다
@@ -22,13 +30,29 @@ const MIN_SCORE_GAIN = 10;
 // 버튼을 눌렀을 때만 계산한다 (PRD 15장). 같은 입력이면 5분 동안 다시 부르지 않아 C4에서 돌아와도 그대로다
 export default function NeighborhoodsPage() {
   const navigate = useNavigate();
-  const { draft } = useCheck();
+  const { draft, restartInput } = useCheck();
   const check = draftToRequest(draft);
   const criteria = useQuery({ queryKey: ['criteria'], queryFn: getCriteria });
-  const recommendation = useQuery({
-    queryKey: ['neighborhoods', check, criteria.data],
-    queryFn: () => recommendNeighborhoods(check!),
+  // 지금 집 점수는 결과 화면(B3)과 같아야 한다 (#157 U-05). 결과 화면과 같은 키라 보통 다시 부르지 않는다
+  const evaluation = useQuery({
+    queryKey: ['evaluation', check, criteria.data],
+    queryFn: () => evaluateHouse(check!),
     enabled: check !== null && !!criteria.data,
+    // 결과 화면과 같이, 하루 확인 횟수를 쓰지 않도록 같은 입력이면 다시 부르지 않는다
+    staleTime: Infinity,
+  });
+  // 결과 화면에서 중요도를 바꿨으면 그 중요도로 다시 계산한 점수가 화면 점수다 (ResultReport와 같은 계산)
+  const weights = draft.weights ?? null;
+  const resultScore = !evaluation.data
+    ? null
+    : weights
+      ? (calculateScore(itemScores(evaluation.data), weights)?.displayScore ??
+        null)
+      : evaluation.data.displayScore;
+  const recommendation = useQuery({
+    queryKey: ['neighborhoods', check, criteria.data, resultScore, weights],
+    queryFn: () => recommendNeighborhoods(check!, resultScore, weights),
+    enabled: check !== null && !!criteria.data && !!evaluation.data,
   });
 
   const backToResult = useBack(CHECK_PATH.RESULT);
@@ -40,37 +64,56 @@ export default function NeighborhoodsPage() {
 
   // 기준 조회가 실패하면 추천 조회가 시작되지 않으므로 둘 다 본다
   const criteriaFailed = criteria.isError && !criteria.isFetching;
-  if (
-    criteriaFailed ||
-    (recommendation.isError && !recommendation.isFetching)
-  ) {
+  const failedQuery = [criteria, evaluation, recommendation].find(
+    (query) => query.isError && !query.isFetching,
+  );
+  if (failedQuery) {
+    const limit = quotaLimit(failedQuery.error);
     return (
       <div className={styles.screen}>
-        <ResultNav
-          title="연결 오류"
+        <NeighborhoodNav
+          title={limit ? '확인 횟수 초과' : '연결 오류'}
           onBack={backToResult}
           backLabel="확인 결과로 돌아가기"
         />
         <main className={styles.message}>
           <div className={styles.heading}>
-            <h1 className={styles.title}>잠시 연결이{'\n'}불안정해요</h1>
+            <h1 className={styles.title}>
+              {limit === 'daily'
+                ? '오늘은 확인 횟수를 다 썼어요'
+                : limit === 'minute'
+                  ? '잠시 후 다시 시도해 주세요'
+                  : '정보를 불러오지 못했어요'}
+            </h1>
             <p className={styles.subtitle} role="alert">
-              {criteriaFailed
-                ? '내 기준을 불러오지 못했어요.'
-                : '주변 동네를 비교하지 못했어요.'}
+              {limit === 'daily'
+                ? '집 확인은 하루에 할 수 있는 횟수가 정해져 있어요.\n내일 0시가 지나면 다시 확인할 수 있어요.'
+                : limit === 'minute'
+                  ? '짧은 시간에 확인을 많이 했어요.\n1분 뒤에 다시 시도해 주세요.'
+                  : criteriaFailed
+                    ? '내 기준을 불러오지 못했어요.'
+                    : '주변 동네를 비교하지 못했어요.'}
             </p>
           </div>
         </main>
         <footer className={styles.footer}>
-          <button
-            type="button"
-            className={styles.primary}
-            onClick={() =>
-              void (criteriaFailed ? criteria : recommendation).refetch()
-            }
-          >
-            다시 시도
-          </button>
+          {limit === 'daily' ? (
+            <button
+              type="button"
+              className={styles.primary}
+              onClick={backToResult}
+            >
+              확인 결과로 돌아가기
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={styles.primary}
+              onClick={() => void failedQuery.refetch()}
+            >
+              다시 시도
+            </button>
+          )}
         </footer>
       </div>
     );
@@ -99,7 +142,9 @@ export default function NeighborhoodsPage() {
       data={data}
       dongName={check.dongName}
       onBack={backToResult}
-      onOtherHouse={() => navigate(CHECK_PATH.INPUT)}
+      // B1을 그냥 쌓으면 그 B1이 맨 처음 B1로 적혀 나가기가 홈이 아니라 여기로 돌아온다.
+      // C4처럼 단계를 하나 쌓아 B1을 연다. 입력은 그대로 두고, 뒤로 가면 지금 입력을 되살린다
+      onOtherHouse={() => restartInput({})}
       onCriteria={() => navigate(CRITERIA_EDIT_PATH.WORKPLACE)}
     />
   );
@@ -175,9 +220,10 @@ function Recommended({
   onBack: () => void;
   onOpen: (candidate: NeighborhoodCandidate) => void;
 }) {
+  const [info, setInfo] = useState(false);
   return (
     <div className={styles.screen}>
-      <ResultNav
+      <NeighborhoodNav
         title="더 나은 동네"
         onBack={onBack}
         backLabel="확인 결과로 돌아가기"
@@ -188,7 +234,18 @@ function Recommended({
             조금만 옮기면,{'\n'}더 잘 맞는 동네가 있어요
           </h1>
           <p className={styles.subtitle}>
-            현재 위치에서 3km 이내, 같은 기준으로 비교한 예상 점수
+            현재 위치에서 3km 이내, 같은 기준으로 비교한{' '}
+            <span className={styles.nowrap}>
+              예상 점수{' '}
+              <button
+                type="button"
+                className={`${styles.infoButton} ${styles.inlineInfo}`}
+                aria-label="예상 점수 안내"
+                onClick={() => setInfo(true)}
+              >
+                <InfoIcon width={12} height={12} />
+              </button>
+            </span>
           </p>
         </div>
         <CurrentBox dongName={dongName} score={data.current.estimatedScore} />
@@ -204,10 +261,17 @@ function Recommended({
           ))}
         </ol>
         <p className={n.rule}>
-          출퇴근은 지하철 기준 예상 시간, 생활 시설은 동 중심 기준이에요.
-          {'\n'}동네를 누르면 실제 경로와 시설로 다시 확인해요.
+          출퇴근은 동 중심에서 지하철로 가는 예상 시간이에요.
+          {'\n'}정확한 시간은 동네를 누른 뒤 실제 집 주소로 확인해요.
         </p>
       </main>
+      {info && (
+        <EstimateInfo
+          dongName={dongName}
+          currentScore={data.current.estimatedScore}
+          onClose={() => setInfo(false)}
+        />
+      )}
     </div>
   );
 }
@@ -288,7 +352,7 @@ function NoBetter({
 }) {
   return (
     <div className={styles.screen}>
-      <ResultNav
+      <NeighborhoodNav
         title="더 나은 동네"
         onBack={onBack}
         backLabel="확인 결과로 돌아가기"
@@ -296,7 +360,9 @@ function NoBetter({
       <main className={styles.message}>
         <div className={styles.heading}>
           <h1 className={styles.title}>
-            주변 3km 안에는{'\n'}더 나은 곳이 없어요
+            {data.comparedCount > 0
+              ? '주변 3km에서\n추천 조건에 맞는 동네를 찾지 못했어요'
+              : '비교할 거래 자료가 부족해요'}
           </h1>
           <p className={styles.subtitle}>
             {data.comparedCount > 0
@@ -326,5 +392,17 @@ function NoBetter({
         </button>
       </footer>
     </div>
+  );
+}
+
+// 홈에서 시작하면 홈 아이콘으로 홈에, 저장한 집에서 시작하면 X로 그 상세에 돌아간다
+function NeighborhoodNav(props: ComponentProps<typeof ResultNav>) {
+  const { exit, exitHome } = useCheck();
+  const { askHome, dialog } = useConfirmHome(exit, !exitHome);
+  return (
+    <>
+      <ResultNav {...props} onExit={askHome} exitHome={exitHome} />
+      {dialog}
+    </>
   );
 }

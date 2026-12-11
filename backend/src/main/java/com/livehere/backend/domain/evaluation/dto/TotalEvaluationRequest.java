@@ -1,9 +1,10 @@
 package com.livehere.backend.domain.evaluation.dto;
 
-import com.livehere.backend.global.common.enums.AreaBand;
 import com.livehere.backend.global.common.enums.BuildingType;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -19,12 +20,17 @@ public record TotalEvaluationRequest(
         @Pattern(regexp = "[0-9]{25}") String bdMgtSn,
         @Schema(description = "평가할 집 유형", example = "OFFICETEL")
         @NotNull BuildingType buildingType,
-        @Schema(description = "보증금, 만 원 단위 정수", example = "1000")
-        @NotNull @Min(0) Integer deposit,
-        @Schema(description = "월세, 만 원 단위 정수", example = "52")
-        @NotNull @Min(0) Integer monthlyRent,
-        @Schema(description = "전용면적 제곱미터. areaBand와 정확히 하나만 지정", example = "24")
-        @DecimalMin("10") @DecimalMax("85") BigDecimal exclusiveArea,
-        @Schema(description = "전용면적을 모를 때 사용. exclusiveArea와 동시 지정 불가", example = "MEDIUM")
-        AreaBand areaBand) {
+        @Schema(description = "보증금, 만 원 단위 정수 (최대 1,000,000 = 100억 원)", example = "1000", maximum = "1000000")
+        @NotNull @Min(0) @Max(MoneyLimit.MAX_DEPOSIT) Integer deposit,
+        @Schema(description = "월세, 만 원 단위 정수 (최대 1,000)", example = "52", maximum = "1000")
+        @NotNull @Min(0) @Max(MoneyLimit.MAX_MONTHLY_RENT) Integer monthlyRent,
+        @Schema(description = "전용면적 제곱미터", example = "24")
+        @NotNull @DecimalMin("10") @DecimalMax("85") BigDecimal exclusiveArea) {
+
+    // 둘 다 0이면 환산 월세가 0원이라 가격 비교가 의미 없다 (#180). null은 @NotNull이 따로 알린다
+    @AssertTrue(message = "보증금이나 월세 중 하나는 넣어 주세요.")
+    @Schema(hidden = true)
+    public boolean isRentPresent() {
+        return deposit == null || monthlyRent == null || deposit > 0 || monthlyRent > 0;
+    }
 }

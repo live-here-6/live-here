@@ -1,6 +1,9 @@
+import { useRef, useState, type CSSProperties } from 'react';
+import { flushSync } from 'react-dom';
 import { Navigate, useNavigate } from 'react-router';
 import {
   AMENITY_LABEL,
+  AMENITY_NOTE,
   AMENITY_RANK_WEIGHTS,
   AMENITY_TYPES,
   MAX_AMENITIES,
@@ -8,6 +11,8 @@ import {
 } from '../../constants/amenity.ts';
 import { toggleAmenity } from '../../utils/amenity.ts';
 import { presetWeights } from '../../utils/weights.ts';
+import { hideToast, showToast } from '../../hooks/useToast.ts';
+import CountUpScore from '../../components/CountUpScore.tsx';
 import styles from './Onboarding.module.css';
 import { useOnboarding, type OnboardingDraft } from './onboardingState.ts';
 import OnboardingScreen, { SaveExitButton } from './OnboardingScreen.tsx';
@@ -16,6 +21,10 @@ import OnboardingScreen, { SaveExitButton } from './OnboardingScreen.tsx';
 export default function AmenitiesPage() {
   const navigate = useNavigate();
   const { draft, update, edit, paths } = useOnboarding();
+
+  const [shaking, setShaking] = useState<AmenityType | null>(null);
+  // 띄운 "최대 3개" 토스트. 시설을 빼면 바로 내린다
+  const fullToast = useRef<number | null>(null);
 
   if (!draft.workplace) return <Navigate to={paths.WORKPLACE} replace />;
   if (!draft.buildingType) return <Navigate to={paths.BUILDING_TYPE} replace />;
@@ -47,9 +56,22 @@ export default function AmenitiesPage() {
       }),
     };
   };
+  // 고르거나 뺄 때 카드가 옅어지며 빠지고 남은 카드가 빈자리로 미끄러진다 (View Transitions).
+  // 지원하지 않는 브라우저나 동작 줄이기 설정에서는 바로 바꾼다
+  const toggle = (type: AmenityType) => {
+    const apply = () => update(patchFor(toggleAmenity(selected, type)));
+    if (
+      !document.startViewTransition ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      apply();
+      return;
+    }
+    document.startViewTransition(() => flushSync(apply));
+  };
   const finish = (amenities: AmenityType[]) => {
     update({ ...patchFor(amenities), amenitiesDone: true });
-    navigate(paths.WEIGHTS);
+    navigate(paths.WEIGHTS, { replace: true });
   };
 
   return (
@@ -71,6 +93,7 @@ export default function AmenitiesPage() {
             type="button"
             className={styles.primaryButton}
             disabled={selected.length === 0}
+            data-ready={selected.length > 0 || undefined}
             onClick={() => finish(selected)}
           >
             선택 완료
@@ -84,7 +107,7 @@ export default function AmenitiesPage() {
       }
     >
       <div className={styles.chips}>
-        {AMENITY_TYPES.map((type) => {
+        {AMENITY_TYPES.map((type, index) => {
           const rank = selected.indexOf(type) + 1;
           const isSelected = rank > 0;
           return (
@@ -92,11 +115,34 @@ export default function AmenitiesPage() {
               key={type}
               type="button"
               className={styles.chip}
+              // 화면에 들어오면 위 줄부터 차례로 올라온다
+              style={{ '--row': Math.floor(index / 3) } as CSSProperties}
               aria-pressed={isSelected}
               aria-disabled={!isSelected && isFull}
-              onClick={() => update(patchFor(toggleAmenity(selected, type)))}
+              data-shake={shaking === type || undefined}
+              onAnimationEnd={() => setShaking(null)}
+              onClick={() => {
+                // 3개를 다 고른 뒤 다른 칩을 누르면 칩을 흔들고 이유를 알려 준다
+                if (!isSelected && isFull) {
+                  setShaking(type);
+                  fullToast.current = showToast(
+                    `최대 ${MAX_AMENITIES}개까지 고를 수 있어요.\n고른 시설을 눌러 빼고 다시 골라 주세요.`,
+                    'alert',
+                  );
+                  return;
+                }
+                // "최대 3개" 토스트가 떠 있는 채로 시설을 빼면 방금 뺀 동작에 뜬 것처럼 보여서 바로 내린다
+                if (isSelected && fullToast.current !== null)
+                  hideToast(fullToast.current);
+                toggle(type);
+              }}
             >
-              {isSelected && <span className={styles.chipRank}>{rank}</span>}
+              {isSelected && (
+                // 순위가 바뀌어도 다시 튀어나오도록 key에 순위를 넣는다
+                <span key={rank} className={styles.chipRank}>
+                  {rank}
+                </span>
+              )}
               {AMENITY_LABEL[type]}
             </button>
           );
@@ -110,14 +156,28 @@ export default function AmenitiesPage() {
           </p>
           <ol className={styles.priorities}>
             {selected.map((type, index) => (
-              <li key={type} className={styles.priority}>
+              <li
+                key={type}
+                className={styles.priority}
+                style={{ viewTransitionName: `amenity-${type}` }}
+              >
                 <span className={styles.rank}>{index + 1}</span>
                 <span className={styles.priorityTexts}>
-                  <span className={styles.priorityName}>
-                    {AMENITY_LABEL[type]}
+                  {/* 포함 범위는 이름 옆에 붙여 카드가 두 줄을 넘지 않게 한다 */}
+                  <span className={styles.priorityTitle}>
+                    <span className={styles.priorityName}>
+                      {AMENITY_LABEL[type]}
+                    </span>
+                    {AMENITY_NOTE[type] && (
+                      <span className={styles.priorityNote}>
+                        {AMENITY_NOTE[type]}
+                      </span>
+                    )}
                   </span>
                   <span className={styles.priorityDetail}>
-                    도보 10분 이내면 충족, 반영 {rankWeights[index]}%
+                    도보 10분 이내면 충족, 반영{' '}
+                    <CountUpScore value={rankWeights[index]} fromZero={false} />
+                    %
                   </span>
                 </span>
               </li>

@@ -11,7 +11,19 @@ public enum AmenityType {
     PARK,
     GYM,
     LIBRARY,
-    SUBWAY;
+    SUBWAY,
+    BANK,
+    CAFE,
+    COIN_LAUNDRY,
+    BATHHOUSE,
+    BAKERY,
+    ANIMAL_HOSPITAL,
+    SIDE_DISH,
+    PILATES,
+    STUDY_CAFE,
+    OLIVE_YOUNG,
+    BOOKSTORE,
+    POST_OFFICE;
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static AmenityType fromValue(String value) {

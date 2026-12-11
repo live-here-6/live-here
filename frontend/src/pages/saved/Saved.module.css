@@ -1,4 +1,12 @@
 /* H2 저장한 집, H2S 선택 삭제, H2E 기록 없음, H3 상세: livehere.pen 기준 (왼쪽 25px, 오른쪽 24px) */
+.readable,
+.body,
+.note,
+.errorBox {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
 .body {
   display: flex;
   flex: 1;
@@ -27,20 +35,16 @@
   padding: 0 20px;
 }
 
-.emptyTitle {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--color-text-primary);
-}
-
-.emptyText {
-  margin: 0;
-  font-size: 12px;
+/* 저장한 집이 없을 때: 홈과 같은 그림 카드 + 꽉 찬 너비 버튼 */
+.emptyBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 20px;
 }
 
 .emptyButton {
-  width: 180px;
+  width: 100%;
 }
 
 .listHead {
@@ -60,13 +64,13 @@
   color: var(--color-text-tertiary);
 }
 
-.textButton {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 12px;
-  color: var(--color-text-secondary);
+.allCheck {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 13px;
+  color: var(--color-text-primary);
   cursor: pointer;
 }
 
@@ -87,8 +91,9 @@
   cursor: pointer;
 }
 
+/* 고른 줄은 연회색 배경 */
 .row[data-selected] {
-  background: var(--color-mint-50);
+  background: var(--color-surface);
 }
 
 .checkbox {
@@ -106,6 +111,7 @@
 }
 
 .rowTitle {
+  overflow-wrap: anywhere;
   font-size: 15px;
   font-weight: 700;
 }
@@ -115,15 +121,115 @@
   color: var(--color-text-tertiary);
 }
 
-.more {
-  height: 40px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-bg);
+/* 같은 집을 기준만 바꿔 여러 번 저장했을 때: 진한 민트 뱃지 */
+.sameBadge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-primary-pressed);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: 2px;
+  white-space: nowrap;
+}
+
+/* 같은 집 묶음: 제목과 금액 한 번, 아래에 기록마다 연회색 줄 (프리셋 이름 + 중요도) */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.groupToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
   font: inherit;
-  font-size: 13px;
-  color: var(--color-text-secondary);
+  text-align: left;
   cursor: pointer;
+}
+
+.groupArrow {
+  flex-shrink: 0;
+  color: var(--color-text-tertiary);
+  transition: transform 0.2s ease-out;
+}
+
+.group[data-open] .groupArrow {
+  transform: rotate(180deg);
+}
+
+.group[data-open] .groupItems {
+  animation: rise-in 0.25s ease-out both;
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.groupItem[data-selected] {
+  background: var(--color-pressed);
+}
+
+.groupItems {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.groupItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.groupItem:active {
+  background: var(--color-pressed);
+}
+
+.groupPreset {
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--color-primary-pressed);
+}
+
+.groupText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+}
+
+.groupChevron {
+  flex-shrink: 0;
+  color: var(--color-text-tertiary);
 }
 
 .note {
@@ -153,54 +259,198 @@
   cursor: not-allowed;
 }
 
-.dateBanner {
-  margin: 0;
-  padding: 12px 14px;
-  border-radius: 8px;
-  background: var(--color-surface);
-  font-size: 12px;
-  line-height: 1.5;
+/* 세로 footer에서 flex로 눌리지 않게 기본 CTA와 같은 높이를 유지한다. */
+.deleteButton {
+  flex: none;
+  width: 100%;
+  height: 52px;
+  min-height: 52px;
+}
+
+.editRow {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--color-border);
+  gap: 8px;
+}
+.editRow .row {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
+}
+.nicknameButton {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.nicknameField {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+.nicknameField input {
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 16px;
+}
+.nicknameField span {
+  align-self: flex-end;
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+}
+
+/* 저장한 집 상세 (토스형, 12/10). 금액을 크게, 나의 기준은 이름 왼쪽 값 오른쪽 */
+h1.detailTitle {
+  /* 320px에서도 "빌라 19.8㎡"가 한 줄에 남게 화면 폭에 맞춰 줄인다 */
+  font-size: clamp(19px, 5.6vw, 22px);
+  overflow-wrap: break-word;
+  line-height: 1.35;
+}
+
+p.detailBasis {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.money {
+  margin: 16px 0 0;
+  font-size: 15px;
+  color: var(--color-text-secondary);
+}
+
+.money strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--color-text-primary);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.amenityChips {
+  justify-content: flex-end;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 14px;
+  background: var(--color-surface);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-score-mid);
+}
+
+.savedLine {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+}
+
+.savedLine svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* 요약과 아래 내용을 나누는 굵은 회색 띠. 화면 끝까지 닿는다 */
+.sectionGap {
+  flex-shrink: 0;
+  /* 다시 확인한 뒤 이 자리로 스크롤할 때 위 고정 헤더(50px)에 가리지 않게 */
+  scroll-margin-top: 56px;
+  height: 10px;
+  margin: 6px -24px 4px -25px;
+  border: 0;
+  background: var(--color-surface);
 }
 
 .inputs {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 4px;
+}
+
+.inputTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .inputList {
   margin: 0;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
 }
 
 .inputRow {
   display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
   gap: 16px;
-  padding: 12px 16px;
-  font-size: 13px;
-}
-
-.inputRow + .inputRow {
-  border-top: 1px solid var(--color-border);
+  padding: 14px 0;
+  font-size: clamp(15px, 4.1vw, 16px);
+  line-height: 1.4;
 }
 
 .inputRow dt {
   flex-shrink: 0;
-  width: 52px;
-  color: var(--color-text-tertiary);
+  color: var(--color-text-secondary);
 }
 
 .inputRow dd {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
   margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* 중요도: 막대 칸 아래에 이름과 숫자. 작은 비율도 글자가 들어가게 칸 최소 폭을 둔다 */
+.inputRow dd.weightCell {
+  flex: 1;
+  align-items: stretch;
+  max-width: 250px;
+  padding-top: 6px;
+  text-align: left;
+}
+
+.footerNote {
+  margin: 0 0 2px;
+  white-space: pre-line;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  word-break: keep-all;
+  color: var(--color-text-secondary);
 }
 
 .errorBox {
   margin: 0;
-  padding: 14px 16px;
-  border-radius: 8px;
-  background: var(--color-negative-50);
   font-size: 13px;
   line-height: 1.5;
   color: var(--color-negative);
@@ -211,4 +461,152 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/* 저장한 집 상세: 제목 옆 연필로 집 별명을 바로 고친다 */
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.titleEdit {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+}
+
+/* 불러오는 동안 보이는 뼈대 (index.css .skeleton) */
+.skeletonList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.skeletonRow {
+  height: 52px;
+}
+
+.skeletonBanner {
+  height: 52px;
+}
+
+.skeletonTitle {
+  width: 55%;
+  height: 40px;
+}
+
+.skeletonTable {
+  height: 260px;
+  border-radius: 12px;
+}
+
+/* 고른 줄은 색이 부드럽게 바뀐다 */
+.row {
+  transition:
+    background-color 0.15s ease-out,
+    border-color 0.15s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none;
+  }
+}
+
+/* 저장한 집 줄이 차례로 올라온다 */
+.rows > li {
+  animation: rise-in 0.35s ease-out both;
+}
+
+.rows > li:nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+.rows > li:nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+.rows > li:nth-child(4) {
+  animation-delay: 0.15s;
+}
+
+.rows > li:nth-child(n + 5) {
+  animation-delay: 0.2s;
+}
+
+/* 편집을 누르면 체크박스가 왼쪽에서 밀려 들어온다 */
+.editRow .checkbox {
+  animation: slide-in 0.2s ease-out both;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rows > li,
+  .editRow .checkbox {
+    animation: none;
+  }
+}
+
+/* 집 별명 창: 키보드가 뜨면 보이는 영역이 작아지므로 넘치면 창 안에서 스크롤한다 */
+.nicknameDialog {
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 14px;
+}
+
+/* 저장한 집 상세: 마이페이지 나의 기준이 저장할 때와 다를 때 한 줄 */
+.criteriaChanged {
+  margin: 6px 0 0;
+  white-space: pre-line;
+  word-break: keep-all;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+/* 저장한 집 상세: 기존 기준과 지금 기준 버튼을 같은 폭으로 나란히 */
+.pairRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pairRow > button {
+  height: 52px;
+  padding: 0 8px;
+  word-break: keep-all;
+}
+
+.keepLine {
+  display: block;
+  white-space: nowrap;
+}
+
+/* 묶음은 양옆 4px 안쪽 여백이 있어 한 줄짜리 연필과 세로로 맞춘다 */
+.group .nicknameButton {
+  margin-right: -4px;
 }

@@ -1,6 +1,13 @@
+import { ApiError } from '../../api/client.ts';
+// 안내 시간은 useAnalysisGuide.test.tsx에서 검증하고, 이 테스트는 화면 기능에 집중한다.
+vi.mock('../check/useAnalysisGuide.ts', () => ({
+  useAnalysisGuide: () => false,
+}));
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Routes, Route, Outlet } from 'react-router';
+import PinPage from './PinPage.tsx';
+import { INITIAL_CHECK_DRAFT } from './checkState.ts';
 import App from '../../App.tsx';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
@@ -41,8 +48,11 @@ let listeners: Record<string, () => void> = {};
 // deferSearch면 장소 검색 응답을 여기 쌓아 두고 테스트가 순서를 정해 돌려준다. centers는 지도를 옮긴 자리
 let pendingSearches: Record<string, () => void> = {};
 let centers: number[] = [];
+let initialCenter: number[] = [];
 // 카카오 통신 오류를 흉내 낸다. region이면 핀 위치 조회, 검색어에 "오류"가 들어가면 장소 검색이 실패한다
 const kakaoError = { region: false };
+// 핀이 놓인 시도. 서울 밖이면 정할 수 없다
+let pinSido = '서울특별시';
 
 // 지도 가운데가 어디든 봉천동 1-1을 돌려준다. 검색은 "봉천"이 들어가면 동(REGION)
 function fakeMaps({ deferSearch = false } = {}): KakaoMaps {
@@ -71,6 +81,7 @@ function fakeMaps({ deferSearch = false } = {}): KakaoMaps {
     Map: class {
       constructor(_: HTMLElement, options: { center: LatLng }) {
         center = options.center;
+        initialCenter = [center.getLat(), center.getLng()];
       }
       getCenter() {
         return center;
@@ -108,7 +119,7 @@ function fakeMaps({ deferSearch = false } = {}): KakaoMaps {
             [
               {
                 region_type: 'B',
-                region_1depth_name: '서울특별시',
+                region_1depth_name: pinSido,
                 region_2depth_name: '관악구',
                 region_3depth_name: '봉천동',
               },
@@ -186,6 +197,7 @@ beforeEach(() => {
   setAccessToken('test-token');
   loadMaps.mockReset();
   kakaoError.region = false;
+  pinSido = '서울특별시';
   vi.mocked(evaluation.saveEvaluation).mockClear();
 });
 
@@ -217,6 +229,30 @@ async function pinAndCheck() {
 }
 
 describe('B1P 위치 찍기', () => {
+  it('추천 동네 중심에서 지도를 열되 확정 전에는 실제 집 위치에 넣지 않는다', async () => {
+    loadMaps.mockResolvedValue(fakeMaps());
+    const update = vi.fn();
+    const draft = {
+      ...INITIAL_CHECK_DRAFT,
+      neighborhood: { name: '관악구 신림동', lat: 37.4842, lng: 126.9296 },
+    };
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <MemoryRouter initialEntries={['/check/pin']}>
+          <Routes>
+            <Route element={<Outlet context={{ draft, update }} />}>
+              <Route path="/check/pin" element={<PinPage />} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await screen.findByLabelText('지도에서 찾을 곳');
+    expect(initialCenter).toEqual([37.4842, 126.9296]);
+    expect(update).not.toHaveBeenCalled();
+    expect(draft.location).toBeNull();
+  });
+
   it('B1에 적은 검색어로 지도를 옮기고, 동이면 핀이 필요하다고 알려 준다', async () => {
     loadMaps.mockResolvedValue(fakeMaps());
     await openPin();
@@ -289,6 +325,26 @@ describe('B1P 위치 찍기', () => {
     expect(body).not.toHaveProperty('lat');
   });
 
+  it('주소 후보가 1분 한도에 걸리면 안내하고 다시 시도로 다시 찾는다', async () => {
+    loadMaps.mockResolvedValue(fakeMaps());
+    vi.mocked(address.getAddressCandidates).mockRejectedValueOnce(
+      new ApiError(429, 'TOO_MANY_REQUESTS', ''),
+    );
+    await pinAndCheck();
+
+    fireEvent.click(button('결과 저장'));
+    const sheet = await screen.findByRole('dialog', {
+      name: '저장할 주소 고르기',
+    });
+    expect(await within(sheet).findByRole('alert')).toHaveTextContent(
+      '1분 뒤에 다시 시도해 주세요.',
+    );
+    fireEvent.click(within(sheet).getByRole('button', { name: '다시 시도' }));
+    expect(
+      await within(sheet).findByRole('button', { name: /관악 푸르지오/ }),
+    ).toBeInTheDocument();
+  });
+
   it('핀 근처에 저장할 주소가 없으면 알려 준다', async () => {
     loadMaps.mockResolvedValue(fakeMaps());
     vi.mocked(address.getAddressCandidates).mockResolvedValueOnce([]);
@@ -299,6 +355,11 @@ describe('B1P 위치 찍기', () => {
       await screen.findByText(/근처에서 저장할 수 있는 주소를 찾지 못했어요/),
     ).toBeInTheDocument();
     expect(evaluation.saveEvaluation).not.toHaveBeenCalled();
+    fireEvent.click(button('주소로 다시 검색하기'));
+    expect(await screen.findByPlaceholderText('주소나 건물명')).toHaveValue('');
+    expect(screen.getByLabelText('생각하는 보증금')).toHaveValue('1000');
+    expect(screen.getByLabelText('생각하는 월세')).toHaveValue('61');
+    expect(screen.getByRole('slider')).toHaveValue('24');
   });
 
   it('지도가 움직이는 동안에는 위치를 정할 수 없고, 멈추면 다시 찾는다', async () => {
@@ -451,5 +512,29 @@ describe('B1P 위치 찍기', () => {
     kakaoError.region = false;
     fireEvent.click(within(alert).getByRole('button', { name: '다시 시도' }));
     await vi.waitFor(() => expect(button('이 위치로 정하기')).toBeEnabled());
+  });
+
+  it('서울 밖에 핀을 놓으면 정할 수 없고 서울 안으로 옮기라고 알려 준다', async () => {
+    pinSido = '경기도';
+    loadMaps.mockResolvedValue(fakeMaps());
+    await openPin();
+    expect(
+      await screen.findByText(
+        /지금은 서울 집만 확인할 수 있어요.\s+핀을 서울 안으로 옮겨 주세요./,
+      ),
+    ).toBeInTheDocument();
+    const confirm = button('이 위치로 정하기');
+    expect(confirm).toHaveAttribute('aria-disabled', 'true');
+
+    // 눌러도 정해지지 않고 안내가 다시 나온다 (다시 흔들린다)
+    fireEvent.click(confirm);
+    expect(
+      screen.getByText(
+        /지금은 서울 집만 확인할 수 있어요.\s+핀을 서울 안으로 옮겨 주세요./,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('매물이 있는 곳에 핀을 놓아 주세요'),
+    ).toBeInTheDocument();
   });
 });

@@ -19,9 +19,10 @@
 
 .back {
   position: absolute;
-  left: 18px;
+  /* 누르는 영역 44px (아이콘 22px + 여백). 아이콘 자리는 그대로 */
+  left: 11px;
   display: flex;
-  padding: 4px;
+  padding: 11px;
   border: 0;
   background: none;
   color: var(--color-text-primary);
@@ -77,6 +78,9 @@
 }
 
 .description {
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   margin: 0;
   font-size: 12px;
   line-height: 1.5;
@@ -142,6 +146,8 @@
 }
 
 .tab {
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -151,22 +157,44 @@
   cursor: pointer;
 }
 
-.tab[aria-selected='true'] {
-  color: var(--color-primary);
-  font-weight: 700;
-}
-
-/* A4 프리셋: 4칸을 같은 너비로 나누고 글자는 왼쪽 정렬 */
+/* A4 프리셋: 4칸을 같은 너비의 알약 칩으로. 고른 칸은 진한 민트 (선택 칩과 같은 모양) */
 .presets {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
 }
 
 .presets .tab {
-  /* 글자 높이는 그대로 두고 터치 영역만 위아래로 넓힌다 */
-  margin: -12px 0;
-  padding: 12px 0;
-  text-align: left;
+  min-width: 0;
+  height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.presets .tab[aria-selected='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+.presets .tab:active {
+  transform: scale(0.95);
+  background: var(--color-pressed);
+}
+
+.presets .tab[aria-selected='true']:active {
+  border-color: var(--color-primary-pressed);
+  background: var(--color-primary-pressed);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presets .tab:active {
+    transform: none;
+  }
 }
 
 /* A1 검색 */
@@ -247,6 +275,8 @@
 }
 
 .empty {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -286,6 +316,78 @@
   color: var(--color-text-secondary);
 }
 
+/* A1 고른 회사: 위에 작은 지도, 아래에 이름과 주소 */
+.picked {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+/* 보기만 하는 지도라 손가락이 닿아도 화면 스크롤이 그대로 된다 */
+.workplaceMap {
+  position: relative;
+  height: 160px;
+  border-radius: 0;
+  background: #eff1ee;
+  pointer-events: none;
+}
+
+.workplaceMapCanvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* 핀 끝(아래 꼭짓점)이 지도 가운데를 가리킨다 */
+.workplaceMapPin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  transform: translate(-50%, -39px);
+}
+
+.pickedBody {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px 16px;
+}
+
+.picked .selectedHint {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.picked .selectedHint > span + span {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.pickedChange {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pickedAddress {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
 /* A3 "n개 선택" 안내: 시안은 굵지 않은 글씨 */
 .countHint {
   margin: 0;
@@ -314,7 +416,7 @@
 .segment {
   height: 42px;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: 999px;
   background: var(--color-bg);
   color: var(--color-text-secondary);
   font: inherit;
@@ -323,11 +425,29 @@
   cursor: pointer;
 }
 
+/* 고른 칸은 진한 민트에 흰 글씨 (주변 가격 지도 필터 칩과 같은 모양) */
 .segment[aria-checked='true'] {
   border-color: var(--color-primary);
-  background: var(--color-mint-50);
-  color: var(--color-text-primary);
-  font-weight: 700;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* 누르는 동안: 조금 더 작아지고 한 톤 진해진다 (안 고른 칩은 회색, 고른 칩은 진한 민트) */
+.segment:not(:disabled):active {
+  transform: scale(0.95);
+  background: var(--color-pressed);
+}
+
+.segment[aria-checked='true']:active {
+  border-color: var(--color-primary-pressed);
+  background: var(--color-primary-pressed);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segment:not(:disabled):active {
+    transform: none;
+  }
 }
 
 .divider {
@@ -379,7 +499,7 @@
   gap: 6px;
   height: 42px;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: 999px;
   background: var(--color-bg);
   color: var(--color-text-secondary);
   font: inherit;
@@ -388,11 +508,35 @@
   cursor: pointer;
 }
 
+/* 고른 칩은 진한 민트에 흰 글씨 (주변 가격 지도 필터 칩과 같은 모양) */
 .chip[aria-pressed='true'] {
   border-color: var(--color-primary);
-  background: var(--color-mint-50);
-  color: var(--color-text-primary);
-  font-weight: 700;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* 진한 민트 칩 안의 순위 숫자는 흰 동그라미에 민트 숫자 */
+.chip[aria-pressed='true'] .chipRank {
+  background: #fff;
+  color: var(--color-primary);
+}
+
+/* 누르는 동안: 조금 더 작아지고 한 톤 진해진다 (안 고른 칩은 회색, 고른 칩은 진한 민트) */
+.chip:not([aria-disabled='true']):active {
+  transform: scale(0.95);
+  background: var(--color-pressed);
+}
+
+.chip[aria-pressed='true']:active {
+  border-color: var(--color-primary-pressed);
+  background: var(--color-primary-pressed);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip:not([aria-disabled='true']):active {
+    transform: none;
+  }
 }
 
 .chip[aria-disabled='true'] {
@@ -437,9 +581,16 @@
   align-items: center;
   gap: 16px;
   min-height: 66px;
-  padding: 0 24px;
-  border-radius: 8px;
-  background: var(--color-surface);
+  padding: 0 24px 0 20px;
+  /* 알약 모양 메인 민트 (12/10 Henessy). 순위 동그라미는 흰색으로 뒤집는다 */
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.priority .rank {
+  background: #fff;
+  color: var(--color-primary);
 }
 
 .priorityTexts {
@@ -448,14 +599,21 @@
   gap: 6px;
 }
 
-.priorityName {
-  font-size: 14px;
-  font-weight: 500;
+.priorityTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
 }
 
-.priorityDetail {
+.priorityName {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.priorityDetail,
+.priorityNote {
   font-size: 11px;
-  color: var(--color-text-tertiary);
+  color: rgb(255 255 255 / 85%);
 }
 
 /* A4 중요도 슬라이더 */
@@ -569,7 +727,8 @@
 .total {
   display: flex;
   align-items: center;
-  gap: 42px;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   margin: 0;
 }
 
@@ -579,6 +738,9 @@
 }
 
 .total span {
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   font-size: 10px;
   color: var(--color-text-tertiary);
 }
@@ -594,4 +756,183 @@
   font-size: 12px;
   color: var(--color-text-secondary);
   text-align: center;
+}
+
+/* 생활 시설 화면에 들어오면 칩이 위 줄부터 차례로 올라온다.
+   backwards라 끝난 뒤 transform을 붙잡지 않아 누름 모션이 그대로 동작한다 */
+.chip {
+  animation: chip-in 0.3s ease-out calc(var(--row, 0) * 35ms) backwards;
+}
+
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* 3개를 다 고른 뒤 다른 시설을 누르면 칩이 좌우로 짧게 흔들린다.
+   등장 모션 이름을 같이 두어야 흔들림이 끝날 때 등장 모션이 다시 시작되지 않는다 */
+.chip[data-shake] {
+  animation:
+    chip-in 0.3s ease-out calc(var(--row, 0) * 35ms) backwards,
+    chip-shake 0.32s ease-in-out;
+}
+
+/* 칩을 고르면 순위 숫자가 톡 튀어나온다 */
+.chipRank {
+  animation: rank-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes rank-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/* 고른 시설 카드는 밑에서 살짝 올라오고, 포함 범위 한 줄은 조금 늦게 옅게 뜬다 */
+.priority {
+  animation: card-rise 0.28s ease-out both;
+}
+
+.priorityNote {
+  animation: note-in 0.3s ease-out 0.15s both;
+}
+
+@keyframes card-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes note-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 카드가 빠지거나 순서가 바뀔 때 (View Transitions): 남은 카드는 빈자리로 미끄러지고,
+   화면 전체는 겹쳐 보이지 않게 바로 바꾼다 */
+::view-transition-group(*) {
+  animation-duration: 0.25s;
+  animation-timing-function: ease-out;
+}
+
+/* 전환 중에도 칩을 연달아 누를 수 있게 덮개가 터치를 가로채지 않는다 */
+::view-transition {
+  pointer-events: none;
+}
+
+:root::view-transition-old(root),
+:root::view-transition-new(root) {
+  animation: none;
+}
+
+/* 아래 고정 버튼 영역도 따로 떼어 둔다. 전환 중 순위 카드는 맨 위 층에 그려지는데,
+   이게 없으면 화면 아래 가려져 있던 회색 카드가 버튼 위로 잠깐 떴다가 사라진다.
+   DOM에서 카드보다 뒤에 있으므로 버튼 영역이 카드 위에 그려진다 */
+.footer {
+  view-transition-name: onboarding-footer;
+}
+
+:root::view-transition-old(onboarding-footer),
+:root::view-transition-new(onboarding-footer) {
+  animation: none;
+}
+
+/* 층 순서는 브라우저마다 다르게 정해질 수 있어서(새로 생긴 카드가 버튼 영역보다 위에 그려지는 경우),
+   버튼 영역 층을 확실히 맨 위에 둔다 */
+:root::view-transition-group(onboarding-footer) {
+  z-index: 1;
+}
+
+/* 선택 완료 버튼이 켜질 때 색이 차오르며 살짝 커졌다 돌아온다 */
+.primaryButton[data-ready] {
+  transition:
+    transform 0.1s ease-out,
+    background-color 0.3s ease-out;
+  animation: button-ready 0.35s ease-out;
+}
+
+@keyframes button-ready {
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes chip-shake {
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip,
+  .chip[data-shake],
+  .chipRank,
+  .priority,
+  .priorityNote,
+  .primaryButton[data-ready] {
+    animation: none;
+  }
+}
+
+/* 검색 후보는 짧게 페이드로 나타난다 */
+.results {
+  animation: fade-in 0.15s ease-out both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .results {
+    animation: none;
+  }
+}
+
+/* A1 고른 회사 카드: 아래에서 올라오고, 지도가 그려지면 옅게 나타난 뒤 핀이 위에서 톡 떨어진다 */
+.picked {
+  animation: card-rise 0.3s ease-out both;
+}
+
+.workplaceMap[data-ready] .workplaceMapCanvas {
+  animation: fade-in 0.3s ease-out both;
+}
+
+.workplaceMapPin {
+  animation: pin-drop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+}
+
+@keyframes pin-drop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -63px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picked,
+  .workplaceMap[data-ready] .workplaceMapCanvas,
+  .workplaceMapPin {
+    animation: none;
+  }
+}
+
+/* 회사 "변경": 누르는 영역을 44px로 넓힌다 */
+.pickedChange::after {
+  content: '';
+  position: absolute;
+  inset: -6px -4px;
 }

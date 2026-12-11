@@ -23,6 +23,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.Test;
@@ -80,7 +81,7 @@ class TotalEvaluationLatencyBenchmark {
             when(price.evaluate(any())).thenReturn(priceResult);
             var service = new TotalEvaluationService(mock(UserCriteriaService.class), price, commute, amenity);
 
-            var request = new TotalEvaluationRequest(37.5, 127.0, null, BuildingType.OFFICETEL, 1000, 52, null, null);
+            var request = new TotalEvaluationRequest(37.5, 127.0, null, BuildingType.OFFICETEL, 1000, 52, new BigDecimal("24"));
             var types = List.of(AmenityType.GYM, AmenityType.CONVENIENCE_STORE, AmenityType.PARK);
             var weights = new Weights((short) 40, (short) 30, (short) 30);
 

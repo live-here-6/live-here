@@ -25,7 +25,7 @@ public class SavedEvaluationRecheckService {
         var criteria = saved.criteria();
         var coords = houseCoordinates(house.address());
         var request = new TotalEvaluationRequest(coords.lat(), coords.lng(), house.bdMgtSn(),
-                house.buildingType(), house.deposit(), house.monthlyRent(), house.exclusiveArea(), house.areaBand());
+                house.buildingType(), house.deposit(), house.monthlyRent(), house.exclusiveArea());
         // 내비DB 좌표는 가격 서비스 내부 전용이다. 외부 호출에는 카카오에서 변환한 좌표만 넘긴다.
         return totalService.evaluate(request, criteria.workplace().address(), criteria.amenities(), criteria.weights());
     }

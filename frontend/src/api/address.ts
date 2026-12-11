@@ -1,10 +1,10 @@
 import { request } from './client.ts';
-import type { Workplace } from './criteria.ts';
-import { addressToCoord } from './kakaoMap.ts';
+import type { AddressSearchResult, Workplace } from './criteria.ts';
+import { addressToCoord, type Geocoded } from './kakaoMap.ts';
 import { mockDelay, USE_MOCK } from './mock.ts';
 
-// 행안부에서 고른 집 주소 (회사 위치 검색과 같은 모양)
-export type HouseAddress = Workplace;
+// 행안부에서 고른 집 주소 (회사 위치 검색과 같은 모양). 검색 결과에는 지번이 같이 온다
+export type HouseAddress = AddressSearchResult;
 
 // B1에서 고른 집. 좌표는 카카오로 그때만 바꾼 값이라 화면과 평가 요청에만 쓰고 저장하지 않는다.
 // B1P 지도에서 찍은 핀이면 행안부 주소가 없어 bdMgtSn이 null이다
@@ -53,9 +53,15 @@ const MOCK_LOCATIONS: (HouseAddress &
   },
 ];
 
-// 건물명이나 도로명·지번 주소로 행안부 주소를 찾는다. 회사 위치 검색 API를 같이 쓴다.
-// 카카오 장소 검색 결과는 행안부로 넘기지 않는다
-export function searchHouseAddresses(query: string): Promise<HouseAddress[]> {
+// 실거래가와 건물 좌표가 서울만 있어서 집은 서울만 확인한다. 회사는 전국 그대로
+export const isSeoulAddress = (address: string) =>
+  address.startsWith('서울특별시') || address.startsWith('서울 ');
+
+// 건물명이나 도로명·지번 주소로 행안부 주소를 찾는다. 회사 위치 검색 API를 같이 쓰고,
+// 집은 서울 주소만 남긴다. 카카오 장소 검색 결과는 행안부로 넘기지 않는다
+export async function searchHouseAddresses(
+  query: string,
+): Promise<HouseAddress[]> {
   if (USE_MOCK) {
     const keyword = query.replace(/\s+/g, '');
     const results = MOCK_LOCATIONS.filter((location) =>
@@ -69,12 +75,14 @@ export function searchHouseAddresses(query: string): Promise<HouseAddress[]> {
     }));
     return mockDelay(results, 200);
   }
-  return request<HouseAddress[]>(
+  const results = await request<HouseAddress[]>(
     `/api/workplace-candidates?query=${encodeURIComponent(query)}`,
   );
+  return results.filter((house) => isSeoulAddress(house.address));
 }
 
-// 고른 주소의 좌표를 카카오 주소 검색으로 구한다. 못 찾으면 null
+// 고른 주소의 좌표를 카카오 주소 검색으로 구한다. 못 찾으면 null.
+// address는 카카오가 찾은 주소로 바꿔 둔다 (지번으로 찾았으면 지번). 저장한 집 다시 확인도 이 주소로 찾기 때문이다
 export async function locateHouse(
   house: HouseAddress,
 ): Promise<HouseLocation | null> {
@@ -82,13 +90,57 @@ export async function locateHouse(
     const found = MOCK_LOCATIONS.find((l) => l.bdMgtSn === house.bdMgtSn);
     return mockDelay(
       found
-        ? { ...house, lat: found.lat, lng: found.lng, dongName: found.dongName }
+        ? {
+            address: house.address,
+            buildingName: house.buildingName,
+            bdMgtSn: house.bdMgtSn,
+            lat: found.lat,
+            lng: found.lng,
+            dongName: found.dongName,
+          }
         : null,
       100,
     );
   }
-  const coord = await addressToCoord(house.address);
-  return coord && { ...house, ...coord };
+  const located = await locateAddress(house);
+  return (
+    located && {
+      address: located.address,
+      buildingName: house.buildingName,
+      bdMgtSn: house.bdMgtSn,
+      lat: located.lat,
+      lng: located.lng,
+      dongName: located.dongName,
+    }
+  );
+}
+
+// 행안부 도로명을 카카오로 찾고, 못 찾으면 같은 건물의 지번으로 한 번 더 찾는다.
+// 지하철 승강장 같은 시설 주소(군자역5호선승강장 1)는 카카오가 도로명을 몰라도 지번(중곡동 661)은 안다.
+// 둘 다 못 찾으면 null, 카카오 오류는 예외
+export async function locateAddress(
+  candidate: AddressSearchResult,
+): Promise<(Geocoded & { address: string }) | null> {
+  const road = await addressToCoord(candidate.address);
+  if (road) return { ...road, address: candidate.address };
+  if (!candidate.jibunAddress) return null;
+  const jibun = await addressToCoord(candidate.jibunAddress);
+  return jibun && { ...jibun, address: candidate.jibunAddress };
+}
+
+// 회사로 저장할 주소. 출퇴근은 서버가 저장한 주소를 카카오로 다시 찾으므로 카카오가 찾는 주소를 저장한다.
+// 못 찾으면 null (저장하면 모든 결과에서 출퇴근이 빠진다)
+export async function locateWorkplace(
+  candidate: AddressSearchResult,
+): Promise<Workplace | null> {
+  const workplace = (address: string): Workplace => ({
+    address,
+    buildingName: candidate.buildingName,
+    bdMgtSn: candidate.bdMgtSn,
+  });
+  if (USE_MOCK) return mockDelay(workplace(candidate.address), 100);
+  const located = await locateAddress(candidate);
+  return located && workplace(located.address);
 }
 
 // 지도에서 찍은 핀인지 (행안부 주소 없이 좌표와 법정동만 있다)

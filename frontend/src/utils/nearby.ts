@@ -13,7 +13,9 @@ export interface DealGroup {
 export function groupDeals(deals: ComparedDeal[]): DealGroup[] {
   const groups = new Map<string, ComparedDeal[]>();
   for (const deal of deals) {
-    groups.set(deal.address, [...(groups.get(deal.address) ?? []), deal]);
+    const existing = groups.get(deal.address);
+    if (existing) existing.push(deal);
+    else groups.set(deal.address, [deal]);
   }
   return [...groups].map(([address, list]) => ({
     address,
@@ -21,6 +23,24 @@ export function groupDeals(deals: ComparedDeal[]): DealGroup[] {
       b.contractDate.localeCompare(a.contractDate),
     ),
   }));
+}
+
+// 전체 거래 목록 정렬. 거래 한 줄씩 줄 세운다
+export type DealSort = 'PRICE' | 'RECENT' | 'DISTANCE';
+
+// distanceOf: 내 집에서 그 거래 건물까지 거리 (좌표가 없으면 undefined, 맨 뒤로). 같은 거리면 최근 계약부터
+export function sortDeals(
+  deals: ComparedDeal[],
+  sort: DealSort,
+  distanceOf: (address: string) => number | undefined = () => undefined,
+): ComparedDeal[] {
+  const recent = (a: ComparedDeal, b: ComparedDeal) =>
+    b.contractDate.localeCompare(a.contractDate);
+  if (sort === 'PRICE')
+    return deals.toSorted((a, b) => a.convertedRent - b.convertedRent);
+  if (sort === 'RECENT') return deals.toSorted(recent);
+  const far = (deal: ComparedDeal) => distanceOf(deal.address) ?? Infinity;
+  return deals.toSorted((a, b) => far(a) - far(b) || recent(a, b));
 }
 
 // 내 집과 비교: 거래가 더 싸면 저렴, 비싸면 비쌈. 만원 단위로 같으면 비슷
@@ -32,19 +52,19 @@ export function dealTone(deal: ComparedDeal, myRent: number): DealTone {
   return diff < 0 ? 'CHEAPER' : 'PRICIER';
 }
 
-const TONE_WORD: Record<DealTone, string> = {
-  CHEAPER: '저렴',
-  PRICIER: '비쌈',
-  SIMILAR: '비슷',
-};
-
-// 가격표: 저렴 58 (월세로 친 금액, 만원). 묶인 거래가 더 있으면 +2
-export function tagLabel(group: DealGroup, myRent: number): string {
-  const [latest] = group.deals;
-  const base = `${TONE_WORD[dealTone(latest, myRent)]} ${Math.round(latest.convertedRent)}`;
-  return group.deals.length > 1 ? `${base} +${group.deals.length - 1}` : base;
+// 가격표 숫자: 거래 환산월세의 중간값 (한두 건 튀는 값에 덜 흔들린다)
+export function medianRent(deals: ComparedDeal[]): number {
+  const rents = deals.map((deal) => deal.convertedRent).sort((a, b) => a - b);
+  const middle = Math.floor(rents.length / 2);
+  return rents.length % 2
+    ? rents[middle]
+    : (rents[middle - 1] + rents[middle]) / 2;
 }
 
+// 가격표 색: 중간값이 내 집보다 비싸면 비쌈, 아니면 저렴 (비슷도 저렴 색)
+export function rentTone(rent: number, myRent: number): 'CHEAPER' | 'PRICIER' {
+  return Math.round(rent) > Math.round(myRent) ? 'PRICIER' : 'CHEAPER';
+}
 // C2 거래 상세
 export function dealPrice(deal: ComparedDeal): string {
   return deal.monthlyRent === 0
@@ -73,10 +93,10 @@ export function dealMeta(deal: ComparedDeal): string {
 
 // 월세로 치면 60만원, 내 집보다 5만원 저렴
 export function dealCompare(deal: ComparedDeal, myRent: number): string {
-  const rent = `월세로 치면 ${formatConvertedRent(deal.convertedRent)}만원`;
+  const rent = `환산 월세 ${formatConvertedRent(deal.convertedRent)}만원`;
   const diff = Math.round(deal.convertedRent) - Math.round(myRent);
   if (diff === 0) return `${rent}, 내 집과 비슷`;
-  return `${rent}, 내 집보다 ${Math.abs(diff)}만원 ${diff < 0 ? '저렴' : '비쌈'}`;
+  return `${rent}, 내 집보다 ${Math.abs(diff)}만원 ${diff < 0 ? '낮음' : '높음'}`;
 }
 
 // 주소를 몇 개씩만 동시에 좌표로 바꾼다 (카카오 호출 수 제한)

@@ -1,6 +1,5 @@
 import type { AmenityItem, PriceEvaluation } from '../api/evaluation.ts';
 import { AMENITY_SHORT_LABEL } from '../constants/amenity.ts';
-import { AREA_BAND_INFO } from '../constants/area.ts';
 import {
   BUILDING_TYPE_SHORT,
   type BuildingType,
@@ -39,12 +38,16 @@ export function scoreTone(score: number): ScoreTone {
   return score >= 60 ? 'mid' : 'low';
 }
 
-// C1 지도 오른쪽 위: "회사 강남역, 38분". 경로가 없으면 null
-export function commuteLine(
-  workplace: string,
-  totalMinutes: number | null,
-): string | null {
-  return totalMinutes === null ? null : `회사 ${workplace}, ${totalMinutes}분`;
+// C1 지도 오른쪽 위: "회사까지 38분". 회사 이름은 길이가 들쭉날쭉해 넣지 않는다. 경로가 없으면 null
+export function commuteLine(totalMinutes: number | null): string | null {
+  return totalMinutes === null ? null : `회사까지 ${totalMinutes}분`;
+}
+
+// 출퇴근 카드 제목의 목적지: 건물 이름이 있으면 그 이름, 없으면 긴 도로명 주소 대신 "회사"
+export function commuteTarget(workplace: {
+  buildingName: string | null;
+}): string {
+  return workplace.buildingName ?? '회사';
 }
 
 // 500 → 500m, 1000 → 1km
@@ -52,12 +55,10 @@ export function formatRadius(meters: number): string {
   return meters >= 1000 ? `${meters / 1000}km` : `${meters}m`;
 }
 
-// 제목: 봉천동 빌라 24㎡, 봉천동 빌라 (보통 크기, 20~33㎡)
+// 제목: 봉천동 빌라 24㎡
 export function placeTitle(check: CheckRequest): string {
   const base = `${check.dongName} ${BUILDING_TYPE_SHORT[check.buildingType]}`;
-  if (check.exclusiveArea !== null) return `${base} ${check.exclusiveArea}㎡`;
-  const band = AREA_BAND_INFO[check.areaBand ?? 'MEDIUM'];
-  return `${base} (${band.title}, ${band.range})`;
+  return `${base} ${check.exclusiveArea}㎡`;
 }
 
 // 기준점: 봉천동 123-45 기준, 핀이면 찍은 위치 기준 (봉천동 일대) (FR-IN-11)
@@ -68,14 +69,9 @@ export function placeBasis(check: CheckRequest): string {
     : `${check.placeName} 기준`;
 }
 
-// 비교한 면적: 전용 19~29㎡, LARGE 구간은 전용 33㎡ 이상
+// 비교한 면적: 전용 19~29㎡
 export function areaRangeText(price: PriceEvaluation): string {
-  const min = Math.round(price.areaMin);
-  if (price.areaMax === null) return `전용 ${min}㎡ 이상`;
-  // SMALL 구간은 0부터라 "0~20㎡" 대신 "20㎡ 이하"
-  return min <= 0
-    ? `전용 ${Math.round(price.areaMax)}㎡ 이하`
-    : `전용 ${min}~${Math.round(price.areaMax)}㎡`;
+  return `전용 ${Math.round(price.areaMin)}~${Math.round(price.areaMax)}㎡`;
 }
 
 // 시설까지 걸어서: 4분. 1분이 안 되면(0분) "1분 이내"
@@ -101,16 +97,39 @@ export function manwon(value: number): string {
   return `${formatConvertedRent(value)}만원`;
 }
 
-// 가격 카드 근거: 최근 1년, 반경 500m, 전용 19~29㎡ 빌라 14건 (FR-RE-06)
+// 가격 카드 근거: 최근 1년, 반경 500m, 전용 19~29㎡ 빌라 14건 (FR-RE-06).
+// 범위를 넓혔으면(B3R) 그 이유를 대신 적는다
 export function priceBasis(
   price: PriceEvaluation,
   buildingType: BuildingType,
 ): string {
+  if (radiusWidened(price)) {
+    return `500m 안 거래가 적어 ${formatRadius(price.radiusMeters)}까지 넓혀 ${price.dealCount}건과 비교`;
+  }
   return `최근 1년, 반경 ${formatRadius(price.radiusMeters)}, ${areaRangeText(price)} ${BUILDING_TYPE_SHORT[buildingType]} ${price.dealCount}건`;
+}
+
+// B3R: 반경 500m 안 거래가 적어 비교 범위를 넓혔는지
+export function radiusWidened(price: PriceEvaluation): boolean {
+  return price.radiusMeters > 500;
+}
+
+// 가격 카드 태그: 1km로 넓힘
+export function radiusTag(price: PriceEvaluation): string | undefined {
+  return radiusWidened(price)
+    ? `${formatRadius(price.radiusMeters)}로 넓힘`
+    : undefined;
 }
 
 export function transferText(count: number): string {
   return count === 0 ? '환승 없음' : `환승 ${count}회`;
+}
+
+// 걷는 시간과 환승 횟수를 조사까지 맞춰 한 문장으로 (환승이 없으면 따로 말한다)
+export function commuteDetail(walk: number, transfers: number): string {
+  return transfers === 0
+    ? `걷는 시간 ${walk}분이 포함되고, 환승은 없어요.`
+    : `걷는 시간 ${walk}분, 환승 ${transfers}회가 포함돼요.`;
 }
 
 // 생활 시설 카드 제목: 10분 안에 있는 시설을 묶어 말한다 (역과 마트가 가까워요)

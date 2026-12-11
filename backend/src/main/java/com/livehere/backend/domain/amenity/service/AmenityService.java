@@ -42,7 +42,8 @@ public class AmenityService {
             Status status = minutes == null || minutes > 15 ? Status.FAR
                     : minutes <= 10 ? Status.SATISFIED : Status.A_BIT_FAR;
             items.add(new Item(items.size() + 1, type, minutes, status, nearby.countWithin500m(),
-                    ScoreCalculator.facilityScore(minutes), nearby.placeName(), nearby.lat(), nearby.lng()));
+                    ScoreCalculator.facilityScore(minutes), nearby.placeName(), nearby.lat(), nearby.lng(),
+                    nearby.categoryName(), nearby.address(), nearby.placeUrl()));
         }
         Integer score = items.isEmpty() ? null : ScoreCalculator.amenityScore(items.stream().map(Item::score).toList());
         return new AmenityResponse(score, (int) items.stream().filter(item -> item.status() == Status.SATISFIED).count(),

@@ -1,38 +1,107 @@
 import { useOutletContext } from 'react-router';
 import { houseName, isPinned, type HouseLocation } from '../../api/address.ts';
-import type { AreaBand } from '../../constants/area.ts';
+import type { Criteria } from '../../api/criteria.ts';
+import type { SavedEvaluation } from '../../api/evaluation.ts';
 import type { BuildingType } from '../../constants/building.ts';
+import type { Weights } from '../../constants/score.ts';
 import {
   DEFAULT_AREA,
   isAreaInRange,
+  MONEY_LIMIT,
   validateManwon,
   type AreaUnit,
   type ManwonResult,
 } from '../../utils/house.ts';
 
 // 집 확인하기 입력값. B1에서 받아 B2(로딩), B3(결과)로 넘기고,
-// 결과 화면에서 ‹를 누르면 값이 채워진 B1로 돌아온다 (PRD 9.2). 메모리에만 둔다
+// 결과 화면에서 ‹를 누르면 값이 채워진 B1로 돌아온다 (PRD 9.2).
+// 위치는 메모리에만 두고, 나머지는 새로고침에 대비해 sessionStorage에도 둔다 (keepDraft)
 export interface CheckDraft {
   location: HouseLocation | null;
+  // 검색 시작점일 뿐 실제 집 위치가 아니다. 좌표는 메모리에만 둔다.
+  neighborhood?: { name: string; lat: number; lng: number } | null;
   // null이면 나의 기준에 저장한 건물 종류를 쓴다
   buildingType: BuildingType | null;
   // 금액은 입력한 글자 그대로 두고, 숫자는 항상 validateManwon으로 검사해서 꺼낸다.
   // 그래서 잘못된 입력(60.5, -60 등)이 다른 금액으로 바뀌어 쓰이지 않는다
   depositText: string;
   monthlyRentText: string;
-  // EXACT: 전용면적 직접 입력, BAND: 크기 구간 (B1S)
-  areaMode: 'EXACT' | 'BAND';
   exclusiveArea: number;
   // 직접 입력한 면적이 범위(10에서 85㎡)를 벗어났거나 확인이 필요할 때의 안내.
   // 해결되기 전에는 이전 면적으로 조용히 넘어가지 않도록 다음 단계를 막는다
   areaError: string | null;
-  areaBand: AreaBand;
   unit: AreaUnit;
+  // 결과 화면에서 이 결과에만 바꾼 중요도 (B3W). 더 나은 동네(C3, C4)도 이 중요도로 본다.
+  // 확인하기를 새로 누르면 지운다. null이면 나의 기준 중요도
+  weights?: Weights | null;
 }
 
 export interface CheckContext {
   draft: CheckDraft;
   update: (patch: Partial<CheckDraft>) => void;
+  // 지금 입력을 보관하고 바꾼 입력으로 B1을 새로 연다. 뒤로 가면 되살린다 (CheckLayout)
+  restartInput: (patch: Partial<CheckDraft>) => void;
+  // 집 확인하기를 떠나 맨 처음 B1 전 화면(보통 홈)으로 간다
+  exit: () => void;
+  // 집 확인하기를 떠나 맨 처음 B1 전 화면 위에 이 화면을 연다 (결과 저장 뒤 "보기" → 저장한 집)
+  leaveTo: (to: string) => void;
+  // exit가 홈으로 가면 true. 저장한 집에서 시작했으면 그 화면으로 돌아가서 false
+  exitHome: boolean;
+}
+
+// 저장한 집에서 집 확인하기로 갈 때 붙이는 표시. 나가기가 홈이 아닌 저장한 집으로 돌아간다
+export const FROM_SAVED_STATE = { fromSaved: true };
+
+// 저장한 집을 지금 나의 기준으로 볼 때 B1에 넘기는 표시 (지금 내 기준으로 보기).
+// prefill: 저장한 집으로 채운 입력, autoCheck: B1을 거치지 않고 바로 결과를 연다
+export interface FromSavedPrefill {
+  fromSaved: true;
+  prefill: CheckDraft;
+  autoCheck: true;
+}
+
+export function prefillOf(state: unknown): CheckDraft | null {
+  const prefill = (state as Partial<FromSavedPrefill> | null)?.prefill;
+  return prefill ?? null;
+}
+
+export function isAutoCheck(state: unknown): boolean {
+  return (state as Partial<FromSavedPrefill> | null)?.autoCheck === true;
+}
+
+// 저장한 집의 주소, 금액, 면적, 건물 종류로 B1 입력을 채운다. 중요도는 나의 기준을 쓴다(null)
+export function savedHouseDraft(
+  location: HouseLocation,
+  house: SavedEvaluation['house'],
+): CheckDraft {
+  return {
+    ...INITIAL_CHECK_DRAFT,
+    location,
+    neighborhood: null,
+    buildingType: house.buildingType,
+    depositText: String(house.deposit),
+    monthlyRentText: String(house.monthlyRent),
+    exclusiveArea: house.exclusiveArea,
+    unit: 'SQM',
+    weights: null,
+  };
+}
+
+// 저장할 때 기준과 지금 나의 기준이 같은지. 다를 때만 저장한 집 상세에 "지금 내 기준으로 보기"를 보여 준다.
+// 건물 종류는 집마다 따로라 비교하지 않는다
+export function sameCriteria(
+  saved: SavedEvaluation['criteria'],
+  current: Criteria,
+): boolean {
+  return (
+    saved.workplace.address === current.workplace.address &&
+    saved.workplace.bdMgtSn === current.workplace.bdMgtSn &&
+    saved.preset === current.preset &&
+    saved.weights.price === current.weights.price &&
+    saved.weights.commute === current.weights.commute &&
+    saved.weights.amenity === current.weights.amenity &&
+    saved.amenities.join(',') === current.amenities.join(',')
+  );
 }
 
 export const INITIAL_CHECK_DRAFT: CheckDraft = {
@@ -40,12 +109,47 @@ export const INITIAL_CHECK_DRAFT: CheckDraft = {
   buildingType: null,
   depositText: '',
   monthlyRentText: '',
-  areaMode: 'EXACT',
   exclusiveArea: DEFAULT_AREA,
   areaError: null,
-  areaBand: 'SMALL',
   unit: 'SQM',
 };
+
+// 새로고침해도 되살리는 입력 (#157 E-01). 위치(주소, 핀, 동 좌표)와 카카오 결과는 저장하지 않는다 (#160).
+// 집 확인하기를 떠나면 지운다 (CheckLayout)
+const KEPT_DRAFT_KEY = 'livehere:check-draft';
+const KEPT_FIELDS = [
+  'buildingType',
+  'depositText',
+  'monthlyRentText',
+  'exclusiveArea',
+  'unit',
+] as const;
+
+export function keepDraft(draft: CheckDraft) {
+  const kept = Object.fromEntries(KEPT_FIELDS.map((key) => [key, draft[key]]));
+  sessionStorage.setItem(KEPT_DRAFT_KEY, JSON.stringify(kept));
+}
+
+export function forgetDraft() {
+  sessionStorage.removeItem(KEPT_DRAFT_KEY);
+}
+
+export function restoredDraft(): CheckDraft {
+  try {
+    const kept: Record<string, unknown> = JSON.parse(
+      sessionStorage.getItem(KEPT_DRAFT_KEY) ?? '{}',
+    );
+    // 모양이 다른 값(이전 버전 등)은 버리고 기본값을 쓴다
+    const valid = KEPT_FIELDS.filter((key) =>
+      key === 'buildingType'
+        ? typeof kept[key] === 'string' || kept[key] === null
+        : typeof kept[key] === typeof INITIAL_CHECK_DRAFT[key],
+    ).map((key) => [key, kept[key]]);
+    return { ...INITIAL_CHECK_DRAFT, ...Object.fromEntries(valid) };
+  } catch {
+    return INITIAL_CHECK_DRAFT;
+  }
+}
 
 export const CHECK_PATH = {
   INPUT: '/check',
@@ -70,12 +174,13 @@ export interface CheckRequest {
   // DONG: 더 나은 동네 상세(C4). 동 주소의 카카오 좌표(동 중심 근처)로 평가한다
   locationSource: 'ADDRESS' | 'BUILDING' | 'PIN' | 'DONG';
   placeName: string;
+  // 공유 문구에 쓰는 건물 이름. 없으면 동 이름까지만 보낸다
+  buildingName?: string | null;
   dongName: string;
   buildingType: BuildingType;
   deposit: number;
   monthlyRent: number;
-  exclusiveArea: number | null;
-  areaBand: AreaBand | null;
+  exclusiveArea: number;
 }
 
 export type CheckField = 'location' | 'deposit' | 'monthlyRent';
@@ -87,6 +192,7 @@ export function moneyResult(
 ): ManwonResult {
   return validateManwon(
     field === 'deposit' ? draft.depositText : draft.monthlyRentText,
+    MONEY_LIMIT[field],
   );
 }
 
@@ -114,9 +220,15 @@ export function invalidFields(draft: CheckDraft): MoneyField[] {
   );
 }
 
-// 면적: 크기 구간이면 항상 통과, 직접 입력이면 안내가 없고 10에서 85㎡ 안이어야 한다
+// 보증금과 월세가 둘 다 0이면 환산 월세가 0원이라 가격을 비교할 수 없다 (#180). 하나만 0은 괜찮다
+export function isRentMissing(draft: CheckDraft): boolean {
+  return (
+    moneyValue(draft, 'deposit') === 0 && moneyValue(draft, 'monthlyRent') === 0
+  );
+}
+
+// 면적: 안내가 없고 10에서 85㎡ 안이어야 한다
 export function isAreaValid(draft: CheckDraft): boolean {
-  if (draft.areaMode === 'BAND') return true;
   return draft.areaError === null && isAreaInRange(draft.exclusiveArea);
 }
 
@@ -128,19 +240,19 @@ export function toCheckRequest(
   const deposit = moneyValue(draft, 'deposit');
   const monthlyRent = moneyValue(draft, 'monthlyRent');
   if (!location || deposit === null || monthlyRent === null) return null;
-  if (!isAreaValid(draft)) return null;
+  if (!isAreaValid(draft) || isRentMissing(draft)) return null;
   return {
     lat: location.lat,
     lng: location.lng,
     bdMgtSn: location.bdMgtSn,
     locationSource: isPinned(location) ? 'PIN' : 'ADDRESS',
     placeName: houseName(location),
+    buildingName: isPinned(location) ? null : location.buildingName,
     dongName: location.dongName,
     buildingType,
     deposit,
     monthlyRent,
-    exclusiveArea: draft.areaMode === 'EXACT' ? draft.exclusiveArea : null,
-    areaBand: draft.areaMode === 'BAND' ? draft.areaBand : null,
+    exclusiveArea: draft.exclusiveArea,
   };
 }
 

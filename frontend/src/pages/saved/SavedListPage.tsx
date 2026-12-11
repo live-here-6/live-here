@@ -1,12 +1,22 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { deleteSavedEvaluations, SAVED_LIMIT } from '../../api/evaluation.ts';
+import { SquarePenIcon, XIcon } from '../../components/icons.tsx';
+import {
+  deleteSavedEvaluations,
+  SAVED_LIMIT,
+  type SavedSummary,
+} from '../../api/evaluation.ts';
+import NicknameSheet from './NicknameSheet.tsx';
 import resultStyles from '../check/Result.module.css';
+import { CHECK_PATH, FROM_SAVED_STATE } from '../check/checkState.ts';
 import styles from './Saved.module.css';
 import { SAVED_QUERY_KEY, toggled, useSavedList } from './savedList.ts';
-import { MoreButton, SavedNav, SavedRows } from './SavedRows.tsx';
+import { SavedNav, SavedRows } from './SavedRows.tsx';
+import SavedEmptyCard from './SavedEmptyCard.tsx';
 import ModalLayer from '../../components/ModalLayer.tsx';
+import { showToast } from '../../hooks/useToast.ts';
+import { closeLayer } from '../../hooks/useModal.ts';
 import { useBack } from '../../hooks/useBack.ts';
 
 // H2 저장한 집, H2E 기록 없음, H2S 선택 삭제 (지우기 전에 확인, 되돌릴 수 없어서. 12/7)
@@ -17,12 +27,17 @@ export default function SavedListPage() {
   // null이면 보기, Set이면 고르는 중 (H2S)
   const [selected, setSelected] = useState<Set<string> | null>(null);
   const [confirming, setConfirming] = useState(false);
+  // 별명은 집 단위라 같은 집 기록을 한꺼번에 고친다
+  const [editingNickname, setEditingNickname] = useState<SavedSummary[] | null>(
+    null,
+  );
 
   const remove = useMutation({
     mutationFn: deleteSavedEvaluations,
-    onSuccess: () => {
+    onSuccess: (_, ids) => {
       setConfirming(false);
       setSelected(null);
+      showToast(`${ids.length}개 기록을 지웠어요.`);
     },
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: SAVED_QUERY_KEY }),
@@ -34,9 +49,14 @@ export default function SavedListPage() {
     return (
       <div className={resultStyles.screen}>
         <SavedNav title="저장한 집" backLabel="뒤로 가기" onBack={goHome} />
-        <p className={styles.center} role="status">
-          불러오는 중이에요
-        </p>
+        <div className={styles.skeletonList} aria-busy="true">
+          <p className="sr-only" role="status">
+            불러오는 중이에요
+          </p>
+          {[0, 1, 2, 3].map((row) => (
+            <span key={row} className={`skeleton ${styles.skeletonRow}`} />
+          ))}
+        </div>
       </div>
     );
   }
@@ -63,15 +83,14 @@ export default function SavedListPage() {
     return (
       <div className={resultStyles.screen}>
         <SavedNav title="저장한 집" backLabel="뒤로 가기" onBack={goHome} />
-        <div className={styles.center}>
-          <h1 className={styles.emptyTitle}>아직 저장한 집이 없어요</h1>
-          <p className={styles.emptyText}>
-            집을 확인하고 "결과 저장"을 누르면 여기에 모여요.
-          </p>
+        <div className={styles.emptyBody}>
+          <SavedEmptyCard titleAs="h1" />
           <button
             type="button"
             className={`${resultStyles.primary} ${styles.emptyButton}`}
-            onClick={() => navigate('/check')}
+            onClick={() =>
+              navigate(CHECK_PATH.INPUT, { state: FROM_SAVED_STATE })
+            }
           >
             집 확인하기
           </button>
@@ -89,48 +108,60 @@ export default function SavedListPage() {
           right={
             <button
               type="button"
-              className={resultStyles.exit}
+              className={resultStyles.exitIcon}
               onClick={() => setSelected(null)}
+              aria-label="편집 끝내기"
             >
-              취소
+              <XIcon width={22} height={22} />
             </button>
           }
         />
         <main className={styles.body}>
           <div className={styles.listHead}>
-            <h1 className={styles.listTitle}>지울 기록을 골라 주세요</h1>
-            <button
-              type="button"
-              className={styles.textButton}
-              onClick={() =>
-                setSelected(
-                  new Set(allSelected ? [] : items.map((item) => item.id)),
-                )
-              }
-            >
-              {allSelected ? '선택 해제' : '전체 선택'}
-            </button>
+            <h1 className={styles.listTitle}>
+              별명을 바꾸거나 지울 집을 선택하세요
+            </h1>
+            <label className={styles.allCheck}>
+              <input
+                type="checkbox"
+                className={styles.checkbox}
+                checked={allSelected}
+                onChange={() =>
+                  setSelected(
+                    new Set(allSelected ? [] : items.map((item) => item.id)),
+                  )
+                }
+                aria-label="전체 선택"
+              />
+              전체
+            </label>
           </div>
           <SavedRows
             items={items}
             selected={selected}
             onToggle={(id) => setSelected(toggled(selected, id))}
+            onEditNickname={setEditingNickname}
           />
-          <MoreButton query={query} />
         </main>
         <footer className={resultStyles.footer}>
           <button
             type="button"
-            className={styles.dark}
+            className={`${styles.dark} ${styles.deleteButton}`}
             disabled={selected.size === 0}
             onClick={() => {
               remove.reset();
               setConfirming(true);
             }}
           >
-            {`${selected.size}개 지우기`}
+            {`선택한 집 ${selected.size}개 삭제`}
           </button>
         </footer>
+        {editingNickname && (
+          <NicknameSheet
+            items={editingNickname}
+            onClose={() => setEditingNickname(null)}
+          />
+        )}
         {confirming && (
           <ModalLayer
             className={resultStyles.sheetLayer}
@@ -157,12 +188,16 @@ export default function SavedListPage() {
                   지우지 못했어요. 잠시 후 다시 시도해 주세요.
                 </p>
               )}
-              <div className={resultStyles.secondaryRow}>
+              <div
+                className={`${resultStyles.secondaryRow} ${resultStyles.evenRow}`}
+              >
                 <button
                   type="button"
                   className={resultStyles.secondary}
                   disabled={remove.isPending}
-                  onClick={() => setConfirming(false)}
+                  onClick={(event) =>
+                    closeLayer(event.currentTarget, () => setConfirming(false))
+                  }
                   data-autofocus
                 >
                   취소
@@ -192,13 +227,14 @@ export default function SavedListPage() {
         right={
           <button
             type="button"
-            className={resultStyles.exit}
+            className={resultStyles.exitIcon}
             onClick={() => {
               remove.reset();
               setSelected(new Set());
             }}
+            aria-label="편집"
           >
-            편집
+            <SquarePenIcon width={21} height={21} />
           </button>
         }
       />
@@ -210,7 +246,6 @@ export default function SavedListPage() {
           </span>
         </div>
         <SavedRows items={items} />
-        <MoreButton query={query} />
         <p className={styles.note}>
           {SAVED_LIMIT}개까지 저장할 수 있고, 자동으로 지우지 않아요.{'\n'}다
           차면 오래된 기록을 지운 뒤에 저장해 주세요.

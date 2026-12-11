@@ -74,12 +74,12 @@ GET은 같은 구조로 반환. 회사 주소 필수 255자 이하, 건물명 �
 ### 가격 비교
 `GET /api/rent-comparisons?lat=37.5665&lng=126.978&buildingType=OFFICETEL&deposit=1000&monthlyRent=52&exclusiveArea=24`
 - lat/lng, buildingType, deposit/monthlyRent 필수. 금액은 만원 단위 0 이상 정수.
-- exclusiveArea(10~85㎡) 또는 areaBand(SMALL/MEDIUM/LARGE) 중 정확히 하나.
+- exclusiveArea(10~85㎡) 필수.
 - bdMgtSn 선택. 주소를 선택한 경우 행안부 건물번호를 전달한다.
 - 응답: priceScore, medianConvertedRent, inputConvertedRent, diffRate, dealCount, radiusMeters, areaMin, areaMax, deals.
 - 자료 부족 시 priceScore/medianConvertedRent/diffRate=null. radiusMeters는 실제 비교 반경 500/1000m.
 - deals는 ComparedDeal 목록. 거래 지번 주소를 사용하고 좌표는 제공하지 않는다.
-- 가격은 만원, diffRate는 %, 면적은 ㎡. LARGE의 areaMax=null.
+- 가격은 만원, diffRate는 %, 면적은 ㎡.
 자세한 필드·실제 예시: [가격 비교](price-evaluation.md).
 
 ### 출퇴근
@@ -93,7 +93,7 @@ GET은 같은 구조로 반환. 회사 주소 필수 255자 이하, 건물명 �
 ### 생활 시설
 `GET /api/amenities?lat=37.5665&lng=126.978&types=MART,GYM,LIBRARY`
 - types는 쉼표로 구분, 우선순위순 0~3개. 생략 가능.
-- 종류: CONVENIENCE_STORE, MART, DAISO, HOSPITAL, PHARMACY, PARK, GYM, LIBRARY, SUBWAY.
+- 종류: CONVENIENCE_STORE, MART, DAISO, HOSPITAL, PHARMACY, PARK, GYM, LIBRARY, SUBWAY, BANK, CAFE, COIN_LAUNDRY, BATHHOUSE, BAKERY, ANIMAL_HOSPITAL, SIDE_DISH, PILATES, STUDY_CAFE, OLIVE_YOUNG, BOOKSTORE, POST_OFFICE.
 - 응답: amenityScore, satisfiedCount, totalCount, items.
 - items: rank, type, nearestWalkMinutes, status, countWithin500m, score, placeName, lat, lng.
 - placeName, lat, lng: 가장 가까운 시설. 지도 표시 전용이며 저장·저장 요청에 넣지 않는다. 1.5km 내 없으면 셋 다 null.
@@ -115,7 +115,7 @@ GET은 같은 구조로 반환. 회사 주소 필수 255자 이하, 건물명 �
 ### 총평가
 `POST /api/evaluations`는 PR #94로 dev에 반영되었다.
 - Bearer 인증과 내 기준 사전 등록이 필요하다.
-- 요청: lat, lng, buildingType, deposit, monthlyRent 및 exclusiveArea 또는 areaBand 중 하나. bdMgtSn은 선택.
+- 요청: lat, lng, buildingType, deposit, monthlyRent exclusiveArea. bdMgtSn은 선택.
 - 응답: totalScore, displayScore, verdict, price, commute, amenity, weights.
 - null 항목 제외 후 재가중하고 0점은 포함한다. 유효 비중이 없으면 총점·판정 null.
 - 카카오 좌표·응답·점수·판정은 저장하지 않으며 `Cache-Control: no-store`를 반환한다.

@@ -3,9 +3,13 @@ import {
   AMENITY_RANK_WEIGHTS,
   type AmenityType,
 } from '../constants/amenity.ts';
-import type { AreaBand } from '../constants/area.ts';
 import type { BuildingType } from '../constants/building.ts';
-import { SCORE_CURVE, type Preset, type Weights } from '../constants/score.ts';
+import {
+  SCORE_CURVE,
+  type ItemScores,
+  type Preset,
+  type Weights,
+} from '../constants/score.ts';
 import type { Verdict } from '../constants/verdict.ts';
 import type { CheckRequest } from '../pages/check/checkState.ts';
 import { convertedRent } from '../utils/house.ts';
@@ -46,7 +50,7 @@ export interface PriceEvaluation {
   radiusMeters: number;
   areaMin: number;
   // LARGE 구간이면 위로 제한이 없어 null
-  areaMax: number | null;
+  areaMax: number;
   deals: ComparedDeal[];
 }
 
@@ -70,11 +74,15 @@ export interface AmenityItem {
   status: AmenityStatus;
   countWithin500m: number;
   score: number;
-  // 가장 가까운 시설. 1.5km 안에 없으면 셋 다 null.
+  // 가장 가까운 시설. 1.5km 안에 없으면 모두 null.
   // 카카오 장소 검색 값이라 화면에 보여 주기만 하고 저장하거나 다른 곳으로 보내지 않는다
   placeName: string | null;
   lat: number | null;
   lng: number | null;
+  // 짧은 업종 "도서 > 서점", 주소(도로명 우선), 카카오맵 장소 페이지(place.map.kakao.com만)
+  categoryName: string | null;
+  address: string | null;
+  placeUrl: string | null;
 }
 
 // 생활 시설 평가
@@ -108,6 +116,19 @@ export function scoredAmenities(amenity: AmenityResponse): Amenities | null {
   return { amenityScore, satisfiedCount, totalCount, items };
 }
 
+// 결과 화면이 총점에 쓰는 항목 점수. 중요도를 바꾸면 이 값으로 다시 계산한다
+export function itemScores({
+  price,
+  commute,
+  amenity,
+}: TotalEvaluation): ItemScores {
+  return {
+    price: price.priceScore,
+    commute: commute.commuteScore,
+    amenity: scoredAmenities(amenity)?.amenityScore ?? null,
+  };
+}
+
 export interface TotalEvaluation {
   // 남은 비중으로 다시 나눈 총점. 계산할 항목이 없으면 셋 다 null
   totalScore: number | null;
@@ -135,11 +156,21 @@ export function evaluateHouse(check: CheckRequest): Promise<TotalEvaluation> {
       buildingType: check.buildingType,
       deposit: check.deposit,
       monthlyRent: check.monthlyRent,
-      ...(check.exclusiveArea !== null
-        ? { exclusiveArea: check.exclusiveArea }
-        : { areaBand: check.areaBand }),
+      exclusiveArea: check.exclusiveArea,
     },
   });
+}
+
+// 생활 시설만 조회 GET /api/amenities. C4 대안 동네 리포트가 쓴다 (출퇴근 카카오 경로는 부르지 않는다)
+export function getAmenities(
+  lat: number,
+  lng: number,
+  types: AmenityType[],
+): Promise<AmenityResponse> {
+  if (USE_MOCK) return mockDelay(mockAmenities(types), 500);
+  const params = new URLSearchParams({ lat: String(lat), lng: String(lng) });
+  if (types.length > 0) params.set('types', types.join(','));
+  return request<AmenityResponse>(`/api/amenities?${params}`);
 }
 
 // 결과 저장 POST /api/me/evaluations (#105). 행안부 주소와 집 조건, 결과에 적용한 중요도만 보낸다.
@@ -151,9 +182,7 @@ export interface SaveEvaluationRequest {
   buildingType: BuildingType;
   deposit: number;
   monthlyRent: number;
-  // 둘 중 하나만 보낸다
-  exclusiveArea: number | null;
-  areaBand: AreaBand | null;
+  exclusiveArea: number;
   // 빠진 항목을 다시 나누기 전의 원래 중요도
   appliedWeights: Weights;
   appliedPreset: Preset;
@@ -174,18 +203,16 @@ export interface SavedHouse {
   buildingType: BuildingType;
   deposit: number;
   monthlyRent: number;
-  exclusiveArea: number | null;
-  areaBand: AreaBand | null;
+  exclusiveArea: number;
 }
 
 export interface SavedSummary {
   id: string;
+  nickname?: string | null;
   // 서울 시각, 시간대 없는 LocalDateTime (2026-12-04T16:20:00)
   createdAt: string;
   house: SavedHouse;
-}
-
-export interface SavedEvaluation extends SavedSummary {
+  // 저장 당시 기준. 목록에서 같은 집을 중요도로 구분할 때도 쓴다
   criteria: {
     workplace: Workplace;
     preset: Preset;
@@ -193,6 +220,8 @@ export interface SavedEvaluation extends SavedSummary {
     amenities: AmenityType[];
   };
 }
+
+export type SavedEvaluation = SavedSummary;
 
 export interface SavedPage {
   items: SavedSummary[];
@@ -204,7 +233,8 @@ export interface SavedPage {
 
 // 저장한 집은 100개까지 (EVALUATION_LIMIT_EXCEEDED)
 export const SAVED_LIMIT = 100;
-export const SAVED_PAGE_SIZE = 10;
+// 상한과 같은 개수로 한 번에 다 부른다. 같은 집 묶기가 빠짐없이 되게 (시설은 배치 조회라 쿼리 3번)
+export const SAVED_PAGE_SIZE = SAVED_LIMIT;
 
 // 최신 저장순. page는 0부터
 export function getSavedEvaluations(page: number): Promise<SavedPage> {
@@ -221,6 +251,28 @@ export function getSavedEvaluation(id: string): Promise<SavedEvaluation> {
     return saved ? mockDelay(saved) : Promise.reject(mockNotFound());
   }
   return request<SavedEvaluation>(`/api/me/evaluations/${id}`);
+}
+
+// 같은 집 묶음의 별명을 한 번에 바꾼다 (PATCH /api/me/evaluations/nickname).
+// 서버가 한 트랜잭션으로 처리해서, 하나라도 없으면 404이고 아무것도 바뀌지 않는다
+export function updateSavedNicknames(
+  ids: string[],
+  nickname: string | null,
+): Promise<unknown> {
+  if (USE_MOCK) {
+    if (ids.some((id) => !MOCK_SAVED.has(id))) {
+      return Promise.reject(mockNotFound());
+    }
+    for (const id of ids) {
+      const saved = MOCK_SAVED.get(id)!;
+      MOCK_SAVED.set(id, { ...saved, nickname: nickname?.trim() || null });
+    }
+    return mockDelay(null);
+  }
+  return request<unknown>('/api/me/evaluations/nickname', {
+    method: 'PATCH',
+    body: { ids, nickname },
+  });
 }
 
 // 선택 삭제. 하나라도 없으면 404이고 전부 취소된다
@@ -300,12 +352,8 @@ function mockPriceEvaluation(check: CheckRequest): PriceEvaluation {
     check.monthlyRent,
     check.buildingType,
   );
-  const [areaMin, areaMax] =
-    check.exclusiveArea !== null
-      ? [check.exclusiveArea * 0.8, check.exclusiveArea * 1.2]
-      : ({ SMALL: [0, 20], MEDIUM: [20, 33], LARGE: [33, null] } as const)[
-          check.areaBand ?? 'MEDIUM'
-        ];
+  const areaMin = check.exclusiveArea * 0.8;
+  const areaMax = check.exclusiveArea * 1.2;
   const enough = dealCount >= 5;
   const diffRate = enough
     ? Math.round(((input - MOCK_MEDIAN) / MOCK_MEDIAN) * 1000) / 10
@@ -501,6 +549,18 @@ const MOCK_WALK_MINUTES: Record<AmenityType, number | null> = {
   PHARMACY: 5,
   GYM: 11,
   LIBRARY: null,
+  BANK: 3,
+  CAFE: 1,
+  COIN_LAUNDRY: 8,
+  BATHHOUSE: 14,
+  BAKERY: 2,
+  ANIMAL_HOSPITAL: 12,
+  SIDE_DISH: 6,
+  PILATES: 4,
+  STUDY_CAFE: 7,
+  OLIVE_YOUNG: 5,
+  BOOKSTORE: 9,
+  POST_OFFICE: 16,
 };
 
 function amenityStatus(minutes: number | null): AmenityStatus {
@@ -527,11 +587,21 @@ function mockAmenities(types: AmenityType[]): Amenities {
       score: minutes === null ? 0 : curveScore(SCORE_CURVE.facility, minutes),
       // 봉천동 예시 주소 근처. 다른 주소에서는 지도 밖에 찍힌다
       ...(minutes === null
-        ? { placeName: null, lat: null, lng: null }
+        ? {
+            placeName: null,
+            lat: null,
+            lng: null,
+            categoryName: null,
+            address: null,
+            placeUrl: null,
+          }
         : {
             placeName: `${AMENITY_LABEL[type]} 예시`,
             lat: 37.4836 + MOCK_PLACE_OFFSET[index][0],
             lng: 126.9475 + MOCK_PLACE_OFFSET[index][1],
+            categoryName: AMENITY_LABEL[type],
+            address: `예시구 예시로 ${index + 1}`,
+            placeUrl: null,
           }),
     };
   });
@@ -604,7 +674,13 @@ function mockSavedPage(page: number): SavedPage {
   const all = [...MOCK_SAVED.values()].reverse();
   const items = all
     .slice(page * SAVED_PAGE_SIZE, (page + 1) * SAVED_PAGE_SIZE)
-    .map(({ id, createdAt, house }) => ({ id, createdAt, house }));
+    .map(({ id, createdAt, house, nickname, criteria }) => ({
+      id,
+      createdAt,
+      house,
+      nickname,
+      criteria,
+    }));
   return {
     items,
     page,
@@ -630,7 +706,6 @@ function mockReevaluation({
     deposit: house.deposit,
     monthlyRent: house.monthlyRent,
     exclusiveArea: house.exclusiveArea,
-    areaBand: house.areaBand,
   });
   const commute = mockCommute();
   const amenity: AmenityResponse =

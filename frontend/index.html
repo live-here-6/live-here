@@ -5,11 +5,103 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <title>여기살각</title>
+    <!-- 카톡 등에 링크를 붙이면 뜨는 미리보기 카드. 공유 문구의 링크(/sample)도 이 내용으로 뜬다 -->
+    <meta name="description" content="내 기준으로 이 집의 입지 점수를 매겨요" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="여기살각" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:url" content="https://livehere.site/" />
+    <meta property="og:title" content="여기살각" />
+    <meta
+      property="og:description"
+      content="내 기준으로 이 집의 입지 점수를 매겨요"
+    />
+    <meta property="og:image" content="https://livehere.site/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="여기살각 로고와 출퇴근부터 생활 편의까지, 나에게 맞춘 입지 점수"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- 홈 화면에 추가하면 주소창 없이 앱처럼 열린다 (PWA) -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="여기살각" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <style>
+      /* 진입 화면: 집 로고. 시작 화면(StartPage) 첫 장면과 같은 크기와 자리라 걷어 내도 이어져 보인다.
+         시작 화면으로 갈 때는 체크 없이 두고 체크는 시작 화면에서 그려진다 */
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        transition: opacity 0.3s;
+      }
+      #splash.hide {
+        opacity: 0;
+      }
+      /* 시작 화면이 아닌 곳으로 들어오면 체크까지 있는 전체 로고를 보여 준다.
+         시작 화면은 체크를 직접 그리므로 체크 없이 둔다 */
+      #splash .check {
+        opacity: 0;
+      }
+      #splash.full .check {
+        opacity: 1;
+      }
+      /* 홈(/)처럼 로그인 확인 뒤에 갈 곳이 정해지면, 정해진 뒤 체크를 그린다 */
+      #splash.draw .check {
+        stroke-dasharray: 46 60;
+        animation: splash-check 0.35s ease-out both;
+      }
+      @keyframes splash-check {
+        from {
+          stroke-dashoffset: 46;
+        }
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash" aria-hidden="true">
+      <svg
+        viewBox="0 0 60 52"
+        width="54"
+        height="47"
+        fill="none"
+        stroke="#1f2933"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M33 46h-20a4 4 0 0 1-4-4v-19.5l18-15.5 15.5 13"
+          stroke-width="6"
+        />
+        <path
+          class="check"
+          d="M20 30.5l9 9 22-23.5"
+          stroke="#00c89d"
+          stroke-width="7"
+        />
+      </svg>
+    </div>
+    <script>
+      if (!['/', '/start'].includes(location.pathname)) {
+        document.getElementById('splash').classList.add('full');
+      }
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1,20 +1,26 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import {
+  changeNickname,
   getMe,
   LOGIN_PROVIDER_LABEL,
   logout,
+  NICKNAME_LENGTH,
   withdraw,
 } from '../../api/auth.ts';
+import { PencilIcon } from '../../components/icons.tsx';
 import {
   getCriteria,
   workplaceName,
   type Criteria,
 } from '../../api/criteria.ts';
-import { AMENITY_LABEL } from '../../constants/amenity.ts';
 import { BUILDING_TYPE_LABEL } from '../../constants/building.ts';
-import { PRESET_LABEL, SCORE_ITEM_LABEL } from '../../constants/score.ts';
+import { PRESET_LABEL, SCORE_ITEMS } from '../../constants/score.ts';
+import {
+  AmenityRankChips,
+  WeightSegments,
+} from '../../components/CriteriaParts.tsx';
 import { activeItems } from '../../utils/weights.ts';
 import { CRITERIA_EDIT_PATH } from '../onboarding/onboardingState.ts';
 import { CONTACT_FORM_URL, POLICY_PATH } from '../policy/policyPaths.ts';
@@ -22,7 +28,8 @@ import { useSavedList } from '../saved/savedList.ts';
 import { SavedNav } from '../saved/SavedRows.tsx';
 import type { StartNotice } from '../StartPage.tsx';
 import styles from './MyPage.module.css';
-import { useModal } from '../../hooks/useModal.ts';
+import { closeLayer, useModal } from '../../hooks/useModal.ts';
+import { showToast } from '../../hooks/useToast.ts';
 import { useBack } from '../../hooks/useBack.ts';
 
 // M1 마이페이지 (+ M1N 기준 없음, D1 로그아웃 확인, D2 회원 탈퇴 확인)
@@ -31,7 +38,9 @@ export default function MyPage() {
   const queryClient = useQueryClient();
   const me = useQuery({ queryKey: ['me'], queryFn: getMe });
   const criteria = useQuery({ queryKey: ['criteria'], queryFn: getCriteria });
-  const [dialog, setDialog] = useState<'logout' | 'withdraw' | null>(null);
+  const [dialog, setDialog] = useState<
+    'nickname' | 'logout' | 'withdraw' | null
+  >(null);
 
   const signOut = useMutation({
     // 서버 호출이 실패해도 이 기기의 로그인은 지운다 (logout이 finally로 지움)
@@ -46,7 +55,17 @@ export default function MyPage() {
       <main className={styles.body}>
         {me.data && (
           <section className={styles.profile}>
-            <p className={styles.nickname}>{me.data.nickname}님</p>
+            <div className={styles.nicknameRow}>
+              <p className={styles.nickname}>{me.data.nickname}님</p>
+              <button
+                type="button"
+                className={styles.editNickname}
+                aria-label="닉네임 수정"
+                onClick={() => setDialog('nickname')}
+              >
+                <PencilIcon width={14} height={14} />
+              </button>
+            </div>
             <p className={styles.provider}>
               {LOGIN_PROVIDER_LABEL[me.data.provider]}로 로그인했어요
             </p>
@@ -128,10 +147,17 @@ export default function MyPage() {
         </section>
       </main>
 
+      {dialog === 'nickname' && me.data && (
+        <NicknameDialog
+          current={me.data.nickname}
+          onClose={() => setDialog(null)}
+        />
+      )}
       {dialog === 'logout' && (
         <ConfirmDialog
           title="로그아웃할까요?"
           confirmLabel="로그아웃"
+          pendingLabel="로그아웃하는 중…"
           pending={signOut.isPending}
           onConfirm={() => signOut.mutate()}
           onCancel={() => setDialog(null)}
@@ -146,50 +172,154 @@ export default function MyPage() {
   );
 }
 
+// 나의 기준. 저장한 집 상세의 나의 기준과 같은 모양 (이름 왼쪽, 값 오른쪽)
 function CriteriaCard({ criteria }: { criteria: Criteria }) {
   const items = activeItems(criteria.amenities.length > 0);
+  const weights = { ...criteria.weights };
+  for (const item of SCORE_ITEMS) if (!items.includes(item)) weights[item] = 0;
   return (
     <div className={styles.card}>
       <dl className={styles.criteria}>
         <div>
           <dt>회사</dt>
-          <dd className={styles.strong}>{workplaceName(criteria.workplace)}</dd>
+          <dd>{workplaceName(criteria.workplace)}</dd>
         </div>
         <div>
           <dt>찾는 집</dt>
-          <dd>{BUILDING_TYPE_LABEL[criteria.buildingType]}</dd>
+          {/* 저장한 집 상세의 집 종류 칩과 같은 회색 배지 */}
+          <dd>
+            <span className={styles.typeChip}>
+              {BUILDING_TYPE_LABEL[criteria.buildingType]}
+            </span>
+          </dd>
         </div>
         <div>
-          <dt>가까우면 좋은 시설</dt>
+          <dt>시설</dt>
           <dd>
             {criteria.amenities.length > 0 ? (
-              <ol className={styles.amenities}>
-                {criteria.amenities.map((type, index) => (
-                  <li key={type}>
-                    <span className={styles.rank}>{index + 1}</span>
-                    {AMENITY_LABEL[type]}
-                  </li>
-                ))}
-              </ol>
+              <AmenityRankChips
+                amenities={criteria.amenities}
+                className={styles.amenities}
+              />
             ) : (
               '고르지 않았어요'
             )}
           </dd>
         </div>
         <div>
-          <dt>중요도: {PRESET_LABEL[criteria.preset]}</dt>
+          <dt>중요도</dt>
           <dd className={styles.weights}>
-            {items.map((item) => (
-              <span key={item}>
-                {SCORE_ITEM_LABEL[item]} {criteria.weights[item]}%
-              </span>
-            ))}
+            <span className={styles.preset}>
+              {PRESET_LABEL[criteria.preset]}
+            </span>
+            <WeightSegments weights={weights} />
           </dd>
         </div>
       </dl>
       <Link to={CRITERIA_EDIT_PATH.WORKPLACE} className={styles.cardLink}>
         나의 기준 수정
       </Link>
+    </div>
+  );
+}
+
+// 닉네임 수정 창. 앞뒤 공백을 지운 뒤 2~12자면 저장할 수 있다
+function NicknameDialog({
+  current,
+  onClose,
+}: {
+  current: string;
+  onClose: () => void;
+}) {
+  const queryClient = useQueryClient();
+  const [value, setValue] = useState(current);
+  const nickname = value.trim();
+  const valid =
+    nickname.length >= NICKNAME_LENGTH.min &&
+    nickname.length <= NICKNAME_LENGTH.max;
+  const save = useMutation({
+    mutationFn: () => changeNickname(nickname),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['me'] });
+      showToast('닉네임을 바꿨어요.');
+      onClose();
+    },
+  });
+  const close = () => {
+    if (!save.isPending) onClose();
+  };
+  const layer = useModal<HTMLDivElement>(close);
+  // 취소, 배경 누르기는 창이 옅어지는 모션 뒤에 닫는다
+  const closeWithMotion = () => {
+    if (!save.isPending) closeLayer(layer.current, onClose);
+  };
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!valid || save.isPending) return;
+    if (nickname === current) onClose();
+    else save.mutate();
+  };
+
+  return (
+    <div ref={layer} className={styles.layer} data-layer>
+      <div
+        className={styles.dim}
+        onClick={closeWithMotion}
+        aria-hidden="true"
+      />
+      <form
+        className={styles.dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="nickname-title"
+        onSubmit={submit}
+      >
+        <h2 id="nickname-title" className={styles.dialogTitle}>
+          닉네임 수정
+        </h2>
+        <div className={styles.nicknameField}>
+          <input
+            className={styles.nicknameInput}
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            aria-label="새 닉네임"
+            aria-describedby="nickname-hint"
+            autoComplete="off"
+            data-autofocus
+          />
+          <span className={styles.counter} aria-hidden="true">
+            {nickname.length}/{NICKNAME_LENGTH.max}
+          </span>
+        </div>
+        <p
+          id="nickname-hint"
+          className={valid || !value ? styles.dialogText : styles.error}
+        >
+          {NICKNAME_LENGTH.min}~{NICKNAME_LENGTH.max}자로 정해 주세요.
+        </p>
+        {save.isError && (
+          <p className={styles.error} role="alert">
+            닉네임을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.
+          </p>
+        )}
+        <div className={styles.dialogButtons}>
+          <button
+            type="button"
+            className={styles.cancel}
+            onClick={closeWithMotion}
+            disabled={save.isPending}
+          >
+            취소
+          </button>
+          <button
+            type="submit"
+            className={styles.save}
+            disabled={!valid || save.isPending}
+          >
+            {save.isPending ? '저장하는 중…' : '저장'}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }
@@ -215,6 +345,7 @@ function WithdrawDialog({ onCancel }: { onCancel: () => void }) {
     <ConfirmDialog
       title="정말 탈퇴할까요?"
       confirmLabel="탈퇴하기"
+      pendingLabel="탈퇴하는 중…"
       pending={remove.isPending}
       error={
         remove.isError ? '탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요.' : null
@@ -233,6 +364,7 @@ function WithdrawDialog({ onCancel }: { onCancel: () => void }) {
 function ConfirmDialog({
   title,
   confirmLabel,
+  pendingLabel,
   pending,
   error = null,
   onConfirm,
@@ -241,6 +373,8 @@ function ConfirmDialog({
 }: {
   title: string;
   confirmLabel: string;
+  // 누른 뒤 서버 응답을 기다리는 동안 확인 버튼 글자
+  pendingLabel: string;
   pending: boolean;
   error?: string | null;
   onConfirm: () => void;
@@ -252,9 +386,16 @@ function ConfirmDialog({
     if (!pending) onCancel();
   };
   const layer = useModal<HTMLDivElement>(close);
+  const closeWithMotion = () => {
+    if (!pending) closeLayer(layer.current, onCancel);
+  };
   return (
-    <div ref={layer} className={styles.layer}>
-      <div className={styles.dim} onClick={close} aria-hidden="true" />
+    <div ref={layer} className={styles.layer} data-layer>
+      <div
+        className={styles.dim}
+        onClick={closeWithMotion}
+        aria-hidden="true"
+      />
       <div
         className={styles.dialog}
         role="alertdialog"
@@ -274,7 +415,7 @@ function ConfirmDialog({
           <button
             type="button"
             className={styles.cancel}
-            onClick={onCancel}
+            onClick={closeWithMotion}
             disabled={pending}
             data-autofocus
           >
@@ -286,7 +427,7 @@ function ConfirmDialog({
             onClick={onConfirm}
             disabled={pending}
           >
-            {pending ? '처리하는 중…' : confirmLabel}
+            {pending ? pendingLabel : confirmLabel}
           </button>
         </div>
       </div>

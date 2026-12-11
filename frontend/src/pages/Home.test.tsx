@@ -40,7 +40,6 @@ async function seed(count: number) {
       deposit: 1000 + index,
       monthlyRent: 61,
       exclusiveArea: 24,
-      areaBand: null,
       appliedWeights: { price: 40, commute: 35, amenity: 25 },
       appliedPreset: 'BALANCED',
     });
@@ -85,6 +84,9 @@ describe('H1 홈 (첫 방문)', () => {
     ).toBeInTheDocument();
     const steps = screen.getByRole('region', { name: '4가지만 알려 주세요' });
     expect(
+      screen.queryByRole('link', { name: '마이페이지' }),
+    ).not.toBeInTheDocument();
+    expect(
       within(steps)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
@@ -99,7 +101,8 @@ describe('H1 홈 (첫 방문)', () => {
     expect(screen.queryByText('저장한 집')).not.toBeInTheDocument();
   });
 
-  it('마이페이지 버튼은 마이페이지(M1)로 간다', async () => {
+  it('기준을 만든 뒤에는 마이페이지 버튼을 보여 준다', async () => {
+    sessionStorage.setItem(MOCK_HAS_CRITERIA_KEY, '1');
     renderHome();
     expect(
       await screen.findByRole('link', { name: '마이페이지' }),
@@ -154,6 +157,8 @@ describe('H1 홈 (기준 있음)', () => {
     expect(rows[0]).toHaveTextContent('보증금 1,003 / 월세 61');
     expect(rows[0].getAttribute('href')).toMatch(/^\/saved\/.+/);
     expect(link('전체 보기')).toHaveAttribute('href', '/saved');
+    // 4번째부터 안 보여도 저장된 걸 알 수 있게 전체 개수를 알려 준다
+    expect(within(saved).getByText('4')).toBeInTheDocument();
   });
 
   it('저장한 집을 불러오지 못하면 다시 시도할 수 있다', async () => {
@@ -176,7 +181,10 @@ describe('H1 홈 (기준 있음)', () => {
     renderHome();
     expect(
       await screen.findByRole('alert', {}, { timeout: 3000 }),
-    ).toHaveTextContent('내 정보를 불러오지 못했어요.');
+    ).toHaveTextContent('잠시 후 다시 시도해 주세요.');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      '내 정보를 불러오지 못했어요',
+    );
 
     fail.me = false;
     fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));

@@ -1,5 +1,7 @@
 package com.livehere.backend.domain.evaluation.controller;
 
+import com.livehere.backend.global.quota.KakaoQuota;
+import com.livehere.backend.global.quota.KakaoQuota.Kind;
 import com.livehere.backend.domain.auth.resolver.LoginUser;
 import com.livehere.backend.domain.evaluation.dto.TotalEvaluationRequest;
 import com.livehere.backend.domain.evaluation.dto.TotalEvaluationRequestValidator;
@@ -39,6 +41,7 @@ public class TotalEvaluationController {
         binder.addValidators(validator);
     }
 
+    @KakaoQuota(Kind.CHECK)
     @PostMapping
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "집 총평가", description = "저장된 내 기준으로 가격·출퇴근·생활 점수를 합산합니다. "
@@ -55,6 +58,7 @@ public class TotalEvaluationController {
                     content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
             @ApiResponse(responseCode = "404", description = "CRITERIA_NOT_FOUND: 내 기준 미등록",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
+            @ApiResponse(responseCode = "429", description = "DAILY_CHECK_LIMIT_EXCEEDED: 하루 확인 횟수 초과, TOO_MANY_REQUESTS: 1분 요청 횟수 초과", content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))),
             @ApiResponse(responseCode = "500", description = "INTERNAL_ERROR: 외부 API 또는 서버 오류",
                     content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
     })
