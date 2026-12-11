@@ -375,9 +375,20 @@ function CommuteInfo({
             '회사까지 가는 경로를 찾지 못해 출퇴근은 빼고 계산했어요.'
           ) : (
             <>
-              {workplace}까지 <strong>{totalMinutes}분</strong>이라{' '}
-              <strong>{commuteScore}점</strong>이에요.{' '}
-              {commuteDetail(walkMinutes ?? 0, transferCount ?? 0)}
+              {workplace}까지{' '}
+              <span className={styles.nowrap}>
+                <strong>{totalMinutes}분</strong>이라{' '}
+                <strong>{commuteScore}점</strong>이에요.
+              </span>
+              <br />
+              {commuteDetail(walkMinutes ?? 0, transferCount ?? 0)
+                .split(', ')
+                .map((part, index, parts) => (
+                  <span key={part} className={styles.nowrap}>
+                    {part}
+                    {index < parts.length - 1 && ', '}
+                  </span>
+                ))}
             </>
           )}
         </p>
