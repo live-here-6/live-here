@@ -286,10 +286,36 @@ describe('B1 집 확인하기', () => {
 
   it('주소를 고르면 어느 주소로 확인하는지 알려 준다', async () => {
     renderCheck();
+    expect(
+      screen.queryByRole('region', { name: '선택한 집 위치' }),
+    ).not.toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText('주소나 건물명'), {
+      target: { value: '봉천' },
+    });
+    expect(
+      screen.queryByRole('region', { name: '선택한 집 위치' }),
+    ).not.toBeInTheDocument();
     await chooseLocation();
-    expect(screen.getByRole('status')).toHaveTextContent(
-      '서울특별시 관악구 봉천로 123 (봉천동) 기준으로 확인해요',
-    );
+    expect(
+      screen.getByRole('region', { name: '선택한 집 위치' }),
+    ).toHaveTextContent('서울특별시 관악구 봉천로 123 (봉천동)');
+    fireEvent.change(screen.getByPlaceholderText('주소나 건물명'), {
+      target: { value: '' },
+    });
+    expect(
+      screen.queryByRole('region', { name: '선택한 집 위치' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('위치 변경은 선택을 해제하고 주소 검색창에 포커스를 돌린다', async () => {
+    renderCheck();
+    await chooseLocation();
+    fireEvent.click(button('집 위치 변경'));
+    expect(
+      screen.queryByRole('region', { name: '선택한 집 위치' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByPlaceholderText('주소나 건물명')).toHaveFocus();
+    expect(button('검색 결과에서 주소를 선택해 주세요')).toBeDisabled();
   });
 
   it('기준이 없으면 건물 종류도 빈 칸으로 센다', async () => {

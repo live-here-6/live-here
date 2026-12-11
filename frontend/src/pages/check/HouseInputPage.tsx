@@ -1,11 +1,11 @@
 import CheckHomeButton from './CheckHomeButton.tsx';
+import HouseLocationPreview from './HouseLocationPreview.tsx';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import CountUpScore from '../../components/CountUpScore.tsx';
 import {
   houseName,
-  isPinned,
   locateHouse,
   searchHouseAddresses,
   type HouseAddress,
@@ -13,7 +13,6 @@ import {
 import { getCriteria } from '../../api/criteria.ts';
 import {
   ChevronLeftIcon,
-  CircleCheckIcon,
   InfoIcon,
   PencilIcon,
 } from '../../components/icons.tsx';
@@ -87,6 +86,7 @@ export default function HouseInputPage() {
       : (draft.neighborhood?.name ?? ''),
   );
   const keyword = useDebouncedValue(query.trim());
+  const addressInput = useRef<HTMLInputElement>(null);
   // 디바운스 대기 중에는 이전 검색어의 후보와 오류를 표시하지 않는다.
   const waitingForKeyword = query.trim() !== keyword;
   const searching =
@@ -235,6 +235,7 @@ export default function HouseInputPage() {
               data-error={showError('location') || undefined}
             >
               <input
+                ref={addressInput}
                 className={styles.input}
                 value={query}
                 placeholder="주소나 건물명"
@@ -283,14 +284,18 @@ export default function HouseInputPage() {
             )}
           {locating && <p className={styles.note}>위치를 확인하고 있어요</p>}
           {draft.location && (
-            <p className={styles.chosen} role="status">
-              <CircleCheckIcon width={14} height={14} />
-              {/* 핀 좌표는 그 주소의 집이 아니라 동 일대로 말한다 */}
-              {isPinned(draft.location)
-                ? `찍은 위치(${draft.location.dongName} 일대)`
-                : draft.location.address}{' '}
-              기준으로 확인해요
-            </p>
+            <HouseLocationPreview
+              key={`${draft.location.lat},${draft.location.lng}`}
+              location={draft.location}
+              onChange={() => {
+                latestLocate.current += 1;
+                setLocating(false);
+                setLocateError(null);
+                update({ location: null });
+                addressInput.current?.focus();
+                addressInput.current?.select();
+              }}
+            />
           )}
           {locateError && (
             <p className={styles.error} role="alert">

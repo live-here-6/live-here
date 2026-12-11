@@ -396,8 +396,8 @@ describe('C1 주변 가격', () => {
   });
 
   it('지도 SDK 오류여도 하단에서 전체 거래 목록을 열 수 있다', async () => {
-    loadMaps.mockRejectedValueOnce(new Error('SDK 오류'));
     await openResult();
+    loadMaps.mockRejectedValueOnce(new Error('SDK 오류'));
     fireEvent.click(button('주변 거래 지도 보기'));
     await screen.findByRole('alert');
     fireEvent.click(button('거래 목록 보기'));
@@ -827,8 +827,8 @@ describe('C1 주변 가격', () => {
   });
 
   it('지도를 불러오지 못하면 다시 시도할 수 있다', async () => {
-    loadMaps.mockRejectedValueOnce(new Error('SDK 오류'));
     await openResult();
+    loadMaps.mockRejectedValueOnce(new Error('SDK 오류'));
     fireEvent.click(button('주변 거래 지도 보기'));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
