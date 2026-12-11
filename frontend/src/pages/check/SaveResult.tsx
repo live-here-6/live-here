@@ -1,11 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createPortal } from 'react-dom';
-import {
-  useEffect,
-  useLayoutEffect,
-  useState,
-  type ReactNode,
-} from 'react';
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import DiscardDialog from '../../components/DiscardDialog.tsx';
 import { Link, useLocation, useNavigate } from 'react-router';
 import {
@@ -66,7 +61,8 @@ interface Props {
   hidden: boolean;
   onCancelExit: () => void;
   onExit: () => void;
-  confirmSavedHome?: boolean;
+  // 나가기가 저장한 집 상세로 돌아가는지 (확인창 제목이 바뀐다)
+  exitToSaved?: boolean;
 }
 
 // "결과 저장" (FR-HI-01). 주소로 고른 집은 바로 저장하고,
@@ -83,7 +79,7 @@ export default function SaveResult({
   hidden,
   onCancelExit,
   onExit,
-  confirmSavedHome = false,
+  exitToSaved = false,
 }: Props) {
   const { draft, update, leaveTo } = useCheck();
   const navigate = useNavigate();
@@ -140,8 +136,8 @@ export default function SaveResult({
   // 저장했거나 이미 있는 집이면 묻지 않고 나간다. "저장하고 나가기"도 저장이 끝나면 여기서 나간다.
   // 가드를 걷는 타이머보다 먼저 나가야 해서 layout effect로 부른다 (useBackGuard의 leaveGuard)
   useLayoutEffect(() => {
-    if (exiting && done && (!confirmSavedHome || savingToExit)) onExit();
-  }, [exiting, done, onExit, confirmSavedHome, savingToExit]);
+    if (exiting && done && savingToExit) onExit();
+  }, [exiting, done, onExit, savingToExit]);
 
   // 이미 있던 집은 새로 저장한 것처럼 보이지 않게 회색으로 따로 알린다
   const duplicate = error === 'duplicate';
@@ -238,9 +234,9 @@ export default function SaveResult({
       {/* D4 저장 안 하고 나가기 확인. 주소 고르기나 S2가 열려 있으면 그쪽을 먼저 보여 준다 */}
       {renderDialogs(
         <>
-          {exiting && done && confirmSavedHome && !savingToExit && (
+          {exiting && done && !savingToExit && (
             <DiscardDialog
-              hasInput={false}
+              toSaved={exitToSaved}
               onCancel={onCancelExit}
               onConfirm={onExit}
             />
@@ -263,9 +259,7 @@ export default function SaveResult({
                 <h2 id="exit-title" className={styles.sheetTitle}>
                   결과를 저장할까요?
                 </h2>
-                <p className={styles.lead}>
-                  저장하지 않으면 결과가 사라져요.
-                </p>
+                <p className={styles.lead}>저장하지 않으면 결과가 사라져요.</p>
                 {error === 'failed' && (
                   <p className={styles.saveError} role="alert">
                     저장하지 못했어요. 잠시 후 다시 시도해 주세요.

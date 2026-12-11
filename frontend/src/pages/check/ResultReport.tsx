@@ -85,7 +85,7 @@ export default function ResultReport(props: Props) {
   const { check, price, scores, weights, onBack, onExit } = props;
   const [sheet, setSheet] = useState<SheetKind | null>(null);
   const [exiting, setExiting] = useState(false);
-  const homeConfirmation = useConfirmHome(onExit);
+  const homeConfirmation = useConfirmHome(onExit, props.exitHome === false);
   const result = props.customWeights
     ? calculateScore(scores, weights)
     : props.serverResult;
@@ -103,10 +103,11 @@ export default function ResultReport(props: Props) {
     },
     onExit,
     hidden: props.hidden ?? false,
-    confirmSavedHome: props.exitHome !== false || !!props.homeExitRequested,
+    // 지도의 홈 버튼은 저장한 집에서 시작했어도 홈으로 간다
+    exitToSaved: props.exitHome === false && !props.homeExitRequested,
   };
   const { alternative } = props;
-  // 동네 리포트는 저장할 집 결과가 없으므로 홈 이동만 확인한다.
+  // 동네 리포트는 저장할 집 결과가 없으므로 나가기만 확인한다.
   const askExit = alternative
     ? homeConfirmation.askHome
     : () => setExiting(true);

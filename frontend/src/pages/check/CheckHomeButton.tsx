@@ -1,13 +1,10 @@
 import { HomeIcon } from '../../components/icons.tsx';
-import { useCheckHome } from './useCheckHome.tsx';
+import { useConfirmHome } from '../../hooks/useConfirmHome.tsx';
+import { useHome } from '../../hooks/useHome.ts';
 import styles from './Result.module.css';
 
-export default function CheckHomeButton({
-  hasLocalInput = false,
-}: {
-  hasLocalInput?: boolean;
-}) {
-  const { askHome, dialog } = useCheckHome(hasLocalInput);
+export default function CheckHomeButton() {
+  const { askHome, dialog } = useConfirmHome(useHome());
   return (
     <>
       <button

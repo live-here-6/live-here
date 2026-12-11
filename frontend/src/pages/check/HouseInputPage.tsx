@@ -198,7 +198,7 @@ export default function HouseInputPage() {
           <ChevronLeftIcon width={22} height={22} />
         </button>
         <span className={styles.navTitle}>집 확인하기</span>
-        <CheckHomeButton hasLocalInput={query.trim().length > 0} />
+        <CheckHomeButton />
       </header>
 
       <main className={styles.body}>

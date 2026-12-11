@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { useCheckHome } from './useCheckHome.tsx';
+import { useConfirmHome } from '../../hooks/useConfirmHome.tsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { quotaLimit } from '../../api/client.ts';
@@ -395,11 +395,13 @@ function NoBetter({
   );
 }
 
+// 홈에서 시작하면 홈 아이콘으로 홈에, 저장한 집에서 시작하면 X로 그 상세에 돌아간다
 function NeighborhoodNav(props: ComponentProps<typeof ResultNav>) {
-  const { askHome, dialog } = useCheckHome();
+  const { exit, exitHome } = useCheck();
+  const { askHome, dialog } = useConfirmHome(exit, !exitHome);
   return (
     <>
-      <ResultNav {...props} onExit={askHome} />
+      <ResultNav {...props} onExit={askHome} exitHome={exitHome} />
       {dialog}
     </>
   );

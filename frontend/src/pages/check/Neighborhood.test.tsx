@@ -182,7 +182,7 @@ afterEach(() => {
 
 describe('C3 더 나은 동네', () => {
   it('추천에서 홈 이동을 취소하면 남고 확인하면 첫 기록의 홈으로 돌아간다', async () => {
-    await openResult('75', true, 'saved');
+    await openResult('75', true, 'home');
     fireEvent.click(button('더 나은 동네 보기'));
     await screen.findByRole(
       'heading',
@@ -190,6 +190,9 @@ describe('C3 더 나은 동네', () => {
       { timeout: 3000 },
     );
     fireEvent.click(button('홈으로'));
+    expect(
+      screen.getByText('저장하지 않은 내용은 사라져요.'),
+    ).toBeInTheDocument();
     fireEvent.click(button('취소'));
     expect(
       screen.getByRole('heading', { name: /더 잘 맞는 동네가 있어요/ }),
@@ -198,6 +201,25 @@ describe('C3 더 나은 동네', () => {
     fireEvent.click(button('이동'));
     await waitFor(() => expect(window.location.pathname).toBe('/'));
     await waitFor(() => expect(window.history.state.idx).toBe(0));
+  });
+
+  it('저장한 집에서 시작했으면 추천의 X가 확인 뒤 저장한 집으로 돌아간다', async () => {
+    await openResult('75', true, 'saved');
+    fireEvent.click(button('더 나은 동네 보기'));
+    await screen.findByRole(
+      'heading',
+      { name: /더 잘 맞는 동네가 있어요/ },
+      { timeout: 3000 },
+    );
+    expect(
+      screen.queryByRole('button', { name: '홈으로' }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(button('나가기'));
+    expect(
+      screen.getByRole('alertdialog', { name: '저장한 집으로 돌아갈까요?' }),
+    ).toBeInTheDocument();
+    fireEvent.click(button('이동'));
+    await waitFor(() => expect(window.location.pathname).toBe('/saved'));
   });
 
   it('고민각 결과에서 비교 중(C3L)을 거쳐 추천 두 곳을 보여 준다', async () => {

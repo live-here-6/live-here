@@ -1,14 +1,15 @@
 import ModalLayer from './ModalLayer.tsx';
 import styles from '../pages/check/Result.module.css';
 
+// 오른쪽 위 나가기 확인창. 홈에서 시작한 흐름은 홈으로, 저장한 집에서 시작한 흐름은 그 상세로 돌아간다
 export default function DiscardDialog({
   onCancel,
   onConfirm,
-  hasInput = true,
+  toSaved = false,
 }: {
   onCancel: () => void;
   onConfirm: () => void;
-  hasInput?: boolean;
+  toSaved?: boolean;
 }) {
   return (
     <ModalLayer className={styles.sheetLayer} onClose={onCancel}>
@@ -20,11 +21,10 @@ export default function DiscardDialog({
         aria-labelledby="discard-title"
       >
         <h2 id="discard-title" className={styles.sheetTitle}>
-          홈으로 이동할까요?
+          {toSaved ? '저장한 집으로 돌아갈까요?' : '홈으로 이동할까요?'}
         </h2>
-        {hasInput && (
-          <p className={styles.lead}>입력한 내용은 사라져요.</p>
-        )}
+        {/* 어느 화면에서 열어도 맞도록 한 문구로 둔다 */}
+        <p className={styles.lead}>저장하지 않은 내용은 사라져요.</p>
         <div className={`${styles.secondaryRow} ${styles.evenRow}`}>
           <button
             type="button"
