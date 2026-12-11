@@ -5,7 +5,6 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
-import { workplaceName } from '../../api/criteria.ts';
 import type { NeighborhoodCandidate } from '../../api/neighborhood.ts';
 import { XIcon } from '../../components/icons.tsx';
 import {
@@ -94,7 +93,6 @@ export default function ResultSheets({
     case 'commute':
       return data.alternative ? (
         <DongCommuteInfo
-          data={data}
           candidate={data.alternative.candidate}
           onClose={onClose}
         />
@@ -365,7 +363,6 @@ function CommuteInfo({
 }) {
   const { totalMinutes, walkMinutes, transferCount, commuteScore } =
     data.commute;
-  const workplace = workplaceName(data.criteria.workplace);
   return (
     <BottomSheet title="출퇴근 점수는 이렇게 매겨요" onClose={onClose}>
       <p className={styles.lead}>대중교통으로 회사까지 가는 시간을 봐요.</p>
@@ -375,7 +372,7 @@ function CommuteInfo({
             '회사까지 가는 경로를 찾지 못해 출퇴근은 빼고 계산했어요.'
           ) : (
             <>
-              {workplace}까지{' '}
+              회사까지{' '}
               <span className={styles.nowrap}>
                 <strong>{totalMinutes}분</strong>이라{' '}
                 <strong>{commuteScore}점</strong>이에요.
@@ -494,16 +491,13 @@ function dongDiffText(diffRate: number): string {
 
 // C4 출퇴근 점수 안내: 동 중심은 실제 집이 아니라 경로를 찾지 않고 지하철 기준으로 어림한다
 function DongCommuteInfo({
-  data,
   candidate,
   onClose,
 }: {
-  data: SheetData;
   candidate: NeighborhoodCandidate;
   onClose: () => void;
 }) {
   const { commuteMinutes, commuteScore } = candidate;
-  const workplace = workplaceName(data.criteria.workplace);
   return (
     <BottomSheet title="출퇴근 점수는 이렇게 매겨요" onClose={onClose}>
       <p className={styles.lead}>
@@ -517,7 +511,7 @@ function DongCommuteInfo({
             '회사까지 가는 시간을 어림하지 못해 출퇴근은 빼고 계산했어요.'
           ) : (
             <>
-              {workplace}까지 약 <strong>{commuteMinutes}분</strong>이라{' '}
+              회사까지 약 <strong>{commuteMinutes}분</strong>이라{' '}
               <strong>{commuteScore}점</strong>이에요.
             </>
           )}
