@@ -20,14 +20,12 @@ export default function DiscardDialog({
         aria-labelledby="discard-title"
       >
         <h2 id="discard-title" className={styles.sheetTitle}>
-          홈으로 갈까요?
+          홈으로 이동할까요?
         </h2>
-        <p className={styles.lead}>
-          {hasInput
-            ? '입력한 내용은 사라져요.'
-            : '현재 화면을 닫아요.'}
-        </p>
-        <div className={styles.secondaryRow}>
+        {hasInput && (
+          <p className={styles.lead}>입력한 내용은 사라져요.</p>
+        )}
+        <div className={`${styles.secondaryRow} ${styles.evenRow}`}>
           <button
             type="button"
             className={styles.secondary}
@@ -37,7 +35,7 @@ export default function DiscardDialog({
             취소
           </button>
           <button type="button" className={styles.primary} onClick={onConfirm}>
-            {hasInput ? '나가기' : '홈으로 가기'}
+            이동
           </button>
         </div>
       </div>

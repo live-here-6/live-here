@@ -10,8 +10,16 @@ function ReviewPage() {
 
 // 검토용 재현: 홈 이동 뒤에도 앞으로 가기 기록이 남는지 확인한다.
 test('홈 이동 후 뒤로 가기와 앞으로 가기로 폐기한 경로가 열리지 않는다', async () => {
-  window.history.replaceState({ usr: null, key: 'review-first', idx: 0 }, '', '/');
-  window.history.pushState({ usr: null, key: 'review-input', idx: 1 }, '', '/review-input');
+  window.history.replaceState(
+    { usr: null, key: 'review-first', idx: 0 },
+    '',
+    '/',
+  );
+  window.history.pushState(
+    { usr: null, key: 'review-input', idx: 1 },
+    '',
+    '/review-input',
+  );
   render(
     <BrowserRouter>
       <BackGuardRoot />
@@ -30,5 +38,7 @@ test('홈 이동 후 뒤로 가기와 앞으로 가기로 폐기한 경로가 �
   window.history.forward();
   await waitFor(() => expect(window.history.state.idx).toBe(1));
   expect(window.location.pathname).toBe('/');
-  expect(screen.queryByRole('button', { name: '검토용 홈 이동' })).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: '검토용 홈 이동' }),
+  ).not.toBeInTheDocument();
 });

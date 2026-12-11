@@ -195,7 +195,7 @@ describe('C3 더 나은 동네', () => {
       screen.getByRole('heading', { name: /더 잘 맞는 동네가 있어요/ }),
     ).toBeInTheDocument();
     fireEvent.click(button('홈으로'));
-    fireEvent.click(button('나가기'));
+    fireEvent.click(button('이동'));
     await waitFor(() => expect(window.location.pathname).toBe('/'));
     expect(window.history.state.idx).toBe(1);
   });

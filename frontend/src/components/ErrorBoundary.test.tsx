@@ -23,7 +23,7 @@ describe('ErrorBoundary', () => {
     expect(screen.getByRole('button', { name: '홈으로' })).toBeEnabled();
     fireEvent.click(screen.getByRole('button', { name: '홈으로' }));
     expect(
-      screen.getByRole('alertdialog', { name: '홈으로 갈까요?' }),
+      screen.getByRole('alertdialog', { name: '홈으로 이동할까요?' }),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '취소' }));
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();

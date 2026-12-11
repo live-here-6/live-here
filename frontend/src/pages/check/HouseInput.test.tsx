@@ -123,9 +123,9 @@ describe('B1 집 확인하기', () => {
     renderCheck();
     fireEvent.click(button('홈으로'));
     expect(
-      screen.getByRole('alertdialog', { name: '홈으로 갈까요?' }),
+      screen.getByRole('alertdialog', { name: '홈으로 이동할까요?' }),
     ).toBeInTheDocument();
-    fireEvent.click(button('홈으로 가기'));
+    fireEvent.click(button('이동'));
     expect(
       screen.queryByPlaceholderText('주소나 건물명'),
     ).not.toBeInTheDocument();

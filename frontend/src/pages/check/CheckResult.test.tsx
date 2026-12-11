@@ -531,9 +531,9 @@ describe('S1 결과 저장', () => {
 
     fireEvent.click(button('홈으로'));
     expect(
-      screen.getByRole('alertdialog', { name: '홈으로 갈까요?' }),
+      screen.getByRole('alertdialog', { name: '홈으로 이동할까요?' }),
     ).toBeInTheDocument();
-    fireEvent.click(button('홈으로 가기'));
+    fireEvent.click(button('이동'));
     expect(
       await screen.findByRole('link', { name: '마이페이지' }),
     ).toBeInTheDocument();
