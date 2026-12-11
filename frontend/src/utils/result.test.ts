@@ -3,6 +3,9 @@ import { SCORE_CURVE } from '../constants/score.ts';
 import type { CheckRequest } from '../pages/check/checkState.ts';
 import {
   amenityBasis,
+  commuteDetail,
+  commuteLine,
+  commuteTarget,
   amenityTitle,
   areaRangeText,
   curvePosition,
@@ -195,5 +198,23 @@ describe('점수 글자 색과 기준 그래프 위치', () => {
     expect(curvePosition(SCORE_CURVE.price, 5)).toBe(0.375);
     expect(curvePosition(SCORE_CURVE.price, 40)).toBe(1);
     expect(curvePosition(SCORE_CURVE.facility, 1)).toBe(0);
+  });
+});
+
+describe('commuteDetail', () => {
+  it('환승 횟수에 맞춰 조사를 붙이고, 환승이 없으면 따로 말한다', () => {
+    expect(commuteDetail(9, 1)).toBe('걷는 시간 9분, 환승 1회가 포함돼요.');
+    expect(commuteDetail(12, 0)).toBe(
+      '걷는 시간 12분이 포함되고, 환승은 없어요.',
+    );
+  });
+});
+
+describe('commuteLine, commuteTarget', () => {
+  it('회사 이름 대신 "회사까지"로 쓰고, 카드 제목은 건물 이름이 없을 때만 "회사"로', () => {
+    expect(commuteLine(38)).toBe('회사까지 38분');
+    expect(commuteLine(null)).toBeNull();
+    expect(commuteTarget({ buildingName: '강남역' })).toBe('강남역');
+    expect(commuteTarget({ buildingName: null })).toBe('회사');
   });
 });

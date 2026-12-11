@@ -16,6 +16,7 @@ import {
 import { VERDICT_LABEL, type Verdict } from '../../constants/verdict.ts';
 import {
   amenityBasis,
+  commuteTarget,
   amenityTitle,
   formatRadius,
   manwon,
@@ -508,7 +509,7 @@ function DongCommuteCard({
   return (
     <Card
       tag="출퇴근"
-      title={`${workplaceName(criteria.workplace)}까지 약 ${totalMinutes}분`}
+      title={`${commuteTarget(criteria.workplace)}까지 약 ${totalMinutes}분`}
       lines="동 중심에서 지하철 기준 예상 시간"
       score={commuteScore}
       onInfo={onInfo}
@@ -536,7 +537,7 @@ function CommuteCard({
   return (
     <Card
       tag="출퇴근"
-      title={`${workplaceName(criteria.workplace)}까지 ${totalMinutes}분`}
+      title={`${commuteTarget(criteria.workplace)}까지 ${totalMinutes}분`}
       lines={`도보 ${walkMinutes ?? 0}분, ${transferText(transferCount ?? 0)}, 대중교통 기준`}
       score={commuteScore}
       onInfo={onInfo}

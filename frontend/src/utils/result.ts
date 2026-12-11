@@ -38,12 +38,16 @@ export function scoreTone(score: number): ScoreTone {
   return score >= 60 ? 'mid' : 'low';
 }
 
-// C1 지도 오른쪽 위: "회사 강남역, 38분". 경로가 없으면 null
-export function commuteLine(
-  workplace: string,
-  totalMinutes: number | null,
-): string | null {
-  return totalMinutes === null ? null : `회사 ${workplace}, ${totalMinutes}분`;
+// C1 지도 오른쪽 위: "회사까지 38분". 회사 이름은 길이가 들쭉날쭉해 넣지 않는다. 경로가 없으면 null
+export function commuteLine(totalMinutes: number | null): string | null {
+  return totalMinutes === null ? null : `회사까지 ${totalMinutes}분`;
+}
+
+// 출퇴근 카드 제목의 목적지: 건물 이름이 있으면 그 이름, 없으면 긴 도로명 주소 대신 "회사"
+export function commuteTarget(workplace: {
+  buildingName: string | null;
+}): string {
+  return workplace.buildingName ?? '회사';
 }
 
 // 500 → 500m, 1000 → 1km
@@ -119,6 +123,13 @@ export function radiusTag(price: PriceEvaluation): string | undefined {
 
 export function transferText(count: number): string {
   return count === 0 ? '환승 없음' : `환승 ${count}회`;
+}
+
+// 걷는 시간과 환승 횟수를 조사까지 맞춰 한 문장으로 (환승이 없으면 따로 말한다)
+export function commuteDetail(walk: number, transfers: number): string {
+  return transfers === 0
+    ? `걷는 시간 ${walk}분이 포함되고, 환승은 없어요.`
+    : `걷는 시간 ${walk}분, 환승 ${transfers}회가 포함돼요.`;
 }
 
 // 생활 시설 카드 제목: 10분 안에 있는 시설을 묶어 말한다 (역과 마트가 가까워요)

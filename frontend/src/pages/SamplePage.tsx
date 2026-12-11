@@ -6,6 +6,7 @@ import { useBack } from '../hooks/useBack.ts';
 import { InfoIcon } from '../components/icons.tsx';
 import {
   amenityBasis,
+  commuteLine,
   amenityTitle,
   priceBasis,
   priceTitle,
@@ -72,7 +73,7 @@ export default function SamplePage() {
         check={{ ...SAMPLE_CENTER, buildingType: 'VILLA' }}
         price={SAMPLE_PRICE}
         places={SAMPLE_PLACES}
-        commuteLine={`${SAMPLE_WORKPLACE.buildingName}, ${SAMPLE_COMMUTE.totalMinutes}분`}
+        commuteLine={commuteLine(SAMPLE_COMMUTE.totalMinutes)}
         geocode={sampleGeocode}
         dealLabel="예시 거래"
         action={

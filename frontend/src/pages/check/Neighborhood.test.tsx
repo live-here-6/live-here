@@ -309,7 +309,7 @@ describe('C3 더 나은 동네', () => {
     const commuteSheet = screen.getByRole('dialog', {
       name: '출퇴근 점수는 이렇게 매겨요',
     });
-    expect(commuteSheet).toHaveTextContent('강남역까지 약 38분이라 79점이에요');
+    expect(commuteSheet).toHaveTextContent('회사까지 약 38분이라 79점이에요');
     expect(commuteSheet).toHaveTextContent('어림하는 방법');
     fireEvent.click(button('닫기'));
 
@@ -343,6 +343,35 @@ describe('C3 더 나은 동네', () => {
       ),
     ).toBeInTheDocument();
     // mock 지연(결과, 추천, C4 평가)을 두 번 거쳐 기본 5초를 넘길 수 있다
+  }, 10_000);
+
+  it('C4에서 B1으로 이어 갔다 돌아와도 중요도 바꿔 보기 시트가 열린다', async () => {
+    await openResult('75', true, 'home');
+    fireEvent.click(button('더 나은 동네 보기'));
+    fireEvent.click(
+      await screen.findByRole('button', { name: /신림동/ }, { timeout: 3000 }),
+    );
+    fireEvent.click(
+      await screen.findByRole(
+        'button',
+        { name: '이 동네에서 집 확인하기' },
+        { timeout: 3000 },
+      ),
+    );
+    await screen.findByPlaceholderText('주소나 건물명');
+    window.history.back();
+    await new Promise((r) => setTimeout(r, 50));
+    await screen.findByText('대안 동네 리포트', {}, { timeout: 3000 });
+    await screen.findByText(/^\d+점$/, {}, { timeout: 3000 });
+    fireEvent.click(button('중요도 바꿔 보기 ›'));
+    expect(
+      await screen.findByRole('dialog', { name: '중요도 바꿔 보기' }),
+    ).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 300));
+    expect(
+      screen.getByRole('dialog', { name: '중요도 바꿔 보기' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('대안 동네 리포트')).toBeInTheDocument();
   }, 10_000);
 
   it('이 동네에서 집 확인하기 뒤 뒤로 가면 원래 입력을 되살려 다른 추천과 원래 결과로 돌아온다', async () => {

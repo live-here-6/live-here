@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { historyIndex } from '../../hooks/useBack.ts';
 import {
+  isGuard,
   leaveGuard,
   removingGuard,
   skipGuard,
@@ -53,7 +54,11 @@ export default function CheckLayout() {
   if (location.key !== at.key) {
     // 화면이 옛 입력으로 그려지기 전에 렌더 중에 바꾼다
     let level = at.level;
-    if (now !== null) level = levels.findLastIndex((l) => l.index <= now);
+    // 시트나 확인 창이 쌓은 가드 기록은 같은 화면이라 단계를 바꾸지 않는다.
+    // 안 그러면 C4에서 B1으로 이어 갔다 돌아온 뒤 시트를 열 때 가드 칸이 새 B1 칸 번호와 같아
+    // 새 B1의 빈 입력으로 바뀌고, 시트가 닫히며 화면이 다시 그려진다
+    if (now !== null && !isGuard(location))
+      level = levels.findLastIndex((l) => l.index <= now);
     if (level !== at.level) {
       setLevels(levels.map((l, i) => (i === at.level ? { ...l, draft } : l)));
       setDraft(levels[level].draft);

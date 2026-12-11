@@ -141,19 +141,14 @@ export default function CheckResultPage() {
         />
       </div>
       {nearby && (
-        <div>
-          <NearbyPrices
-            check={check}
-            price={price}
-            places={amenities?.items}
-            commuteLine={commuteLine(
-              workplaceName(criteria.data.workplace),
-              commute.totalMinutes,
-            )}
-            onBack={closeNearby}
-            onHome={() => setMapExiting(true)}
-          />
-        </div>
+        <NearbyPrices
+          check={check}
+          price={price}
+          places={amenities?.items}
+          commuteLine={commuteLine(commute.totalMinutes)}
+          onBack={closeNearby}
+          onHome={() => setMapExiting(true)}
+        />
       )}
     </>
   );
