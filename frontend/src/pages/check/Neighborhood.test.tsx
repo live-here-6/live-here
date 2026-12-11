@@ -190,8 +190,9 @@ describe('C3 더 나은 동네', () => {
       { timeout: 3000 },
     );
     fireEvent.click(button('홈으로'));
-    // 직접 넣은 입력이 있으니 사라진다고 알린다
-    expect(screen.getByText('입력한 내용은 사라져요.')).toBeInTheDocument();
+    expect(
+      screen.getByText('저장하지 않은 내용은 사라져요.'),
+    ).toBeInTheDocument();
     fireEvent.click(button('취소'));
     expect(
       screen.getByRole('heading', { name: /더 잘 맞는 동네가 있어요/ }),

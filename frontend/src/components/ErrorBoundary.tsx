@@ -42,7 +42,6 @@ export default class ErrorBoundary extends Component<
         />
         {this.state.confirming && (
           <DiscardDialog
-            hasInput={false}
             onCancel={() => this.setState({ confirming: false })}
             onConfirm={() => window.location.assign('/')}
           />

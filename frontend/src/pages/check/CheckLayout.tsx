@@ -24,11 +24,8 @@ import {
 export default function CheckLayout() {
   const location = useLocation();
   // 저장한 집에서 "지금 내 기준으로 보기"로 들어오면 그 집으로 채운 입력으로 시작한다
-  const [startDraft] = useState<CheckDraft>(
-    () => prefillOf(location.state) ?? INITIAL_CHECK_DRAFT,
-  );
-  const [draft, setDraft] = useState<CheckDraft>(() =>
-    startDraft === INITIAL_CHECK_DRAFT ? restoredDraft() : startDraft,
+  const [draft, setDraft] = useState<CheckDraft>(
+    () => prefillOf(location.state) ?? restoredDraft(),
   );
   // 새로고침은 이 틀을 내리지 않으므로 남고, 집 확인하기를 떠나면 지워진다 (#157 E-01)
   useEffect(() => keepDraft(draft), [draft]);
@@ -174,7 +171,6 @@ export default function CheckLayout() {
           leaveTo: leave,
           // 결과에서 새로고침하면 B1을 다시 거치지 않아 false로 남고, exit도 홈으로 간다
           exitHome: !fromSaved,
-          startDraft,
         } satisfies CheckContext
       }
     />

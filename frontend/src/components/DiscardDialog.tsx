@@ -4,11 +4,9 @@ import styles from '../pages/check/Result.module.css';
 export default function DiscardDialog({
   onCancel,
   onConfirm,
-  hasInput = true,
 }: {
   onCancel: () => void;
   onConfirm: () => void;
-  hasInput?: boolean;
 }) {
   return (
     <ModalLayer className={styles.sheetLayer} onClose={onCancel}>
@@ -22,9 +20,8 @@ export default function DiscardDialog({
         <h2 id="discard-title" className={styles.sheetTitle}>
           홈으로 이동할까요?
         </h2>
-        {hasInput && (
-          <p className={styles.lead}>입력한 내용은 사라져요.</p>
-        )}
+        {/* 어느 화면에서 열어도 맞도록 한 문구로 둔다 */}
+        <p className={styles.lead}>저장하지 않은 내용은 사라져요.</p>
         <div className={`${styles.secondaryRow} ${styles.evenRow}`}>
           <button
             type="button"

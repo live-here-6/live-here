@@ -198,16 +198,7 @@ export default function HouseInputPage() {
           <ChevronLeftIcon width={22} height={22} />
         </button>
         <span className={styles.navTitle}>집 확인하기</span>
-        <CheckHomeButton
-          // 고른 주소나 추천 동네 이름이 채워진 그대로면 새로 입력한 것이 아니다
-          hasLocalInput={
-            query.trim() !==
-            (draft.location
-              ? houseName(draft.location)
-              : (draft.neighborhood?.name ?? '')
-            ).trim()
-          }
-        />
+        <CheckHomeButton />
       </header>
 
       <main className={styles.body}>

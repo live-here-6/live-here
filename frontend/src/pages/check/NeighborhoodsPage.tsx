@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
-import { useCheckHome } from './useCheckHome.tsx';
+import { useConfirmHome } from '../../hooks/useConfirmHome.tsx';
+import { useHome } from '../../hooks/useHome.ts';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { quotaLimit } from '../../api/client.ts';
@@ -396,7 +397,7 @@ function NoBetter({
 }
 
 function NeighborhoodNav(props: ComponentProps<typeof ResultNav>) {
-  const { askHome, dialog } = useCheckHome();
+  const { askHome, dialog } = useConfirmHome(useHome());
   return (
     <>
       <ResultNav {...props} onExit={askHome} />

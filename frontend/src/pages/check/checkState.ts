@@ -46,9 +46,6 @@ export interface CheckContext {
   leaveTo: (to: string) => void;
   // exit가 홈으로 가면 true. 저장한 집에서 시작했으면 그 화면으로 돌아가서 false
   exitHome: boolean;
-  // 집 확인하기를 시작한 입력. 저장한 집에서 들어오면 그 집으로 채운 입력이고, 아니면 빈 입력이다.
-  // 홈으로 갈 때 이것과 달라야 사용자가 입력한 내용이 있다고 본다
-  startDraft: CheckDraft;
 }
 
 // 저장한 집에서 집 확인하기로 갈 때 붙이는 표시. 나가기가 홈이 아닌 저장한 집으로 돌아간다

@@ -6,11 +6,7 @@ export function useConfirmHome(onConfirm: () => void) {
   return {
     askHome: () => setOpen(true),
     dialog: open ? (
-      <DiscardDialog
-        hasInput={false}
-        onCancel={() => setOpen(false)}
-        onConfirm={onConfirm}
-      />
+      <DiscardDialog onCancel={() => setOpen(false)} onConfirm={onConfirm} />
     ) : null,
   };
 }

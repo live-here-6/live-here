@@ -1,11 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createPortal } from 'react-dom';
-import {
-  useEffect,
-  useLayoutEffect,
-  useState,
-  type ReactNode,
-} from 'react';
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import DiscardDialog from '../../components/DiscardDialog.tsx';
 import { Link, useLocation, useNavigate } from 'react-router';
 import {
@@ -239,11 +234,7 @@ export default function SaveResult({
       {renderDialogs(
         <>
           {exiting && done && confirmSavedHome && !savingToExit && (
-            <DiscardDialog
-              hasInput={false}
-              onCancel={onCancelExit}
-              onConfirm={onExit}
-            />
+            <DiscardDialog onCancel={onCancelExit} onConfirm={onExit} />
           )}
           {exiting && !done && !picking && !save.isPending && full === null && (
             <ModalLayer className={styles.sheetLayer} onClose={onCancelExit}>
@@ -263,9 +254,7 @@ export default function SaveResult({
                 <h2 id="exit-title" className={styles.sheetTitle}>
                   결과를 저장할까요?
                 </h2>
-                <p className={styles.lead}>
-                  저장하지 않으면 결과가 사라져요.
-                </p>
+                <p className={styles.lead}>저장하지 않으면 결과가 사라져요.</p>
                 {error === 'failed' && (
                   <p className={styles.saveError} role="alert">
                     저장하지 못했어요. 잠시 후 다시 시도해 주세요.
