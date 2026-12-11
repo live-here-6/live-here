@@ -26,7 +26,7 @@ import {
   AmenityRankChips,
   WeightSegments,
 } from '../../components/CriteriaParts.tsx';
-import { toPyeong } from '../../utils/house.ts';
+import { formatDeposit, toPyeong } from '../../utils/house.ts';
 import { formatManwon } from '../../utils/money.ts';
 import {
   amenityBasis,
@@ -671,7 +671,10 @@ function HouseSummary({
       <p className={styles.money}>
         보증금 / 월세
         <strong>
-          {formatManwon(house.deposit)}만 / {formatManwon(house.monthlyRent)}만
+          {formatDeposit(house.deposit)}
+          {house.deposit >= 10_000 && house.deposit % 10_000 === 0 ? '' : '만'}
+          {' / '}
+          {formatManwon(house.monthlyRent)}만
         </strong>
       </p>
       <div className={styles.chips}>

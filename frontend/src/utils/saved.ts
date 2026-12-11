@@ -6,6 +6,7 @@ import {
   type Weights,
 } from '../constants/score.ts';
 import { formatManwon } from './money.ts';
+import { formatDeposit } from './house.ts';
 
 // 저장한 집 제목: 봉천동 빌라 24㎡. 도로명 주소 끝 괄호의 동 이름을 쓰고, 없으면 건물 이름이나 주소
 export function savedTitle(house: SavedHouse): string {
@@ -17,7 +18,7 @@ export function savedTitle(house: SavedHouse): string {
 }
 
 export function savedMoney(house: SavedHouse): string {
-  return `보증금 ${formatManwon(house.deposit)} / 월세 ${formatManwon(house.monthlyRent)}`;
+  return `보증금 ${formatDeposit(house.deposit)} / 월세 ${formatManwon(house.monthlyRent)}`;
 }
 
 // 2026.09.01. createdAt은 서울 시각이라 글자에서 바로 자른다

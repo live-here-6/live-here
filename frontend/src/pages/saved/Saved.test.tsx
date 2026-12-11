@@ -325,6 +325,21 @@ describe('H2 저장한 집', () => {
 });
 
 describe('H3 저장한 집 상세', () => {
+  it.each([
+    [9999, '9,999만 / 61만'],
+    [10000, '1억 / 61만'],
+    [10001, '1억 1만 / 61만'],
+    [15000, '1억 5,000만 / 61만'],
+    [20000, '2억 / 61만'],
+  ])(
+    '보증금 %i만원의 상세 표기에 단위가 중복되지 않는다',
+    async (deposit, text) => {
+      await evaluation.saveEvaluation({ ...BONGCHEON, deposit });
+      const { items } = await evaluation.getSavedEvaluations(0);
+      renderAt(`/saved/${items[0].id}`);
+      expect(await screen.findByText(text)).toBeInTheDocument();
+    },
+  );
   async function openDetail() {
     await seed(1);
     renderAt('/saved');
