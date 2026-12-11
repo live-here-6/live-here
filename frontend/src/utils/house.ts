@@ -67,6 +67,12 @@ export function looksLikePyeong(value: number, unit: AreaUnit): boolean {
 // 금액은 백엔드에서 Integer(만원 단위)라 int 최댓값을 넘지 않게 한다
 export const MAX_MANWON = 2_147_483_647;
 
+// 현실적인 금액 상한 (만원). 백엔드 MoneyLimit과 같은 값이라 넘으면 서버도 400으로 막는다
+export const MONEY_LIMIT = {
+  deposit: { max: 1_000_000, message: '보증금은 100억 원까지 넣을 수 있어요' },
+  monthlyRent: { max: 1_000, message: '월세는 1,000만원까지 넣을 수 있어요' },
+} as const;
+
 export type ManwonResult =
   | { status: 'empty' }
   | { status: 'valid'; value: number }
@@ -75,7 +81,10 @@ export type ManwonResult =
 // 금액 칸 검사. 붙여넣기도 받되, 다른 금액으로 바꾸지 않고 잘못된 입력은 그대로 오류로 알린다
 // - 허용: 1000, 1,000(세 자리마다 쉼표), 0
 // - 소수, 음수, 글자나 단위, 잘못된 쉼표, int 범위를 넘는 값은 오류
-export function validateManwon(text: string): ManwonResult {
+export function validateManwon(
+  text: string,
+  limit?: { max: number; message: string },
+): ManwonResult {
   const trimmed = text.trim();
   if (trimmed === '') return { status: 'empty' };
 
@@ -96,6 +105,9 @@ export function validateManwon(text: string): ManwonResult {
   const value = Number(trimmed.replace(/,/g, ''));
   if (!Number.isSafeInteger(value) || value > MAX_MANWON) {
     return { status: 'invalid', message: '입력할 수 있는 금액을 넘었어요' };
+  }
+  if (limit && value > limit.max) {
+    return { status: 'invalid', message: limit.message };
   }
   return { status: 'valid', value };
 }

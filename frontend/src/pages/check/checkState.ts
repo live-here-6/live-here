@@ -7,6 +7,7 @@ import type { Weights } from '../../constants/score.ts';
 import {
   DEFAULT_AREA,
   isAreaInRange,
+  MONEY_LIMIT,
   validateManwon,
   type AreaUnit,
   type ManwonResult,
@@ -191,6 +192,7 @@ export function moneyResult(
 ): ManwonResult {
   return validateManwon(
     field === 'deposit' ? draft.depositText : draft.monthlyRentText,
+    MONEY_LIMIT[field],
   );
 }
 

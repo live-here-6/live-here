@@ -13,6 +13,8 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import com.livehere.backend.domain.evaluation.dto.MoneyLimit;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.math.BigDecimal;
 import lombok.RequiredArgsConstructor;
@@ -41,7 +43,8 @@ public class RentComparisonController {
             + "deals는 주변 가격 지도에 쓰며 좌표 없이 지번 주소만 있습니다. exclusiveArea는 10~85입니다.")
     public PriceEvaluation compare(@RequestParam double lat, @RequestParam double lng,
             @RequestParam(required = false) String bdMgtSn, @RequestParam BuildingType buildingType,
-            @RequestParam @Min(0) int deposit, @RequestParam @Min(0) int monthlyRent,
+            @RequestParam @Min(0) @Max(MoneyLimit.MAX_DEPOSIT) int deposit,
+            @RequestParam @Min(0) @Max(MoneyLimit.MAX_MONTHLY_RENT) int monthlyRent,
             @RequestParam BigDecimal exclusiveArea) {
         // 좌표 범위, 면적 규칙은 서비스가 검사한다 (평가 API도 같은 서비스를 쓴다)
         return priceEvaluationService.evaluate(new PriceEvaluationRequest(lat, lng, bdMgtSn, buildingType,

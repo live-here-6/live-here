@@ -4,6 +4,7 @@ import com.livehere.backend.global.common.enums.BuildingType;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -19,10 +20,10 @@ public record TotalEvaluationRequest(
         @Pattern(regexp = "[0-9]{25}") String bdMgtSn,
         @Schema(description = "평가할 집 유형", example = "OFFICETEL")
         @NotNull BuildingType buildingType,
-        @Schema(description = "보증금, 만 원 단위 정수", example = "1000")
-        @NotNull @Min(0) Integer deposit,
-        @Schema(description = "월세, 만 원 단위 정수", example = "52")
-        @NotNull @Min(0) Integer monthlyRent,
+        @Schema(description = "보증금, 만 원 단위 정수 (최대 1,000,000 = 100억 원)", example = "1000", maximum = "1000000")
+        @NotNull @Min(0) @Max(MoneyLimit.MAX_DEPOSIT) Integer deposit,
+        @Schema(description = "월세, 만 원 단위 정수 (최대 1,000)", example = "52", maximum = "1000")
+        @NotNull @Min(0) @Max(MoneyLimit.MAX_MONTHLY_RENT) Integer monthlyRent,
         @Schema(description = "전용면적 제곱미터", example = "24")
         @NotNull @DecimalMin("10") @DecimalMax("85") BigDecimal exclusiveArea) {
 
