@@ -33,7 +33,8 @@ export default function CountUpScore({
     let frame = 0;
     const start = performance.now();
     const tick = (now: number) => {
-      const t = Math.min((now - start) / DURATION_MS, 1);
+      // rAF 시간이 시작 시각보다 조금 이를 수 있어 0 아래로 내려가지 않게 막는다
+      const t = Math.min(Math.max((now - start) / DURATION_MS, 0), 1);
       const eased = 1 - (1 - t) ** 3; // 끝에서 천천히 멈춘다 (ease-out)
       shownRef.current = Math.round(from + (value - from) * eased);
       setShown(shownRef.current);

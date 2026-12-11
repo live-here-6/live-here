@@ -92,6 +92,10 @@ const NEARBY_PARAMS = { view: 'nearby' };
 const isNotFound = (error: unknown) =>
   error instanceof ApiError && error.status === 404;
 
+// 주소의 id 형식이 틀려도(/saved/abc → 400) 다시 해도 안 되니 찾을 수 없는 기록으로 안내한다
+const isMissing = (error: unknown) =>
+  isNotFound(error) || (error instanceof ApiError && error.status === 400);
+
 // 다시 확인하기 실패 안내. 입력은 그대로 보여 준다 (API 명세 #108)
 function reevaluateError(error: unknown): {
   text: string;
@@ -295,7 +299,7 @@ export default function SavedDetailPage() {
 
   // 지웠거나 내 기록이 아니면 404
   if (
-    isNotFound(saved.error) ||
+    isMissing(saved.error) ||
     isNotFound(recheck.error) ||
     isNotFound(remove.error)
   ) {

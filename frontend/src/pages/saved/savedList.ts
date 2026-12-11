@@ -4,6 +4,7 @@ import {
   type SavedHouse,
   type SavedSummary,
 } from '../../api/evaluation.ts';
+import { savedTitle } from '../../utils/saved.ts';
 
 export const SAVED_PATH = '/saved';
 export const savedDetailPath = (id: string) => `${SAVED_PATH}/${id}`;
@@ -77,4 +78,37 @@ export function houseNickname(items: SavedSummary[]): string | null {
     if (nickname) return nickname;
   }
   return null;
+}
+
+// 목록에서 보이는 이름: 별명이 있으면 별명, 없으면 "역삼동 오피스텔 24㎡"
+function shownTitle(group: SavedGroup): string {
+  return houseNickname(group.items) || savedTitle(group.items[0].house);
+}
+
+// 집을 구별하는 한 줄: 건물 이름, 없으면 도로명 주소 (시, 구와 끝 괄호는 뺀다)
+export function savedPlace(house: SavedHouse): string {
+  return (
+    house.buildingName ||
+    house.address
+      .replace(/\s*\([^)]*\)\s*$/, '')
+      .replace(/^\S+[시도]\s+\S+[구군]\s+/, '')
+  );
+}
+
+// 다른 집인데 목록 이름이 같으면 구별할 수 없다. 그런 묶음에만 건물 이름이나 주소를 붙인다.
+// 건물까지 같으면(금액, 면적만 다름) 붙여도 구별되지 않으니 붙이지 않는다
+export function clashPlaces(groups: SavedGroup[]): Map<string, string> {
+  const byTitle = new Map<string, SavedGroup[]>();
+  for (const group of groups) {
+    const title = shownTitle(group);
+    byTitle.set(title, [...(byTitle.get(title) ?? []), group]);
+  }
+  const places = new Map<string, string>();
+  for (const same of byTitle.values()) {
+    if (same.length < 2) continue;
+    const named = same.map((group) => savedPlace(group.items[0].house));
+    if (new Set(named).size < 2) continue;
+    same.forEach((group, i) => places.set(group.key, named[i]));
+  }
+  return places;
 }

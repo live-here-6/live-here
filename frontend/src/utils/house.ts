@@ -79,7 +79,8 @@ export function validateManwon(text: string): ManwonResult {
   const trimmed = text.trim();
   if (trimmed === '') return { status: 'empty' };
 
-  if (/^-/.test(trimmed)) {
+  // -60처럼 숫자만 있는 음수일 때만 0 이상으로 넣으라고 알린다 (-50abc는 아래에서 숫자만)
+  if (/^-[\d,]+(\.\d*)?$/.test(trimmed)) {
     return { status: 'invalid', message: '0 이상으로 입력해 주세요' };
   }
   if (/^[\d,]*\.\d*$/.test(trimmed)) {
