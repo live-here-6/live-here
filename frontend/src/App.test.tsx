@@ -43,18 +43,16 @@ describe('App', () => {
     ).toBeInTheDocument();
   });
 
-  it('없는 주소는 안내 화면을 보여 준다', () => {
+  it('없는 주소는 안내 화면을 보여 주고, 홈으로는 확인창 없이 바로 간다', () => {
     renderAt('/nope');
     expect(screen.getByRole('heading')).toHaveTextContent(
       '페이지를 찾을 수 없어요',
     );
-    expect(screen.getByRole('button', { name: '홈으로' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '홈으로' }));
-    expect(
-      screen.getByRole('alertdialog', { name: '홈으로 이동할까요?' }),
-    ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '취소' }));
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('페이지를 찾을 수 없어요'),
+    ).not.toBeInTheDocument();
   });
 });
 

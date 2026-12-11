@@ -30,12 +30,14 @@ import SamplePage from './pages/SamplePage.tsx';
 import StartPage from './pages/StartPage.tsx';
 import BackGuardRoot from './components/BackGuardRoot.tsx';
 import ErrorBoundary from './components/ErrorBoundary.tsx';
+import ScrollToTop from './components/ScrollToTop.tsx';
 import ToastHost from './components/ToastHost.tsx';
 
 export default function App() {
   return (
     <div className="app">
       <SessionExpiredListener />
+      <ScrollToTop />
       <BackGuardRoot />
       <ErrorBoundary>
         <Routes>

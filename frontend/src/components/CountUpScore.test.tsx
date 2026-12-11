@@ -38,4 +38,21 @@ describe('CountUpScore', () => {
     act(() => vi.advanceTimersByTime(700));
     expect(container).toHaveTextContent(/^60$/);
   });
+
+  it('첫 프레임 시간이 시작 시각보다 일러도 음수로 튀지 않는다', () => {
+    mockMotion(false);
+    const frames: FrameRequestCallback[] = [];
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      frames.push(cb);
+      return frames.length;
+    });
+    vi.spyOn(performance, 'now').mockReturnValue(1000);
+    const { container } = render(<CountUpScore value={74} />);
+    // rAF가 시작 시각(1000)보다 이른 시간을 넘긴다
+    act(() => frames.shift()?.(990));
+    const shown = Number(container.querySelector('[aria-hidden]')?.textContent);
+    expect(shown).toBeGreaterThanOrEqual(0);
+    expect(shown).toBeLessThanOrEqual(74);
+    vi.restoreAllMocks();
+  });
 });

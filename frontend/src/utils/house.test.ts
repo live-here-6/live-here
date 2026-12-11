@@ -88,6 +88,10 @@ describe('금액 칸 검사 (validateManwon)', () => {
     );
   });
 
+  it('음수 기호가 있어도 글자가 섞이면 숫자만 넣으라고 알린다', () => {
+    expect(validateManwon('-50abc')).toEqual(invalid('숫자만 입력해 주세요'));
+  });
+
   it('글자나 단위가 섞이면 오류', () => {
     for (const text of ['60만원', '6o0', 'abc', '1 000', '₩60']) {
       expect(validateManwon(text)).toEqual(invalid('숫자만 입력해 주세요'));

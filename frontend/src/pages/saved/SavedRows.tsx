@@ -17,6 +17,7 @@ import {
 import resultStyles from '../check/Result.module.css';
 import styles from './Saved.module.css';
 import {
+  clashPlaces,
   groupSaved,
   houseNickname,
   SAVED_PATH,
@@ -52,12 +53,13 @@ export function SavedNav({
   );
 }
 
-function RowText({ item }: { item: SavedSummary }) {
+function RowText({ item, place }: { item: SavedSummary; place?: string }) {
   return (
     <span className={styles.rowText}>
       <span className={styles.rowTitle}>
         {item.nickname || savedTitle(item.house)}
       </span>
+      {place && <span className={styles.rowDetail}>{place}</span>}
       <span className={styles.rowDetail}>
         {savedMoney(item.house)} / {savedDate(item.createdAt)}
       </span>
@@ -68,9 +70,11 @@ function RowText({ item }: { item: SavedSummary }) {
 // 묶음 위쪽: 집 이름(별명)과 금액, "같은 집 N개". 별명은 이 자리에서만 바꾼다
 function GroupHead({
   items,
+  place,
   onEditNickname,
 }: {
   items: SavedSummary[];
+  place?: string;
   onEditNickname?: (items: SavedSummary[]) => void;
 }) {
   const [first] = items;
@@ -82,6 +86,7 @@ function GroupHead({
           {nickname || savedTitle(first.house)}
           <span className={styles.sameBadge}>같은 집 {items.length}개</span>
         </span>
+        {place && <span className={styles.rowDetail}>{place}</span>}
         <span className={styles.rowDetail}>{savedMoney(first.house)}</span>
       </span>
       {onEditNickname && (
@@ -99,7 +104,13 @@ function GroupHead({
 }
 
 // 홈: 같은 집 묶음을 펼치지 않고 한 줄로만 보여 주고, 누르면 저장한 집 목록으로 간다
-function GroupLine({ items }: { items: SavedSummary[] }) {
+function GroupLine({
+  items,
+  place,
+}: {
+  items: SavedSummary[];
+  place?: string;
+}) {
   const [first] = items;
   const latest = items[items.length - 1];
   return (
@@ -109,6 +120,7 @@ function GroupLine({ items }: { items: SavedSummary[] }) {
           {houseNickname(items) || savedTitle(first.house)}
           <span className={styles.sameBadge}>같은 집 {items.length}개</span>
         </span>
+        {place && <span className={styles.rowDetail}>{place}</span>}
         <span className={styles.rowDetail}>
           {savedMoney(first.house)} / {savedDate(latest.createdAt)}
         </span>
@@ -119,7 +131,13 @@ function GroupLine({ items }: { items: SavedSummary[] }) {
 
 // 같은 집을 기준만 바꿔 여러 번 저장했으면 접히는 묶음 하나로 모은다.
 // 제목과 금액은 한 번만 쓰고, 펼치면 기록마다 프리셋 이름과 중요도를 보여 준다
-function GroupRows({ items }: { items: SavedSummary[] }) {
+function GroupRows({
+  items,
+  place,
+}: {
+  items: SavedSummary[];
+  place?: string;
+}) {
   // 처음에는 접어 둬서 한 줄처럼 보이고, 누르면 기록들이 펼쳐진다
   const [open, setOpen] = useState(false);
   const [first] = items;
@@ -140,6 +158,7 @@ function GroupRows({ items }: { items: SavedSummary[] }) {
             {nickname || savedTitle(first.house)}
             <span className={styles.sameBadge}>같은 집 {items.length}개</span>
           </span>
+          {place && <span className={styles.rowDetail}>{place}</span>}
           <span className={styles.rowDetail}>
             {savedMoney(first.house)} / {savedDate(latest.createdAt)}
           </span>
@@ -198,6 +217,8 @@ export function SavedRows({
   onEditNickname?: (items: SavedSummary[]) => void;
 }) {
   const groups = groupSaved(items).slice(0, limit);
+  // 이름이 겹치는 다른 집은 건물 이름이나 주소를 한 줄 더 보여 구별한다
+  const places = clashPlaces(groups);
 
   // 고를 때도 같은 집은 묶어 두고, 기록마다 체크한다. 별명 버튼은 집마다 하나
   if (selected && onToggle) {
@@ -209,6 +230,7 @@ export function SavedRows({
               <div className={styles.group}>
                 <GroupHead
                   items={group.items}
+                  place={places.get(group.key)}
                   onEditNickname={onEditNickname}
                 />
                 <ul className={styles.groupItems}>
@@ -247,7 +269,10 @@ export function SavedRows({
                     checked={selected.has(group.items[0].id)}
                     onChange={() => onToggle(group.items[0].id)}
                   />
-                  <RowText item={group.items[0]} />
+                  <RowText
+                    item={group.items[0]}
+                    place={places.get(group.key)}
+                  />
                 </label>
                 {onEditNickname && (
                   <button
@@ -275,16 +300,16 @@ export function SavedRows({
         <li key={group.key}>
           {group.items.length > 1 ? (
             compact ? (
-              <GroupLine items={group.items} />
+              <GroupLine items={group.items} place={places.get(group.key)} />
             ) : (
-              <GroupRows items={group.items} />
+              <GroupRows items={group.items} place={places.get(group.key)} />
             )
           ) : (
             <Link
               className={styles.row}
               to={savedDetailPath(group.items[0].id)}
             >
-              <RowText item={group.items[0]} />
+              <RowText item={group.items[0]} place={places.get(group.key)} />
             </Link>
           )}
         </li>
