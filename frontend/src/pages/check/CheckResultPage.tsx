@@ -139,10 +139,7 @@ export default function CheckResultPage() {
           check={check}
           price={price}
           places={amenities?.items}
-          commuteLine={commuteLine(
-            workplaceName(criteria.data.workplace),
-            commute.totalMinutes,
-          )}
+          commuteLine={commuteLine(commute.totalMinutes)}
           onBack={closeNearby}
         />
       )}

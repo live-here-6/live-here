@@ -4,6 +4,8 @@ import type { CheckRequest } from '../pages/check/checkState.ts';
 import {
   amenityBasis,
   commuteDetail,
+  commuteLine,
+  commuteTarget,
   amenityTitle,
   areaRangeText,
   curvePosition,
@@ -205,5 +207,14 @@ describe('commuteDetail', () => {
     expect(commuteDetail(12, 0)).toBe(
       '걷는 시간 12분이 포함되고, 환승은 없어요.',
     );
+  });
+});
+
+describe('commuteLine, commuteTarget', () => {
+  it('회사 이름 대신 "회사까지"로 쓰고, 카드 제목은 건물 이름이 없을 때만 "회사"로', () => {
+    expect(commuteLine(38)).toBe('회사까지 38분');
+    expect(commuteLine(null)).toBeNull();
+    expect(commuteTarget({ buildingName: '강남역' })).toBe('강남역');
+    expect(commuteTarget({ buildingName: null })).toBe('회사');
   });
 });
