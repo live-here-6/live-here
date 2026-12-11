@@ -34,7 +34,7 @@ import {
   manwon,
   priceDiffReason,
   scoreTone,
-  transferText,
+  commuteDetail,
   walkText,
 } from '../../utils/result.ts';
 import { calculateScore } from '../../utils/score.ts';
@@ -376,9 +376,8 @@ function CommuteInfo({
           ) : (
             <>
               {workplace}까지 <strong>{totalMinutes}분</strong>이라{' '}
-              <strong>{commuteScore}점</strong>이에요. 걷는 시간{' '}
-              {walkMinutes ?? 0}분, {transferText(transferCount ?? 0)}이
-              포함돼요.
+              <strong>{commuteScore}점</strong>이에요.{' '}
+              {commuteDetail(walkMinutes ?? 0, transferCount ?? 0)}
             </>
           )}
         </p>

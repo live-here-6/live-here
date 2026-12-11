@@ -121,6 +121,13 @@ export function transferText(count: number): string {
   return count === 0 ? '환승 없음' : `환승 ${count}회`;
 }
 
+// 걷는 시간과 환승 횟수를 조사까지 맞춰 한 문장으로 (환승이 없으면 따로 말한다)
+export function commuteDetail(walk: number, transfers: number): string {
+  return transfers === 0
+    ? `걷는 시간 ${walk}분이 포함된 시간이에요. 환승은 없어요.`
+    : `걷는 시간 ${walk}분과 환승 ${transfers}회가 포함된 시간이에요.`;
+}
+
 // 생활 시설 카드 제목: 10분 안에 있는 시설을 묶어 말한다 (역과 마트가 가까워요)
 export function amenityTitle(items: AmenityItem[]): string {
   const near = items
