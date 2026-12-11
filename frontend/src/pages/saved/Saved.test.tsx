@@ -476,7 +476,7 @@ describe('H3 저장한 집 상세', () => {
     expect(button('더 나은 동네 보기')).toBeInTheDocument();
   });
 
-  it('저장한 집에서 연 더 나은 동네도 같은 홈 확인 문구를 보여 준다', async () => {
+  it('저장한 집에서 연 더 나은 동네의 X는 저장한 집으로 돌아갈지 묻는다', async () => {
     await openDetail();
     fireEvent.click(button('현재 시세로 다시 확인하기'));
     await screen.findByText('71점', {}, { timeout: 3000 });
@@ -484,10 +484,10 @@ describe('H3 저장한 집 상세', () => {
     fireEvent.click(button('더 나은 동네 보기'));
     await screen.findByText('주변 동네를 비교하고 있어요');
     fireEvent.click(
-      await screen.findByRole('button', { name: '홈으로' }, { timeout: 5000 }),
+      await screen.findByRole('button', { name: '나가기' }, { timeout: 5000 }),
     );
     expect(
-      screen.getByRole('alertdialog', { name: '홈으로 이동할까요?' }),
+      screen.getByRole('alertdialog', { name: '저장한 집으로 돌아갈까요?' }),
     ).toBeInTheDocument();
     // 어느 화면에서 열어도 같은 문구다
     expect(
