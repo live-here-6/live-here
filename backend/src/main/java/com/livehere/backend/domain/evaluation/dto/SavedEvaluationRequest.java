@@ -14,8 +14,8 @@ public record SavedEvaluationRequest(
         @Size(max = 100) String buildingName,
         @NotNull @Pattern(regexp = "[0-9]{25}") String bdMgtSn,
         @NotNull BuildingType buildingType,
-        @NotNull @Min(0) Integer deposit,
-        @NotNull @Min(0) Integer monthlyRent,
+        @NotNull @Min(0) @Max(MoneyLimit.MAX_DEPOSIT) Integer deposit,
+        @NotNull @Min(0) @Max(MoneyLimit.MAX_MONTHLY_RENT) Integer monthlyRent,
         @NotNull @DecimalMin("10") @DecimalMax("85") @Digits(integer = 2, fraction = 2) BigDecimal exclusiveArea,
         @NotNull @Valid
         @Schema(description = "저장할 결과에 적용한 원래 비중. 각 0~100·5의 배수·합 100. null 항목 제외 후 재가중한 비율은 보내지 않음", requiredMode = Schema.RequiredMode.REQUIRED)

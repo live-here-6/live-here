@@ -160,7 +160,7 @@ class TotalEvaluationApiTest {
 
     @ParameterizedTest
     @CsvSource({"lat,91", "lng,-181", "lat,null", "deposit,-1", "deposit,null",
-            "monthlyRent,-1", "exclusiveArea,9.99", "exclusiveArea,85.01", "exclusiveArea,null"})
+            "monthlyRent,-1", "deposit,1000001", "monthlyRent,1001", "exclusiveArea,9.99", "exclusiveArea,85.01", "exclusiveArea,null"})
     void invalidInputContainsFieldAndDoesNotCallProvider(String field, String value) throws Exception {
         String original = switch (field) {
             case "lat" -> "37.5665";
@@ -175,6 +175,17 @@ class TotalEvaluationApiTest {
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_INPUT"))
                 .andExpect(jsonPath("$.errors[*].field").value(org.hamcrest.Matchers.hasItem(field)));
         verifyNoInteractions(price, commute, amenity);
+    }
+
+    @Test
+    void maxDepositAndMaxRentAreAccepted() throws Exception {
+        saveCriteria();
+        scores(0, 79, 83);
+        String request = REQUEST.replace("\"deposit\":1000", "\"deposit\":1000000")
+                .replace("\"monthlyRent\":52", "\"monthlyRent\":1000");
+        mvc.perform(post("/api/evaluations").header("Authorization", token)
+                .contentType(MediaType.APPLICATION_JSON).content(request))
+                .andExpect(status().isOk());
     }
 
     @Test

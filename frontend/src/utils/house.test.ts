@@ -6,6 +6,7 @@ import {
   isAreaInRange,
   looksLikePyeong,
   MAX_MANWON,
+  MONEY_LIMIT,
   toPyeong,
   toSqm,
   validateManwon,
@@ -100,6 +101,21 @@ describe('금액 칸 검사 (validateManwon)', () => {
         invalid('쉼표 위치를 확인해 주세요'),
       );
     }
+  });
+
+  it('보증금 100억, 월세 1,000만원까지만 받는다', () => {
+    expect(validateManwon('1,000,000', MONEY_LIMIT.deposit)).toEqual(
+      valid(1_000_000),
+    );
+    expect(validateManwon('1,000,001', MONEY_LIMIT.deposit)).toEqual(
+      invalid('보증금은 100억 원까지 넣을 수 있어요'),
+    );
+    expect(validateManwon('1,000', MONEY_LIMIT.monthlyRent)).toEqual(
+      valid(1_000),
+    );
+    expect(validateManwon('99,999,999', MONEY_LIMIT.monthlyRent)).toEqual(
+      invalid('월세는 1,000만원까지 넣을 수 있어요'),
+    );
   });
 
   it('백엔드 Integer 범위를 넘으면 오류', () => {
