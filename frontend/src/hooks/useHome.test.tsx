@@ -34,7 +34,7 @@ test.each([0, 3])(
     );
     fireEvent.click(screen.getByRole('button', { name: '홈으로' }));
     await waitFor(() => expect(window.location.pathname).toBe('/'));
-    expect(window.history.state.idx).toBe(depth ? 1 : 0);
+    await waitFor(() => expect(window.history.state.idx).toBe(0));
     expect(screen.getByText('홈 화면')).toBeInTheDocument();
   },
 );

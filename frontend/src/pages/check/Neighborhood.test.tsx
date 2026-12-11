@@ -197,7 +197,7 @@ describe('C3 더 나은 동네', () => {
     fireEvent.click(button('홈으로'));
     fireEvent.click(button('이동'));
     await waitFor(() => expect(window.location.pathname).toBe('/'));
-    expect(window.history.state.idx).toBe(1);
+    await waitFor(() => expect(window.history.state.idx).toBe(0));
   });
 
   it('고민각 결과에서 비교 중(C3L)을 거쳐 추천 두 곳을 보여 준다', async () => {

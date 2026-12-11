@@ -26,8 +26,12 @@ export function useHome() {
       window.removeEventListener('popstate', arrived);
       navigate('/', { replace: true });
       // replace만 하면 앞으로 가기에 폐기한 화면들이 남는다.
-      // 홈을 새 기록으로 넣어 그 기록을 잘라낸다. 뒤에는 홈만 남는다.
+      // 홈을 새 기록으로 넣어 폐기한 앞으로 가기 기록을 잘라낸다.
       navigate('/');
+      // 첫 홈으로 돌아와 뒤로 가기에 중복 홈이 끼지 않게 한다.
+      // 앞으로 가기에는 폐기한 화면 대신 홈만 남는다.
+      skipGuard();
+      navigate(-1);
     };
     window.addEventListener('popstate', arrived);
     if (!removingGuard(location)) navigate(-index);
