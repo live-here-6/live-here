@@ -204,6 +204,14 @@ describe('C3 더 나은 동네', () => {
     expect(first).toHaveTextContent('지금보다 9% 저렴거래 38건 기준');
     expect(first).toHaveTextContent('현재 위치에서 1.2km');
     expect(button(/상도동/)).toHaveTextContent(`+${77 - resultScore}점`);
+
+    // 예상 점수 ⓘ는 어림 방법과 추천 조건을 보여 준다
+    fireEvent.click(button('예상 점수 안내'));
+    const sheet = screen.getByRole('dialog', {
+      name: '예상 점수는 이렇게 계산해요',
+    });
+    expect(sheet).toHaveTextContent(`${resultScore + 10}점 이상인 동네만`);
+    expect(sheet).toHaveTextContent('최근 1년 거래가 5건 이상인 동네만');
   });
 
   it('결과에서 중요도를 바꿨으면 추천도 그 중요도와 바꾼 점수로 본다', async () => {
@@ -261,6 +269,20 @@ describe('C3 더 나은 동네', () => {
     expect(price).toHaveTextContent('신림동 거래 38건 기준');
     expect(price).toHaveTextContent('98점');
     expect(screen.queryByRole('button', { name: '결과 저장' })).toBeNull();
+
+    // 가격과 출퇴근 ⓘ는 이 동네 값으로 설명한다
+    fireEvent.click(button('가격 점수 안내'));
+    expect(
+      screen.getByRole('dialog', { name: '가격 점수는 이렇게 매겨요' }),
+    ).toHaveTextContent('9% 저렴해서 98점이에요');
+    fireEvent.click(button('닫기'));
+    fireEvent.click(button('출퇴근 점수 안내'));
+    const commuteSheet = screen.getByRole('dialog', {
+      name: '출퇴근 점수는 이렇게 매겨요',
+    });
+    expect(commuteSheet).toHaveTextContent('강남역까지 약 38분이라 79점이에요');
+    expect(commuteSheet).toHaveTextContent('어림하는 방법');
+    fireEvent.click(button('닫기'));
 
     // ‹는 C3로 돌아가고, 목록은 다시 계산하지 않는다
     fireEvent.click(button('더 나은 동네로 돌아가기'));

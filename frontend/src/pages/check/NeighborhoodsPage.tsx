@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { quotaLimit } from '../../api/client.ts';
 import { Navigate, useNavigate } from 'react-router';
@@ -16,6 +17,8 @@ import { CHECK_PATH, draftToRequest, useCheck } from './checkState.ts';
 import styles from './Result.module.css';
 import n from './Neighborhood.module.css';
 import ResultNav from './ResultNav.tsx';
+import { EstimateInfo } from './ResultSheets.tsx';
+import { InfoIcon } from '../../components/icons.tsx';
 import { useBack } from '../../hooks/useBack.ts';
 
 // 추천 조건 (PRD FR-RC-04). 서버와 같은 값이어야 한다
@@ -215,6 +218,7 @@ function Recommended({
   onBack: () => void;
   onOpen: (candidate: NeighborhoodCandidate) => void;
 }) {
+  const [info, setInfo] = useState(false);
   return (
     <div className={styles.screen}>
       <ResultNav
@@ -228,7 +232,18 @@ function Recommended({
             조금만 옮기면,{'\n'}더 잘 맞는 동네가 있어요
           </h1>
           <p className={styles.subtitle}>
-            현재 위치에서 3km 이내, 같은 기준으로 비교한 예상 점수
+            현재 위치에서 3km 이내, 같은 기준으로 비교한{' '}
+            <span className={styles.nowrap}>
+              예상 점수{' '}
+              <button
+                type="button"
+                className={`${styles.infoButton} ${styles.inlineInfo}`}
+                aria-label="예상 점수 안내"
+                onClick={() => setInfo(true)}
+              >
+                <InfoIcon width={12} height={12} />
+              </button>
+            </span>
           </p>
         </div>
         <CurrentBox dongName={dongName} score={data.current.estimatedScore} />
@@ -248,6 +263,13 @@ function Recommended({
           {'\n'}정확한 시간은 동네를 누른 뒤 실제 집 주소로 확인해요.
         </p>
       </main>
+      {info && (
+        <EstimateInfo
+          dongName={dongName}
+          currentScore={data.current.estimatedScore}
+          onClose={() => setInfo(false)}
+        />
+      )}
     </div>
   );
 }

@@ -180,7 +180,15 @@ export default function ResultReport(props: Props) {
               <p className={styles.shortageText}>
                 {usedText}만으로 계산했어요.
                 {used.length > 1 &&
-                  ` 중요도는 ${weightsText(used)}로 다시 맞췄어요.`}
+                  `\n중요도는 ${weightsText(used)}로 다시 맞췄어요.`}{' '}
+                <button
+                  type="button"
+                  className={`${styles.infoButton} ${styles.inlineInfo}`}
+                  aria-label="판정 안내"
+                  onClick={() => setSheet('verdict')}
+                >
+                  <InfoIcon width={12} height={12} />
+                </button>
               </p>
             </div>
           ) : (
@@ -269,12 +277,13 @@ export default function ResultReport(props: Props) {
             <DongPriceCard
               candidate={alternative.candidate}
               inputConvertedRent={price.inputConvertedRent}
+              onInfo={() => setSheet('price')}
             />
           ) : (
             <PriceCard {...props} onInfo={() => setSheet('price')} />
           )}
           {alternative ? (
-            <DongCommuteCard {...props} />
+            <DongCommuteCard {...props} onInfo={() => setSheet('commute')} />
           ) : (
             <CommuteCard {...props} onInfo={() => setSheet('commute')} />
           )}
@@ -441,9 +450,11 @@ function PriceCard({ price, check, onInfo }: Props & { onInfo: () => void }) {
 function DongPriceCard({
   candidate,
   inputConvertedRent,
+  onInfo,
 }: {
   candidate: NeighborhoodCandidate;
   inputConvertedRent: number;
+  onInfo: () => void;
 }) {
   return (
     <Card
@@ -451,6 +462,7 @@ function DongPriceCard({
       title={dongPriceTitle(candidate.priceDiffRate)}
       lines={`보통 가격 ${manwon(candidate.medianConvertedRent)}, 지금 월세로 치면 ${manwon(inputConvertedRent)}\n최근 1년, ${candidate.dongName} 거래 ${candidate.dealCount}건 기준`}
       score={candidate.priceScore}
+      onInfo={onInfo}
     />
   );
 }
@@ -463,7 +475,11 @@ function dongPriceTitle(diffRate: number | null): string {
 }
 
 // C4 출퇴근 칸: C3 카드와 같은 지하철 기준 예상 시간. 동 중심은 실제 집이 아니라 경로를 조회하지 않는다
-function DongCommuteCard({ commute, criteria }: Props) {
+function DongCommuteCard({
+  commute,
+  criteria,
+  onInfo,
+}: Props & { onInfo: () => void }) {
   const { totalMinutes, commuteScore } = commute;
   if (totalMinutes === null) {
     return (
@@ -472,6 +488,7 @@ function DongCommuteCard({ commute, criteria }: Props) {
         title="출퇴근 시간을 예상하지 못했어요"
         lines="출퇴근은 빼고 계산했어요"
         score={null}
+        onInfo={onInfo}
       />
     );
   }
@@ -481,6 +498,7 @@ function DongCommuteCard({ commute, criteria }: Props) {
       title={`${workplaceName(criteria.workplace)}까지 약 ${totalMinutes}분`}
       lines="동 중심에서 지하철 기준 예상 시간"
       score={commuteScore}
+      onInfo={onInfo}
     />
   );
 }

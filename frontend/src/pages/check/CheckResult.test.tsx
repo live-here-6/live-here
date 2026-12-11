@@ -679,6 +679,11 @@ describe('결과 상태별 화면', () => {
         '출퇴근과 생활 시설만으로 계산했어요. 중요도는 출퇴근 58%, 생활 42%로 다시 맞췄어요.',
       ),
     ).toBeInTheDocument();
+    // 판정 ⓘ는 가격을 뺀 계산식을 보여 준다
+    fireEvent.click(button('판정 안내'));
+    expect(
+      screen.getByRole('dialog', { name: '판정은 이렇게 정해요' }),
+    ).toHaveTextContent('= 81점');
   });
 
   it('E3: 받아 오지 못하면 점수를 만들지 않고 다시 시도할 수 있다', async () => {

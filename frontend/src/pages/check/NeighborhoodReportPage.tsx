@@ -19,7 +19,7 @@ import {
   type NeighborhoodCandidate,
 } from '../../api/neighborhood.ts';
 import type { ItemScores, Weights } from '../../constants/score.ts';
-import { convertedRent } from '../../utils/house.ts';
+import { compareRange, convertedRent } from '../../utils/house.ts';
 import { calculateScore } from '../../utils/score.ts';
 import {
   CHECK_PATH,
@@ -168,8 +168,9 @@ export default function NeighborhoodReportPage() {
     diffRate: candidate.priceDiffRate,
     dealCount: candidate.dealCount,
     radiusMeters: 0,
-    areaMin: 0,
-    areaMax: 0,
+    // 동 거래도 같은 면적 범위(±20%)로 비교한다. 안내 시트에 쓴다
+    areaMin: compareRange(dongCheck.exclusiveArea)[0],
+    areaMax: compareRange(dongCheck.exclusiveArea)[1],
     deals: [],
   };
   // 지하철 기준 예상이라 도보, 환승은 없다

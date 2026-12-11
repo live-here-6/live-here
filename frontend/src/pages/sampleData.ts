@@ -1,9 +1,14 @@
+import type { Workplace } from '../api/criteria.ts';
 import type {
   AmenityItem,
+  Amenities,
+  Commute,
   ComparedDeal,
   PriceEvaluation,
 } from '../api/evaluation.ts';
+import { SCORE_CURVE } from '../constants/score.ts';
 import { convertedRent } from '../utils/house.ts';
+import { curveScore } from '../utils/score.ts';
 
 // 샘플(/sample) 주변 거래 지도의 예시 값. 실제 거래가 아니고, 카카오 주소 검색도 부르지 않는다.
 // 지도 가운데만 실제 동네(봉천동 근처)라 지도 위에 실제 길이 보인다
@@ -104,7 +109,8 @@ export const SAMPLE_PLACES: AmenityItem[] = (
   nearestWalkMinutes: minutes,
   status: 'SATISFIED',
   countWithin500m: 1,
-  score: 100,
+  // 시설 점수 기준표 값: 3분 이하 100점, 6분 87점 (3분 100점과 10분 70점 사이)
+  score: curveScore(SCORE_CURVE.facility, minutes),
   placeName,
   lat: SAMPLE_CENTER.lat + dLat,
   lng: SAMPLE_CENTER.lng + dLng,
@@ -112,3 +118,26 @@ export const SAMPLE_PLACES: AmenityItem[] = (
   address: `예시구 예시로 ${index + 1}`,
   placeUrl: null,
 }));
+
+// 샘플 결과의 생활 시설 평가. 1~3순위 반영 50%, 30%, 20%: 100 × 50% + 100 × 30% + 87 × 20% = 97.4 → 97점
+export const SAMPLE_AMENITIES: Amenities = {
+  amenityScore: 97,
+  satisfiedCount: 3,
+  totalCount: 3,
+  items: SAMPLE_PLACES,
+};
+
+// 샘플 결과의 출퇴근. 45분이면 기준표 70점
+export const SAMPLE_COMMUTE: Commute = {
+  totalMinutes: 45,
+  walkMinutes: 9,
+  transferCount: 1,
+  commuteScore: 70,
+};
+
+// 샘플 회사. 가상 이름이라 실제 장소와 헷갈리지 않는다
+export const SAMPLE_WORKPLACE: Workplace = {
+  address: '예시구 예시로 100',
+  buildingName: '회사 예시역',
+  bdMgtSn: '0000000000000000000000000',
+};
