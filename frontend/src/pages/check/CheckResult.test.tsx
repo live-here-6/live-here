@@ -526,6 +526,7 @@ describe('S1 결과 저장', () => {
     saveMockCriteria(['SUBWAY']);
     await submitHouse();
     await screen.findByText('확인 결과', {}, { timeout: 6000 });
+    await waitFor(() => expect(button('결과 저장')).toBeEnabled());
     fireEvent.click(button('결과 저장'));
     await screen.findByRole('button', { name: '저장됨' });
 
