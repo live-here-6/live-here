@@ -32,6 +32,7 @@ import {
   amenityBasis,
   amenityTitle,
   commuteLine,
+  commuteTarget,
   manwon,
   priceBasis,
   priceTitle,
@@ -587,7 +588,6 @@ export default function SavedDetailPage() {
         <SavedNearby
           address={house.address}
           buildingType={house.buildingType}
-          workplace={workplaceName(saved.data.criteria.workplace)}
           result={rechecked!}
           onBack={closeNearby}
         />
@@ -600,12 +600,10 @@ export default function SavedDetailPage() {
 function SavedNearby({
   address,
   buildingType,
-  workplace,
   result,
   onBack,
 }: {
   address: string;
-  workplace: string;
   buildingType: SavedEvaluation['house']['buildingType'];
   result: TotalEvaluation;
   onBack: () => void;
@@ -621,7 +619,7 @@ function SavedNearby({
         check={{ ...coord.data, buildingType }}
         price={result.price}
         places={scoredAmenities(result.amenity)?.items}
-        commuteLine={commuteLine(workplace, result.commute.totalMinutes)}
+        commuteLine={commuteLine(result.commute.totalMinutes)}
         onBack={onBack}
       />
     );
@@ -866,7 +864,7 @@ function Recheck({
         ) : (
           <Card
             tag="출퇴근"
-            title={`${workplaceName(saved.criteria.workplace)}까지 ${commute.totalMinutes}분`}
+            title={`${commuteTarget(saved.criteria.workplace)}까지 ${commute.totalMinutes}분`}
             lines={`도보 ${commute.walkMinutes ?? 0}분, ${transferText(commute.transferCount ?? 0)}, 대중교통 기준`}
             score={commute.commuteScore}
             onInfo={() => setSheet('commute')}

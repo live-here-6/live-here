@@ -280,7 +280,7 @@ describe('C3 더 나은 동네', () => {
     const commuteSheet = screen.getByRole('dialog', {
       name: '출퇴근 점수는 이렇게 매겨요',
     });
-    expect(commuteSheet).toHaveTextContent('강남역까지 약 38분이라 79점이에요');
+    expect(commuteSheet).toHaveTextContent('회사까지 약 38분이라 79점이에요');
     expect(commuteSheet).toHaveTextContent('어림하는 방법');
     fireEvent.click(button('닫기'));
 
