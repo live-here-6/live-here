@@ -97,6 +97,7 @@ interface Props {
   // "회사 강남역, 38분". 경로가 없으면 숨긴다
   commuteLine?: string | null;
   onBack: () => void;
+  onHome?: () => void;
   // 거래 주소를 좌표(와 짧은 도로명)로 바꾼다. 샘플(/sample)은 카카오를 부르지 않고 예시 좌표를 준다
   geocode?: (
     address: string,
@@ -116,6 +117,7 @@ export default function NearbyPrices({
   places = [],
   commuteLine,
   onBack,
+  onHome,
   geocode = dealLocation,
   dealLabel = '주변 실거래',
   action,
@@ -665,6 +667,7 @@ export default function NearbyPrices({
     <div className={styles.screen}>
       <div className={styles.navWrap}>
         <ResultNav
+          onExit={onHome}
           title={'주변 가격'}
           // 목록이나 시설 정보가 열려 있으면 ‹는 그것부터 닫는다
           onBack={

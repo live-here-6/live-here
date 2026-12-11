@@ -57,9 +57,11 @@ export default function HomePage() {
           <LogoMark className={styles.logo} />
           여기살각
         </h1>
-        <Link to="/mypage" className={styles.myPage} aria-label="마이페이지">
-          <UserIcon width={24} height={24} />
-        </Link>
+        {me.hasCriteria && (
+          <Link to="/mypage" className={styles.myPage} aria-label="마이페이지">
+            <UserIcon width={24} height={24} />
+          </Link>
+        )}
       </header>
       {me.hasCriteria ? (
         <HomeWithCriteria nickname={me.nickname} />

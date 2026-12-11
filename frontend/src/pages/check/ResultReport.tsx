@@ -38,6 +38,7 @@ import ResultNav from './ResultNav.tsx';
 import styles from './Result.module.css';
 import ResultSheets, { type SheetKind } from './ResultSheets.tsx';
 import SaveResult from './SaveResult.tsx';
+import { useConfirmHome } from '../../hooks/useConfirmHome.tsx';
 
 // 판정에 필요한 최소 거래 수 (API 명세: 500m → 1km, 5건 이상이어야 보통 가격)
 const MIN_DEALS = 5;
@@ -63,6 +64,8 @@ interface Props extends ResultData {
   onChangeWeights: (weights: Weights) => void;
   onBack: () => void;
   onExit: () => void;
+  homeExitRequested?: boolean;
+  onCancelHomeExit?: () => void;
   // 나가기가 홈으로 가는지 (아니면 저장한 집으로 돌아간다)
   exitHome?: boolean;
   // 주변 가격을 여는 동안 숨겨 둔다. 그동안 휴대폰 뒤로 가기는 주변 가격이 받는다
@@ -81,6 +84,7 @@ export default function ResultReport(props: Props) {
   const { check, price, scores, weights, onBack, onExit } = props;
   const [sheet, setSheet] = useState<SheetKind | null>(null);
   const [exiting, setExiting] = useState(false);
+  const homeConfirmation = useConfirmHome(onExit);
   const result = props.customWeights
     ? calculateScore(scores, weights)
     : props.serverResult;
@@ -90,15 +94,21 @@ export default function ResultReport(props: Props) {
     criteria: props.criteria,
     weights,
     customWeights: props.customWeights,
-    exiting,
+    exiting: exiting || !!props.homeExitRequested,
     onAskExit: () => setExiting(true),
-    onCancelExit: () => setExiting(false),
+    onCancelExit: () => {
+      setExiting(false);
+      props.onCancelHomeExit?.();
+    },
     onExit,
     hidden: props.hidden ?? false,
+    confirmSavedHome: props.exitHome !== false || !!props.homeExitRequested,
   };
   const { alternative } = props;
-  // C4는 저장할 결과가 없어 묻지 않고 나간다
-  const askExit = alternative ? onExit : () => setExiting(true);
+  // 동네 리포트는 저장할 집 결과가 없으므로 홈 이동만 확인한다.
+  const askExit = alternative
+    ? homeConfirmation.askHome
+    : () => setExiting(true);
   const navTitle = alternative ? '대안 동네 리포트' : '확인 결과';
   const backLabel = alternative ? '더 나은 동네로 돌아가기' : undefined;
   // C4는 동 중심 기준이라 실제 집 결과가 아니어서 공유하지 않는다
@@ -117,17 +127,20 @@ export default function ResultReport(props: Props) {
       };
 
   const sheets = (
-    <ResultSheets
-      kind={sheet}
-      data={props}
-      weights={weights}
-      onOpen={setSheet}
-      onClose={() => setSheet(null)}
-      onApplyWeights={(next) => {
-        props.onChangeWeights(next);
-        setSheet(null);
-      }}
-    />
+    <>
+      {homeConfirmation.dialog}
+      <ResultSheets
+        kind={sheet}
+        data={props}
+        weights={weights}
+        onOpen={setSheet}
+        onClose={() => setSheet(null)}
+        onApplyWeights={(next) => {
+          props.onChangeWeights(next);
+          setSheet(null);
+        }}
+      />
+    </>
   );
 
   // E2 자료 부족: 가격 점수는 빼고 남은 항목으로 판정한다 (12/1 결정)

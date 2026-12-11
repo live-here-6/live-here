@@ -1,5 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import {
+  useEffect,
+  useLayoutEffect,
+  useState,
+  type ReactNode,
+} from 'react';
+import DiscardDialog from '../../components/DiscardDialog.tsx';
 import { Link, useLocation, useNavigate } from 'react-router';
 import {
   candidateAddress,
@@ -59,6 +66,7 @@ interface Props {
   hidden: boolean;
   onCancelExit: () => void;
   onExit: () => void;
+  confirmSavedHome?: boolean;
 }
 
 // "결과 저장" (FR-HI-01). 주소로 고른 집은 바로 저장하고,
@@ -75,12 +83,14 @@ export default function SaveResult({
   hidden,
   onCancelExit,
   onExit,
+  confirmSavedHome = false,
 }: Props) {
   const { draft, update, leaveTo } = useCheck();
   const navigate = useNavigate();
   const routerLocation = useLocation();
   const location = draft.location;
   const [picking, setPicking] = useState(false);
+  const [savingToExit, setSavingToExit] = useState(false);
   const {
     toast,
     leaving,
@@ -130,8 +140,8 @@ export default function SaveResult({
   // 저장했거나 이미 있는 집이면 묻지 않고 나간다. "저장하고 나가기"도 저장이 끝나면 여기서 나간다.
   // 가드를 걷는 타이머보다 먼저 나가야 해서 layout effect로 부른다 (useBackGuard의 leaveGuard)
   useLayoutEffect(() => {
-    if (exiting && done) onExit();
-  }, [exiting, done, onExit]);
+    if (exiting && done && (!confirmSavedHome || savingToExit)) onExit();
+  }, [exiting, done, onExit, confirmSavedHome, savingToExit]);
 
   // 이미 있던 집은 새로 저장한 것처럼 보이지 않게 회색으로 따로 알린다
   const duplicate = error === 'duplicate';
@@ -156,10 +166,15 @@ export default function SaveResult({
 
   const onSave = () => {
     if (!location) return;
+    setSavingToExit(exiting);
     const { address, buildingName, bdMgtSn } = location;
     if (bdMgtSn === null) setPicking(true);
     else save.mutate({ address, buildingName, bdMgtSn });
   };
+
+  // 결과 화면이 숨겨진 지도에서도 저장 상태는 공유하고 확인창만 지도 위에 띄운다.
+  const renderDialogs = (dialogs: ReactNode) =>
+    hidden ? createPortal(dialogs, document.body) : dialogs;
 
   return (
     <>
@@ -221,111 +236,127 @@ export default function SaveResult({
         </>
       )}
       {/* D4 저장 안 하고 나가기 확인. 주소 고르기나 S2가 열려 있으면 그쪽을 먼저 보여 준다 */}
-      {exiting && !done && !picking && !save.isPending && full === null && (
-        <ModalLayer className={styles.sheetLayer} onClose={onCancelExit}>
-          <div
-            className={styles.dim}
-            onClick={(event) => closeLayer(event.currentTarget, onCancelExit)}
-            aria-hidden="true"
-          />
-          <div
-            className={styles.dialog}
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="exit-title"
-          >
-            <h2 id="exit-title" className={styles.sheetTitle}>
-              저장하지 않은 결과는 사라져요
-            </h2>
-            <p className={styles.lead}>
-              나가기 전에 저장하면 저장한 집에서 다시 볼 수 있어요.
-            </p>
-            {error === 'failed' && (
-              <p className={styles.saveError} role="alert">
-                저장하지 못했어요. 잠시 후 다시 시도해 주세요.
-              </p>
-            )}
-            <div className={styles.secondaryRow}>
-              <button
-                type="button"
-                className={styles.secondary}
-                onClick={onExit}
-              >
-                그냥 나가기
-              </button>
-              <button
-                type="button"
-                className={styles.primary}
-                disabled={!location}
-                onClick={onSave}
-                data-autofocus
-              >
-                저장하고 나가기
-              </button>
-            </div>
-          </div>
-        </ModalLayer>
-      )}
-      {/* S2 저장 공간 꽉 참 */}
-      {full === 'dialog' && (
-        <ModalLayer className={styles.sheetLayer} onClose={() => setFull(null)}>
-          <div className={styles.dim} aria-hidden="true" />
-          <div
-            className={styles.dialog}
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="save-full-title"
-          >
-            <h2 id="save-full-title" className={styles.sheetTitle}>
-              저장 공간이 다 찼어요
-            </h2>
-            <p className={styles.lead}>
-              기록은 100개까지 저장할 수 있어요.{'\n'}오래된 기록을 지우면 다시
-              저장할 수 있어요.{'\n'}보던 결과는 그대로 남아요.
-            </p>
-            <div className={styles.secondaryRow}>
-              <button
-                type="button"
-                className={styles.secondary}
+      {renderDialogs(
+        <>
+          {exiting && done && confirmSavedHome && !savingToExit && (
+            <DiscardDialog
+              hasInput={false}
+              onCancel={onCancelExit}
+              onConfirm={onExit}
+            />
+          )}
+          {exiting && !done && !picking && !save.isPending && full === null && (
+            <ModalLayer className={styles.sheetLayer} onClose={onCancelExit}>
+              <div
+                className={styles.dim}
                 onClick={(event) =>
-                  closeLayer(event.currentTarget, () => setFull(null))
+                  closeLayer(event.currentTarget, onCancelExit)
                 }
-                data-autofocus
+                aria-hidden="true"
+              />
+              <div
+                className={styles.dialog}
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="exit-title"
               >
-                닫기
-              </button>
-              <button
-                type="button"
-                className={styles.secondary}
-                onClick={() => setFull('cleanup')}
+                <h2 id="exit-title" className={styles.sheetTitle}>
+                  결과를 저장할까요?
+                </h2>
+                <p className={styles.lead}>
+                  저장하지 않으면 결과가 사라져요.
+                </p>
+                {error === 'failed' && (
+                  <p className={styles.saveError} role="alert">
+                    저장하지 못했어요. 잠시 후 다시 시도해 주세요.
+                  </p>
+                )}
+                <div className={styles.secondaryRow}>
+                  <button
+                    type="button"
+                    className={styles.secondary}
+                    onClick={onExit}
+                  >
+                    그냥 나가기
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.primary}
+                    disabled={!location}
+                    onClick={onSave}
+                    data-autofocus
+                  >
+                    저장하고 나가기
+                  </button>
+                </div>
+              </div>
+            </ModalLayer>
+          )}
+          {/* S2 저장 공간 꽉 참 */}
+          {full === 'dialog' && (
+            <ModalLayer
+              className={styles.sheetLayer}
+              onClose={() => setFull(null)}
+            >
+              <div className={styles.dim} aria-hidden="true" />
+              <div
+                className={styles.dialog}
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="save-full-title"
               >
-                기록 정리하기
-              </button>
-            </div>
-          </div>
-        </ModalLayer>
-      )}
-      {full === 'cleanup' && save.variables && (
-        <CleanupSheet
-          onClose={() => setFull(null)}
-          onDeleted={() => {
-            setFull(null);
-            save.mutate(save.variables!);
-          }}
-        />
-      )}
-      {picking && location && (
-        <AddressPicker
-          lat={location.lat}
-          lng={location.lng}
-          saving={save.isPending}
-          onPick={(house) => save.mutate(house)}
-          onClose={() => setPicking(false)}
-          onSearch={() => {
-            update({ location: null });
-            navigate(CHECK_PATH.INPUT, leaveGuard(routerLocation));
-          }}
-        />
+                <h2 id="save-full-title" className={styles.sheetTitle}>
+                  저장 공간이 다 찼어요
+                </h2>
+                <p className={styles.lead}>
+                  기록은 100개까지 저장할 수 있어요.{'\n'}오래된 기록을 지우면
+                  다시 저장할 수 있어요.{'\n'}보던 결과는 그대로 남아요.
+                </p>
+                <div className={styles.secondaryRow}>
+                  <button
+                    type="button"
+                    className={styles.secondary}
+                    onClick={(event) =>
+                      closeLayer(event.currentTarget, () => setFull(null))
+                    }
+                    data-autofocus
+                  >
+                    닫기
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.secondary}
+                    onClick={() => setFull('cleanup')}
+                  >
+                    기록 정리하기
+                  </button>
+                </div>
+              </div>
+            </ModalLayer>
+          )}
+          {full === 'cleanup' && save.variables && (
+            <CleanupSheet
+              onClose={() => setFull(null)}
+              onDeleted={() => {
+                setFull(null);
+                save.mutate(save.variables!);
+              }}
+            />
+          )}
+          {picking && location && (
+            <AddressPicker
+              lat={location.lat}
+              lng={location.lng}
+              saving={save.isPending}
+              onPick={(house) => save.mutate(house)}
+              onClose={() => setPicking(false)}
+              onSearch={() => {
+                update({ location: null });
+                navigate(CHECK_PATH.INPUT, leaveGuard(routerLocation));
+              }}
+            />
+          )}
+        </>,
       )}
     </>
   );

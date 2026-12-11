@@ -16,6 +16,7 @@ import {
   missingFields,
   toCheckRequest,
   INITIAL_CHECK_DRAFT,
+  type CheckDraft,
 } from './checkState.ts';
 
 // 기본은 mock 좌표, 실패 테스트에서만 바꾼다
@@ -28,10 +29,14 @@ vi.mock('../../api/address.ts', async (importOriginal) => {
   };
 });
 
-function renderCheck() {
+function renderCheck(prefill?: CheckDraft) {
   return render(
     <QueryClientProvider client={createQueryClient()}>
-      <MemoryRouter initialEntries={['/check']}>
+      <MemoryRouter
+        initialEntries={[
+          { pathname: '/check', state: prefill ? { prefill } : null },
+        ]}
+      >
         <App />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -81,6 +86,51 @@ afterEach(() => {
 });
 
 describe('B1 집 확인하기', () => {
+  it('추천 동네는 수정 가능한 검색어로만 채우고 삭제 후 다시 채우지 않는다', () => {
+    renderCheck({
+      ...INITIAL_CHECK_DRAFT,
+      neighborhood: { name: '강남구 삼성동', lat: 37.51, lng: 127.05 },
+    });
+    const input = screen.getByPlaceholderText('주소나 건물명');
+    expect(input).toHaveValue('강남구 삼성동');
+    expect(button('검색 결과에서 주소를 선택해 주세요')).toBeDisabled();
+    fireEvent.change(input, { target: { value: '삼성동 다른 집' } });
+    fireEvent.blur(input);
+    expect(input).toHaveValue('삼성동 다른 집');
+    fireEvent.change(input, { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText('생각하는 보증금'), {
+      target: { value: '1000' },
+    });
+    expect(input).toHaveValue('');
+  });
+
+  it('일반 진입에는 추천 검색어를 넣지 않는다', () => {
+    renderCheck();
+    expect(screen.getByPlaceholderText('주소나 건물명')).toHaveValue('');
+  });
+  it('선택하지 않은 검색어도 홈 이동 전에 확인하고 취소하면 유지한다', () => {
+    renderCheck();
+    const input = screen.getByPlaceholderText('주소나 건물명');
+    fireEvent.change(input, { target: { value: '잠실' } });
+    fireEvent.click(button('홈으로'));
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    fireEvent.click(button('취소'));
+    expect(input).toHaveValue('잠실');
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
+  it('입력이 없어도 홈 이동을 확인한다', () => {
+    renderCheck();
+    fireEvent.click(button('홈으로'));
+    expect(
+      screen.getByRole('alertdialog', { name: '홈으로 갈까요?' }),
+    ).toBeInTheDocument();
+    fireEvent.click(button('홈으로 가기'));
+    expect(
+      screen.queryByPlaceholderText('주소나 건물명'),
+    ).not.toBeInTheDocument();
+  });
+
   it('검색어가 바뀌면 디바운스와 새 응답을 기다리는 동안 이전 후보를 숨긴다', async () => {
     renderCheck();
     const input = screen.getByPlaceholderText('주소나 건물명');

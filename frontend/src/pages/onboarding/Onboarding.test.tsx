@@ -8,6 +8,10 @@ import { saveCriteria } from '../../api/criteria.ts';
 import { searchPlaces } from '../../api/places.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
+import {
+  MOCK_HAS_CRITERIA_KEY,
+  MOCK_TERMS_AGREED_KEY,
+} from '../../api/mock.ts';
 
 vi.mock('../../api/criteria.ts', () => ({
   saveCriteria: vi.fn(() => Promise.resolve()),
@@ -83,7 +87,7 @@ afterEach(() => {
 });
 
 describe('온보딩', () => {
-  it('A1~A4를 거쳐 나의 기준을 한 번 저장하고 B1 집 확인하기로 간다', async () => {
+  it('온보딩을 완료하면 기준을 한 번 저장하고 홈으로 간다', async () => {
     await goToAmenities(['/']);
 
     click('지하철역');
@@ -104,6 +108,10 @@ describe('온보딩', () => {
       'true',
     );
     expect(screen.getByText('60%')).toBeInTheDocument();
+    vi.mocked(saveCriteria).mockImplementationOnce(async () => {
+      sessionStorage.setItem(MOCK_HAS_CRITERIA_KEY, '1');
+      sessionStorage.setItem(MOCK_TERMS_AGREED_KEY, '1');
+    });
     click('이 기준으로 시작하기');
 
     await waitFor(() => expect(saveCriteria).toHaveBeenCalledTimes(1));
@@ -118,12 +126,13 @@ describe('온보딩', () => {
       preset: 'VALUE',
       weights: { price: 60, commute: 25, amenity: 15 },
     });
-    // 저장 후 B1 집 확인하기로 (PRD 9.2)
+    // 저장 후 홈에서 집 확인하기를 시작할 수 있다.
     expect(
-      await screen.findByRole('heading', { name: /마음에 든 집의/ }),
+      await screen.findByRole('link', { name: /집 확인하기/ }),
     ).toBeInTheDocument();
-    // 단계는 기록 한 칸을 바꿔 가며 움직여서, B1의 ‹는 끝낸 온보딩이 아니라 홈으로 간다 (#165)
-    click('뒤로 가기');
+    expect(
+      screen.getByRole('link', { name: '마이페이지' }),
+    ).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.getByTestId('path')).toHaveTextContent(/^\/$/),
     );

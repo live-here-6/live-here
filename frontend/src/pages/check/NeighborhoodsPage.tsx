@@ -1,3 +1,5 @@
+import type { ComponentProps } from 'react';
+import { useCheckHome } from './useCheckHome.tsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { quotaLimit } from '../../api/client.ts';
@@ -69,7 +71,7 @@ export default function NeighborhoodsPage() {
     const limit = quotaLimit(failedQuery.error);
     return (
       <div className={styles.screen}>
-        <ResultNav
+        <NeighborhoodNav
           title={limit ? '확인 횟수 초과' : '연결 오류'}
           onBack={backToResult}
           backLabel="확인 결과로 돌아가기"
@@ -221,7 +223,7 @@ function Recommended({
   const [info, setInfo] = useState(false);
   return (
     <div className={styles.screen}>
-      <ResultNav
+      <NeighborhoodNav
         title="더 나은 동네"
         onBack={onBack}
         backLabel="확인 결과로 돌아가기"
@@ -350,7 +352,7 @@ function NoBetter({
 }) {
   return (
     <div className={styles.screen}>
-      <ResultNav
+      <NeighborhoodNav
         title="더 나은 동네"
         onBack={onBack}
         backLabel="확인 결과로 돌아가기"
@@ -390,5 +392,15 @@ function NoBetter({
         </button>
       </footer>
     </div>
+  );
+}
+
+function NeighborhoodNav(props: ComponentProps<typeof ResultNav>) {
+  const { askHome, dialog } = useCheckHome();
+  return (
+    <>
+      <ResultNav {...props} onExit={askHome} />
+      {dialog}
+    </>
   );
 }
