@@ -49,6 +49,12 @@ describe('App', () => {
       '페이지를 찾을 수 없어요',
     );
     expect(screen.getByRole('button', { name: '홈으로' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '홈으로' }));
+    expect(
+      screen.getByRole('alertdialog', { name: '홈으로 이동할까요?' }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '취소' }));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 });
 

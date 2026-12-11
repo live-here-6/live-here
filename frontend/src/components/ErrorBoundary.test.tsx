@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import ErrorBoundary from './ErrorBoundary.tsx';
 
@@ -21,6 +21,12 @@ describe('ErrorBoundary', () => {
     );
     expect(screen.getByRole('button', { name: '다시 시도' })).toBeEnabled();
     expect(screen.getByRole('button', { name: '홈으로' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: '홈으로' }));
+    expect(
+      screen.getByRole('alertdialog', { name: '홈으로 이동할까요?' }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '취소' }));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 
   it('오류가 없으면 화면을 그대로 그린다', () => {

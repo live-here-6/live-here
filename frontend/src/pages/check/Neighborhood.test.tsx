@@ -3,7 +3,13 @@ vi.mock('../check/useAnalysisGuide.ts', () => ({
   useAnalysisGuide: () => false,
 }));
 import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  within,
+  waitFor,
+} from '@testing-library/react';
 import { BrowserRouter, MemoryRouter } from 'react-router';
 import App from '../../App.tsx';
 import { ApiError } from '../../api/client.ts';
@@ -171,9 +177,29 @@ beforeEach(() => {
 afterEach(() => {
   resetSessionForTest();
   sessionStorage.clear();
+  window.history.replaceState(null, '', '/');
 });
 
 describe('C3 더 나은 동네', () => {
+  it('추천에서 홈 이동을 취소하면 남고 확인하면 첫 기록의 홈으로 돌아간다', async () => {
+    await openResult('75', true, 'saved');
+    fireEvent.click(button('더 나은 동네 보기'));
+    await screen.findByRole(
+      'heading',
+      { name: /더 잘 맞는 동네가 있어요/ },
+      { timeout: 3000 },
+    );
+    fireEvent.click(button('홈으로'));
+    fireEvent.click(button('취소'));
+    expect(
+      screen.getByRole('heading', { name: /더 잘 맞는 동네가 있어요/ }),
+    ).toBeInTheDocument();
+    fireEvent.click(button('홈으로'));
+    fireEvent.click(button('이동'));
+    await waitFor(() => expect(window.location.pathname).toBe('/'));
+    await waitFor(() => expect(window.history.state.idx).toBe(0));
+  });
+
   it('고민각 결과에서 비교 중(C3L)을 거쳐 추천 두 곳을 보여 준다', async () => {
     const { resultScore } = await openResult('75');
     fireEvent.click(button('더 나은 동네 보기'));
@@ -181,6 +207,9 @@ describe('C3 더 나은 동네', () => {
     expect(
       screen.getByRole('heading', { name: '주변 동네를 비교하고 있어요' }),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '홈으로' }),
+    ).not.toBeInTheDocument();
     expect(
       await screen.findByRole(
         'heading',
@@ -300,8 +329,12 @@ describe('C3 더 나은 동네', () => {
       ),
     );
     // 그 동에서 본 집의 주소와 가격을 새로 넣게 비운다
-    expect(await screen.findByPlaceholderText('주소나 건물명')).toHaveValue('');
-    expect(screen.getByPlaceholderText('주소나 건물명')).toHaveValue('');
+    expect(await screen.findByPlaceholderText('주소나 건물명')).toHaveValue(
+      '관악구 신림동',
+    );
+    expect(screen.getByPlaceholderText('주소나 건물명')).toHaveValue(
+      '관악구 신림동',
+    );
     expect(screen.getByLabelText('생각하는 보증금')).toHaveValue('');
     expect(screen.getByLabelText('생각하는 월세')).toHaveValue('');
     expect(
@@ -354,9 +387,13 @@ describe('C3 더 나은 동네', () => {
           { timeout: 3000 },
         ),
       );
-      expect(await screen.findByPlaceholderText('주소나 건물명')).toHaveValue(
-        '',
-      );
+      expect(
+        (
+          (await screen.findByPlaceholderText(
+            '주소나 건물명',
+          )) as HTMLInputElement
+        ).value,
+      ).toMatch(dong);
     };
     const back = async () => {
       window.history.back();

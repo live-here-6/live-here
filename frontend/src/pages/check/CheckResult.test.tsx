@@ -16,7 +16,10 @@ import { MemoryRouter, useNavigate } from 'react-router';
 import App from '../../App.tsx';
 import { ApiError } from '../../api/client.ts';
 import * as evaluation from '../../api/evaluation.ts';
-import { MOCK_TERMS_AGREED_KEY } from '../../api/mock.ts';
+import {
+  MOCK_HAS_CRITERIA_KEY,
+  MOCK_TERMS_AGREED_KEY,
+} from '../../api/mock.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
 import type { CheckRequest } from './checkState.ts';
@@ -45,6 +48,7 @@ vi.mock('../../api/evaluation.ts', async (importActual) => {
 });
 
 function saveMockCriteria(amenities: string[]) {
+  sessionStorage.setItem(MOCK_HAS_CRITERIA_KEY, '1');
   sessionStorage.setItem(
     'livehere:mock-criteria',
     JSON.stringify({
@@ -441,36 +445,50 @@ describe('S1 결과 저장', () => {
     expect(button('이미 저장한 집')).toBeDisabled();
   });
 
-  it('저장하지 않고 나가면 D4로 묻고, 저장하고 나가기를 누르면 저장한 뒤 홈으로 간다', async () => {
-    saveMockCriteria(['SUBWAY']);
-    await submitHouse();
-    await screen.findByText('확인 결과', {}, { timeout: 6000 });
+  it.each([false, true])(
+    '지도 여부 %s: 나가기를 확인하고 저장 후 홈으로 간다',
+    async (fromMap) => {
+      saveMockCriteria(['SUBWAY']);
+      await submitHouse();
+      await screen.findByText('확인 결과', {}, { timeout: 6000 });
 
-    fireEvent.click(button('홈으로'));
-    const dialog = screen.getByRole('alertdialog', {
-      name: '저장하지 않은 결과는 사라져요',
-    });
-    expect(
-      within(dialog).getByRole('button', { name: '그냥 나가기' }),
-    ).toBeInTheDocument();
+      if (fromMap) {
+        fireEvent.click(button('주변 거래 지도 보기'));
+        expect(screen.getByText('주변 가격')).toBeInTheDocument();
+        fireEvent.click(button('홈으로'));
+        expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+        expect(screen.getByText('주변 가격')).toBeVisible();
+        expect(screen.getByText('확인 결과')).not.toBeVisible();
+        await phoneBack();
+        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+        expect(screen.getByText('주변 가격')).toBeVisible();
+      }
+      fireEvent.click(button('홈으로'));
+      const dialog = screen.getByRole('alertdialog', {
+        name: '결과를 저장할까요?',
+      });
+      expect(
+        within(dialog).getByRole('button', { name: '그냥 나가기' }),
+      ).toBeInTheDocument();
 
-    fireEvent.click(
-      within(dialog).getByRole('button', { name: '저장하고 나가기' }),
-    );
-    expect(
-      await screen.findByRole(
-        'link',
-        { name: /마이페이지/ },
-        { timeout: 6000 },
-      ),
-    ).toBeInTheDocument();
-    expect(save).toHaveBeenCalledTimes(1);
-    // 늦게 걷힌 휴대폰 뒤로 가기 가드가 홈에서 한 칸 뒤로 보내지 않는다
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(
-      screen.getByRole('link', { name: /마이페이지/ }),
-    ).toBeInTheDocument();
-  });
+      fireEvent.click(
+        within(dialog).getByRole('button', { name: '저장하고 나가기' }),
+      );
+      expect(
+        await screen.findByRole(
+          'link',
+          { name: /마이페이지/ },
+          { timeout: 6000 },
+        ),
+      ).toBeInTheDocument();
+      expect(save).toHaveBeenCalledTimes(1);
+      // 늦게 걷힌 휴대폰 뒤로 가기 가드가 홈에서 한 칸 뒤로 보내지 않는다
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(
+        screen.getByRole('link', { name: /마이페이지/ }),
+      ).toBeInTheDocument();
+    },
+  );
 
   it('저장하기 전 휴대폰 뒤로 가기는 D4로 묻고, 한 번 더 누르면 D4만 닫는다', async () => {
     saveMockCriteria(['SUBWAY']);
@@ -480,7 +498,7 @@ describe('S1 결과 저장', () => {
     await phoneBack();
     expect(
       screen.getByRole('alertdialog', {
-        name: '저장하지 않은 결과는 사라져요',
+        name: '결과를 저장할까요?',
       }),
     ).toBeInTheDocument();
 
@@ -504,7 +522,7 @@ describe('S1 결과 저장', () => {
     expect(screen.getByText('확인 결과')).toBeInTheDocument();
   });
 
-  it('이미 저장했으면 묻지 않고 나간다', async () => {
+  it('이미 저장했으면 홈 이동만 확인하고 다시 저장하지 않는다', async () => {
     saveMockCriteria(['SUBWAY']);
     await submitHouse();
     await screen.findByText('확인 결과', {}, { timeout: 6000 });
@@ -512,7 +530,10 @@ describe('S1 결과 저장', () => {
     await screen.findByRole('button', { name: '저장됨' });
 
     fireEvent.click(button('홈으로'));
-    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('alertdialog', { name: '홈으로 이동할까요?' }),
+    ).toBeInTheDocument();
+    fireEvent.click(button('이동'));
     expect(
       await screen.findByRole('link', { name: '마이페이지' }),
     ).toBeInTheDocument();

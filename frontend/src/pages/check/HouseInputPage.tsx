@@ -1,3 +1,4 @@
+import CheckHomeButton from './CheckHomeButton.tsx';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
@@ -81,7 +82,9 @@ export default function HouseInputPage() {
   const buildingType = draft.buildingType ?? criteria?.buildingType ?? null;
 
   const [query, setQuery] = useState(
-    draft.location ? houseName(draft.location) : '',
+    draft.location
+      ? houseName(draft.location)
+      : (draft.neighborhood?.name ?? ''),
   );
   const keyword = useDebouncedValue(query.trim());
   // 디바운스 대기 중에는 이전 검색어의 후보와 오류를 표시하지 않는다.
@@ -195,6 +198,7 @@ export default function HouseInputPage() {
           <ChevronLeftIcon width={22} height={22} />
         </button>
         <span className={styles.navTitle}>집 확인하기</span>
+        <CheckHomeButton hasLocalInput={query.trim().length > 0} />
       </header>
 
       <main className={styles.body}>

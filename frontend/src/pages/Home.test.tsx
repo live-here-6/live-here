@@ -84,6 +84,9 @@ describe('H1 홈 (첫 방문)', () => {
     ).toBeInTheDocument();
     const steps = screen.getByRole('region', { name: '4가지만 알려 주세요' });
     expect(
+      screen.queryByRole('link', { name: '마이페이지' }),
+    ).not.toBeInTheDocument();
+    expect(
       within(steps)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
@@ -98,7 +101,8 @@ describe('H1 홈 (첫 방문)', () => {
     expect(screen.queryByText('저장한 집')).not.toBeInTheDocument();
   });
 
-  it('마이페이지 버튼은 마이페이지(M1)로 간다', async () => {
+  it('기준을 만든 뒤에는 마이페이지 버튼을 보여 준다', async () => {
+    sessionStorage.setItem(MOCK_HAS_CRITERIA_KEY, '1');
     renderHome();
     expect(
       await screen.findByRole('link', { name: '마이페이지' }),

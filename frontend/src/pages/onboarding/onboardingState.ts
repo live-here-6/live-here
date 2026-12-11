@@ -75,7 +75,7 @@ export function draftFromCriteria(criteria: Criteria): OnboardingDraft {
   return { ...criteria, amenitiesDone: true };
 }
 
-// 기준을 통째로 저장한다. 온보딩은 B1 집 확인하기(PRD 9.2), 수정은 들어온 화면(보통 마이페이지)으로 간다
+// 기준을 통째로 저장한다. 첫 온보딩은 홈, 수정은 들어온 화면으로 간다.
 export function useSaveCriteria() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -100,7 +100,7 @@ export function useSaveCriteria() {
       if (edit) {
         showToast('나의 기준을 바꿨어요.');
         back();
-      } else navigate('/check', { replace: true });
+      } else navigate('/', { replace: true });
     },
     onSettled: () => {
       submitting.current = false;

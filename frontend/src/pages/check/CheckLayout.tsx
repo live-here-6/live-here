@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { historyIndex } from '../../hooks/useBack.ts';
+import { useHome } from '../../hooks/useHome.ts';
 import {
   isGuard,
   leaveGuard,
@@ -32,6 +33,7 @@ export default function CheckLayout() {
   const update = (patch: Partial<CheckDraft>) =>
     setDraft((prev) => ({ ...prev, ...patch }));
   const navigate = useNavigate();
+  const home = useHome();
 
   // B1의 방문 기록 칸. "나가기"는 이 칸 바로 앞(보통 홈)으로 간다
   const [inputIndex, setInputIndex] = useState<number | null>(null);
@@ -165,7 +167,7 @@ export default function CheckLayout() {
           draft,
           update,
           restartInput,
-          exit: () => leave(),
+          exit: () => (fromSaved ? leave() : home()),
           leaveTo: leave,
           // 결과에서 새로고침하면 B1을 다시 거치지 않아 false로 남고, exit도 홈으로 간다
           exitHome: !fromSaved,
