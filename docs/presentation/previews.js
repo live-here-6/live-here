@@ -4,7 +4,7 @@
   const nav = title => `<div class="pv-nav"><span>‹</span>${title}<span>${home}</span></div>`;
   const money = '<div class="pv-two"><div><small>생각하는 보증금</small><div class="pv-field">1,000 <small>만원</small></div></div><div><small>생각하는 월세</small><div class="pv-field">100 <small>만원</small></div></div></div>';
   const screens = {
-    home: `<div class="pv-nav"><b>⌂ 여기살각</b><span>♙</span></div><div class="pv-main"><h3>여기살각님,<br>오늘 볼 집이 있나요?</h3><div class="pv-banner"><small>내 기준으로 이 집의 입지 점수를 매겨요</small><b>집 확인하기 <span>→</span></b></div><b class="pv-saved-title">저장한 집</b><div class="pv-empty"><img src="img/empty-house.png" alt=""><b>아직 저장한 집이 없어요</b><small>집을 확인하고 결과를 저장하면<br>여기서 다시 볼 수 있어요.</small></div></div>`,
+    home: `<div class="pv-nav"><b class="pv-brand"><svg viewBox="0 -3.5 60 60"><use href="#logo"/></svg>여기살각</b><span><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span></div><div class="pv-main"><h3>여기살각님,<br>오늘 볼 집이 있나요?</h3><div class="pv-banner"><small>내 기준으로 이 집의 입지 점수를 매겨요</small><b>집 확인하기 <span>→</span></b></div><b class="pv-saved-title">저장한 집</b><div class="pv-empty"><img src="img/empty-house.png" alt=""><b>아직 저장한 집이 없어요</b><small>집을 확인하고 결과를 저장하면<br>여기서 다시 볼 수 있어요.</small></div></div>`,
     input: `${nav('집 확인하기')}<div class="pv-main"><h3>마음에 든 집의<br>조건을 알려주세요</h3><small>주소나 건물명까지만 넣어 주세요. 동, 호수는 받지 않아요.<br>지금은 서울 집만 확인할 수 있어요.</small><small class="pv-label">위치 (주소나 건물명)</small><div class="pv-field"><span data-type="풍납동우체국" data-at="0.6" data-step="0.13"></span></div><small class="pv-green" data-show="1.6">선택한 주소를 기준으로 확인해요</small><b class="pv-link">주소를 모르면 지도에서 찍기 ›</b><small class="pv-label">건물 종류</small><div class="pv-chips"><span data-pick="2.2">빌라, 원룸 건물</span><span>오피스텔</span><span>아파트</span></div><div class="pv-two"><div><small>생각하는 보증금</small><div class="pv-field"><span data-type="1,000" data-at="2.8" data-step="0.15"></span> <small>만원</small></div></div><div><small>생각하는 월세</small><div class="pv-field"><span data-type="100" data-at="3.8" data-step="0.18"></span> <small>만원</small></div></div></div><small class="pv-label">전용면적 (공급면적 말고 전용)</small><h3><span data-count="24" data-from="10" data-at="4.6">24</span><small>㎡ ✎</small></h3><div class="pv-slider"><span data-bar="4.6"></span></div><div class="pv-between"><small>10</small><small>35</small><small>60</small><small>85</small></div><div class="pv-chips"><span>6평</span><span>9평</span><span>12평</span><span>15평</span></div><small class="pv-green" data-show="5.4">ⓘ 전용 19~29㎡ 집과 비교해요</small><div class="pv-converted" data-show="5.7"><b>월세로 치면 103.8만원</b><small>100만원 + 1,000만원 × 4.6% ÷ 12</small></div></div><div class="pv-cta" data-ready="5.9">내 기준으로 확인하기</div>`,
     neighborhoods: `${nav('더 나은 동네')}<div class="pv-main"><h3>조금만 옮기면,<br>더 잘 맞는 동네가 있어요</h3><small>현재 위치에서 3km 이내, 같은 기준으로 비교한 예상 점수 ⓘ</small><div class="pv-current">현재 <b>풍납동</b><strong>47점</strong></div>${[['성내동','97','78.2','29','96','50'],['천호동','95','80.1','32','95','48']].map((x,i)=>`<div class="pv-candidate"><div class="pv-between pv-green"><b>0${i+1}</b><b>+${x[5]}점</b></div><div class="pv-between"><h3>${x[0]} <small>강동구</small></h3><b>예상 ${x[1]}점</b></div><div class="pv-metrics"><div>보통 가격 (월세)<b>${x[2]}만원</b><small>주변 거래 기준</small></div><div>출퇴근 (예상)<b>${x[3]}분</b><small>지하철 기준</small></div><div>생활 시설 (예상)<b>${x[4]}점</b><small>동 중심 기준</small></div></div><small>전체 리포트 보기 →</small></div>`).join('')}<small>출퇴근은 동 중심에서 지하철로 가는 예상 시간이에요.</small></div>`
   };
@@ -88,7 +88,7 @@
   };
   document.querySelectorAll('.result-preview').forEach(tone);
 
-  // 5쪽 집 입력: 칸을 하나씩 채우는 모습을 9초마다 반복 (장표가 보일 때만, 모션 줄이기면 다 채운 화면)
+  // 5쪽 집 입력: 칸을 하나씩 채우는 모습을 9초마다 반복하고, 다른 앱 화면 모션도 같은 주기로 다시 재생 (장표가 보일 때만, 모션 줄이기면 다 채운 화면)
   const PERIOD = 9, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('.pv-input').forEach(screen => {
     const slide = screen.closest('.slide');
@@ -111,7 +111,14 @@
     const tick = now => {
       const dt = (now - last) / 1000; last = now;
       if (still) t = 6;
-      else if (slide?.classList.contains('active')) t = (t + dt) % PERIOD;
+      else if (slide?.classList.contains('active')) {
+        t += dt;
+        // 한 바퀴가 끝나면 집 입력을 처음부터 다시 하고, 같은 장표의 다른 앱 화면 모션도 함께 다시 보여줌
+        if (t >= PERIOD) {
+          t %= PERIOD;
+          slide.querySelectorAll('.pv-screen, .rp-screen').forEach((other, k) => { if (other !== screen) window.lhPlayScreen?.(other, 0.2 + k * 0.3); });
+        }
+      }
       else t = 0;
       render();
       requestAnimationFrame(tick);

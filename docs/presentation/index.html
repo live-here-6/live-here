@@ -70,6 +70,8 @@
   .pv-screen { height: 216.4cqw; display: flex; flex-direction: column; font-size: 3.6cqw; line-height: 1.5; }
   .pv-nav { height: 13cqw; display: flex; justify-content: space-between; align-items: center; padding: 0 6cqw; flex-shrink: 0; font-size: 3.8cqw; }
   .pv-nav svg { width: 5.5cqw; height: 5.5cqw; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .pv-brand { display: flex; align-items: center; gap: 1.6cqw; font-size: 4.2cqw; }
+  .pv-nav .pv-brand svg { width: 6cqw; height: 6cqw; stroke: none; }
   .pv-main { padding: 5cqw 6cqw; flex: 1; }
   .pv h3 { font-size: 5.5cqw; line-height: 1.5; margin: 0 0 5cqw; letter-spacing: -.1cqw; }
   .pv small { font-size: 2.7cqw; color: #8b95a5; display: block; font-weight: 400; }
@@ -264,7 +266,7 @@
   .role-cards { flex: 1; max-height: 430px; }
   .role-cards .card { padding: 24px; }
   .role-item { border-top: 1px solid var(--border); padding-top: 15px; margin-top: 18px; }
-  .role-item b { font-size: 15px; color: var(--positive); }
+  .role-item b { font-size: 15px; color: var(--primary); }
   .role-item p { margin-top: 6px; font-size: 16px; line-height: 1.55; }
   .closing { padding: 68px 80px; }
   .closing-heading { display: flex; align-items: center; gap: 28px; margin-bottom: 48px; }
@@ -390,10 +392,24 @@
   .slide.active.spatial-slide .spatial-measure > :nth-child(2) { animation-delay: 2.8s; }
   .slide.active.spatial-slide .spatial-measure > :nth-child(3) { animation-delay: 3.0s; }
   .slide.active.spatial-slide .spatial-measure > :nth-child(4) { animation-delay: 3.2s; }
-  .slide.active.spatial-slide .spatial-measure .m-item > span { display: inline-block; animation: lh-pop .5s cubic-bezier(.2, .8, .2, 1) both; }
-  .slide.active.spatial-slide .spatial-measure > :nth-child(2) > span { animation-delay: 3.25s; }
-  .slide.active.spatial-slide .spatial-measure > :nth-child(3) > span { animation-delay: 3.45s; }
-  .slide.active.spatial-slide .spatial-measure > :nth-child(4) > span { animation-delay: 3.65s; }
+  .slide.active.spatial-slide .spatial-measure .m-pct { animation: lh-pop .5s cubic-bezier(.2, .8, .2, 1) both; }
+  .slide.active.spatial-slide .spatial-measure > :nth-child(2) .m-pct { animation-delay: 3.5s; }
+  .slide.active.spatial-slide .spatial-measure > :nth-child(3) .m-pct { animation-delay: 3.7s; }
+  .slide.active.spatial-slide .spatial-measure > :nth-child(4) .m-pct { animation-delay: 3.9s; }
+  .slide.active.spatial-slide .spatial-measure .m-bar i { animation: lh-shrink 1s cubic-bezier(.3, .8, .3, 1) both; }
+  .slide.active.spatial-slide .spatial-measure > :nth-child(2) .m-bar i { animation-delay: 3.2s; }
+  .slide.active.spatial-slide .spatial-measure > :nth-child(3) .m-bar i { animation-delay: 3.4s; }
+  .slide.active.spatial-slide .spatial-measure > :nth-child(4) .m-bar i { animation-delay: 3.6s; }
+  .slide.active.spatial-slide .spatial-measure .m-before { animation: lh-dim .5s ease both; }
+  .slide.active.spatial-slide .spatial-measure .m-before::after { animation: lh-strike .4s ease both; animation-delay: inherit; }
+  .slide.active.spatial-slide .spatial-measure > :nth-child(2) .m-before { animation-delay: 4.1s; }
+  .slide.active.spatial-slide .spatial-measure > :nth-child(3) .m-before { animation-delay: 4.3s; }
+  .slide.active.spatial-slide .spatial-measure > :nth-child(4) .m-before { animation-delay: 4.5s; }
+  .slide.active.spatial-slide .spatial-measure .m-hot .m-pct { animation: lh-pop .5s cubic-bezier(.2, .8, .2, 1) 3.9s both, lh-glow 1.2s ease 4.6s 2; }
+  @keyframes lh-shrink { from { width: 100%; } to { width: var(--w); } }
+  @keyframes lh-dim { from { color: var(--text); } to { color: var(--text-3, #9aa4ae); } }
+  @keyframes lh-strike { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes lh-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(0, 200, 157, .45); } 50% { box-shadow: 0 0 0 8px rgba(0, 200, 157, 0); } }
   /* 배포 장표 */
   .dp-label { font-size: 14px; font-weight: 700; color: var(--text-2); margin-bottom: 8px; }
   .dp-flow { display: flex; align-items: stretch; }
@@ -496,9 +512,16 @@
   .spatial-measure .m-head span { font-size: 14px; color: var(--text-2); }
   .spatial-measure .m-item { padding-left: 20px; border-left: 1px solid rgba(0,0,0,.08); }
   .spatial-measure .m-item small { display: block; font-size: 13px; color: var(--text-2); }
-  .spatial-measure .m-item b { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.5px; }
+  .spatial-measure .m-item b { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.5px; white-space: nowrap; }
   .spatial-measure .m-item b em { font-style: normal; font-size: 15px; margin-left: 3px; }
-  .spatial-measure .m-item span { font-size: 14px; font-weight: 700; color: var(--positive, #008768); }
+  .spatial-measure .m-before { position: relative; text-decoration: none; color: var(--text-3, #9aa4ae); }
+  .spatial-measure .m-before::after { content: ""; position: absolute; left: -2px; right: -2px; top: 54%; height: 2px; background: currentColor; transform-origin: left; }
+  .spatial-measure .m-arr { font-style: normal; margin: 0 6px; color: var(--text-3, #9aa4ae); font-weight: 600; }
+  .spatial-measure .m-after { color: var(--primary-700, #008768); }
+  .spatial-measure .m-bar { height: 6px; border-radius: 3px; background: rgba(0,0,0,.07); margin: 8px 16px 8px 0; overflow: hidden; }
+  .spatial-measure .m-bar i { display: block; height: 100%; width: var(--w); border-radius: 3px; background: var(--primary); }
+  .spatial-measure .m-pct { display: inline-block; font-size: 14px; font-weight: 700; color: var(--positive, #008768); background: rgba(0, 200, 157, .14); padding: 3px 10px; border-radius: 999px; }
+  .spatial-measure .m-hot .m-pct { background: var(--primary); color: #fff; font-size: 15px; }
   .spatial-source { font-size: 13px; color: var(--text-3); margin-top: 12px; }
   .demo-video { display: block; width: 100%; height: 410px; flex-shrink: 0; margin-top: 12px; border-radius: 16px; background: #111; object-fit: contain; }
 
@@ -572,7 +595,7 @@
     <a class="cover-repo" href="https://github.com/live-here-6/live-here" target="_blank" rel="noopener noreferrer">github.com/live-here-6/live-here ↗</a>
   </div>
   <div class="art" aria-label="여기살각 앱 화면">
-    <div class="phone"><img src="img/home-empty.jpg?v=1214" alt="저장한 집이 없을 때의 여기살각 홈 화면" width="390" height="844"></div>
+    <div class="phone"><img src="img/home.jpg?v=1210" alt="저장한 집이 없을 때의 여기살각 홈 화면" width="390" height="844"></div>
     <div class="phone"><img src="img/result-good.jpg?v=1210" alt="가격·출퇴근·생활시설을 비교하는 집 확인 결과" width="390" height="844"></div>
   </div>
 </section>
@@ -744,22 +767,24 @@
       <div class="nav"><span class="dot"></span>주변 가격</div>
       <h2>어떤 거래와 비교했는지<br>지도와 목록으로 확인</h2>
       <ul class="dots step-list" style="margin-top:20px">
-        <li data-shot-step class="on">비교 거래를 건물별로 묶고, 겹치는 건물은 거래 건수로 표시</li>
-        <li data-shot-step>입력한 집의 환산월세보다 <b class="mint">낮은 거래</b>와 높은 거래를 색으로 구분</li>
-        <li data-shot-step>건수 원을 누르면 지도 확대 · 가격표를 누르면 거래 목록 확인</li>
-        <li data-shot-step>선택한 생활시설 위치와 입력한 집 → 등록한 회사의 출퇴근 시간 표시</li>
+        <li data-shot-step class="on">비교 거래를 위치별로 묶고, 겹치는 위치는 거래 건수로 표시</li>
+        <li data-shot-step>입력한 집의 환산월세보다 <b class="mint">낮은 거래</b>와 <b style="color:#4b5563">높은 거래</b>를 색으로 구분</li>
+        <li data-shot-step>건수 원을 누르면 지도를 확대하고, 가격표를 누르면 그 위치의 거래 목록을 표시</li>
+        <li data-shot-step>고른 생활시설을 지도에 표시하고, 누르면 업종과 주소, 도보 시간 등 상세 정보를 표시</li>
       </ul>
-      <div class="card fill" style="margin-top:20px">
-        <div class="label">사용자가 확인하는 근거</div>
-        <p>비교 거래 수·반경·중앙값과 각 거래의 보증금·월세·면적을 보여줍니다.</p>
+      <div class="card fill" style="margin-top:20px;display:grid;grid-template-columns:auto 1fr;gap:10px 18px;align-items:baseline">
+        <div class="label" style="margin:0">지도에 보이는 거래</div>
+        <p style="margin:0">최근 1년, 같은 건물 종류, 비슷한 면적의 거래만 표시합니다.</p>
+        <div class="label" style="margin:0">지도 아래 요약</div>
+        <p style="margin:0">내 집과 주변 중간값의 차이, 회사까지 출퇴근 시간을 한눈에 보여줍니다.</p>
       </div>
     </div>
     <div data-shot-toggle title="누르면 다음 화면"><div class="phone w260"><div class="shot-stack phone-stack">
-      <img src="img/nearby-groups.jpg?v=1214" class="on" alt="주변 가격 지도, 건물별 거래 건수 원" data-caption="건물별로 묶은 거래 건수">
+      <img src="img/nearby-groups.jpg?v=1214" class="on" alt="주변 가격 지도, 위치별 거래 건수 원" data-caption="위치별로 묶은 거래 건수">
       <img src="img/nearby-colors.jpg?v=1214" alt="확대한 지도, 저렴한 거래는 민트, 비싼 거래는 회색 가격표" data-caption="저렴한 거래 민트, 비싼 거래 회색">
-      <img src="img/nearby-list.jpg?v=1214" alt="가격표를 눌러 연 건물 거래 목록" data-caption="가격표를 누르면 그 건물 거래 목록">
-      <img src="img/nearby-place.jpg?v=1214" alt="생활시설을 눌러 연 시설 정보" data-caption="생활시설 정보와 걸어서 걸리는 시간">
-    </div></div><div class="shot-label"><span data-shot-caption>건물별로 묶은 거래 건수</span> <span class="step-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span></div></div>
+      <img src="img/nearby-list.jpg?v=1214" alt="가격표를 눌러 연 그 위치 거래 목록" data-caption="가격표를 누르면 그 위치 거래 목록">
+      <img src="img/nearby-place.jpg?v=1214" alt="생활시설을 눌러 연 시설 정보" data-caption="생활시설 상세 정보와 도보 시간">
+    </div></div><div class="shot-label"><span data-shot-caption>위치별로 묶은 거래 건수</span> <span class="step-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span></div></div>
   </div>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>10</span></div>
 </section>
@@ -788,7 +813,7 @@
 <section class="slide">
   <div class="nav"><span class="dot"></span>시연</div>
   <h2>주요 기능 시연</h2>
-  <video class="demo-video" controls playsinline preload="metadata" aria-label="여기살각 주요 기능 시연"><source src="media/livehere-demo.mp4" type="video/mp4">브라우저에서 영상을 재생할 수 없습니다.</video>
+  <video class="demo-video" controls playsinline preload="metadata" aria-label="여기살각 주요 기능 시연"><source src="media/livehere-demo.mp4?v=1214e" type="video/mp4">브라우저에서 영상을 재생할 수 없습니다.</video>
   <p class="demo-flow">기준 설정 → 집 평가·중요도 조정 → 주변 거래·동네 추천 → 저장·재평가</p>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>12</span></div>
 </section>
@@ -845,9 +870,9 @@
   </div>
   <div class="spatial-measure">
     <div class="m-head"><strong>측정 결과</strong><span>강남역 반경 1km 조회 · B-tree → GiST</span></div>
-    <div class="m-item"><small>실제 서울 데이터 (지번 6.1만)</small><b>2.5 → 2.3<em>ms</em></b><span>8% 단축</span></div>
-    <div class="m-item"><small>지번 80만으로 늘린 데이터</small><b>11.0 → 8.4<em>ms</em></b><span>24% 단축</span></div>
-    <div class="m-item"><small>인덱스에서 읽은 페이지 (지번 80만)</small><b>315 → 38<em>쪽</em></b><span>88% 감소</span></div>
+    <div class="m-item"><small>실제 서울 데이터 (지번 6.1만)</small><b><s class="m-before">2.5</s><i class="m-arr">→</i><span class="m-after"><span class="m-num" data-from="2.5" data-wait="3.2">2.3</span><em>ms</em></span></b><div class="m-bar"><i style="--w:92%"></i></div><span class="m-pct"><span class="m-num" data-from="0" data-wait="3.5">8</span>% 단축</span></div>
+    <div class="m-item"><small>지번 80만으로 늘린 데이터</small><b><s class="m-before">11.0</s><i class="m-arr">→</i><span class="m-after"><span class="m-num" data-from="11.0" data-wait="3.4">8.4</span><em>ms</em></span></b><div class="m-bar"><i style="--w:76%"></i></div><span class="m-pct"><span class="m-num" data-from="0" data-wait="3.6999999999999997">24</span>% 단축</span></div>
+    <div class="m-item m-hot"><small>인덱스에서 읽은 페이지 (지번 80만)</small><b><s class="m-before">315</s><i class="m-arr">→</i><span class="m-after"><span class="m-num" data-from="315" data-wait="3.6">38</span><em>쪽</em></span></b><div class="m-bar"><i style="--w:12%"></i></div><span class="m-pct"><span class="m-num" data-from="0" data-wait="3.9">88</span>% 감소</span></div>
   </div>
   <p class="spatial-source">EXPLAIN (ANALYZE, BUFFERS) 6회 중 첫 회 제외 중앙값 · 지금 규모에선 차이가 작고 데이터가 커질수록 효과가 커집니다 · 비교 거래가 5건 미만이면 반경 1km</p>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>12</span></div>
@@ -913,11 +938,11 @@
       <div class="t"><div class="d">12/5</div><h3>성능 개선</h3><p>DB 조회 최적화<br>외부 요청 병렬 처리</p></div>
       <div class="t"><div class="d">12/7</div><h3>첫 배포</h3><p>동네 추천<br>EC2 자동 배포</p></div>
     </div>
-    <div class="schedule-label">사용성 개선부터 발표까지</div>
+    <div class="schedule-label">배포 후 통합 테스트부터 발표까지</div>
     <div class="timeline">
-      <div class="t"><div class="d">12/8–12/9</div><h3>모바일 사용성</h3><p>뒤로가기·지도 클러스터<br>PWA·생활시설 21종</p></div>
-      <div class="t"><div class="d">12/10</div><h3>주소·시설 검증</h3><p>지번 주소 재검색<br>회사 위치·시설 업종 확인</p></div>
-      <div class="t"><div class="d">12/11</div><h3>탐색 흐름 정리</h3><p>홈 복귀·추천 검색어<br>재평가·보증금 표기</p></div>
+      <div class="t"><div class="d">12/8–12/9</div><h3>실기기 테스트</h3><p>휴대폰으로 전체 흐름 점검<br>뒤로가기, 지도, PWA 개선</p></div>
+      <div class="t"><div class="d">12/10</div><h3>실제 주소 테스트</h3><p>서울 여러 주소로 결과 검증<br>지번 재검색, 시설 업종 정리</p></div>
+      <div class="t"><div class="d">12/11</div><h3>배포 사이트 E2E</h3><p>Playwright로 전 화면 점검<br>발견한 문제 수정 후 v1.0</p></div>
       <div class="t"><div class="d">12/12–12/14</div><h3>발표 준비</h3><p>시연·발표 자료 정리<br>최종 점검·리허설</p></div>
       <div class="t"><div class="d">12/15</div><h3>프로젝트 발표</h3><p>서비스 소개·시연<br>질의응답</p></div>
     </div>
@@ -990,11 +1015,11 @@
   <div class="nav"><span class="dot"></span>다음 단계</div>
   <h2 style="margin-bottom:28px">배포 이후, 실제 사용과 운영으로</h2>
   <div class="grid" style="grid-template-columns:repeat(6,1fr);gap:22px">
-    <div class="card" style="grid-column:span 2"><div class="label">01 · 앱 사용 경험</div><h3>PWA 실기기 검증</h3><p>휴대폰별 홈 화면 설치와 앱 실행 경험 점검</p></div>
-    <div class="card" style="grid-column:span 2"><div class="label">02 · 출시</div><h3>실제 사용자에게 공개</h3><p>운영 준비를 마치고 서비스 출시</p></div>
-    <div class="card" style="grid-column:span 2"><div class="label">03 · 보안</div><h3>보안 점검·문제 해결</h3><p>인증·접근 권한·비밀키 관리 점검</p></div>
-    <div class="card" style="grid-column:span 3"><div class="label">04 · 모니터링</div><h3>Prometheus + Grafana</h3><p>서버 지표 수집 → 대시보드·장애 알림 운영</p></div>
-    <div class="card" style="grid-column:span 3"><div class="label">05 · 사용자 검증</div><h3>실사용자 테스트</h3><p>집 비교 과정을 관찰하고 피드백 반영</p></div>
+    <div class="card" style="grid-column:span 2"><div class="label">01 · 보안</div><h3>보안 점검</h3><p>서버 포트와 SSH 접근 제한,<br>브라우저 보안 규칙 추가</p></div>
+    <div class="card" style="grid-column:span 2"><div class="label">02 · 모니터링</div><h3>Prometheus + Grafana</h3><p>서버 지표 수집, 부하 테스트로 한계 확인</p></div>
+    <div class="card" style="grid-column:span 2"><div class="label">03 · 사용자 검증</div><h3>실사용자 테스트</h3><p>집 비교 과정을 관찰하고 피드백 반영</p></div>
+    <div class="card" style="grid-column:span 3"><div class="label">04 · 출시</div><h3>실제 사용자에게 공개</h3><p>운영 준비를 마치고 서비스 정식 출시</p></div>
+    <div class="card" style="grid-column:span 3"><div class="label">05 · Android 앱</div><h3>Play 스토어 출시</h3><p>PWA를 감싸 Android 앱으로 등록</p></div>
   </div>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>21</span></div>
 </section>
@@ -1073,14 +1098,31 @@
       }
       el.classList.add('anim');
     });
-    // 큰 숫자는 0부터 원래 값까지 세어 올라가요
-    slide.querySelectorAll('.big').forEach(el => {
+    // 큰 숫자는 0부터 원래 값까지 세어 올라가요 (단계 카드 안 숫자는 그 카드가 나타난 뒤부터)
+    slide.querySelectorAll('.m-num').forEach(el => {
+      const end = el.dataset.end ??= el.textContent;
+      const from = parseFloat(el.dataset.from), target = parseFloat(end);
+      const dec = Math.max((end.split('.')[1] || '').length, (el.dataset.from.split('.')[1] || '').length);
+      const start = performance.now() + (parseFloat(el.dataset.wait) || 0) * 1000;
+      el.textContent = from.toFixed(dec);
+      const step = now => {
+        const k = Math.min(Math.max((now - start) / 1000, 0), 1);
+        if (k < 1 && slides[index] === slide) { el.textContent = (from + (target - from) * (1 - Math.pow(1 - k, 3))).toFixed(dec); requestAnimationFrame(step); }
+        else el.textContent = end;
+      };
+      requestAnimationFrame(step);
+    });
+    slide.querySelectorAll('.big, .pf-big').forEach(el => {
       const t = el.firstChild; if (!t || t.nodeType !== 3) return;
       const end = el.dataset.end ??= t.textContent;
-      const target = parseFloat(end), dec = (end.split('.')[1] || '').length, start = performance.now();
+      const m = end.match(/^(\D*)([\d.]+)(.*)$/s); if (!m) return;
+      const target = parseFloat(m[2]), dec = (m[2].split('.')[1] || '').length;
+      const host = el.closest('.anim'), wait = host ? parseFloat(host.style.animationDelay) || 0 : 0;
+      const start = performance.now() + (wait + (host ? 0.2 : 0)) * 1000;
+      t.textContent = `${m[1]}${(0).toFixed(dec)}${m[3]}`;
       const step = now => {
-        const k = Math.min((now - start) / 900, 1);
-        if (k < 1 && slides[index] === slide) { t.textContent = (target * (1 - Math.pow(1 - k, 3))).toFixed(dec); requestAnimationFrame(step); }
+        const k = Math.min(Math.max((now - start) / 900, 0), 1);
+        if (k < 1 && slides[index] === slide) { t.textContent = `${m[1]}${(target * (1 - Math.pow(1 - k, 3))).toFixed(dec)}${m[3]}`; requestAnimationFrame(step); }
         else t.textContent = end;
       };
       requestAnimationFrame(step);
@@ -1171,6 +1213,6 @@
   fit();
   show(index);
 </script>
-<script src="previews.js?v=1214b"></script>
+<script src="previews.js?v=1214d"></script>
 </body>
 </html>
