@@ -108,6 +108,14 @@
       screen.querySelectorAll('[data-bar]').forEach(el => { el.style.width = `${21 * e}%`; el.parentElement.style.setProperty('--w', `${21 * e}%`); });
       screen.querySelectorAll('[data-count]').forEach(el => { el.textContent = Math.round(+el.dataset.from + (el.dataset.count - el.dataset.from) * e); });
     };
+    // 주변 가격 화면: 10쪽의 네 화면(건수 원 → 가격표 → 거래 목록 → 생활시설)을 같은 주기 안에서 차례로 넘김
+    const stacks = [...(slide?.querySelectorAll('[data-auto-stack]') || [])].map(el => ({ imgs: [...el.querySelectorAll('img')], cur: 0 }));
+    const flip = (st, next) => {
+      if (next === st.cur) return;
+      const old = st.imgs[st.cur];
+      old.classList.remove('on'); old.classList.add('out'); st.imgs[next].classList.add('on'); st.cur = next;
+      setTimeout(() => { old.classList.add('reset'); old.classList.remove('out'); old.offsetWidth; old.classList.remove('reset'); }, 480);
+    };
     const tick = now => {
       const dt = (now - last) / 1000; last = now;
       if (still) t = 6;
@@ -121,6 +129,7 @@
       }
       else t = 0;
       render();
+      stacks.forEach(st => flip(st, Math.min(st.imgs.length - 1, Math.floor(t / (PERIOD / st.imgs.length)))));
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);

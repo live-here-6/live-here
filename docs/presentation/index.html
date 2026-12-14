@@ -538,6 +538,7 @@
 .shot-stack img.reset{transition:none}
 .shot-label [data-shot-caption]{transition:opacity .2s}
 .phone .shot-stack.phone-stack{height:auto;aspect-ratio:700/1458;border:0;border-radius:0;background:#fff}
+.phone .shot-stack.flow-stack{aspect-ratio:390/844;cursor:default}
 .step-dots{display:inline-flex;gap:5px;margin-left:6px;vertical-align:middle}
 .step-dots i{width:7px;height:7px;border-radius:50%;background:#d1d5db;transition:background .3s}
 .step-dots i.on{background:var(--primary)}
@@ -661,7 +662,7 @@
     <div class="arrow">›</div>
     <div><div class="phone w200"><img src="img/result-good.jpg?v=1210" alt="확인 결과 화면"></div><div class="shot-label">결과</div></div>
     <div class="arrow">›</div>
-    <div><div class="phone w200"><img src="img/nearby-current.png?v=1214" alt="주변 가격 지도 화면"></div><div class="shot-label">주변 가격</div></div>
+    <div><div class="phone w200"><div class="shot-stack phone-stack flow-stack" data-auto-stack><img src="img/nearby-groups.jpg?v=1214" class="on" alt="주변 가격 지도, 위치별 거래 건수 원"><img src="img/nearby-colors.jpg?v=1214" alt="확대한 지도, 저렴한 거래 민트와 비싼 거래 회색 가격표"><img src="img/nearby-list.jpg?v=1214" alt="가격표를 눌러 연 그 위치 거래 목록"><img src="img/nearby-place.jpg?v=1214" alt="생활시설을 눌러 연 시설 정보"></div></div><div class="shot-label">주변 가격</div></div>
     <div class="arrow">·</div>
     <div><div class="phone w200"><img src="img/neighborhoods.jpg?v=1210" alt="더 나은 동네 추천 목록"></div><div class="shot-label">동네 추천</div></div>
   </div>
@@ -1213,6 +1214,6 @@
   fit();
   show(index);
 </script>
-<script src="previews.js?v=1214d"></script>
+<script src="previews.js?v=1214e"></script>
 </body>
 </html>
