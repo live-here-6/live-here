@@ -370,9 +370,17 @@
   .spatial-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
   .spatial-steps .card { padding: 20px 22px; }
   .spatial-steps h3 { font-size: 22px; margin-bottom: 6px; }
-  .spatial-steps svg { display: block; width: 100%; height: 130px; margin: 8px 0; }
+  .spatial-steps svg { display: block; width: 100%; height: 104px; margin: 6px 0; }
   .spatial-steps p { font-size: 18px; line-height: 1.5; color: var(--text-2); }
   .spatial-summary { display: flex; align-items: center; justify-content: space-between; background: var(--mint-50); padding: 18px 24px; border-radius: 14px; margin-top: 20px; font-size: 18px; }
+  .spatial-measure { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr; gap: 0; align-items: center; background: var(--mint-50); border-radius: 14px; padding: 16px 24px; margin-top: 18px; }
+  .spatial-measure .m-head strong { display: block; font-size: 19px; }
+  .spatial-measure .m-head span { font-size: 14px; color: var(--text-2); }
+  .spatial-measure .m-item { padding-left: 20px; border-left: 1px solid rgba(0,0,0,.08); }
+  .spatial-measure .m-item small { display: block; font-size: 13px; color: var(--text-2); }
+  .spatial-measure .m-item b { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.5px; }
+  .spatial-measure .m-item b em { font-style: normal; font-size: 15px; margin-left: 3px; }
+  .spatial-measure .m-item span { font-size: 14px; font-weight: 700; color: var(--positive, #008768); }
   .spatial-source { font-size: 13px; color: var(--text-3); margin-top: 12px; }
   .demo-video { display: block; width: 100%; height: 410px; flex-shrink: 0; margin-top: 12px; border-radius: 16px; background: #111; object-fit: contain; }
 
@@ -653,10 +661,15 @@
       <p>위도와 경도를 함께 좁혀<br>주변 좌표만 가져옵니다.</p></div>
     <div class="card"><div class="label">02 · 거리 확인</div><h3>반경 500m 안 거래만</h3>
       <svg viewBox="0 0 280 130" aria-label="실제 거리로 원형 반경 필터링" role="img"><rect x="10" y="12" width="260" height="106" rx="8" fill="#f3f4f6"/><rect x="94" y="19" width="92" height="92" fill="#ddf7f1"/><circle cx="140" cy="65" r="46" fill="#9ae7d6" stroke="#00a884" stroke-width="2"/><circle cx="140" cy="65" r="6" fill="#008768"/></svg>
-      <p>집과의 실제 거리를 계산해<br>원 안의 거래만 남깁니다.</p></div>
+      <p>사각형 후보에만 실제 거리를 계산해<br>원 안의 거래만 남깁니다.</p></div>
   </div>
-  <div class="spatial-summary"><strong>거리 계산은 주변 후보에만</strong><span>비교 거래가 5건 미만이면 반경을 1km로 넓힙니다.</span></div>
-  <p class="spatial-source">구현: V11 GiST 인덱스 + 사각형 조회 + 거리 계산 · 도식은 검색 범위의 개념도입니다.</p>
+  <div class="spatial-measure">
+    <div class="m-head"><strong>측정 결과</strong><span>강남역 반경 1km 조회 · B-tree → GiST</span></div>
+    <div class="m-item"><small>실제 서울 데이터 (지번 6.1만)</small><b>2.5 → 2.3<em>ms</em></b><span>8% 단축</span></div>
+    <div class="m-item"><small>지번 80만으로 늘린 데이터</small><b>11.0 → 8.4<em>ms</em></b><span>24% 단축</span></div>
+    <div class="m-item"><small>인덱스에서 읽은 페이지 (지번 80만)</small><b>315 → 38<em>쪽</em></b><span>88% 감소</span></div>
+  </div>
+  <p class="spatial-source">EXPLAIN (ANALYZE, BUFFERS) 6회 중 첫 회 제외 중앙값 · 지금 규모에선 차이가 작고 데이터가 커질수록 효과가 커집니다 · 비교 거래가 5건 미만이면 반경 1km</p>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>12</span></div>
 </section>
 
