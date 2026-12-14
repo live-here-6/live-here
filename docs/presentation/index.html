@@ -399,6 +399,16 @@
 .shot-dots{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;padding:6px 8px;border-radius:999px;background:rgba(0,0,0,.45)}
 .shot-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45);transition:background .35s}
 .shot-dots i.on{background:#fff}
+.pf{display:flex;align-items:stretch;gap:10px}
+.pf-step{flex:1;border:1px solid var(--border);border-radius:18px;padding:22px 20px;display:flex;flex-direction:column}
+.pf-step.hl{background:var(--mint-50);border-color:var(--primary)}
+.pf-no{width:30px;height:30px;border-radius:50%;background:var(--primary);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.pf-t{font-size:20px;font-weight:700;margin-bottom:8px}
+.pf-step p{font-size:15px;color:var(--text-2);line-height:1.6;margin:0}
+.pf-big{margin-top:auto;padding-top:16px;font-size:40px;font-weight:800;letter-spacing:-1px;line-height:1.1}
+.pf-big small{font-size:18px;font-weight:700;margin-left:2px}
+.pf-big.pos{color:var(--positive)}
+.pf-arrow{align-self:center;color:var(--text-3);font-size:26px}
 </style>
 </head>
 <body>
@@ -533,18 +543,19 @@
 <!-- 7. 환산월세 -->
 <section class="slide price-slide">
   <div class="nav"><span class="dot"></span>가격 비교의 기준</div>
-  <h2>조건을 맞춘 실거래, 환산월세로 비교</h2>
-  <div class="price-reasons">
-    <p><strong>① 비교할 거래를 고릅니다</strong>국토부 전월세 실거래 중 최근 1년 · 같은 건물 종류 · 입력 전용면적의 ±20% · 집 반경 500m에 해당하는 거래를 고릅니다.</p>
-    <p><strong>② 내 집과 각 거래를 같은 방식으로 환산합니다</strong>보증금 차이가 월세 비교에서 빠지지 않도록, 보증금을 월 비용으로 바꿔 월세에 더합니다. 실제 납부 월세와는 구분합니다.</p>
+  <h2>주변 비슷한 집과 비교해 가격 점수를 매깁니다</h2>
+  <p class="lead" style="margin-bottom:26px">보증금과 월세 조합이 집마다 달라서, 보증금을 월 비용으로 바꾼 <b>환산월세</b>로 맞춰 비교합니다.</p>
+  <div class="pf">
+    <div class="pf-step"><div class="pf-no">1</div><div class="pf-t">내 집 환산월세</div><p>보증금 1,000 / 월세 70<br>70 + 1,000 × 4.6% ÷ 12</p><div class="pf-big">73.8<small>만원</small></div></div>
+    <div class="pf-arrow">›</div>
+    <div class="pf-step"><div class="pf-no">2</div><div class="pf-t">비교할 거래 고르기</div><p>최근 1년 · 같은 건물 종류<br>전용면적 ±20%</p><div class="pf-big">반경 500m</div></div>
+    <div class="pf-arrow">›</div>
+    <div class="pf-step"><div class="pf-no">3</div><div class="pf-t">거래들의 가운데 값</div><p>거래마다 환산월세로 바꾸고<br>줄 세운 가운데 값(중앙값)</p><div class="pf-big">95.1<small>만원</small></div></div>
+    <div class="pf-arrow">›</div>
+    <div class="pf-step hl"><div class="pf-no">4</div><div class="pf-t">가격 점수</div><p>73.8은 95.1보다<br>약 22% 저렴</p><div class="pf-big pos">100<small>점</small></div></div>
   </div>
-  <div class="formula" style="font-size:26px">환산월세 = 월세 + 보증금 × 연 전환율 ÷ 12</div>
-  <div class="grid g3">
-    <div class="card"><div class="label">내 집 · 빌라 계산 예시</div><h3>보증금 1,000만원 / 월세 70만원</h3><p>70 + 1,000 × 4.6% ÷ 12</p><p class="big" style="margin-top:6px">73.8<small>만원</small></p></div>
-    <div class="card"><div class="label">③ 비교 거래의 중앙값</div><h3>거래별 환산월세를 정렬한 가운데 값</h3><p>일부 고가·저가 거래가 평균을 끌어올리거나 낮추는 영향을 줄입니다.</p><p class="big" style="margin-top:6px">95.1<small>만원</small></p></div>
-    <div class="card tint"><div class="label">④ 중앙값 대비 차이 → 가격 점수</div><h3>(내 집 − 중앙값) ÷ 중앙값 × 100</h3><p>약 22.4% 저렴 → 가격 점수</p><p class="big" style="margin-top:6px;color:var(--positive)!important">100<small>점</small></p></div>
-  </div>
-  <p class="caption" style="margin-top:16px; font-size:15px">5건 미만이면 반경만 1km로 넓힙니다. 그래도 5건 미만이면 가격 점수는 제외합니다.<br>연 전환율은 현재 코드의 고정값: 아파트 4.8% · 빌라(연립·다세대) 4.6% · 오피스텔 6.1%. 신규·갱신 거래를 함께 비교하며, 층·연식은 필터 조건이 아닙니다. 금액은 설명용 예시입니다.</p>
+  <div class="formula" style="font-size:22px;margin-top:26px">환산월세 = 월세 + 보증금 × 연 전환율 ÷ 12 <span style="font-size:16px;font-weight:500;color:var(--text-2);margin-left:10px">빌라 4.6% · 아파트 4.8% · 오피스텔 6.1%</span></div>
+  <p class="caption" style="margin-top:14px; font-size:15px">거래가 5건 미만이면 반경을 1km로 넓히고, 그래도 부족하면 가격 점수는 빼고 판정합니다. 금액은 설명용 예시입니다.</p>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>8</span></div>
 </section>
 
