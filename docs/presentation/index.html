@@ -342,6 +342,9 @@
   .slide.active .pg-dot { transform-box: fill-box; transform-origin: center; animation: lh-pop .5s cubic-bezier(.2, .8, .2, 1) 1.75s both; }
   .slide.active .phone.anim { animation: none; }
   .slide.active .phone.anim img { animation: none; }
+  /* 사용자 흐름: 휴대폰이 차례로 올라오고 화면이 켜짐 */
+  .slide.active .screen-flow .phone.anim { animation: lh-phone-in .7s cubic-bezier(.2, .8, .2, 1) both; }
+  .slide.active .screen-flow .phone.anim > * { animation: lh-screen-on .6s ease-out var(--sd, 0s) both; }
   @media (prefers-reduced-motion: reduce) { .slide, .slide *, .slide *::before, .slide *::after { animation: none !important; } }
 
   @media print {
@@ -927,6 +930,7 @@
       if (el.classList.contains('phone')) {
         const d = 0.25 + phones++ * 0.18;
         el.style.animationDelay = `${d}s, ${d + 0.85}s`;
+        el.style.setProperty('--sd', `${(d + 0.35).toFixed(2)}s`);
       } else if (el.matches(STEP)) {
         // 설명 순서대로 보여 줄 단계는 더 천천히 (data-at이 있으면 그 시각부터)
         t = Math.max(t, parseFloat(el.dataset.at || 0));
