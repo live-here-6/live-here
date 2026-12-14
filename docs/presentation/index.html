@@ -343,13 +343,13 @@
   .team-grid p { font-size: 16px; line-height: 1.7; }
   .team-grid .caption { font-size: 12px; margin-top: 18px; color: var(--text-3); }
   .toc-grid { margin-top: 26px; gap: 20px; }
-  .toc-item { display: flex; align-items: center; gap: 22px; min-height: 166px; padding: 26px 30px; border: 0; border-radius: 20px; background: var(--mint-50); color: var(--text); text-align: left; cursor: pointer; font-family: inherit; }
-  .toc-item:hover, .toc-item:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
-  .toc-number { color: var(--primary); font-size: 32px; font-weight: 800; }
+  .toc-item { display: flex; align-items: center; gap: 22px; min-height: 166px; padding: 26px 30px; border: 0; border-radius: 20px; background: var(--primary); color: #fff; text-align: left; cursor: pointer; font-family: inherit; }
+  .toc-item:hover, .toc-item:focus-visible { outline: 3px solid var(--primary-dark, #00a884); outline-offset: 3px; }
+  .toc-number { color: #fff; font-size: 32px; font-weight: 800; }
   .toc-copy { flex: 1; }
   .toc-copy strong { display: block; font-size: 25px; line-height: 1.35; letter-spacing: -.6px; }
-  .toc-copy small { display: block; margin-top: 10px; font-size: 16px; color: var(--text-2); }
-  .toc-arrow { color: var(--primary); font-size: 28px; }
+  .toc-copy small { display: block; margin-top: 10px; font-size: 16px; color: rgba(255,255,255,.86); }
+  .toc-arrow { color: #fff; font-size: 28px; }
   .screen-flow { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; }
   .screen-flow .phone { width: 184px; }
   .screen-flow .phone { aspect-ratio: 184 / 382; }
@@ -390,6 +390,39 @@
 .arch .box .tech{display:inline-flex;font-size:14px;color:var(--text);line-height:1.2}
 .tech-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:-12px 0 20px}
 .tech-line .k{font-size:15px;color:var(--text-2);margin-right:4px}
+.shot-stack{position:relative;height:400px;border-radius:14px;border:1px solid var(--border);overflow:hidden;cursor:pointer;background:#191919}
+.shot-stack img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top;opacity:0;transform:translateX(36px) scale(.98);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+.shot-stack img.on{opacity:1;transform:none}
+.shot-stack img.out{opacity:0;transform:translateX(-36px) scale(.98)}
+.shot-stack img.reset{transition:none}
+.shot-label [data-shot-caption]{transition:opacity .2s}
+.shot-dots{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;padding:6px 8px;border-radius:999px;background:rgba(0,0,0,.45)}
+.shot-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45);transition:background .35s}
+.shot-dots i.on{background:#fff}
+.lk{margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.lk-row{display:flex;gap:12px;align-items:flex-start}
+.lk-row b{font-size:17px}
+.lk-row p{font-size:15px;color:var(--text-2);margin:2px 0 0;line-height:1.5}
+.lk-no{flex:none;width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.lk-w{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px;font-size:13px}
+.lk-w span{padding:3px 8px;border-radius:999px;background:#f3f4f6;color:var(--text-2);font-weight:600}
+.lk-w span.on{background:var(--mint-50);color:#008768}
+.lk-w span.x{text-decoration:line-through;color:var(--text-3)}
+.lk-w i{font-style:normal;color:var(--text-3);margin:0 2px}
+.lk-vs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.lk-vs div{border-radius:12px;padding:12px 14px;background:#f3f4f6;font-size:14px;color:var(--text-2);line-height:1.45}
+.lk-vs div:first-child{background:var(--mint-50)}
+.lk-vs b{display:block;font-size:16px;color:var(--text)}
+.pf{display:flex;align-items:stretch;gap:10px}
+.pf-step{flex:1;border:1px solid var(--border);border-radius:18px;padding:22px 20px;display:flex;flex-direction:column}
+.pf-step.hl{background:var(--mint-50);border-color:var(--primary)}
+.pf-no{width:30px;height:30px;border-radius:50%;background:var(--primary);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.pf-t{font-size:20px;font-weight:700;margin-bottom:8px}
+.pf-step p{font-size:15px;color:var(--text-2);line-height:1.6;margin:0}
+.pf-big{margin-top:auto;padding-top:16px;font-size:40px;font-weight:800;letter-spacing:-1px;line-height:1.1}
+.pf-big small{font-size:18px;font-weight:700;margin-left:2px}
+.pf-big.pos{color:var(--positive)}
+.pf-arrow{align-self:center;color:var(--text-3);font-size:26px}
 </style>
 </head>
 <body>
@@ -415,7 +448,7 @@
     <a class="cover-repo" href="https://github.com/live-here-6/live-here" target="_blank" rel="noopener noreferrer">github.com/live-here-6/live-here ↗</a>
   </div>
   <div class="art" aria-label="여기살각 앱 화면">
-    <div class="phone home-preview"><img src="img/home.jpg?v=1210" alt="여기살각 홈 화면" width="390" height="844"><span class="preview-nickname">여기살각님,</span></div>
+    <div class="phone"><img src="img/home-empty.jpg?v=1214" alt="저장한 집이 없을 때의 여기살각 홈 화면" width="390" height="844"></div>
     <div class="phone"><img src="img/result-good.jpg?v=1210" alt="가격·출퇴근·생활시설을 비교하는 집 확인 결과" width="390" height="844"></div>
   </div>
 </section>
@@ -463,7 +496,7 @@
   <div class="grid g3">
     <div class="card problem-card"><div class="category"><span class="problem-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="11" cy="10" r="5"/><path d="M3 27v-3a8 8 0 0 1 14-5"/><path class="accent" d="m18 19 6-5 6 5m-10-1v10h8V18m-5 10v-5h2v5"/></svg></span><div class="label">상황</div></div><h3>비교할 집이 있는 사용자</h3><p>주소·건물 종류·보증금·월세·전용면적 입력</p></div>
     <div class="card problem-card"><div class="category"><span class="problem-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 8h22M5 16h22M5 24h22"/><g class="accent" fill="#e8fbf6"><circle cx="11" cy="8" r="3"/><circle cx="22" cy="16" r="3"/><circle cx="15" cy="24" r="3"/></g></svg></span><div class="label">고민</div></div><h3>사용자마다 다른 우선순위</h3><p>가격·출퇴근·생활시설의 중요도를 직접 설정</p></div>
-    <div class="card tint problem-card"><div class="category"><span class="problem-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m3 9 8-3 10 3 8-3v20l-8 3-10-3-8 3V9m8-3v20m10-17v20"/><path class="accent" fill="#fff" d="M23 10c0 5-6 10-6 10s-6-5-6-10a6 6 0 1 1 12 0Z"/><circle class="accent" cx="17" cy="10" r="2"/></svg></span><div class="label">서비스 범위</div></div><h3>후보 집의 입지 비교</h3><p>매물 중개 없이 실거래·교통·생활시설 정보를 제공</p></div>
+    <div class="card tint problem-card"><div class="category"><span class="problem-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m3 9 8-3 10 3 8-3v20l-8 3-10-3-8 3V9m8-3v20m10-17v20"/><path class="accent" fill="#fff" d="M23 10c0 5-6 10-6 10s-6-5-6-10a6 6 0 1 1 12 0Z"/><circle class="accent" cx="17" cy="10" r="2"/></svg></span><div class="label">서비스 범위</div></div><h3>후보 집의 입지 평가</h3><p>매물 중개 없이 실거래가·출퇴근·생활시설로 점수와 판정을 제공</p></div>
   </div>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>3</span></div>
 </section>
@@ -524,47 +557,59 @@
 <!-- 7. 환산월세 -->
 <section class="slide price-slide">
   <div class="nav"><span class="dot"></span>가격 비교의 기준</div>
-  <h2>조건을 맞춘 실거래, 환산월세로 비교</h2>
-  <div class="price-reasons">
-    <p><strong>① 비교할 거래를 고릅니다</strong>국토부 전월세 실거래 중 최근 1년 · 같은 건물 종류 · 입력 전용면적의 ±20% · 집 반경 500m에 해당하는 거래를 고릅니다.</p>
-    <p><strong>② 내 집과 각 거래를 같은 방식으로 환산합니다</strong>보증금 차이가 월세 비교에서 빠지지 않도록, 보증금을 월 비용으로 바꿔 월세에 더합니다. 실제 납부 월세와는 구분합니다.</p>
+  <h2>주변 비슷한 집과 비교해 가격 점수를 매깁니다</h2>
+  <p class="lead" style="margin-bottom:26px">보증금과 월세 조합이 집마다 달라서, 보증금을 월 비용으로 바꾼 <b>환산월세</b>로 맞춰 비교합니다.</p>
+  <div class="pf">
+    <div class="pf-step"><div class="pf-no">1</div><div class="pf-t">내 집 환산월세</div><p>보증금 1,000 / 월세 70<br>70 + 1,000 × 4.6% ÷ 12</p><div class="pf-big">73.8<small>만원</small></div></div>
+    <div class="pf-arrow">›</div>
+    <div class="pf-step"><div class="pf-no">2</div><div class="pf-t">비교할 거래 고르기</div><p>최근 1년 · 같은 건물 종류<br>전용면적 ±20%</p><div class="pf-big">반경 500m</div></div>
+    <div class="pf-arrow">›</div>
+    <div class="pf-step"><div class="pf-no">3</div><div class="pf-t">거래들의 가운데 값</div><p>거래마다 환산월세로 바꾸고<br>줄 세운 가운데 값(중앙값)</p><div class="pf-big">95.1<small>만원</small></div></div>
+    <div class="pf-arrow">›</div>
+    <div class="pf-step hl"><div class="pf-no">4</div><div class="pf-t">가격 점수</div><p>73.8은 95.1보다<br>약 22% 저렴</p><div class="pf-big pos">100<small>점</small></div></div>
   </div>
-  <div class="formula" style="font-size:26px">환산월세 = 월세 + 보증금 × 연 전환율 ÷ 12</div>
-  <div class="grid g3">
-    <div class="card"><div class="label">내 집 · 빌라 계산 예시</div><h3>보증금 1,000만원 / 월세 70만원</h3><p>70 + 1,000 × 4.6% ÷ 12</p><p class="big" style="margin-top:6px">73.8<small>만원</small></p></div>
-    <div class="card"><div class="label">③ 비교 거래의 중앙값</div><h3>거래별 환산월세를 정렬한 가운데 값</h3><p>일부 고가·저가 거래가 평균을 끌어올리거나 낮추는 영향을 줄입니다.</p><p class="big" style="margin-top:6px">95.1<small>만원</small></p></div>
-    <div class="card tint"><div class="label">④ 중앙값 대비 차이 → 가격 점수</div><h3>(내 집 − 중앙값) ÷ 중앙값 × 100</h3><p>약 22.4% 저렴 → 가격 점수</p><p class="big" style="margin-top:6px;color:var(--positive)!important">100<small>점</small></p></div>
-  </div>
-  <p class="caption" style="margin-top:16px; font-size:15px">5건 미만이면 반경만 1km로 넓힙니다. 그래도 5건 미만이면 가격 점수는 제외합니다.<br>연 전환율은 현재 코드의 고정값: 아파트 4.8% · 빌라(연립·다세대) 4.6% · 오피스텔 6.1%. 신규·갱신 거래를 함께 비교하며, 층·연식은 필터 조건이 아닙니다. 금액은 설명용 예시입니다.</p>
+  <div class="formula" style="font-size:22px;margin-top:26px">환산월세 = 월세 + 보증금 × 연 전환율 ÷ 12 <span style="font-size:16px;font-weight:500;color:var(--text-2);margin-left:10px">빌라 4.6% · 아파트 4.8% · 오피스텔 6.1%</span></div>
+  <p class="caption" style="margin-top:14px; font-size:15px">거래가 5건 미만이면 반경을 1km로 넓히고, 그래도 부족하면 가격 점수는 빼고 판정합니다. 금액은 설명용 예시입니다.</p>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>8</span></div>
 </section>
 
 <!-- 점수 설계 -->
 <section class="slide">
   <div class="nav"><span class="dot"></span>점수 설계</div>
-  <h2 style="margin-bottom:24px">자료 부족은 구분하고, 점수 변화는 연속적으로</h2>
+  <h2 style="margin-bottom:24px">점수 변화는 연속적으로, 자료 부족은 구분해서</h2>
   <div class="grid g2" style="gap:28px">
     <div class="card">
-      <div class="label">자료 부족 처리</div><h3>자료가 부족한 항목은 종합 점수에서 제외</h3>
-      <p style="margin-top:16px"><b>5건 미만</b> · 가격 비교 반경을 500m → 1km로 확대</p>
-      <p style="margin-top:14px"><b>여전히 부족</b> · 가격 항목을 제외하고 나머지 중요도를 100%로 조정</p>
-      <p style="margin-top:14px"><b>실제 0점</b> · 자료 부족과 구분해 합산에 반영</p>
-      <div style="margin-top:20px;padding:16px;background:var(--mint-50);border-radius:12px;font-size:16px;line-height:1.6">결과 화면에 비교 거래 수·반경·제외 항목을 함께 표시합니다.</div>
+      <div class="label">가격 점수 기준</div><h3>주변 중간값보다 쌀수록 높은 점수</h3>
+      <p>같은 가격이면 80점, 10% 이상 싸면 100점, 30% 이상 비싸면 0점입니다. 사이 값은 비율대로 계산해 점수가 갑자기 뛰지 않습니다.</p>
+      <svg viewBox="0 0 460 215" role="img" aria-label="가격 점수: 10퍼센트 이상 싸면 100점, 중간값과 같으면 80점, 10퍼센트 비싸면 50점, 20퍼센트 비싸면 20점, 30퍼센트 이상 비싸면 0점. 예시로 5퍼센트 비싸면 65점" style="width:100%;height:205px;margin-top:10px">
+        <rect x="14" y="18" width="121" height="150" rx="8" fill="#e8fbf6"/>
+        <rect x="135" y="18" width="311" height="150" rx="8" fill="#fdf2f2"/>
+        <text x="74" y="160" fill="#008768" font-size="13" font-weight="700" text-anchor="middle">주변보다 쌈</text>
+        <text x="440" y="36" fill="#c2410c" font-size="13" font-weight="700" text-anchor="end">주변보다 비쌈</text>
+        <path d="M14 168H446" stroke="#d1d5db" stroke-width="1.5"/>
+        <path d="M182.5 168V74H14" fill="none" stroke="#1f2933" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <polyline points="14,28 40,28 135,56 230,98 325,140 420,168" fill="none" stroke="#00c89d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        <g fill="#00c89d"><circle cx="40" cy="28" r="5"/><circle cx="135" cy="56" r="5"/><circle cx="230" cy="98" r="5"/><circle cx="325" cy="140" r="5"/><circle cx="420" cy="168" r="5"/></g>
+        <circle cx="182.5" cy="74" r="7" fill="#fff" stroke="#1f2933" stroke-width="3"/>
+        <g fill="#1f2933" font-size="15" font-weight="700" text-anchor="middle"><text x="40" y="18">100점</text><text x="135" y="46">80점</text><text x="245" y="88" text-anchor="start">50점</text><text x="340" y="130" text-anchor="start">20점</text><text x="420" y="156">0점</text></g>
+        <g font-size="14" font-weight="800"><rect x="194" y="52" width="104" height="24" rx="12" fill="#1f2933"/><text x="246" y="69" fill="#fff" text-anchor="middle">5% 비쌈 → 65점</text></g>
+        <g fill="#6b7280" font-size="13" text-anchor="middle"><text x="40" y="190">10% 쌈</text><text x="135" y="190">중간값</text><text x="230" y="190">10% 비쌈</text><text x="325" y="190">20% 비쌈</text><text x="420" y="190">30% 비쌈</text></g>
+        <text x="230" y="210" fill="#9ca3af" font-size="12" text-anchor="middle">주변 중간값 대비 내 집 환산월세</text>
+      </svg>
+      <p style="font-size:16px"><b>예시</b> · 중간값보다 5% 비싸면, 80점(같은 가격)과 50점(10% 비쌈)의 한가운데인 <b>65점</b></p>
     </div>
     <div class="card">
-      <div class="label">구간별 선형 보간</div><h3>경계값을 넘었다고 점수가 뛰지 않게</h3>
-      <p>비교 거래의 환산월세 중앙값 대비 가격 차이를 점수로 바꿉니다.</p>
-      <svg viewBox="0 0 460 205" role="img" aria-label="비교 거래의 환산월세 중앙값 대비 가격 점수: 10퍼센트 저렴하면 100점, 동일하면 80점, 10퍼센트 비싸면 50점, 20퍼센트 비싸면 20점, 30퍼센트 비싸면 0점" style="width:100%;height:205px;margin-top:10px">
-        <path d="M40 25V165H430M40 95H430" fill="none" stroke="#e5e7eb" stroke-width="1.5"/>
-        <polyline points="40,25 135,53 230,95 325,137 420,165" fill="none" stroke="#00c89d" stroke-width="4" stroke-linejoin="round"/>
-        <g fill="#00c89d"><circle cx="40" cy="25" r="5"/><circle cx="135" cy="53" r="5"/><circle cx="230" cy="95" r="5"/><circle cx="325" cy="137" r="5"/><circle cx="420" cy="165" r="5"/></g>
-        <g fill="#1f2933" font-size="15" text-anchor="middle"><text x="40" y="15">100점</text><text x="135" y="40">80점</text><text x="230" y="82">50점</text><text x="325" y="124">20점</text><text x="420" y="152">0점</text></g>
-        <g fill="#6b7280" font-size="13" text-anchor="middle"><text x="40" y="190">−10%</text><text x="135" y="190">동일</text><text x="230" y="190">+10%</text><text x="325" y="190">+20%</text><text x="420" y="190">+30%</text></g>
-      </svg>
-      <p style="font-size:16px"><b>예시</b> · 중앙값보다 5% 비싸면, 동일 가격 80점과 10% 비쌀 때 50점 사이인 <b style="color:var(--positive)">65점</b></p>
+      <div class="label">자료 부족 처리</div><h3>비교할 거래가 적으면 가격 점수는 빼고 계산</h3>
+      <div class="lk">
+        <div class="lk-row"><span class="lk-no">1</span><div><b>500m 안에 비슷한 거래가 5건 미만</b><p>반경을 1km로 넓혀 다시 찾습니다.</p></div></div>
+        <div class="lk-row"><span class="lk-no">2</span><div><b>1km에서도 5건 미만</b><p>가격을 빼고, 남은 중요도를 비율대로 100%로 다시 나눕니다.</p>
+          <div class="lk-w"><span class="lk-off">가격 40%</span><span>출퇴근 35%</span><span>생활 25%</span><i>→</i><span class="lk-off x">가격</span><span class="on">출퇴근 58%</span><span class="on">생활 42%</span></div></div></div>
+        <div class="lk-row"><span class="lk-no">3</span><div><b>결과 화면에 "자료 부족"으로 표시</b><p>비교 거래 수와 반경도 함께 보여 줍니다.</p></div></div>
+      </div>
+      <div class="lk-vs"><div><b>자료 부족</b><span>계산에서 빼기</span></div><div><b>0점</b><span>0점 그대로 넣기 (30% 이상 비쌀 때)</span></div></div>
     </div>
   </div>
-  <p style="font-size:16px;color:var(--text-2);margin-top:18px">항목 점수는 가격·시간으로 계산하고, 선호는 중요도로 반영합니다. 최초 평가와 중요도 변경에 같은 합산·반올림 규칙을 적용합니다.</p>
+  <p style="font-size:16px;color:var(--text-2);margin-top:18px">항목 점수는 가격, 출퇴근 시간, 생활시설까지 걷는 시간으로 정하고, 사람마다 다른 선호는 중요도로 반영합니다. 중요도를 바꿔도 처음과 같은 방식으로 다시 계산합니다.</p>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>10</span></div>
 </section>
 
@@ -774,8 +819,22 @@
   <div class="nav"><span class="dot"></span>팀과 협업</div>
   <h2 style="margin-bottom:24px">Notion에서 정하고, GitHub 이슈로 진행했습니다</h2>
   <div class="grid" style="grid-template-columns:1fr 1fr;gap:28px">
-    <figure style="margin:0"><img src="img/notion-docs.jpg?v=1214" alt="여기살각 Notion 제작 관련 문서 페이지" style="display:block;width:100%;height:400px;object-fit:cover;object-position:left top;border-radius:14px;border:1px solid var(--border)"><figcaption class="shot-label" style="margin-top:12px;text-align:center"><b>Notion</b> · 제작 관련 문서 (기획 · 디자인 · 개발 설계 · 협업 규칙)</figcaption></figure>
-    <figure style="margin:0"><img src="img/github-issues.jpg?v=1214" alt="PR로 닫은 GitHub 이슈 목록" style="display:block;width:100%;height:400px;object-fit:cover;object-position:left top;border-radius:14px;border:1px solid var(--border)"><figcaption class="shot-label" style="margin-top:12px;text-align:center"><b>GitHub</b> · 이슈마다 PR을 연결해 닫음 (완료 이슈 159개, 머지된 PR 181개)</figcaption></figure>
+    <figure style="margin:0" class="shot-toggle" data-shot-toggle>
+      <div class="shot-stack">
+        <img src="img/notion-home.jpg?v=1214" alt="여기살각 Notion 프로젝트 홈과 작업일정" class="on" data-caption="프로젝트 홈과 작업일정">
+        <img src="img/notion-docs.jpg?v=1214" alt="여기살각 Notion 제작 관련 문서 페이지" data-caption="제작 관련 문서 (기획 · 디자인 · 개발 설계 · 협업 규칙)">
+        <span class="shot-dots"><i class="on"></i><i></i></span>
+      </div>
+      <figcaption class="shot-label" style="margin-top:12px;text-align:center"><b>Notion</b> · <span data-shot-caption>프로젝트 홈과 작업일정</span></figcaption>
+    </figure>
+    <figure style="margin:0" class="shot-toggle" data-shot-toggle>
+      <div class="shot-stack">
+        <img src="img/github-issue.jpg?v=1214" alt="템플릿으로 작성한 GitHub 이슈 #186" class="on" data-caption="이슈 템플릿으로 작업 정하기 (완료 이슈 159개)">
+        <img src="img/github-pr.jpg?v=1214" alt="이슈 #186을 닫은 PR #187" data-caption="PR로 이슈를 닫고 머지 (머지된 PR 181개)">
+        <span class="shot-dots"><i class="on"></i><i></i></span>
+      </div>
+      <figcaption class="shot-label" style="margin-top:12px;text-align:center"><b>GitHub</b> · <span data-shot-caption>이슈 템플릿으로 작업 정하기 (완료 이슈 159개)</span></figcaption>
+    </figure>
   </div>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>21</span></div>
 </section>
@@ -894,6 +953,26 @@
   });
   addEventListener('click', e => {
     if (e.target.closest('video')) return;
+    const toggle = e.target.closest('[data-shot-toggle]');
+    if (toggle) {
+      const imgs = [...toggle.querySelectorAll('.shot-stack img')];
+      const dots = [...toggle.querySelectorAll('.shot-dots i')];
+      const current = imgs.findIndex(img => img.classList.contains('on'));
+      const next = (current + 1) % imgs.length;
+      const caption = toggle.querySelector('[data-shot-caption]');
+      imgs[current].classList.remove('on');
+      imgs[current].classList.add('out');
+      imgs[next].classList.add('on');
+      dots.forEach((dot, i) => dot.classList.toggle('on', i === next));
+      caption.style.opacity = 0;
+      setTimeout(() => { caption.textContent = imgs[next].dataset.caption; caption.style.opacity = 1; }, 200);
+      setTimeout(() => {
+        const old = imgs[current];
+        old.classList.add('reset'); old.classList.remove('out');
+        old.offsetWidth; old.classList.remove('reset');
+      }, 480);
+      return;
+    }
     const target = e.target.closest('[data-slide-target]');
     if (target) {
       const destination = slides.findIndex(slide => slide.id === target.dataset.slideTarget);
