@@ -394,6 +394,58 @@
   .slide.active.spatial-slide .spatial-measure > :nth-child(2) > span { animation-delay: 3.25s; }
   .slide.active.spatial-slide .spatial-measure > :nth-child(3) > span { animation-delay: 3.45s; }
   .slide.active.spatial-slide .spatial-measure > :nth-child(4) > span { animation-delay: 3.65s; }
+  /* 배포 장표 */
+  .dp-label { font-size: 14px; font-weight: 700; color: var(--text-2); margin-bottom: 8px; }
+  .dp-flow { display: flex; align-items: stretch; }
+  .dp-step { flex: 1; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; display: grid; grid-template-columns: 26px 1fr; column-gap: 10px; align-items: center; background: #fff; }
+  .dp-step i { grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: #fff; font-style: normal; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .dp-step b { font-size: 16px; }
+  .dp-step span { font-size: 13px; color: var(--text-2); line-height: 1.45; }
+  .dp-step.hl { border-color: var(--primary); background: var(--mint-50); }
+  .dp-step.ok i { background: var(--positive); }
+  .dp-link { width: 46px; flex: none; position: relative; align-self: center; height: 30px; }
+  .dp-link::before { content: ''; position: absolute; left: 4px; right: 8px; top: 14px; border-top: 2px dashed #b8c0ca; }
+  .dp-link::after { content: ''; position: absolute; right: 3px; top: 10px; border: 5px solid transparent; border-left: 7px solid #b8c0ca; }
+  .dp-link em { position: absolute; top: 10px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); opacity: 0; }
+  .dp-link small { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--text-3); white-space: nowrap; }
+  .dp-run { width: 100%; height: auto; display: block; font-family: inherit; }
+  .dp-run .t-h { font-size: 17px; font-weight: 700; fill: #1f2933; }
+  .dp-run .t-b { font-size: 15px; font-weight: 700; fill: #1f2933; }
+  .dp-run .t-s { font-size: 13px; font-weight: 500; fill: #6b7280; }
+  .dp-run .t-m { font-size: 14px; fill: #374151; }
+  .dp-run .t-w { font-size: 12px; font-weight: 700; fill: #fff; }
+  .dp-run .t-l { font-size: 12px; font-weight: 600; fill: #6b7280; }
+  .dp-run .flow { stroke-dasharray: 7 7; }
+  .dp-notes { display: flex; gap: 10px; margin-top: 12px; font-size: 14px; color: var(--text-2); }
+  .dp-notes span { background: #f3f4f6; border-radius: 10px; padding: 8px 12px; }
+  .dp-notes b { color: var(--text); margin-right: 6px; }
+  @keyframes dp-flow { to { stroke-dashoffset: -28; } }
+  @keyframes dp-run { 0% { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: 30px; opacity: 0; } }
+  @keyframes dp-in { from { opacity: 0; transform: translateY(10px); } }
+  .slide.active.deploy-slide .dp-step { animation: lh-rise .5s cubic-bezier(.2, .8, .2, 1) both; }
+  .slide.active.deploy-slide .dp-flow > :nth-child(1) { animation-delay: .3s; }
+  .slide.active.deploy-slide .dp-flow > :nth-child(3) { animation-delay: .6s; }
+  .slide.active.deploy-slide .dp-flow > :nth-child(5) { animation-delay: .9s; }
+  .slide.active.deploy-slide .dp-flow > :nth-child(7) { animation-delay: 1.2s; }
+  .slide.active.deploy-slide .dp-link em { animation: dp-run 1.6s ease-in-out infinite; }
+  .slide.active.deploy-slide .dp-flow > :nth-child(4) em { animation-delay: .4s; }
+  .slide.active.deploy-slide .dp-flow > :nth-child(6) em { animation-delay: .8s; }
+  .dp-run g { transform-box: fill-box; }
+  .slide.active.deploy-slide .dp-run .dp-box, .slide.active.deploy-slide .dp-run .dp-user { animation: dp-in .5s cubic-bezier(.2, .8, .2, 1) both; }
+  .slide.active.deploy-slide .dp-run .dp-user { animation-delay: 1.5s; }
+  .slide.active.deploy-slide .dp-run .dp-box:nth-of-type(2) { animation-delay: 1.7s; }
+  .slide.active.deploy-slide .dp-run .dp-box:nth-of-type(3) { animation-delay: 1.85s; }
+  .slide.active.deploy-slide .dp-run .dp-box:nth-of-type(4) { animation-delay: 1.95s; }
+  .slide.active.deploy-slide .dp-run .dp-box:nth-of-type(5) { animation-delay: 2.1s; }
+  .slide.active.deploy-slide .dp-run .dp-box:nth-of-type(6) { animation-delay: 2.3s; }
+  .slide.active.deploy-slide .dp-run .dp-box:nth-of-type(7) { animation-delay: 2.45s; }
+  .slide.active.deploy-slide .dp-run .dp-lines, .slide.active.deploy-slide .dp-run .t-l { animation: lh-fade .5s ease-out 2.6s both; }
+  .slide.active.deploy-slide .dp-run .flow { animation: dp-flow 1s linear infinite; }
+  .slide.active.deploy-slide .dp-run .flow.rev { animation-direction: normal; }
+  .slide.active.deploy-slide .dp-notes span { animation: lh-rise .5s cubic-bezier(.2, .8, .2, 1) both; }
+  .slide.active.deploy-slide .dp-notes span:nth-child(1) { animation-delay: 2.8s; }
+  .slide.active.deploy-slide .dp-notes span:nth-child(2) { animation-delay: 2.95s; }
+  .slide.active.deploy-slide .dp-notes span:nth-child(3) { animation-delay: 3.1s; }
   .slide.active .phone.anim { animation: none; }
   .slide.active .phone.anim img { animation: none; }
   @media (prefers-reduced-motion: reduce) { .slide, .slide *, .slide *::before, .slide *::after { animation: none !important; } }
@@ -802,24 +854,41 @@
 </section>
 
 <!-- 16. 배포 -->
-<section class="slide">
+<section class="slide deploy-slide">
   <div class="nav"><span class="dot"></span>배포</div>
-  <h2 style="margin-bottom:26px">GitHub Actions에서 EC2까지 배포 자동화</h2>
-  <div class="arch" style="margin-bottom:28px">
-    <div class="box"><b>GitHub</b><span>main push 또는<br>수동 workflow 실행</span></div>
-    <div class="arrow">›</div>
-    <div class="box hl"><b>GitHub Actions</b><span>프론트 · 백엔드 빌드<br>EC2로 전송</span></div>
-    <div class="arrow">›</div>
-    <div class="box hl"><b>AWS EC2 서울</b><span>Nginx + HTTPS<br>Spring Boot (systemd)<br>PostgreSQL (Docker)</span></div>
-    <div class="arrow">›</div>
-    <div class="box"><b>헬스 체크</b><span>/api/health<br>2분 안에 응답 확인</span></div>
+  <h2 style="margin-bottom:18px">GitHub Actions에서 EC2까지 배포 자동화</h2>
+  <div class="dp-label">배포 흐름 (CD)</div>
+  <div class="dp-flow">
+    <div class="dp-step"><i>1</i><b>dev에 머지</b><span>Run workflow 버튼<br>main push는 자동</span></div>
+    <div class="dp-link"><em></em></div>
+    <div class="dp-step hl"><i>2</i><b>GitHub Actions 빌드</b><span>React 화면 · Spring jar<br>서버 메모리 대신 여기서</span></div>
+    <div class="dp-link"><em></em><small>SSH 전송</small></div>
+    <div class="dp-step hl"><i>3</i><b>EC2에 반영</b><span>화면 파일 교체<br>서버 재시작 (systemd)</span></div>
+    <div class="dp-link"><em></em></div>
+    <div class="dp-step ok"><i>✓</i><b>헬스 체크</b><span>/api/health 응답 확인<br>실패하면 로그 출력</span></div>
   </div>
-  <ul class="dots">
-    <li><b>HTTPS</b> · livehere.site + Let's Encrypt</li>
-    <li><b>보안</b> · DB 외부 접근 차단 · 비밀키는 환경 파일·Secrets로 관리</li>
-    <li><b>CI</b> · dev·main PR의 lint·빌드·백엔드 테스트</li>
-    <li><b>배포</b> · 서비스 EC2 / 발표자료 Vercel</li>
-  </ul>
+  <div class="dp-label" style="margin-top:16px">운영 구성 (AWS 서울 리전, 월 약 $22)</div>
+  <svg class="dp-run" viewBox="0 0 1130 236" role="img" aria-label="사용자 브라우저가 HTTPS로 EC2의 Nginx에 접속하고, Nginx가 화면 요청은 React 빌드 파일로, API 요청은 Spring Boot로 보냅니다. Spring Boot는 PostgreSQL과 외부 API를 사용하고, 실거래가와 건물 좌표는 Mac에서 SSH 터널로 적재합니다.">
+    <g class="dp-user"><circle cx="46" cy="98" r="15" fill="#1f2933"/><path d="M18 140c0-18 13-28 28-28s28 10 28 28z" fill="#1f2933"/><text x="46" y="166" text-anchor="middle" class="t-b">사용자</text></g>
+    <rect x="150" y="8" width="636" height="220" rx="16" fill="#f8fafb" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6 6"/>
+    <text x="170" y="34" class="t-b">AWS EC2 <tspan class="t-s" dx="6">t4g.small · 2GB · 서울 리전</tspan></text>
+    <g class="dp-box"><rect x="172" y="70" width="160" height="110" rx="14" fill="#e6faf5" stroke="#00c89d" stroke-width="2"/><text x="252" y="106" text-anchor="middle" class="t-h">Nginx</text><text x="252" y="130" text-anchor="middle" class="t-s">요청 나누기</text><rect x="196" y="144" width="112" height="24" rx="12" fill="#00c89d"/><text x="252" y="161" text-anchor="middle" class="t-w">HTTPS 인증서</text></g>
+    <g class="dp-box"><rect x="398" y="48" width="180" height="66" rx="14" fill="#eef4ff" stroke="#6b8de3" stroke-width="2"/><text x="488" y="77" text-anchor="middle" class="t-h">React 화면</text><text x="488" y="100" text-anchor="middle" class="t-s">빌드 파일 바로 전달</text></g>
+    <g class="dp-box"><rect x="398" y="140" width="180" height="76" rx="14" fill="#e6faf5" stroke="#00c89d" stroke-width="2"/><text x="488" y="172" text-anchor="middle" class="t-h">Spring Boot</text><text x="488" y="196" text-anchor="middle" class="t-s">systemd 서비스</text></g>
+    <g class="dp-box"><rect x="622" y="140" width="148" height="76" rx="14" fill="#f5f0ff" stroke="#9b7ae0" stroke-width="2"/><text x="696" y="172" text-anchor="middle" class="t-h">PostgreSQL</text><text x="696" y="196" text-anchor="middle" class="t-s">Docker · 외부 차단</text></g>
+    <g class="dp-box"><rect x="830" y="8" width="296" height="104" rx="14" fill="#fff8e6" stroke="#e0a100" stroke-width="2"/><text x="850" y="38" class="t-h">외부 API <tspan class="t-s" dx="4">실시간 호출, 결과 저장 안 함</tspan></text><text x="850" y="66" class="t-m">카카오맵 (시설 · 길찾기 · 지도)</text><text x="850" y="90" class="t-m">행안부 주소 · 카카오/구글 로그인</text></g>
+    <g class="dp-box"><rect x="830" y="128" width="296" height="100" rx="14" fill="#fdf0ef" stroke="#d9776c" stroke-width="2"/><text x="850" y="158" class="t-h">데이터 적재 <tspan class="t-s" dx="4">월 1회 수동</tspan></text><text x="850" y="185" class="t-m">실거래가 · 건물 좌표를 Mac에서</text><text x="850" y="209" class="t-m">SSH 터널로 넣기 (원본은 Mac 밖 X)</text></g>
+    <g class="dp-lines" fill="none" stroke-width="2.5" stroke-linecap="round">
+      <path class="flow" d="M80 125H168" stroke="#1f2933"/>
+      <path class="flow" d="M332 108C364 108 364 81 394 81" stroke="#6b8de3"/>
+      <path class="flow" d="M332 142C364 142 364 178 394 178" stroke="#00a884"/>
+      <path class="flow" d="M578 178H618" stroke="#9b7ae0"/>
+      <path class="flow" d="M578 158C604 158 604 60 826 60" stroke="#e0a100"/>
+      <path class="flow rev" d="M826 178H774" stroke="#d9776c"/>
+    </g>
+    <g class="t-l"><text x="124" y="116" text-anchor="middle">HTTPS</text><text x="364" y="70" text-anchor="middle">화면 /</text><text x="364" y="200" text-anchor="middle">API /api</text><text x="800" y="170" text-anchor="middle">SSH</text></g>
+  </svg>
+  <div class="dp-notes"><span><b>보안</b> DB 외부 접근 차단 · 비밀 값은 서버 환경 파일과 GitHub Secrets에만</span><span><b>CI</b> dev, main PR마다 lint · 빌드 · 테스트</span><span><b>발표자료</b> Vercel</span></div>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>17</span></div>
 </section>
 
