@@ -83,7 +83,7 @@
   .pv-two { display: grid; grid-template-columns: 1fr 1fr; gap: 4cqw; }
   .pv-slider { height: 1cqw; margin: 5cqw 1cqw; background: #e1e4e8; position: relative; }
   .pv-slider span { display: block; width: 21%; background: #00c89d; height: 100%; }
-  .pv-slider span::after { content: ''; position: absolute; left: 19%; top: -2cqw; width: 5cqw; height: 5cqw; border: 1.5px solid #00c89d; border-radius: 50%; background: white; }
+  .pv-slider span::after { content: ''; position: absolute; left: calc(var(--w, 21%) - 2%); top: -2cqw; width: 5cqw; height: 5cqw; border: 1.5px solid #00c89d; border-radius: 50%; background: white; }
   .pv-between { display: flex; align-items: baseline; justify-content: space-between; gap: 2cqw; }
   .pv-between h3 { font-size: 5cqw; margin: 4cqw 0; }
   .pv-between h3 small { display: inline; }

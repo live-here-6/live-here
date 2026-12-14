@@ -105,7 +105,7 @@
       screen.querySelectorAll('[data-pick]').forEach(el => el.classList.toggle('pv-sel', t >= +el.dataset.pick));
       screen.querySelectorAll('[data-ready]').forEach(el => el.classList.toggle('pv-off', t < +el.dataset.ready));
       const k = Math.max(0, Math.min(1, (t - 4.6) / 0.8)), e = 1 - Math.pow(1 - k, 3);
-      screen.querySelectorAll('[data-bar]').forEach(el => { el.style.width = `${21 * e}%`; });
+      screen.querySelectorAll('[data-bar]').forEach(el => { el.style.width = `${21 * e}%`; el.parentElement.style.setProperty('--w', `${21 * e}%`); });
       screen.querySelectorAll('[data-count]').forEach(el => { el.textContent = Math.round(+el.dataset.from + (el.dataset.count - el.dataset.from) * e); });
     };
     const tick = now => {
