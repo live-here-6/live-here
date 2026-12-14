@@ -384,6 +384,12 @@
   .spatial-source { font-size: 13px; color: var(--text-3); margin-top: 12px; }
   .demo-video { display: block; width: 100%; height: 410px; flex-shrink: 0; margin-top: 12px; border-radius: 16px; background: #111; object-fit: contain; }
 
+.tech{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:8px;background:#fff;border:1px solid var(--border);font-size:14px;font-weight:600;color:var(--text);line-height:1.2;white-space:nowrap}
+.tech img{width:18px;height:18px;display:block}
+.techs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 8px}
+.arch .box .tech{display:inline-flex;font-size:14px;color:var(--text);line-height:1.2}
+.tech-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:-12px 0 20px}
+.tech-line .k{font-size:15px;color:var(--text-2);margin-right:4px}
 </style>
 </head>
 <body>
@@ -627,15 +633,15 @@
   <h2 style="margin-bottom:18px">기술 스택과 외부 API</h2>
   <h3 style="font-size:18px;margin-bottom:12px">기술 스택</h3>
   <div class="arch" style="margin-bottom:26px">
-    <div class="box"><b>모바일 웹</b><span>브라우저 · PWA<br>입력 · 평가 · 저장</span></div>
+    <div class="box"><b>모바일 웹</b><div class="techs"><span class="tech"><img src="img/stack/pwa.svg" alt="">PWA</span></div><span>브라우저 · 입력 · 평가 · 저장</span></div>
     <div class="arrow">›</div>
-    <div class="box hl"><b>Frontend</b><span>React 19 · TypeScript<br>Vite · TanStack Query</span></div>
+    <div class="box hl"><b>Frontend</b><div class="techs"><span class="tech"><img src="img/stack/react.svg" alt="">React 19</span><span class="tech"><img src="img/stack/typescript.svg" alt="">TypeScript</span><span class="tech"><img src="img/stack/vitejs.svg" alt="">Vite</span><span class="tech"><img src="img/stack/tanstackquery.svg" alt="">TanStack Query</span></div></div>
     <div class="arrow">›</div>
-    <div class="box hl"><b>Backend</b><span>Spring Boot · JPA<br>OAuth2 · Flyway<br>평가 · 추천 · 저장 API</span></div>
+    <div class="box hl"><b>Backend</b><div class="techs"><span class="tech"><img src="img/stack/springboot.svg" alt="">Spring Boot</span><span class="tech"><img src="img/stack/hibernate.svg" alt="">JPA</span><span class="tech"><img src="img/stack/oauth.svg" alt="">OAuth2</span><span class="tech"><img src="img/stack/flyway.svg" alt="">Flyway</span></div><span>평가 · 추천 · 저장 API</span></div>
     <div class="arrow">›</div>
-    <div class="box"><b>DB</b><span>PostgreSQL 16<br>실거래 · 건물 좌표<br>GiST 공간 인덱스</span></div>
+    <div class="box"><b>DB</b><div class="techs"><span class="tech"><img src="img/stack/postgresql.svg" alt="">PostgreSQL 16</span></div><span>실거래 · 건물 좌표 · GiST 공간 인덱스</span></div>
   </div>
-  <p style="font-size:16px;margin:-12px 0 20px;color:var(--text-2)">배포 · AWS EC2 / Nginx / Docker / GitHub Actions</p>
+  <div class="tech-line"><span class="k">배포</span><span class="tech"><img src="img/stack/amazonwebservices.svg" alt="">AWS EC2</span><span class="tech"><img src="img/stack/nginx.svg" alt="">Nginx</span><span class="tech"><img src="img/stack/docker.svg" alt="">Docker</span><span class="tech"><img src="img/stack/githubactions.svg" alt="">GitHub Actions</span></div>
   <h3 style="font-size:18px;margin-bottom:12px">외부 API · 데이터</h3>
   <div class="grid g4">
     <div class="card fill"><div class="label">국토교통부</div><p>전월세 실거래<br>가격 비교에 사용</p></div>
@@ -643,7 +649,7 @@
     <div class="card fill"><div class="label">카카오</div><p>지도 SDK · 주소·장소 검색<br>실제 집의 대중교통 경로</p></div>
     <div class="card fill"><div class="label">서울교통공사</div><p>역간 최단경로 시간<br>동네 추천의 출퇴근 추정</p></div>
   </div>
-  <p style="font-size:15px;margin-top:12px;color:var(--text-2)">소셜 로그인 · Google / 카카오 OAuth2</p>
+  <div class="tech-line" style="margin:12px 0 0"><span class="k">소셜 로그인</span><span class="tech"><img src="img/stack/google.svg" alt="">Google</span><span class="tech"><img src="img/stack/kakao.svg" alt="">카카오</span></div>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>14</span></div>
 </section>
 
@@ -768,7 +774,7 @@
   <div class="nav"><span class="dot"></span>팀과 협업</div>
   <h2 style="margin-bottom:24px">노션에서 정하고, GitHub PR로 남겼습니다</h2>
   <div class="grid" style="grid-template-columns:1fr 1fr;gap:28px">
-    <figure style="margin:0"><img src="img/notion-home.jpg?v=1214" alt="여기살각 노션 프로젝트 홈과 작업일정 데이터베이스" style="display:block;width:100%;height:400px;object-fit:cover;object-position:left top;border-radius:14px;border:1px solid var(--border)"><figcaption class="shot-label" style="margin-top:12px;text-align:center"><b>노션</b> · 프로젝트 홈과 작업일정</figcaption></figure>
+    <figure style="margin:0"><img src="img/notion-docs.jpg?v=1214" alt="여기살각 노션 제작 관련 문서 페이지" style="display:block;width:100%;height:400px;object-fit:cover;object-position:left top;border-radius:14px;border:1px solid var(--border)"><figcaption class="shot-label" style="margin-top:12px;text-align:center"><b>노션</b> · 제작 관련 문서 (기획 · 디자인 · 개발 설계 · 협업 규칙)</figcaption></figure>
     <figure style="margin:0"><img src="img/github-prs.jpg?v=1214" alt="live-here 저장소의 머지된 PR 목록" style="display:block;width:100%;height:400px;object-fit:cover;object-position:left top;border-radius:14px;border:1px solid var(--border)"><figcaption class="shot-label" style="margin-top:12px;text-align:center"><b>GitHub</b> · 머지된 PR 175개, 이슈 번호·파트 라벨·CI 체크</figcaption></figure>
   </div>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>21</span></div>
