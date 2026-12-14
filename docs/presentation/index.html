@@ -88,6 +88,19 @@
   .pv-between h3 { font-size: 5cqw; margin: 4cqw 0; }
   .pv-between h3 small { display: inline; }
   .pv-converted { background: #e8fbf6; padding: 4cqw; border-radius: 2cqw; margin-top: 5cqw; color: #00a887; }
+  .pv-saved-title { display: block; font-size: 4.1cqw; margin-top: 2cqw; }
+  .pv-empty { background: #f3f4f6; border-radius: 4cqw; padding: 7cqw 5cqw; margin-top: 3.5cqw; text-align: center; }
+  .pv .pv-empty img { width: 34cqw; height: 34cqw; display: block; margin: 0 auto 3cqw; }
+  .pv-empty b { display: block; font-size: 4.1cqw; margin-bottom: 2cqw; }
+  .pv-empty small { font-size: 3.2cqw; line-height: 1.6; color: #6b7280; }
+  .pv-hide { visibility: hidden; }
+  .pv-chips .pv-sel { background: #00c89d; color: white; border-color: #00c89d; font-weight: 700; }
+  .pv-cta { transition: opacity .25s; }
+  .pv-cta.pv-off { opacity: .35; }
+  .pv-field { transition: border-color .2s; }
+  .pv-field.pv-focus { border-bottom-color: #00c89d; }
+  .pv-caret::after { content: ''; display: inline-block; width: .5cqw; height: 4.6cqw; margin-left: .4cqw; vertical-align: -0.6cqw; background: #00c89d; animation: pv-blink .9s steps(1) infinite; }
+  @keyframes pv-blink { 50% { opacity: 0; } }
   .pv-cta { margin: 0 6cqw 6cqw; background: #00c89d; color: white; border-radius: 3cqw; padding: 4cqw; text-align: center; font-weight: 700; }
   .pv-banner { background: #00c89d; color: white; padding: 6cqw; border-radius: 4cqw; margin: 7cqw 0; }
   .pv-banner small { color: #d5fff5; }
@@ -354,6 +367,33 @@
   .vt-dots i.on:nth-child(1) { background: var(--positive); }
   .vt-dots i.on:nth-child(2) { background: var(--caution-dot); }
   .vt-dots i.on:nth-child(3) { background: var(--negative); }
+  /* 공간 인덱싱: 띠 → 사각형 → 원 순서로 그려지고, 원 밖 후보가 빠짐 */
+  @keyframes sp-grow-x { from { transform: scaleX(0); } }
+  @keyframes sp-grow { from { transform: scale(0); opacity: 0; } }
+  @keyframes sp-out { 0%, 40% { opacity: 1; } 100% { opacity: 0; transform: scale(.4); } }
+  @keyframes sp-ring { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(3.2); opacity: 0; } }
+  .spatial-slide svg * { transform-box: fill-box; transform-origin: center; }
+  .slide.active.spatial-slide .spatial-steps > .card { animation: lh-rise .6s cubic-bezier(.2, .8, .2, 1) both; }
+  .slide.active.spatial-slide .spatial-steps > .card:nth-child(1) { animation-delay: .25s; --d: .55s; }
+  .slide.active.spatial-slide .spatial-steps > .card:nth-child(2) { animation-delay: .85s; --d: 1.15s; }
+  .slide.active.spatial-slide .spatial-steps > .card:nth-child(3) { animation-delay: 1.45s; --d: 1.75s; }
+  .slide.active.spatial-slide .sp-band { animation: sp-grow-x .7s cubic-bezier(.2, .8, .2, 1) var(--d) both; }
+  .slide.active.spatial-slide .sp-box, .slide.active.spatial-slide .sp-box2 { animation: sp-grow .55s cubic-bezier(.2, .8, .2, 1) var(--d) both; }
+  .slide.active.spatial-slide .sp-circle { animation: sp-grow .55s cubic-bezier(.2, .8, .2, 1) calc(var(--d) + .25s) both; }
+  .slide.active.spatial-slide .sp-dots circle { animation: lh-pop .4s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--d) + .35s); }
+  .slide.active.spatial-slide .sp-dots circle:nth-child(2n) { animation-delay: calc(var(--d) + .45s); }
+  .slide.active.spatial-slide .sp-dots circle:nth-child(3n) { animation-delay: calc(var(--d) + .55s); }
+  .slide.active.spatial-slide .sp-out circle { animation: sp-out 1.2s ease-in calc(var(--d) + .4s) both; }
+  .slide.active.spatial-slide .sp-ring { animation: sp-ring 1.8s ease-out calc(var(--d) + .6s) infinite; }
+  .slide.active.spatial-slide .spatial-measure > * { animation: lh-rise .6s cubic-bezier(.2, .8, .2, 1) both; }
+  .slide.active.spatial-slide .spatial-measure > :nth-child(1) { animation-delay: 2.6s; }
+  .slide.active.spatial-slide .spatial-measure > :nth-child(2) { animation-delay: 2.8s; }
+  .slide.active.spatial-slide .spatial-measure > :nth-child(3) { animation-delay: 3.0s; }
+  .slide.active.spatial-slide .spatial-measure > :nth-child(4) { animation-delay: 3.2s; }
+  .slide.active.spatial-slide .spatial-measure .m-item > span { display: inline-block; animation: lh-pop .5s cubic-bezier(.2, .8, .2, 1) both; }
+  .slide.active.spatial-slide .spatial-measure > :nth-child(2) > span { animation-delay: 3.25s; }
+  .slide.active.spatial-slide .spatial-measure > :nth-child(3) > span { animation-delay: 3.45s; }
+  .slide.active.spatial-slide .spatial-measure > :nth-child(4) > span { animation-delay: 3.65s; }
   .slide.active .phone.anim { animation: none; }
   .slide.active .phone.anim img { animation: none; }
   @media (prefers-reduced-motion: reduce) { .slide, .slide *, .slide *::before, .slide *::after { animation: none !important; } }
@@ -422,6 +462,12 @@
 .shot-stack img.out{opacity:0;transform:translateX(-36px) scale(.98)}
 .shot-stack img.reset{transition:none}
 .shot-label [data-shot-caption]{transition:opacity .2s}
+.phone .shot-stack.phone-stack{height:auto;aspect-ratio:700/1458;border:0;border-radius:0;background:#fff}
+.step-dots{display:inline-flex;gap:5px;margin-left:6px;vertical-align:middle}
+.step-dots i{width:7px;height:7px;border-radius:50%;background:#d1d5db;transition:background .3s}
+.step-dots i.on{background:var(--primary)}
+.step-list li[data-shot-step]{color:var(--text-3);transition:color .3s}
+.step-list li[data-shot-step].on{color:var(--text)}
 .shot-dots{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;padding:6px 8px;border-radius:999px;background:rgba(0,0,0,.45)}
 .shot-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45);transition:background .35s}
 .shot-dots i.on{background:#fff}
@@ -645,18 +691,23 @@
     <div class="text">
       <div class="nav"><span class="dot"></span>주변 가격</div>
       <h2>어떤 거래와 비교했는지<br>지도와 목록으로 확인</h2>
-      <ul class="dots" style="margin-top:20px">
-        <li>비교 거래를 건물별로 묶고, 겹치는 건물은 거래 건수로 표시</li>
-        <li>입력한 집의 환산월세보다 <b class="mint">낮은 거래</b>와 높은 거래를 색으로 구분</li>
-        <li>건수 원을 누르면 지도 확대 · 가격표를 누르면 거래 목록 확인</li>
-        <li>선택한 생활시설 위치와 입력한 집 → 등록한 회사의 출퇴근 시간 표시</li>
+      <ul class="dots step-list" style="margin-top:20px">
+        <li data-shot-step class="on">비교 거래를 건물별로 묶고, 겹치는 건물은 거래 건수로 표시</li>
+        <li data-shot-step>입력한 집의 환산월세보다 <b class="mint">낮은 거래</b>와 높은 거래를 색으로 구분</li>
+        <li data-shot-step>건수 원을 누르면 지도 확대 · 가격표를 누르면 거래 목록 확인</li>
+        <li data-shot-step>선택한 생활시설 위치와 입력한 집 → 등록한 회사의 출퇴근 시간 표시</li>
       </ul>
       <div class="card fill" style="margin-top:20px">
         <div class="label">사용자가 확인하는 근거</div>
         <p>비교 거래 수·반경·중앙값과 각 거래의 보증금·월세·면적을 보여줍니다.</p>
       </div>
     </div>
-    <div><div class="phone w260"><img src="img/nearby-current.png?v=1214" alt="주변 가격 지도 화면, 실거래 122건"></div><div class="shot-label">주변 가격과 거래 목록</div></div>
+    <div data-shot-toggle title="누르면 다음 화면"><div class="phone w260"><div class="shot-stack phone-stack">
+      <img src="img/nearby-groups.jpg?v=1214" class="on" alt="주변 가격 지도, 건물별 거래 건수 원" data-caption="건물별로 묶은 거래 건수">
+      <img src="img/nearby-colors.jpg?v=1214" alt="확대한 지도, 저렴한 거래는 민트, 비싼 거래는 회색 가격표" data-caption="저렴한 거래 민트, 비싼 거래 회색">
+      <img src="img/nearby-list.jpg?v=1214" alt="가격표를 눌러 연 건물 거래 목록" data-caption="가격표를 누르면 그 건물 거래 목록">
+      <img src="img/nearby-place.jpg?v=1214" alt="생활시설을 눌러 연 시설 정보" data-caption="생활시설 정보와 걸어서 걸리는 시간">
+    </div></div><div class="shot-label"><span data-shot-caption>건물별로 묶은 거래 건수</span> <span class="step-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span></div></div>
   </div>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>10</span></div>
 </section>
@@ -731,13 +782,13 @@
   <p class="spatial-intro">좌표에 GiST 인덱스를 적용해, 멀리 있는 거래까지 확인하는 범위를 줄였습니다.</p>
   <div class="spatial-steps">
     <div class="card"><div class="label">기존 방식</div><h3>같은 위도의 먼 곳까지</h3>
-      <svg viewBox="0 0 280 130" aria-label="넓은 위도 띠" role="img"><rect x="10" y="12" width="260" height="106" rx="8" fill="#f3f4f6"/><rect x="10" y="42" width="260" height="46" fill="#cdd2da"/><circle cx="140" cy="65" r="6" fill="#008768"/></svg>
+      <svg viewBox="0 0 280 130" aria-label="넓은 위도 띠" role="img"><rect x="10" y="12" width="260" height="106" rx="8" fill="#f3f4f6"/><rect class="sp-band" x="10" y="42" width="260" height="46" fill="#cdd2da"/><g class="sp-dots" fill="#8a919c"><circle cx="24" cy="52" r="3"/><circle cx="48" cy="76" r="3"/><circle cx="70" cy="58" r="3"/><circle cx="96" cy="80" r="3"/><circle cx="118" cy="50" r="3"/><circle cx="166" cy="78" r="3"/><circle cx="188" cy="54" r="3"/><circle cx="212" cy="72" r="3"/><circle cx="236" cy="56" r="3"/><circle cx="258" cy="78" r="3"/></g><circle class="sp-ring" cx="140" cy="65" r="6" fill="none" stroke="#008768" stroke-width="2"/><circle cx="140" cy="65" r="6" fill="#008768"/></svg>
       <p>인덱스에서 위도 띠 전체를 읽고<br>경도로 걸러냈습니다.</p></div>
     <div class="card"><div class="label">01 · 후보 줄이기</div><h3>집 주변 사각형만 조회</h3>
-      <svg viewBox="0 0 280 130" aria-label="집 주변 사각형 조회" role="img"><rect x="10" y="12" width="260" height="106" rx="8" fill="#f3f4f6"/><rect x="94" y="19" width="92" height="92" fill="#9ae7d6"/><circle cx="140" cy="65" r="6" fill="#008768"/></svg>
+      <svg viewBox="0 0 280 130" aria-label="집 주변 사각형 조회" role="img"><rect x="10" y="12" width="260" height="106" rx="8" fill="#f3f4f6"/><rect class="sp-box" x="94" y="19" width="92" height="92" fill="#9ae7d6"/><g class="sp-dots" fill="#00785c"><circle cx="120" cy="50" r="3.2"/><circle cx="160" cy="80" r="3.2"/><circle cx="152" cy="40" r="3.2"/><circle cx="124" cy="88" r="3.2"/><circle cx="102" cy="26" r="3.2"/><circle cx="180" cy="28" r="3.2"/><circle cx="178" cy="104" r="3.2"/><circle cx="100" cy="102" r="3.2"/></g><circle class="sp-ring" cx="140" cy="65" r="6" fill="none" stroke="#008768" stroke-width="2"/><circle cx="140" cy="65" r="6" fill="#008768"/></svg>
       <p>위도와 경도를 함께 좁혀<br>주변 좌표만 가져옵니다.</p></div>
     <div class="card"><div class="label">02 · 거리 확인</div><h3>반경 500m 안 거래만</h3>
-      <svg viewBox="0 0 280 130" aria-label="실제 거리로 원형 반경 필터링" role="img"><rect x="10" y="12" width="260" height="106" rx="8" fill="#f3f4f6"/><rect x="94" y="19" width="92" height="92" fill="#ddf7f1"/><circle cx="140" cy="65" r="46" fill="#9ae7d6" stroke="#00a884" stroke-width="2"/><circle cx="140" cy="65" r="6" fill="#008768"/></svg>
+      <svg viewBox="0 0 280 130" aria-label="실제 거리로 원형 반경 필터링" role="img"><rect x="10" y="12" width="260" height="106" rx="8" fill="#f3f4f6"/><rect class="sp-box2" x="94" y="19" width="92" height="92" fill="#ddf7f1"/><circle class="sp-circle" cx="140" cy="65" r="46" fill="#9ae7d6" stroke="#00a884" stroke-width="2"/><g class="sp-dots" fill="#00785c"><circle cx="120" cy="50" r="3.2"/><circle cx="160" cy="80" r="3.2"/><circle cx="152" cy="40" r="3.2"/><circle cx="124" cy="88" r="3.2"/></g><g class="sp-out" fill="#8a919c"><circle cx="102" cy="26" r="3.2"/><circle cx="180" cy="28" r="3.2"/><circle cx="178" cy="104" r="3.2"/><circle cx="100" cy="102" r="3.2"/></g><circle class="sp-ring" cx="140" cy="65" r="6" fill="none" stroke="#008768" stroke-width="2"/><circle cx="140" cy="65" r="6" fill="#008768"/></svg>
       <p>사각형 후보에만 실제 거리를 계산해<br>원 안의 거래만 남깁니다.</p></div>
   </div>
   <div class="spatial-measure">
@@ -1021,7 +1072,7 @@
     const toggle = e.target.closest('[data-shot-toggle]');
     if (toggle) {
       const imgs = [...toggle.querySelectorAll('.shot-stack img')];
-      const dots = [...toggle.querySelectorAll('.shot-dots i')];
+      const dots = [...toggle.querySelectorAll('.shot-dots i, .step-dots i')];
       const current = imgs.findIndex(img => img.classList.contains('on'));
       const next = (current + 1) % imgs.length;
       const caption = toggle.querySelector('[data-shot-caption]');
@@ -1029,6 +1080,7 @@
       imgs[current].classList.add('out');
       imgs[next].classList.add('on');
       dots.forEach((dot, i) => dot.classList.toggle('on', i === next));
+      toggle.closest('.slide').querySelectorAll('[data-shot-step]').forEach((li, i) => li.classList.toggle('on', i === next));
       caption.style.opacity = 0;
       setTimeout(() => { caption.textContent = imgs[next].dataset.caption; caption.style.opacity = 1; }, 200);
       setTimeout(() => {
@@ -1050,6 +1102,6 @@
   fit();
   show(index);
 </script>
-<script src="previews.js?v=1214"></script>
+<script src="previews.js?v=1214b"></script>
 </body>
 </html>
