@@ -394,7 +394,7 @@
     <a class="btn" href="https://livehere.site" target="_blank" rel="noopener noreferrer">livehere.site ↗</a>
     <div class="cover-contacts">
       <div class="cover-contact"><a class="person" href="https://github.com/henessy1815" target="_blank" rel="noopener noreferrer">김남일 <em>팀장</em></a><a href="mailto:nikim3957@gmail.com">nikim3957@gmail.com</a></div>
-      <div class="cover-contact"><a class="person" href="https://github.com/minlly" target="_blank" rel="noopener noreferrer">김다민</a><a href="mailto:minlly789000@gmail.com">minlly789000@gmail.com</a></div>
+      <div class="cover-contact"><a class="person" href="https://github.com/minlly789000-dotcom" target="_blank" rel="noopener noreferrer">김다민</a><a href="mailto:minlly789000@gmail.com">minlly789000@gmail.com</a></div>
       <div class="cover-contact"><a class="person" href="https://github.com/khyuna0" target="_blank" rel="noopener noreferrer">고현아</a><a href="mailto:khohyuna0102@gmail.com">khohyuna0102@gmail.com</a></div>
     </div>
     <span class="meta">여기살각 팀 · 2026.12.15</span>
@@ -414,7 +414,7 @@
     <button class="toc-item" type="button" data-slide-target="intro"><span class="toc-number">01</span><span class="toc-copy"><strong>서비스 소개</strong><small>문제 · 대상 사용자 · 주요 화면</small></span><span class="toc-arrow" aria-hidden="true">→</span></button>
     <button class="toc-item" type="button" data-slide-target="logic"><span class="toc-number">02</span><span class="toc-copy"><strong>점수 계산과 비교 기준</strong><small>가격 · 출퇴근 · 생활시설 · 동네 추천</small></span><span class="toc-arrow" aria-hidden="true">→</span></button>
     <button class="toc-item" type="button" data-slide-target="technology"><span class="toc-number">03</span><span class="toc-copy"><strong>기술 스택과 배포</strong><small>기술 스택 · 외부 API · 배포</small></span><span class="toc-arrow" aria-hidden="true">→</span></button>
-    <button class="toc-item" type="button" data-slide-target="team"><span class="toc-number">04</span><span class="toc-copy"><strong>개발 과정과 협업</strong><small>일정 · 역할 분담 · 다음 단계</small></span><span class="toc-arrow" aria-hidden="true">→</span></button>
+    <button class="toc-item" type="button" data-slide-target="team"><span class="toc-number">04</span><span class="toc-copy"><strong>개발 과정과 협업</strong><small>일정 · 역할 분담 · 문서화 · 다음 단계</small></span><span class="toc-arrow" aria-hidden="true">→</span></button>
   </div>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>2</span></div>
 </section>
@@ -514,7 +514,7 @@
     <div class="text solution-copy">
       <div class="nav"><span class="dot"></span>점수와 판정</div>
       <h2>가격·출퇴근·생활시설을<br>내 중요도로 합산</h2>
-      <p class="lead">각 항목을 100점 만점으로 평가하고, 내가 정한 비중으로 합산합니다.</p>
+      <p class="lead">각 항목을 100점 만점으로 평가하고, 내가 정한 중요도로 합산합니다.</p>
       <div class="score-items">
         <div><b>가격</b><p>비교 거래 중앙값 대비<br>환산월세가 낮을수록 ↑</p></div>
         <div><b>출퇴근</b><p>집 → 회사 대중교통<br>시간이 짧을수록 ↑</p></div>
@@ -525,7 +525,7 @@
         <div><strong class="v-maybe">● 고민각</strong><b>60~79점</b><small>항목별 장단점 비교</small></div>
         <div><strong class="v-pass">● 패스각</strong><b>0~59점</b><small>다른 후보도 검토</small></div>
       </div>
-      <p class="score-rule"><b>비교 거래</b> · 최근 1년 / 같은 건물 종류 / 전용면적 ±20% / 반경 500m~1km<br><b>시설</b> · 선택한 종류별 가장 가까운 곳 기준, 선택 순위 반영<br><b>자료 부족</b> · 해당 항목 제외 후 나머지 비중을 100%로 조정</p>
+      <p class="score-rule"><b>비교 거래</b> · 최근 1년 / 같은 건물 종류 / 전용면적 ±20% / 반경 500m~1km<br><b>시설</b> · 선택한 종류별 가장 가까운 곳 기준, 선택 순위 반영<br><b>자료 부족</b> · 해당 항목 제외 후 나머지 중요도를 100%로 조정</p>
     </div>
     <div><div class="phone w260"><img src="img/result-good.jpg?v=1210" alt="확인 결과 화면, 96점 살각"></div><div class="shot-label">확인 결과</div></div>
   </div>
@@ -737,11 +737,45 @@
   <div class="nav"><span class="dot"></span>팀과 협업</div>
   <h2 style="margin-bottom:28px">역할 분담</h2>
   <div class="grid g3 team-grid role-cards">
-    <div class="card"><div class="label">김다민 · minlly</div><h3>디자인·프론트 기반</h3><div class="role-item"><b>화면 설계·구현</b><p>로그인·온보딩·집 입력<br>확인 결과·홈</p></div><div class="role-item"><b>지도</b><p>지도 핀·주변 가격<br>거래 상세</p></div><div class="role-item"><b>평가 연동</b><p>프론트 점수 합산<br>총평가 API 연동</p></div></div>
+    <div class="card"><div class="label">김다민 · minlly789000-dotcom</div><h3>디자인·프론트 기반</h3><div class="role-item"><b>화면 설계·구현</b><p>로그인·온보딩·집 입력<br>확인 결과·홈</p></div><div class="role-item"><b>지도</b><p>지도 핀·주변 가격<br>거래 상세</p></div><div class="role-item"><b>평가 연동</b><p>프론트 점수 합산<br>총평가 API 연동</p></div></div>
     <div class="card"><div class="label">김남일 · henessy1815</div><h3>인증·가격·추천·배포</h3><div class="role-item"><b>백엔드</b><p>인증·실거래 적재·가격·출퇴근<br>점수 계산·동네 추천</p></div><div class="role-item"><b>데이터·배포</b><p>DB 성능 개선<br>EC2·CD</p></div><div class="role-item"><b>화면 개선</b><p>저장·마이페이지<br>지도·모바일 후속 개선</p></div></div>
     <div class="card"><div class="label">고현아 · khyuna0</div><h3>공통 설계·평가·저장</h3><div class="role-item"><b>공통 기반</b><p>CI·Flyway·예외 처리<br>Swagger·RestClient</p></div><div class="role-item"><b>백엔드</b><p>내 기준·생활시설·총평가<br>저장·재평가 API</p></div><div class="role-item"><b>화면 개선</b><p>지도 클러스터·필터·목록<br>별명·모바일 입력·홈 복귀</p></div></div>
   </div>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>19</span></div>
+</section>
+
+<!-- 18-1. 노션 문서화 -->
+<section class="slide">
+  <div class="nav"><span class="dot"></span>팀과 협업</div>
+  <h2 style="margin-bottom:12px">노션에 기획부터 회고까지 기록</h2>
+  <p class="lead" style="margin-bottom:24px">결정은 노션에 먼저 남기고, 코드는 GitHub 이슈·PR로 이어 붙였습니다.</p>
+  <div class="arch" style="margin-bottom:24px">
+    <div class="box"><b>기획서·PRD</b><span>무엇을, 왜 만드는지</span></div>
+    <div class="arrow">›</div>
+    <div class="box"><b>디자인</b><span>와이어프레임<br>사용자·데이터 흐름</span></div>
+    <div class="arrow">›</div>
+    <div class="box"><b>개발 설계</b><span>API 명세·ERD<br>배포·성능 개선</span></div>
+    <div class="arrow">›</div>
+    <div class="box hl"><b>GitHub</b><span>이슈·PR<br>코드 컨벤션·브랜치 규칙</span></div>
+  </div>
+  <div class="grid g4">
+    <div class="card tint"><div class="label">작업일정</div><p class="big">50<small>건</small></p><p>담당자·파트·상태와<br>PR 링크로 진행 관리</p></div>
+    <div class="card"><div class="label">제작 관련 문서</div><p class="big">24<small>개</small></p><p>기획·UX·개발 설계<br>협업 규칙으로 분류</p></div>
+    <div class="card"><div class="label">기능 문서</div><p class="big">11<small>개</small></p><p>기능마다 API·동작<br>확인한 것·다음 할 일</p></div>
+    <div class="card"><div class="label">회의록·회고</div><p class="big">22<small>개</small></p><p>아이디어·기획 회의<br>날짜별 개인 회고</p></div>
+  </div>
+  <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>20</span></div>
+</section>
+
+<!-- 18-2. 노션·GitHub 실제 화면 -->
+<section class="slide">
+  <div class="nav"><span class="dot"></span>팀과 협업</div>
+  <h2 style="margin-bottom:24px">노션에서 정하고, GitHub PR로 남겼습니다</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:28px">
+    <figure style="margin:0"><img src="img/notion-home.jpg?v=1214" alt="여기살각 노션 프로젝트 홈과 작업일정 데이터베이스" style="display:block;width:100%;height:400px;object-fit:cover;object-position:left top;border-radius:14px;border:1px solid var(--border)"><figcaption class="shot-label" style="margin-top:12px;text-align:center"><b>노션</b> · 프로젝트 홈과 작업일정</figcaption></figure>
+    <figure style="margin:0"><img src="img/github-prs.jpg?v=1214" alt="live-here 저장소의 머지된 PR 목록" style="display:block;width:100%;height:400px;object-fit:cover;object-position:left top;border-radius:14px;border:1px solid var(--border)"><figcaption class="shot-label" style="margin-top:12px;text-align:center"><b>GitHub</b> · 머지된 PR 175개, 이슈 번호·파트 라벨·CI 체크</figcaption></figure>
+  </div>
+  <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>21</span></div>
 </section>
 
 <!-- 20. 다음 단계 -->
@@ -749,7 +783,7 @@
   <div class="nav"><span class="dot"></span>다음 단계</div>
   <h2 style="margin-bottom:28px">배포 이후, 실제 사용과 운영으로</h2>
   <div class="grid" style="grid-template-columns:repeat(6,1fr);gap:22px">
-    <div class="card" style="grid-column:span 2"><div class="label">01 · 앱 사용 경험</div><h3>PWA 적용·검증</h3><p>홈 화면 설치와 앱 실행 경험 점검</p></div>
+    <div class="card" style="grid-column:span 2"><div class="label">01 · 앱 사용 경험</div><h3>PWA 실기기 검증</h3><p>휴대폰별 홈 화면 설치와 앱 실행 경험 점검</p></div>
     <div class="card" style="grid-column:span 2"><div class="label">02 · 출시</div><h3>실제 사용자에게 공개</h3><p>운영 준비를 마치고 서비스 출시</p></div>
     <div class="card" style="grid-column:span 2"><div class="label">03 · 보안</div><h3>보안 점검·문제 해결</h3><p>인증·접근 권한·비밀키 관리 점검</p></div>
     <div class="card" style="grid-column:span 3"><div class="label">04 · 모니터링</div><h3>Prometheus + Grafana</h3><p>서버 지표 수집 → 대시보드·장애 알림 운영</p></div>
@@ -767,7 +801,7 @@
   </div>
   <div class="closing-people">
     <a href="https://github.com/henessy1815" target="_blank" rel="noopener noreferrer"><b>김남일 · 팀장</b><span>github.com/henessy1815 ↗</span></a>
-    <a href="https://github.com/minlly" target="_blank" rel="noopener noreferrer"><b>김다민</b><span>github.com/minlly ↗</span></a>
+    <a href="https://github.com/minlly789000-dotcom" target="_blank" rel="noopener noreferrer"><b>김다민</b><span>github.com/minlly789000-dotcom ↗</span></a>
     <a href="https://github.com/khyuna0" target="_blank" rel="noopener noreferrer"><b>고현아</b><span>github.com/khyuna0 ↗</span></a>
   </div>
 </section>
