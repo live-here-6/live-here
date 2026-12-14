@@ -391,8 +391,11 @@
 .tech-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:-12px 0 20px}
 .tech-line .k{font-size:15px;color:var(--text-2);margin-right:4px}
 .shot-stack{position:relative;height:400px;border-radius:14px;border:1px solid var(--border);overflow:hidden;cursor:pointer;background:#191919}
-.shot-stack img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top;opacity:0;transition:opacity .35s ease}
-.shot-stack img.on{opacity:1}
+.shot-stack img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top;opacity:0;transform:translateX(36px) scale(.98);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+.shot-stack img.on{opacity:1;transform:none}
+.shot-stack img.out{opacity:0;transform:translateX(-36px) scale(.98)}
+.shot-stack img.reset{transition:none}
+.shot-label [data-shot-caption]{transition:opacity .2s}
 .shot-dots{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;padding:6px 8px;border-radius:999px;background:rgba(0,0,0,.45)}
 .shot-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45);transition:background .35s}
 .shot-dots i.on{background:#fff}
@@ -788,7 +791,14 @@
       </div>
       <figcaption class="shot-label" style="margin-top:12px;text-align:center"><b>Notion</b> · <span data-shot-caption>프로젝트 홈과 작업일정</span></figcaption>
     </figure>
-    <figure style="margin:0"><img src="img/github-issues.jpg?v=1214" alt="PR로 닫은 GitHub 이슈 목록" style="display:block;width:100%;height:400px;object-fit:cover;object-position:left top;border-radius:14px;border:1px solid var(--border)"><figcaption class="shot-label" style="margin-top:12px;text-align:center"><b>GitHub</b> · 이슈마다 PR을 연결해 닫음 (완료 이슈 159개, 머지된 PR 181개)</figcaption></figure>
+    <figure style="margin:0" class="shot-toggle" data-shot-toggle>
+      <div class="shot-stack">
+        <img src="img/github-issue.jpg?v=1214" alt="템플릿으로 작성한 GitHub 이슈 #186" class="on" data-caption="이슈 템플릿으로 작업 정하기 (완료 이슈 159개)">
+        <img src="img/github-pr.jpg?v=1214" alt="이슈 #186을 닫은 PR #187" data-caption="PR로 이슈를 닫고 머지 (머지된 PR 181개)">
+        <span class="shot-dots"><i class="on"></i><i></i></span>
+      </div>
+      <figcaption class="shot-label" style="margin-top:12px;text-align:center"><b>GitHub</b> · <span data-shot-caption>이슈 템플릿으로 작업 정하기 (완료 이슈 159개)</span></figcaption>
+    </figure>
   </div>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>21</span></div>
 </section>
@@ -911,10 +921,20 @@
     if (toggle) {
       const imgs = [...toggle.querySelectorAll('.shot-stack img')];
       const dots = [...toggle.querySelectorAll('.shot-dots i')];
-      const next = (imgs.findIndex(img => img.classList.contains('on')) + 1) % imgs.length;
-      imgs.forEach((img, i) => img.classList.toggle('on', i === next));
+      const current = imgs.findIndex(img => img.classList.contains('on'));
+      const next = (current + 1) % imgs.length;
+      const caption = toggle.querySelector('[data-shot-caption]');
+      imgs[current].classList.remove('on');
+      imgs[current].classList.add('out');
+      imgs[next].classList.add('on');
       dots.forEach((dot, i) => dot.classList.toggle('on', i === next));
-      toggle.querySelector('[data-shot-caption]').textContent = imgs[next].dataset.caption;
+      caption.style.opacity = 0;
+      setTimeout(() => { caption.textContent = imgs[next].dataset.caption; caption.style.opacity = 1; }, 200);
+      setTimeout(() => {
+        const old = imgs[current];
+        old.classList.add('reset'); old.classList.remove('out');
+        old.offsetWidth; old.classList.remove('reset');
+      }, 480);
       return;
     }
     const target = e.target.closest('[data-slide-target]');
