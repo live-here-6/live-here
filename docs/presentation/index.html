@@ -399,6 +399,20 @@
 .shot-dots{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;padding:6px 8px;border-radius:999px;background:rgba(0,0,0,.45)}
 .shot-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45);transition:background .35s}
 .shot-dots i.on{background:#fff}
+.lk{margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.lk-row{display:flex;gap:12px;align-items:flex-start}
+.lk-row b{font-size:17px}
+.lk-row p{font-size:15px;color:var(--text-2);margin:2px 0 0;line-height:1.5}
+.lk-no{flex:none;width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.lk-w{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px;font-size:13px}
+.lk-w span{padding:3px 8px;border-radius:999px;background:#f3f4f6;color:var(--text-2);font-weight:600}
+.lk-w span.on{background:var(--mint-50);color:#008768}
+.lk-w span.x{text-decoration:line-through;color:var(--text-3)}
+.lk-w i{font-style:normal;color:var(--text-3);margin:0 2px}
+.lk-vs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.lk-vs div{border-radius:12px;padding:12px 14px;background:#f3f4f6;font-size:14px;color:var(--text-2);line-height:1.45}
+.lk-vs div:first-child{background:var(--mint-50)}
+.lk-vs b{display:block;font-size:16px;color:var(--text)}
 .pf{display:flex;align-items:stretch;gap:10px}
 .pf-step{flex:1;border:1px solid var(--border);border-radius:18px;padding:22px 20px;display:flex;flex-direction:column}
 .pf-step.hl{background:var(--mint-50);border-color:var(--primary)}
@@ -585,11 +599,14 @@
       <p style="font-size:16px"><b>예시</b> · 중간값보다 5% 비싸면, 80점(같은 가격)과 50점(10% 비쌈)의 한가운데인 <b>65점</b></p>
     </div>
     <div class="card">
-      <div class="label">자료 부족 처리</div><h3>자료가 부족한 항목은 종합 점수에서 제외</h3>
-      <p style="margin-top:16px"><b>5건 미만</b> · 가격 비교 반경을 500m → 1km로 확대</p>
-      <p style="margin-top:14px"><b>여전히 부족</b> · 가격 항목을 제외하고 나머지 중요도를 100%로 조정</p>
-      <p style="margin-top:14px"><b>실제 0점</b> · 자료 부족과 구분해 합산에 반영</p>
-      <div style="margin-top:20px;padding:16px;background:var(--mint-50);border-radius:12px;font-size:16px;line-height:1.6">결과 화면에 비교 거래 수·반경·제외 항목을 함께 표시합니다.</div>
+      <div class="label">자료 부족 처리</div><h3>비교할 거래가 적으면 가격 점수는 빼고 계산</h3>
+      <div class="lk">
+        <div class="lk-row"><span class="lk-no">1</span><div><b>500m 안에 비슷한 거래가 5건 미만</b><p>반경을 1km로 넓혀 다시 찾습니다.</p></div></div>
+        <div class="lk-row"><span class="lk-no">2</span><div><b>1km에서도 5건 미만</b><p>가격을 빼고, 남은 중요도를 비율대로 100%로 다시 나눕니다.</p>
+          <div class="lk-w"><span class="lk-off">가격 40%</span><span>출퇴근 35%</span><span>생활 25%</span><i>→</i><span class="lk-off x">가격</span><span class="on">출퇴근 58%</span><span class="on">생활 42%</span></div></div></div>
+        <div class="lk-row"><span class="lk-no">3</span><div><b>결과 화면에 "자료 부족"으로 표시</b><p>비교 거래 수와 반경도 함께 보여 줍니다.</p></div></div>
+      </div>
+      <div class="lk-vs"><div><b>자료 부족</b><span>계산에서 빼기</span></div><div><b>0점</b><span>0점 그대로 넣기 (30% 이상 비쌀 때)</span></div></div>
     </div>
   </div>
   <p style="font-size:16px;color:var(--text-2);margin-top:18px">항목 점수는 가격, 출퇴근 시간, 생활시설까지 걷는 시간으로 정하고, 사람마다 다른 선호는 중요도로 반영합니다. 중요도를 바꿔도 처음과 같은 방식으로 다시 계산합니다.</p>
