@@ -340,6 +340,20 @@
   .slide.active .pg-pts > :nth-child(5) { animation-delay: 1.55s; }
   .slide.active .pg-ex { animation: lh-fade .4s ease-out 1.75s both; }
   .slide.active .pg-dot { transform-box: fill-box; transform-origin: center; animation: lh-pop .5s cubic-bezier(.2, .8, .2, 1) 1.75s both; }
+  /* 휴대폰 화면 안 앱 모션: 앱처럼 내용이 차례로 올라오고 점수가 0부터 올라감 */
+  @keyframes app-in { from { opacity: 0; transform: translateY(3cqw); } to { opacity: 1; transform: none; } }
+  @keyframes app-bar { from { width: 0; } }
+  .app-in { animation: app-in .4s ease-out both; }
+  .app-in.pv-slider span, .app-in .pv-slider span { animation: app-bar .7s cubic-bezier(.2, .8, .2, 1) both; animation-delay: inherit; }
+  .rp-points[data-tone="high"] { color: #1f2933; }
+  .rp-points[data-tone="mid"] { color: #4b5563; }
+  .rp-points[data-tone="low"] { color: #8a919c; }
+  [data-verdict-toggle] { cursor: pointer; }
+  .vt-dots { display: inline-flex; gap: 5px; margin-left: 6px; vertical-align: middle; }
+  .vt-dots i { width: 7px; height: 7px; border-radius: 50%; background: #d1d5db; transition: background .2s; }
+  .vt-dots i.on:nth-child(1) { background: var(--positive); }
+  .vt-dots i.on:nth-child(2) { background: var(--caution-dot); }
+  .vt-dots i.on:nth-child(3) { background: var(--negative); }
   .slide.active .phone.anim { animation: none; }
   .slide.active .phone.anim img { animation: none; }
   @media (prefers-reduced-motion: reduce) { .slide, .slide *, .slide *::before, .slide *::after { animation: none !important; } }
@@ -561,7 +575,7 @@
       </div>
       <p class="score-rule"><b>비교 거래</b> · 최근 1년 / 같은 건물 종류 / 전용면적 ±20% / 반경 500m~1km<br><b>시설</b> · 선택한 종류별 가장 가까운 곳 기준, 선택 순위 반영<br><b>자료 부족</b> · 해당 항목 제외 후 나머지 중요도를 100%로 조정</p>
     </div>
-    <div><div class="phone w260"><img src="img/result-good.jpg?v=1210" alt="확인 결과 화면, 96점 살각"></div><div class="shot-label">확인 결과</div></div>
+    <div><div class="phone w260" data-verdict-toggle title="누르면 살각, 고민각, 패스각 예시가 바뀝니다"><img src="img/result-good.jpg?v=1210" alt="확인 결과 화면, 96점 살각"></div><div class="shot-label">확인 결과 <span class="vt-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></span></div></div>
   </div>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>4</span></div>
 </section>
@@ -952,13 +966,42 @@
       requestAnimationFrame(step);
     });
   }
+  // 휴대폰 화면 안 앱 모션: 화면 요소가 0.06초 간격으로 올라오고, 점수 숫자는 0부터 세어 올라감 (앱 CountUpScore와 같은 ease-out)
+  const SCREEN_PARTS = '.pv-main > *, .pv-cta, .pv-install, .rp-body > div:first-child > *, .rp-card, .rp-source, .rp-footer > *';
+  const SCREEN_COUNTS = '.rp-score strong, .rp-points strong, .pv-current strong, .pv-candidate .pv-between > b:last-child';
+  function playScreen(screen, base) {
+    const slide = screen.closest('.slide');
+    screen.querySelectorAll(SCREEN_PARTS).forEach((el, i) => {
+      el.classList.remove('app-in'); void el.offsetWidth;
+      el.style.animationDelay = `${(base + i * 0.06).toFixed(2)}s`;
+      el.classList.add('app-in');
+    });
+    screen.querySelectorAll(SCREEN_COUNTS).forEach(el => {
+      const full = el.dataset.full ??= el.textContent;
+      const m = full.match(/^(\D*)(\d+)(.*)$/); if (!m) return;
+      const target = +m[2], begin = performance.now() + (base + 0.15) * 1000, token = (el._count = (el._count || 0) + 1);
+      el.textContent = `${m[1]}0${m[3]}`;
+      const step = now => {
+        if (el._count !== token) return;
+        const k = Math.min(Math.max((now - begin) / 800, 0), 1);
+        if (k < 1 && slide.classList.contains('active')) { el.textContent = `${m[1]}${Math.round(target * (1 - Math.pow(1 - k, 3)))}${m[3]}`; requestAnimationFrame(step); }
+        else el.textContent = full;
+      };
+      requestAnimationFrame(step);
+    });
+  }
+  window.lhPlayScreen = playScreen;
+  function playScreens(slide) {
+    slide.querySelectorAll('.pv-screen, .rp-screen').forEach((screen, k) => playScreen(screen, 0.35 + k * 0.3));
+  }
+  window.lhReplayScreens = () => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) playScreens(slides[index]); };
   function show(i) {
     index = Math.min(Math.max(i, 0), slides.length - 1);
     slides.forEach((s, n) => {
       s.classList.toggle('active', n === index);
       if (n !== index) s.querySelectorAll('video').forEach(video => video.pause());
     });
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) animateSlide(slides[index]);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { animateSlide(slides[index]); playScreens(slides[index]); }
     document.getElementById('counter').textContent = `${index + 1} / ${slides.length}  ·  ← → 이동, F 전체 화면`;
     document.getElementById('progress').style.width = `${((index + 1) / slides.length) * 100}%`;
     history.replaceState(null, '', `#${index + 1}`);
@@ -973,6 +1016,8 @@
   });
   addEventListener('click', e => {
     if (e.target.closest('video')) return;
+    const verdict = e.target.closest('[data-verdict-toggle]');
+    if (verdict) { window.lhNextVerdict?.(verdict); return; }
     const toggle = e.target.closest('[data-shot-toggle]');
     if (toggle) {
       const imgs = [...toggle.querySelectorAll('.shot-stack img')];
@@ -1005,6 +1050,6 @@
   fit();
   show(index);
 </script>
-<script src="previews.js?v=1211"></script>
+<script src="previews.js?v=1214"></script>
 </body>
 </html>

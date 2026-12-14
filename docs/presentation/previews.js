@@ -39,4 +39,52 @@
   };
   document.querySelector('.screen-flow .result-preview')?.replaceWith(makePass());
   document.querySelectorAll('img[src^="img/result-pass.jpg"],img[src^="img/sample.jpg"]').forEach(img => img.replaceWith(makePass()));
+
+  // 7쪽: 휴대폰을 누를 때마다 살각, 고민각, 패스각 예시가 바뀜. 점수는 ScoreCalculator 규칙(중요도 60/25/15)으로 계산한 값
+  const verdicts = [
+    null,
+    { place: '길동 빌라 24㎡', basis: '찍은 위치 기준 (길동 일대)', label: '● 고민각', total: '70점', color: 'var(--caution)', reason: '생활은 편리하지만 가격은 고민돼요',
+      cards: [['주변보다 5% 높아요', '월세로 치면 78.4만원, 보통 가격 74.7만원<br>최근 1년, 반경 500m, 전용 19~29㎡ 빌라 41건', '65'],
+              ['강남역까지 41분', '도보 9분, 환승 1회, 대중교통 기준', '75'],
+              ['역과 마트가 가까워요', '역 4분, 마트 9분. 서점은 13분이라 조금 멀어요', '81']] },
+    { place: '둔촌동 빌라 24㎡', basis: '찍은 위치 기준 (둔촌동 일대)', label: '● 패스각', total: '35점', color: 'var(--negative)', reason: '전반적으로 고민되는 조건이에요',
+      cards: [['주변보다 18% 높아요', '월세로 치면 88.5만원, 보통 가격 75.0만원<br>최근 1년, 반경 500m, 전용 19~29㎡ 빌라 27건', '26'],
+              ['강남역까지 58분', '도보 14분, 환승 2회, 대중교통 기준', '44'],
+              ['역이 가까워요', '역 9분. 마트는 15분이라 조금 멀어요. 서점은 20분이라 멀어요', '53']] },
+  ];
+  const tone = p => p.querySelectorAll('.rp-points').forEach(el => { const n = +el.querySelector('strong').textContent; el.dataset.tone = n >= 80 ? 'high' : n >= 60 ? 'mid' : 'low'; });
+  const fill = (p, v) => {
+    p.querySelector('.rp-place').textContent = v.place;
+    p.querySelector('.rp-basis').textContent = v.basis;
+    p.querySelector('.rp-score').innerHTML = `<span>${v.label}</span><strong>${v.total}</strong>`;
+    p.querySelector('.rp-score').style.color = v.color;
+    p.querySelector('.rp-reason').textContent = v.reason;
+    p.querySelectorAll('.rp-card').forEach((card, i) => {
+      card.querySelector('.rp-title').textContent = v.cards[i][0];
+      card.querySelector('.rp-detail').innerHTML = v.cards[i][1];
+      const strong = card.querySelector('strong'); strong.textContent = v.cards[i][2]; delete strong.dataset.full;
+    });
+    delete p.querySelector('.rp-score strong').dataset.full;
+    tone(p);
+  };
+  document.querySelectorAll('[data-verdict-toggle]').forEach(phone => {
+    const p = phone.querySelector('.result-preview'); if (!p) return;
+    const good = p.cloneNode(true);
+    verdicts[0] = { el: good };
+    phone.dataset.verdict = 0;
+    tone(p);
+  });
+  window.lhNextVerdict = phone => {
+    const next = (+phone.dataset.verdict + 1) % 3;
+    phone.dataset.verdict = next;
+    const old = phone.querySelector('.result-preview');
+    let p;
+    if (next === 0) { p = verdicts[0].el.cloneNode(true); tone(p); }
+    else { p = old.cloneNode(true); fill(p, verdicts[next]); }
+    old.replaceWith(p);
+    phone.parentElement.querySelectorAll('.vt-dots i').forEach((dot, i) => dot.classList.toggle('on', i === next));
+    window.lhPlayScreen?.(p.querySelector('.rp-screen'), 0);
+  };
+  document.querySelectorAll('.result-preview').forEach(tone);
+  window.lhReplayScreens?.();
 })();
