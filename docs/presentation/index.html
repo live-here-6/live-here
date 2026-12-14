@@ -115,6 +115,8 @@
   .price-slide .formula { margin: 16px 0; padding: 18px; }
   .price-slide .card { padding: 16px 22px; }
   .price-slide h3 { font-size: 20px; }
+  .price-slide .g3 > .card { display: flex; flex-direction: column; }
+  .price-slide .g3 > .card > .big { margin-top: auto !important; padding-top: 14px; }
 
   ul.dots { list-style: none; }
   ul.dots li { position: relative; padding-left: 24px; margin-bottom: 12px; }
@@ -362,6 +364,18 @@
   .pv-input .pv-cta { flex-shrink: 0; padding: 3cqw; margin-bottom: 4cqw; }
   .screen-flow .arrow { align-self: flex-start; margin-top: 190px; }
   .screen-flow .shot-label { font-size: 14px; }
+
+  .spatial-slide h2 { font-size: 38px; margin-bottom: 10px; }
+  .spatial-intro { font-size: 18px; color: var(--text-2); margin-bottom: 20px; }
+  .spatial-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .spatial-steps .card { padding: 20px 22px; }
+  .spatial-steps h3 { font-size: 22px; margin-bottom: 6px; }
+  .spatial-steps svg { display: block; width: 100%; height: 130px; margin: 8px 0; }
+  .spatial-steps p { font-size: 18px; line-height: 1.5; color: var(--text-2); }
+  .spatial-summary { display: flex; align-items: center; justify-content: space-between; background: var(--mint-50); padding: 18px 24px; border-radius: 14px; margin-top: 20px; font-size: 18px; }
+  .spatial-source { font-size: 13px; color: var(--text-3); margin-top: 12px; }
+  .demo-video { display: block; width: 100%; height: 410px; flex-shrink: 0; margin-top: 12px; border-radius: 16px; background: #111; object-fit: contain; }
+
 </style>
 </head>
 <body>
@@ -380,7 +394,7 @@
     <a class="btn" href="https://livehere.site" target="_blank" rel="noopener noreferrer">livehere.site ↗</a>
     <div class="cover-contacts">
       <div class="cover-contact"><a class="person" href="https://github.com/henessy1815" target="_blank" rel="noopener noreferrer">김남일 <em>팀장</em></a><a href="mailto:nikim3957@gmail.com">nikim3957@gmail.com</a></div>
-      <div class="cover-contact"><a class="person" href="https://github.com/minlly" target="_blank" rel="noopener noreferrer">김다민</a><a href="mailto:minlly789000@gmail.com">minlly789000@gmail.com</a></div>
+      <div class="cover-contact"><a class="person" href="https://github.com/minlly789000-dotcom" target="_blank" rel="noopener noreferrer">김다민</a><a href="mailto:minlly789000@gmail.com">minlly789000@gmail.com</a></div>
       <div class="cover-contact"><a class="person" href="https://github.com/khyuna0" target="_blank" rel="noopener noreferrer">고현아</a><a href="mailto:khohyuna0102@gmail.com">khohyuna0102@gmail.com</a></div>
     </div>
     <span class="meta">여기살각 팀 · 2026.12.15</span>
@@ -400,7 +414,7 @@
     <button class="toc-item" type="button" data-slide-target="intro"><span class="toc-number">01</span><span class="toc-copy"><strong>서비스 소개</strong><small>문제 · 대상 사용자 · 주요 화면</small></span><span class="toc-arrow" aria-hidden="true">→</span></button>
     <button class="toc-item" type="button" data-slide-target="logic"><span class="toc-number">02</span><span class="toc-copy"><strong>점수 계산과 비교 기준</strong><small>가격 · 출퇴근 · 생활시설 · 동네 추천</small></span><span class="toc-arrow" aria-hidden="true">→</span></button>
     <button class="toc-item" type="button" data-slide-target="technology"><span class="toc-number">03</span><span class="toc-copy"><strong>기술 스택과 배포</strong><small>기술 스택 · 외부 API · 배포</small></span><span class="toc-arrow" aria-hidden="true">→</span></button>
-    <button class="toc-item" type="button" data-slide-target="team"><span class="toc-number">04</span><span class="toc-copy"><strong>개발 과정과 협업</strong><small>일정 · 역할 분담 · 트러블슈팅</small></span><span class="toc-arrow" aria-hidden="true">→</span></button>
+    <button class="toc-item" type="button" data-slide-target="team"><span class="toc-number">04</span><span class="toc-copy"><strong>개발 과정과 협업</strong><small>일정 · 역할 분담 · 문서화 · 다음 단계</small></span><span class="toc-arrow" aria-hidden="true">→</span></button>
   </div>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>2</span></div>
 </section>
@@ -500,7 +514,7 @@
     <div class="text solution-copy">
       <div class="nav"><span class="dot"></span>점수와 판정</div>
       <h2>가격·출퇴근·생활시설을<br>내 중요도로 합산</h2>
-      <p class="lead">각 항목을 100점 만점으로 평가하고, 내가 정한 비중으로 합산합니다.</p>
+      <p class="lead">각 항목을 100점 만점으로 평가하고, 내가 정한 중요도로 합산합니다.</p>
       <div class="score-items">
         <div><b>가격</b><p>비교 거래 중앙값 대비<br>환산월세가 낮을수록 ↑</p></div>
         <div><b>출퇴근</b><p>집 → 회사 대중교통<br>시간이 짧을수록 ↑</p></div>
@@ -511,7 +525,7 @@
         <div><strong class="v-maybe">● 고민각</strong><b>60~79점</b><small>항목별 장단점 비교</small></div>
         <div><strong class="v-pass">● 패스각</strong><b>0~59점</b><small>다른 후보도 검토</small></div>
       </div>
-      <p class="score-rule"><b>비교 거래</b> · 최근 1년 / 같은 건물 종류 / 전용면적 ±20% / 반경 500m~1km<br><b>시설</b> · 선택한 종류별 가장 가까운 곳 기준, 선택 순위 반영<br><b>자료 부족</b> · 해당 항목 제외 후 나머지 비중을 100%로 조정</p>
+      <p class="score-rule"><b>비교 거래</b> · 최근 1년 / 같은 건물 종류 / 전용면적 ±20% / 반경 500m~1km<br><b>시설</b> · 선택한 종류별 가장 가까운 곳 기준, 선택 순위 반영<br><b>자료 부족</b> · 해당 항목 제외 후 나머지 중요도를 100%로 조정</p>
     </div>
     <div><div class="phone w260"><img src="img/result-good.jpg?v=1210" alt="확인 결과 화면, 96점 살각"></div><div class="shot-label">확인 결과</div></div>
   </div>
@@ -587,6 +601,27 @@
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>10</span></div>
 </section>
 
+<!-- 주변 거래 검색: 공간 인덱싱 -->
+<section class="slide spatial-slide" id="spatial-search">
+  <div class="nav"><span class="dot"></span>주변 거래 검색 · 공간 인덱싱</div>
+  <h2>주변만 먼저 찾고, 실제 거리로 걸러냅니다</h2>
+  <p class="spatial-intro">좌표에 GiST 인덱스를 적용해, 멀리 있는 거래까지 확인하는 범위를 줄였습니다.</p>
+  <div class="spatial-steps">
+    <div class="card"><div class="label">기존 방식</div><h3>같은 위도의 먼 곳까지</h3>
+      <svg viewBox="0 0 280 130" aria-label="넓은 위도 띠" role="img"><rect x="10" y="12" width="260" height="106" rx="8" fill="#f3f4f6"/><rect x="10" y="42" width="260" height="46" fill="#cdd2da"/><circle cx="140" cy="65" r="6" fill="#008768"/></svg>
+      <p>위도 범위를 먼저 찾고<br>경도를 다시 확인했습니다.</p></div>
+    <div class="card"><div class="label">01 · 후보 줄이기</div><h3>집 주변 사각형만 조회</h3>
+      <svg viewBox="0 0 280 130" aria-label="집 주변 사각형 조회" role="img"><rect x="10" y="12" width="260" height="106" rx="8" fill="#f3f4f6"/><rect x="94" y="19" width="92" height="92" fill="#9ae7d6"/><circle cx="140" cy="65" r="6" fill="#008768"/></svg>
+      <p>위도와 경도를 함께 좁혀<br>주변 좌표만 가져옵니다.</p></div>
+    <div class="card"><div class="label">02 · 거리 확인</div><h3>반경 500m 안 거래만</h3>
+      <svg viewBox="0 0 280 130" aria-label="실제 거리로 원형 반경 필터링" role="img"><rect x="10" y="12" width="260" height="106" rx="8" fill="#f3f4f6"/><rect x="94" y="19" width="92" height="92" fill="#ddf7f1"/><circle cx="140" cy="65" r="46" fill="#9ae7d6" stroke="#00a884" stroke-width="2"/><circle cx="140" cy="65" r="6" fill="#008768"/></svg>
+      <p>집과의 실제 거리를 계산해<br>원 안의 거래만 남깁니다.</p></div>
+  </div>
+  <div class="spatial-summary"><strong>거리 계산은 주변 후보에만</strong><span>비교 거래가 5건 미만이면 반경을 1km로 넓힙니다.</span></div>
+  <p class="spatial-source">구현: V11 GiST 인덱스 + 사각형 조회 + 거리 계산 · 도식은 검색 범위의 개념도입니다.</p>
+  <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>12</span></div>
+</section>
+
 <!-- 10. 더 나은 동네 -->
 <section class="slide">
   <div class="split" style="gap:34px">
@@ -611,10 +646,7 @@
 <section class="slide">
   <div class="nav"><span class="dot"></span>시연</div>
   <h2>주요 기능 시연</h2>
-  <div class="demo-video-slot" aria-label="주요 기능 시연 영상 삽입 영역">
-    <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="white"/><path d="M20 15L33 24L20 33Z" fill="#00c89d"/></svg>
-    <span>시연 영상</span>
-  </div>
+  <video class="demo-video" controls playsinline preload="metadata" aria-label="여기살각 주요 기능 시연"><source src="media/livehere-demo.mp4" type="video/mp4">브라우저에서 영상을 재생할 수 없습니다.</video>
   <p class="demo-flow">기준 설정 → 집 평가·중요도 조정 → 주변 거래·동네 추천 → 저장·재평가</p>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>12</span></div>
 </section>
@@ -705,74 +737,45 @@
   <div class="nav"><span class="dot"></span>팀과 협업</div>
   <h2 style="margin-bottom:28px">역할 분담</h2>
   <div class="grid g3 team-grid role-cards">
-    <div class="card"><div class="label">김다민 · minlly</div><h3>디자인·프론트 기반</h3><div class="role-item"><b>화면 설계·구현</b><p>로그인·온보딩·집 입력<br>확인 결과·홈</p></div><div class="role-item"><b>지도</b><p>지도 핀·주변 가격<br>거래 상세</p></div><div class="role-item"><b>평가 연동</b><p>프론트 점수 합산<br>총평가 API 연동</p></div></div>
+    <div class="card"><div class="label">김다민 · minlly789000-dotcom</div><h3>디자인·프론트 기반</h3><div class="role-item"><b>화면 설계·구현</b><p>로그인·온보딩·집 입력<br>확인 결과·홈</p></div><div class="role-item"><b>지도</b><p>지도 핀·주변 가격<br>거래 상세</p></div><div class="role-item"><b>평가 연동</b><p>프론트 점수 합산<br>총평가 API 연동</p></div></div>
     <div class="card"><div class="label">김남일 · henessy1815</div><h3>인증·가격·추천·배포</h3><div class="role-item"><b>백엔드</b><p>인증·실거래 적재·가격·출퇴근<br>점수 계산·동네 추천</p></div><div class="role-item"><b>데이터·배포</b><p>DB 성능 개선<br>EC2·CD</p></div><div class="role-item"><b>화면 개선</b><p>저장·마이페이지<br>지도·모바일 후속 개선</p></div></div>
     <div class="card"><div class="label">고현아 · khyuna0</div><h3>공통 설계·평가·저장</h3><div class="role-item"><b>공통 기반</b><p>CI·Flyway·예외 처리<br>Swagger·RestClient</p></div><div class="role-item"><b>백엔드</b><p>내 기준·생활시설·총평가<br>저장·재평가 API</p></div><div class="role-item"><b>화면 개선</b><p>지도 클러스터·필터·목록<br>별명·모바일 입력·홈 복귀</p></div></div>
   </div>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>19</span></div>
 </section>
 
-<!-- 19. 트러블슈팅 -->
+<!-- 18-1. 노션 문서화 -->
 <section class="slide">
-  <div class="nav"><span class="dot"></span>설계 결정 · 배포 비용과 자원</div>
-  <h2 style="margin-bottom:22px">초기 서비스 규모와 비용에 맞춘 배포 구조</h2>
-  <p class="lead">별도 RDS·로드밸런서 없이, EC2 한 대로 시작했습니다.</p>
-  <div class="card tint" style="padding:28px 32px">
-    <div class="label" style="margin-bottom:20px">서울 리전 · EC2 t4g.small 1대</div>
-    <div class="arch" style="margin:0">
-      <div class="box"><b>Nginx</b><span>정적 화면 · HTTPS</span></div><div class="arrow">→</div>
-      <div class="box"><b>Spring Boot</b><span>API · systemd</span></div><div class="arrow">→</div>
-      <div class="box"><b>PostgreSQL</b><span>DB · Docker</span></div>
-    </div>
+  <div class="nav"><span class="dot"></span>팀과 협업</div>
+  <h2 style="margin-bottom:12px">노션에 기획부터 회고까지 기록</h2>
+  <p class="lead" style="margin-bottom:24px">결정은 노션에 먼저 남기고, 코드는 GitHub 이슈·PR로 이어 붙였습니다.</p>
+  <div class="arch" style="margin-bottom:24px">
+    <div class="box"><b>기획서·PRD</b><span>무엇을, 왜 만드는지</span></div>
+    <div class="arrow">›</div>
+    <div class="box"><b>디자인</b><span>와이어프레임<br>사용자·데이터 흐름</span></div>
+    <div class="arrow">›</div>
+    <div class="box"><b>개발 설계</b><span>API 명세·ERD<br>배포·성능 개선</span></div>
+    <div class="arrow">›</div>
+    <div class="box hl"><b>GitHub</b><span>이슈·PR<br>코드 컨벤션·브랜치 규칙</span></div>
   </div>
-  <div class="grid g3" style="margin-top:24px">
-    <div class="card"><div class="label">비용</div><h3>추가 인프라 최소화</h3><p>앱·DB를 한 서버에 구성</p></div>
-    <div class="card"><div class="label">배포</div><h3>Actions에서 빌드</h3><p>EC2에는 결과물만 전달</p></div>
-    <div class="card"><div class="label">자원</div><h3>JVM 힙 768MB 제한</h3><p>DB·웹 서버와 메모리 공유</p></div>
+  <div class="grid g4">
+    <div class="card tint"><div class="label">작업일정</div><p class="big">50<small>건</small></p><p>담당자·파트·상태와<br>PR 링크로 진행 관리</p></div>
+    <div class="card"><div class="label">제작 관련 문서</div><p class="big">24<small>개</small></p><p>기획·UX·개발 설계<br>협업 규칙으로 분류</p></div>
+    <div class="card"><div class="label">기능 문서</div><p class="big">11<small>개</small></p><p>기능마다 API·동작<br>확인한 것·다음 할 일</p></div>
+    <div class="card"><div class="label">회의록·회고</div><p class="big">22<small>개</small></p><p>아이디어·기획 회의<br>날짜별 개인 회고</p></div>
   </div>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>20</span></div>
 </section>
 
-<!-- 백엔드 트러블슈팅 1: N+1 -->
-<section class="slide trouble-case">
-  <div class="nav"><span class="dot"></span>백엔드 트러블슈팅 01 · N+1 조회</div>
-  <h2>집마다 가져오던 시설 정보를 한 번에</h2>
-  <div class="case-steps">
-    <div class="card"><div class="label">01 · 문제</div><h3>집이 늘수록 조회도 증가</h3><p>목록을 불러온 뒤, 집마다 시설 정보를 추가로 조회했습니다.</p></div>
-    <div class="card"><div class="label">02 · 원인</div><h3>시설 컬렉션의 지연 로딩</h3><p>응답을 만드는 과정에서 시설에 접근할 때마다 별도 SELECT가 실행됐습니다.</p></div>
-    <div class="card"><div class="label">03 · 해결</div><h3>최대 100개씩 묶어 조회</h3><p>Hibernate 배치 크기를 100으로 설정해 집 ID를 IN 조건으로 묶었습니다.</p></div>
+<!-- 18-2. 노션·GitHub 실제 화면 -->
+<section class="slide">
+  <div class="nav"><span class="dot"></span>팀과 협업</div>
+  <h2 style="margin-bottom:24px">노션에서 정하고, GitHub PR로 남겼습니다</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:28px">
+    <figure style="margin:0"><img src="img/notion-home.jpg?v=1214" alt="여기살각 노션 프로젝트 홈과 작업일정 데이터베이스" style="display:block;width:100%;height:400px;object-fit:cover;object-position:left top;border-radius:14px;border:1px solid var(--border)"><figcaption class="shot-label" style="margin-top:12px;text-align:center"><b>노션</b> · 프로젝트 홈과 작업일정</figcaption></figure>
+    <figure style="margin:0"><img src="img/github-prs.jpg?v=1214" alt="live-here 저장소의 머지된 PR 목록" style="display:block;width:100%;height:400px;object-fit:cover;object-position:left top;border-radius:14px;border:1px solid var(--border)"><figcaption class="shot-label" style="margin-top:12px;text-align:center"><b>GitHub</b> · 머지된 PR 175개, 이슈 번호·파트 라벨·CI 체크</figcaption></figure>
   </div>
-  <div class="case-result"><div><div class="nav" style="margin-bottom:10px">04 · 개선</div><h3>저장한 집 30건의 시설 조회</h3><p>집별 추가 조회 → 한 번의 배치 조회</p></div><div class="query-metric"><span>30</span><i>→</i><strong>1<small>회</small></strong></div></div>
-  <p class="case-note"><b>검증 근거</b> · 30건 기준 회귀 테스트에서 시설 조회 횟수를 확인합니다.<br>시설 SELECT만 비교한 구조 예시이며, 목록·전체 개수 조회는 별도입니다.</p>
-  <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>20</span></div>
-</section>
-
-<!-- 백엔드 트러블슈팅 2: 일괄 삭제 -->
-<section class="slide trouble-case">
-  <div class="nav"><span class="dot"></span>백엔드 트러블슈팅 02 · 선택 삭제</div>
-  <h2>여러 집의 소유권 확인과 삭제를 일괄 처리</h2>
-  <div class="case-steps">
-    <div class="card"><div class="label">01 · 문제</div><h3>선택한 집마다 확인·삭제</h3><p>여러 집을 지울 때 집 수에 따라 조회와 삭제가 반복됐습니다.</p></div>
-    <div class="card"><div class="label">02 · 원인</div><h3>개별 조회 후 엔티티 삭제</h3><p>ID마다 내 기록인지 조회한 뒤, 엔티티를 하나씩 삭제하는 방식이었습니다.</p></div>
-    <div class="card"><div class="label">03 · 해결</div><h3>COUNT + 일괄 DELETE</h3><p>내 기록 개수를 한 번에 확인하고 삭제합니다. 연결 시설은 기존 DB cascade로 정리합니다.</p></div>
-  </div>
-  <div class="case-result"><div><div class="nav" style="margin-bottom:10px">04 · 개선</div><h3>소유권 확인 1회 + 삭제 1회</h3><p>타인 기록이 섞이면 삭제를 실행하지 않습니다.</p></div><div class="query-metric"><span style="font-size:30px">건별 반복</span><i>→</i><strong>2<small>회</small></strong></div></div>
-  <p class="case-note"><b>검증 근거</b> · 30건 선택 삭제의 쿼리 수와 삭제 결과를 회귀 테스트로 확인합니다.<br>2회는 사용자 잠금 이후의 소유권 확인·삭제 기준입니다. 연결 시설 삭제는 DB 내부에서 처리합니다.</p>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>21</span></div>
-</section>
-
-<!-- 백엔드 트러블슈팅 3: 공간 인덱스 -->
-<section class="slide trouble-case">
-  <div class="nav"><span class="dot"></span>백엔드 트러블슈팅 03 · 주변 거래 검색</div>
-  <h2>위도 띠 전체 대신, 집 주변 영역부터 검색</h2>
-  <div class="case-steps">
-    <div class="card"><div class="label">01 · 문제</div><h3>반경 밖 좌표까지 검사</h3><p>집 주변 거래를 찾는데, 같은 위도 범위의 먼 좌표도 검색 후보에 포함됐습니다.</p></div>
-    <div class="card"><div class="label">02 · 원인</div><h3>위도·경도 복합 B-tree</h3><p>위도 범위로 먼저 좁힌 뒤, 그 안에서 경도 조건을 다시 검사했습니다.</p></div>
-    <div class="card"><div class="label">03 · 해결</div><h3>좌표 점에 GiST 적용</h3><p>위도·경도 사각형으로 후보를 추리고, 실제 거리로 반경 안의 거래를 판별합니다.</p></div>
-  </div>
-  <div class="case-result"><div><div class="nav" style="margin-bottom:10px">04 · 개선</div><h3>두 좌표 축으로 검색 후보 제한</h3><p>공간 검색 조건에 맞춰 인덱스와 쿼리를 함께 변경했습니다.</p></div><svg width="350" height="120" viewBox="0 0 350 120" role="img" aria-label="넓은 위도 띠에서 집 주변 사각형 영역으로 검색 범위를 축소한 개념도"><rect x="5" y="5" width="140" height="100" rx="8" fill="white" stroke="#d1d5db"/><rect x="6" y="38" width="138" height="35" fill="#d1d5db"/><circle cx="75" cy="55" r="5" fill="#1f2933"/><text x="175" y="65" text-anchor="middle" fill="#6b7280" font-size="28">→</text><rect x="205" y="5" width="140" height="100" rx="8" fill="white" stroke="#d1d5db"/><rect x="257" y="38" width="36" height="35" fill="#00c89d" opacity=".45"/><circle cx="275" cy="55" r="5" fill="#168461"/></svg></div>
-  <p class="case-note"><b>반영 근거</b> · V11 마이그레이션의 GiST 인덱스와 반경 조회 쿼리.<br>도식은 검색 범위의 개념도입니다.</p>
-  <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>22</span></div>
 </section>
 
 <!-- 20. 다음 단계 -->
@@ -780,7 +783,7 @@
   <div class="nav"><span class="dot"></span>다음 단계</div>
   <h2 style="margin-bottom:28px">배포 이후, 실제 사용과 운영으로</h2>
   <div class="grid" style="grid-template-columns:repeat(6,1fr);gap:22px">
-    <div class="card" style="grid-column:span 2"><div class="label">01 · 앱 사용 경험</div><h3>PWA 적용·검증</h3><p>홈 화면 설치와 앱 실행 경험 점검</p></div>
+    <div class="card" style="grid-column:span 2"><div class="label">01 · 앱 사용 경험</div><h3>PWA 실기기 검증</h3><p>휴대폰별 홈 화면 설치와 앱 실행 경험 점검</p></div>
     <div class="card" style="grid-column:span 2"><div class="label">02 · 출시</div><h3>실제 사용자에게 공개</h3><p>운영 준비를 마치고 서비스 출시</p></div>
     <div class="card" style="grid-column:span 2"><div class="label">03 · 보안</div><h3>보안 점검·문제 해결</h3><p>인증·접근 권한·비밀키 관리 점검</p></div>
     <div class="card" style="grid-column:span 3"><div class="label">04 · 모니터링</div><h3>Prometheus + Grafana</h3><p>서버 지표 수집 → 대시보드·장애 알림 운영</p></div>
@@ -798,7 +801,7 @@
   </div>
   <div class="closing-people">
     <a href="https://github.com/henessy1815" target="_blank" rel="noopener noreferrer"><b>김남일 · 팀장</b><span>github.com/henessy1815 ↗</span></a>
-    <a href="https://github.com/minlly" target="_blank" rel="noopener noreferrer"><b>김다민</b><span>github.com/minlly ↗</span></a>
+    <a href="https://github.com/minlly789000-dotcom" target="_blank" rel="noopener noreferrer"><b>김다민</b><span>github.com/minlly789000-dotcom ↗</span></a>
     <a href="https://github.com/khyuna0" target="_blank" rel="noopener noreferrer"><b>고현아</b><span>github.com/khyuna0 ↗</span></a>
   </div>
 </section>
@@ -870,14 +873,17 @@
   }
   function show(i) {
     index = Math.min(Math.max(i, 0), slides.length - 1);
-    slides.forEach((s, n) => s.classList.toggle('active', n === index));
+    slides.forEach((s, n) => {
+      s.classList.toggle('active', n === index);
+      if (n !== index) s.querySelectorAll('video').forEach(video => video.pause());
+    });
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) animateSlide(slides[index]);
     document.getElementById('counter').textContent = `${index + 1} / ${slides.length}  ·  ← → 이동, F 전체 화면`;
     document.getElementById('progress').style.width = `${((index + 1) / slides.length) * 100}%`;
     history.replaceState(null, '', `#${index + 1}`);
   }
   addEventListener('keydown', e => {
-    if (e.target.closest('button, a, input, textarea, select')) return;
+    if (e.target.closest('button, a, input, textarea, select, video')) return;
     if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) show(index + 1);
     else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) show(index - 1);
     else if (e.key === 'Home') show(0);
@@ -885,6 +891,7 @@
     else if (e.key === 'f' || e.key === 'F') document.documentElement.requestFullscreen?.();
   });
   addEventListener('click', e => {
+    if (e.target.closest('video')) return;
     const target = e.target.closest('[data-slide-target]');
     if (target) {
       const destination = slides.findIndex(slide => slide.id === target.dataset.slideTarget);
