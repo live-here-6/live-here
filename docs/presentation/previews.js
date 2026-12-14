@@ -88,7 +88,7 @@
   };
   document.querySelectorAll('.result-preview').forEach(tone);
 
-  // 5쪽 집 입력: 칸을 하나씩 채우는 모습을 9초마다 반복 (장표가 보일 때만, 모션 줄이기면 다 채운 화면)
+  // 5쪽 집 입력: 칸을 하나씩 채우는 모습을 9초마다 반복하고, 다른 앱 화면 모션도 같은 주기로 다시 재생 (장표가 보일 때만, 모션 줄이기면 다 채운 화면)
   const PERIOD = 9, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('.pv-input').forEach(screen => {
     const slide = screen.closest('.slide');
@@ -111,7 +111,14 @@
     const tick = now => {
       const dt = (now - last) / 1000; last = now;
       if (still) t = 6;
-      else if (slide?.classList.contains('active')) t = (t + dt) % PERIOD;
+      else if (slide?.classList.contains('active')) {
+        t += dt;
+        // 한 바퀴가 끝나면 집 입력을 처음부터 다시 하고, 같은 장표의 다른 앱 화면 모션도 함께 다시 보여줌
+        if (t >= PERIOD) {
+          t %= PERIOD;
+          slide.querySelectorAll('.pv-screen, .rp-screen').forEach((other, k) => { if (other !== screen) window.lhPlayScreen?.(other, 0.2 + k * 0.3); });
+        }
+      }
       else t = 0;
       render();
       requestAnimationFrame(tick);

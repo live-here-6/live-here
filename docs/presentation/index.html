@@ -1073,14 +1073,18 @@
       }
       el.classList.add('anim');
     });
-    // 큰 숫자는 0부터 원래 값까지 세어 올라가요
-    slide.querySelectorAll('.big').forEach(el => {
+    // 큰 숫자는 0부터 원래 값까지 세어 올라가요 (단계 카드 안 숫자는 그 카드가 나타난 뒤부터)
+    slide.querySelectorAll('.big, .pf-big').forEach(el => {
       const t = el.firstChild; if (!t || t.nodeType !== 3) return;
       const end = el.dataset.end ??= t.textContent;
-      const target = parseFloat(end), dec = (end.split('.')[1] || '').length, start = performance.now();
+      const m = end.match(/^(\D*)([\d.]+)(.*)$/s); if (!m) return;
+      const target = parseFloat(m[2]), dec = (m[2].split('.')[1] || '').length;
+      const host = el.closest('.anim'), wait = host ? parseFloat(host.style.animationDelay) || 0 : 0;
+      const start = performance.now() + (wait + (host ? 0.2 : 0)) * 1000;
+      t.textContent = `${m[1]}${(0).toFixed(dec)}${m[3]}`;
       const step = now => {
-        const k = Math.min((now - start) / 900, 1);
-        if (k < 1 && slides[index] === slide) { t.textContent = (target * (1 - Math.pow(1 - k, 3))).toFixed(dec); requestAnimationFrame(step); }
+        const k = Math.min(Math.max((now - start) / 900, 0), 1);
+        if (k < 1 && slides[index] === slide) { t.textContent = `${m[1]}${(target * (1 - Math.pow(1 - k, 3))).toFixed(dec)}${m[3]}`; requestAnimationFrame(step); }
         else t.textContent = end;
       };
       requestAnimationFrame(step);
@@ -1171,6 +1175,6 @@
   fit();
   show(index);
 </script>
-<script src="previews.js?v=1214b"></script>
+<script src="previews.js?v=1214c"></script>
 </body>
 </html>
