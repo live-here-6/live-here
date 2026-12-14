@@ -572,16 +572,24 @@
       <div style="margin-top:20px;padding:16px;background:var(--mint-50);border-radius:12px;font-size:16px;line-height:1.6">결과 화면에 비교 거래 수·반경·제외 항목을 함께 표시합니다.</div>
     </div>
     <div class="card">
-      <div class="label">구간별 선형 보간</div><h3>경계값을 넘었다고 점수가 뛰지 않게</h3>
-      <p>비교 거래의 환산월세 중앙값 대비 가격 차이를 점수로 바꿉니다.</p>
-      <svg viewBox="0 0 460 205" role="img" aria-label="비교 거래의 환산월세 중앙값 대비 가격 점수: 10퍼센트 저렴하면 100점, 동일하면 80점, 10퍼센트 비싸면 50점, 20퍼센트 비싸면 20점, 30퍼센트 비싸면 0점" style="width:100%;height:205px;margin-top:10px">
-        <path d="M40 25V165H430M40 95H430" fill="none" stroke="#e5e7eb" stroke-width="1.5"/>
-        <polyline points="40,25 135,53 230,95 325,137 420,165" fill="none" stroke="#00c89d" stroke-width="4" stroke-linejoin="round"/>
-        <g fill="#00c89d"><circle cx="40" cy="25" r="5"/><circle cx="135" cy="53" r="5"/><circle cx="230" cy="95" r="5"/><circle cx="325" cy="137" r="5"/><circle cx="420" cy="165" r="5"/></g>
-        <g fill="#1f2933" font-size="15" text-anchor="middle"><text x="40" y="15">100점</text><text x="135" y="40">80점</text><text x="230" y="82">50점</text><text x="325" y="124">20점</text><text x="420" y="152">0점</text></g>
-        <g fill="#6b7280" font-size="13" text-anchor="middle"><text x="40" y="190">−10%</text><text x="135" y="190">동일</text><text x="230" y="190">+10%</text><text x="325" y="190">+20%</text><text x="420" y="190">+30%</text></g>
+      <div class="label">가격 점수 기준</div><h3>주변 중간값보다 쌀수록 높은 점수</h3>
+      <p>같은 가격이면 80점, 10% 이상 싸면 100점, 30% 이상 비싸면 0점입니다. 사이 값은 비율대로 계산해 점수가 갑자기 뛰지 않습니다.</p>
+      <svg viewBox="0 0 460 215" role="img" aria-label="가격 점수: 10퍼센트 이상 싸면 100점, 중간값과 같으면 80점, 10퍼센트 비싸면 50점, 20퍼센트 비싸면 20점, 30퍼센트 이상 비싸면 0점. 예시로 5퍼센트 비싸면 65점" style="width:100%;height:205px;margin-top:10px">
+        <rect x="14" y="18" width="121" height="150" rx="8" fill="#e8fbf6"/>
+        <rect x="135" y="18" width="311" height="150" rx="8" fill="#fdf2f2"/>
+        <text x="74" y="160" fill="#008768" font-size="13" font-weight="700" text-anchor="middle">주변보다 쌈</text>
+        <text x="440" y="36" fill="#c2410c" font-size="13" font-weight="700" text-anchor="end">주변보다 비쌈</text>
+        <path d="M14 168H446" stroke="#d1d5db" stroke-width="1.5"/>
+        <path d="M182.5 168V74H14" fill="none" stroke="#1f2933" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <polyline points="14,28 40,28 135,56 230,98 325,140 420,168" fill="none" stroke="#00c89d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        <g fill="#00c89d"><circle cx="40" cy="28" r="5"/><circle cx="135" cy="56" r="5"/><circle cx="230" cy="98" r="5"/><circle cx="325" cy="140" r="5"/><circle cx="420" cy="168" r="5"/></g>
+        <circle cx="182.5" cy="74" r="7" fill="#fff" stroke="#1f2933" stroke-width="3"/>
+        <g fill="#1f2933" font-size="15" font-weight="700" text-anchor="middle"><text x="40" y="18">100점</text><text x="135" y="46">80점</text><text x="245" y="88" text-anchor="start">50점</text><text x="340" y="130" text-anchor="start">20점</text><text x="420" y="156">0점</text></g>
+        <g font-size="14" font-weight="800"><rect x="194" y="52" width="104" height="24" rx="12" fill="#1f2933"/><text x="246" y="69" fill="#fff" text-anchor="middle">5% 비쌈 → 65점</text></g>
+        <g fill="#6b7280" font-size="13" text-anchor="middle"><text x="40" y="190">10% 쌈</text><text x="135" y="190">중간값</text><text x="230" y="190">10% 비쌈</text><text x="325" y="190">20% 비쌈</text><text x="420" y="190">30% 비쌈</text></g>
+        <text x="230" y="210" fill="#9ca3af" font-size="12" text-anchor="middle">주변 중간값 대비 내 집 환산월세</text>
       </svg>
-      <p style="font-size:16px"><b>예시</b> · 중앙값보다 5% 비싸면, 동일 가격 80점과 10% 비쌀 때 50점 사이인 <b style="color:var(--positive)">65점</b></p>
+      <p style="font-size:16px"><b>예시</b> · 중간값보다 5% 비싸면, 80점(같은 가격)과 50점(10% 비쌈)의 한가운데인 <b>65점</b></p>
     </div>
   </div>
   <p style="font-size:16px;color:var(--text-2);margin-top:18px">항목 점수는 가격·시간으로 계산하고, 선호는 중요도로 반영합니다. 최초 평가와 중요도 변경에 같은 합산·반올림 규칙을 적용합니다.</p>
