@@ -17,12 +17,15 @@ import * as criteriaApi from '../../api/criteria.ts';
 import * as evaluation from '../../api/evaluation.ts';
 import { MOCK_TERMS_AGREED_KEY } from '../../api/mock.ts';
 import * as neighborhood from '../../api/neighborhood.ts';
+import * as kakaoMap from '../../api/kakaoMap.ts';
 import { createQueryClient } from '../../api/queryClient.ts';
 import { resetSessionForTest, setAccessToken } from '../../api/session.ts';
 import type { Weights } from '../../constants/score.ts';
 import { FROM_SAVED_STATE, type CheckRequest } from './checkState.ts';
 
 const api = {
+  mapCalls: [] as CheckRequest[],
+  mapFails: false,
   evaluated: [] as CheckRequest[],
   amenityCalls: [] as { lat: number; lng: number; types: string[] }[],
   recommended: [] as CheckRequest[],
@@ -33,6 +36,11 @@ const api = {
   criteriaFails: false,
   recommendError: null as Error | null,
 };
+vi.mock('../../api/kakaoMap.ts', async (importActual) => ({
+  ...(await importActual<typeof kakaoMap>()),
+  loadKakaoMaps: () => Promise.reject(new Error('SDK unavailable in test')),
+  dealLocation: () => Promise.resolve(null),
+}));
 vi.mock('../../api/criteria.ts', async (importActual) => {
   const actual = await importActual<typeof criteriaApi>();
   return {
@@ -50,6 +58,12 @@ vi.mock('../../api/evaluation.ts', async (importActual) => {
     getAmenities: (lat: number, lng: number, types: string[]) => {
       api.amenityCalls.push({ lat, lng, types });
       return actual.getAmenities(lat, lng, types as never);
+    },
+    getNearbyPrices: (check: CheckRequest) => {
+      api.mapCalls.push(check);
+      return api.mapFails
+        ? Promise.reject(new ApiError(400, undefined, '지도 거래 조회 실패'))
+        : actual.getNearbyPrices(check);
     },
     evaluateHouse: async (check: CheckRequest) => {
       api.evaluated.push(check);
@@ -162,6 +176,8 @@ beforeEach(() => {
   setAccessToken('test-token');
   saveMockCriteria();
   Object.assign(api, {
+    mapCalls: [],
+    mapFails: false,
     evaluated: [],
     amenityCalls: [],
     recommended: [],
@@ -181,6 +197,95 @@ afterEach(() => {
 });
 
 describe('C3 더 나은 동네', () => {
+  it('추천 지도는 동 기준 좌표와 이전 금액으로 조회하고 돌아오면 리포트와 입력을 보존한다', async () => {
+    await openResult('75', true, 'home');
+    fireEvent.click(button('더 나은 동네 보기'));
+    fireEvent.click(
+      await screen.findByRole('button', { name: /신림동/ }, { timeout: 3000 }),
+    );
+    const mapButton = await screen.findByRole(
+      'button',
+      { name: '이 동네 실거래 지도 보기' },
+      { timeout: 3000 },
+    );
+    expect(
+      mapButton.compareDocumentPosition(button('이 동네에서 집 확인하기')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(api.mapCalls).toHaveLength(0);
+    fireEvent.click(mapButton);
+    await screen.findByRole(
+      'heading',
+      { name: /예시 거래/ },
+      { timeout: 3000 },
+    );
+    expect(api.mapCalls).toEqual([
+      expect.objectContaining({
+        lat: 37.4842,
+        lng: 126.9297,
+        bdMgtSn: null,
+        deposit: 1000,
+        monthlyRent: 75,
+        buildingType: 'VILLA',
+        exclusiveArea: api.evaluated[0].exclusiveArea,
+      }),
+    ]);
+    expect(screen.getByText('입력한 조건')).toBeVisible();
+    expect(
+      screen.getByText('입력한 금액을 신림동 실거래가와 비교해요'),
+    ).toBeVisible();
+    fireEvent.click(button('거래 목록 보기'));
+    expect(
+      screen.getByRole('region', { name: '주변 거래 목록' }),
+    ).toBeVisible();
+    fireEvent.click(button('거래 목록 닫기'));
+    fireEvent.click(button('홈으로'));
+    expect(screen.getByRole('alertdialog')).toBeVisible();
+    fireEvent.click(button('취소'));
+    window.history.back();
+    await screen.findByRole('button', { name: '이 동네에서 집 확인하기' });
+    expect(screen.getByRole('article', { name: '가격' })).toHaveTextContent(
+      '신림동 거래 38건 기준',
+    );
+    expect(api.evaluated).toHaveLength(1);
+    fireEvent.click(button('이 동네 실거래 지도 보기'));
+    await screen.findByRole('heading', { name: /예시 거래/ });
+    expect(api.mapCalls).toHaveLength(1);
+    fireEvent.click(button('홈으로'));
+    fireEvent.click(button('이동'));
+    await waitFor(() => expect(window.location.pathname).toBe('/'));
+    await waitFor(() => expect(window.history.state.idx).toBe(0));
+  }, 10_000);
+
+  it('추천 지도 거래 조회 실패 시 재시도하고 리포트로 돌아갈 수 있다', async () => {
+    await openResult('75');
+    fireEvent.click(button('더 나은 동네 보기'));
+    fireEvent.click(
+      await screen.findByRole('button', { name: /신림동/ }, { timeout: 3000 }),
+    );
+    api.mapFails = true;
+    fireEvent.click(
+      await screen.findByRole(
+        'button',
+        { name: '이 동네 실거래 지도 보기' },
+        { timeout: 3000 },
+      ),
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '주변 거래를 불러오지 못했어요.',
+    );
+    api.mapFails = false;
+    fireEvent.click(button('다시 시도'));
+    await screen.findByRole(
+      'heading',
+      { name: /예시 거래/ },
+      { timeout: 3000 },
+    );
+    fireEvent.click(button('결과 화면으로 돌아가기'));
+    await screen.findByRole('button', { name: '이 동네에서 집 확인하기' });
+    expect(api.mapCalls).toHaveLength(2);
+  }, 10_000);
+
   it('추천에서 홈 이동을 취소하면 남고 확인하면 첫 기록의 홈으로 돌아간다', async () => {
     await openResult('75', true, 'home');
     fireEvent.click(button('더 나은 동네 보기'));
