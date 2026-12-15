@@ -704,6 +704,10 @@
   cursor: not-allowed;
 }
 
+.neighborhoodActions .secondary {
+  font-size: 13px;
+}
+
 .primary {
   height: 52px;
   border: 0;

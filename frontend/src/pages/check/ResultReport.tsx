@@ -380,7 +380,7 @@ function FindHouseButton({
   onOpenMap: () => void;
 }) {
   return (
-    <div className={styles.secondaryRow}>
+    <div className={`${styles.secondaryRow} ${styles.neighborhoodActions}`}>
       <button type="button" className={styles.secondary} onClick={onOpenMap}>
         이 동네 실거래 지도 보기
       </button>
