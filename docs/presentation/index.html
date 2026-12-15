@@ -599,7 +599,7 @@
   </div>
   <div class="art" aria-label="여기살각 앱 화면">
     <div class="phone"><img src="img/home.jpg?v=1210" alt="저장한 집이 없을 때의 여기살각 홈 화면" width="390" height="844"></div>
-    <div class="phone"><img src="img/result-good.jpg?v=1210" alt="가격·출퇴근·생활시설을 비교하는 집 확인 결과" width="390" height="844"></div>
+    <div class="phone"><img src="img/result-good.jpg?v=1210" alt="가격·출퇴근·생활시설을 평가한 집 확인 결과" width="390" height="844"></div>
   </div>
 </section>
 
@@ -609,7 +609,7 @@
   <h2>발표 순서</h2>
   <div class="grid g2 toc-grid">
     <button class="toc-item" type="button" data-slide-target="intro"><span class="toc-number">01</span><span class="toc-copy"><strong>서비스 소개</strong><small>문제 · 대상 사용자 · 주요 화면</small></span><span class="toc-arrow" aria-hidden="true">→</span></button>
-    <button class="toc-item" type="button" data-slide-target="logic"><span class="toc-number">02</span><span class="toc-copy"><strong>점수 계산과 비교 기준</strong><small>가격 · 출퇴근 · 생활시설 · 동네 추천</small></span><span class="toc-arrow" aria-hidden="true">→</span></button>
+    <button class="toc-item" type="button" data-slide-target="logic"><span class="toc-number">02</span><span class="toc-copy"><strong>점수 계산과 평가 기준</strong><small>가격 · 출퇴근 · 생활시설 · 동네 추천</small></span><span class="toc-arrow" aria-hidden="true">→</span></button>
     <button class="toc-item" type="button" data-slide-target="technology"><span class="toc-number">03</span><span class="toc-copy"><strong>기술 스택과 배포</strong><small>기술 스택 · 공간 검색 · 배포</small></span><span class="toc-arrow" aria-hidden="true">→</span></button>
     <button class="toc-item" type="button" data-slide-target="team"><span class="toc-number">04</span><span class="toc-copy"><strong>개발 과정과 협업</strong><small>일정 · 역할 분담 · 문서화 · 다음 단계</small></span><span class="toc-arrow" aria-hidden="true">→</span></button>
   </div>
@@ -641,7 +641,7 @@
 <!-- 2-1. 대상 사용자 -->
 <section class="slide">
   <div class="nav"><span class="dot"></span>대상 사용자</div>
-  <h2>계약 전, 후보 집을 비교하는 사람을 위해</h2>
+  <h2>계약 전, 후보 집을 평가하는 사람을 위해</h2>
   <p class="lead">전월세를 찾는 사회초년생·청년 세입자가 자신의 예산과 생활에 맞춰 판단하도록 돕습니다.</p>
   <div class="grid g3">
     <div class="card problem-card"><div class="category"><span class="problem-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="11" cy="10" r="5"/><path d="M3 27v-3a8 8 0 0 1 14-5"/><path class="accent" d="m18 19 6-5 6 5m-10-1v10h8V18m-5 10v-5h2v5"/></svg></span><div class="label">상황</div></div><h3>평가할 집이 있는 사용자</h3><p>주소·건물 종류·보증금·월세·전용면적 입력</p></div>
@@ -656,7 +656,7 @@
 <!-- 4. 사용자 흐름 -->
 <section class="slide">
   <div class="nav"><span class="dot"></span>사용자 흐름</div>
-  <h2 style="margin-bottom:22px; font-size:38px">집 조건 입력부터 비교 근거 확인까지</h2>
+  <h2 style="margin-bottom:22px; font-size:38px">집 조건 입력부터 평가 근거 확인까지</h2>
   <div class="screen-flow">
     <div><div class="phone w200 home-preview"><img src="img/home.jpg?v=1210" alt="홈 화면"><span class="preview-nickname">여기살각님,</span></div><div class="shot-label">홈</div></div>
     <div class="arrow">›</div>
@@ -675,7 +675,7 @@
 <!-- 6. 구분: 핵심 로직 -->
 <section class="slide section" id="logic">
   <div class="panel">
-    <div><p>핵심 로직</p><h1>점수 계산과<br>비교 기준</h1></div>
+    <div><p>핵심 로직</p><h1>점수 계산과<br>평가 기준</h1></div>
     <div class="go"><svg width="40" height="40"><use href="#go"/></svg></div>
   </div>
 </section>
@@ -694,7 +694,7 @@
       </div>
       <div class="verdict-guide">
         <div><strong class="v-good">● 살각</strong><b>80~100점</b><small>내 기준에 잘 맞음</small></div>
-        <div><strong class="v-maybe">● 고민각</strong><b>60~79점</b><small>항목별 장단점 비교</small></div>
+        <div><strong class="v-maybe">● 고민각</strong><b>60~79점</b><small>항목별 장단점 확인</small></div>
         <div><strong class="v-pass">● 패스각</strong><b>0~59점</b><small>다른 후보도 검토</small></div>
       </div>
       <p class="score-rule"><b>비교 거래</b> · 최근 1년 / 같은 건물 종류 / 전용면적 ±20% / 반경 500m~1km<br><b>시설</b> · 선택한 종류별 가장 가까운 곳 기준, 선택 순위 반영<br><b>자료 부족</b> · 해당 항목 제외 후 나머지 중요도를 100%로 조정</p>
@@ -1020,7 +1020,7 @@
   <div class="grid" style="grid-template-columns:repeat(6,1fr);gap:22px">
     <div class="card" style="grid-column:span 3"><div class="label">01 · 보안</div><h3>보안 점검</h3><p>서버 포트와 SSH 접근 제한, 브라우저 보안 규칙 추가</p></div>
     <div class="card" style="grid-column:span 3"><div class="label">02 · 모니터링</div><h3>Prometheus + Grafana</h3><p>서버 지표 수집, 부하 테스트로 한계 확인</p></div>
-    <div class="card" style="grid-column:span 3"><div class="label">03 · 사용자 검증</div><h3>실사용자 테스트</h3><p>집 비교 과정을 관찰하고 피드백 반영</p></div>
+    <div class="card" style="grid-column:span 3"><div class="label">03 · 사용자 검증</div><h3>실사용자 테스트</h3><p>집 평가 과정을 관찰하고 피드백 반영</p></div>
     <div class="card" style="grid-column:span 3"><div class="label">04 · Android 앱</div><h3>Play 스토어 출시</h3><p>PWA를 감싸 Android 앱으로 등록</p></div>
   </div>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>21</span></div>
