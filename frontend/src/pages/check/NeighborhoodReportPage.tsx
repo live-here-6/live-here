@@ -192,13 +192,11 @@ export default function NeighborhoodReportPage() {
     amenity: amenities?.amenityScore ?? null,
   };
 
-  // 동 중심 좌표는 실제 집이 아니라 저장하지 않는다. 그 동에서 본 집의 주소와 가격으로 B1부터 다시 확인한다.
+  // 기존 조건은 수정할 수 있게 남기고 추천 동네에서 실제 집 주소만 새로 선택한다.
   // 원래 입력은 보관했다가 뒤로 가면 되살려서 다른 추천도 다시 볼 수 있다 (#170)
   const findHouse = () =>
     restartInput({
       location: null,
-      depositText: '',
-      monthlyRentText: '',
       neighborhood: {
         name: `${sggName} ${dongName}`,
         lat: dongCheck.lat,
