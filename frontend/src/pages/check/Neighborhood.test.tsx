@@ -119,6 +119,8 @@ async function openResult(
   monthlyRent: string,
   browser = false,
   from?: 'home' | 'saved',
+  deposit = '1000',
+  areaPreset?: string,
 ) {
   const client = createQueryClient();
   if (browser) window.history.replaceState(null, '', '/check');
@@ -159,8 +161,11 @@ async function openResult(
   });
   fireEvent.click(await screen.findByRole('button', { name: /관악 푸르지오/ }));
   fireEvent.change(screen.getByLabelText('생각하는 보증금'), {
-    target: { value: '1000' },
+    target: { value: deposit },
   });
+  fireEvent.blur(screen.getByLabelText('생각하는 보증금'));
+  if (areaPreset)
+    fireEvent.click(screen.getByRole('radio', { name: areaPreset }));
   fireEvent.change(screen.getByLabelText('생각하는 월세'), {
     target: { value: monthlyRent },
   });
@@ -486,15 +491,25 @@ describe('C3 더 나은 동네', () => {
         { timeout: 3000 },
       ),
     );
-    // 그 동에서 본 집의 주소와 가격을 새로 넣게 비운다
+    // 동 이름은 검색어로만 사용하고 기존 매물 조건은 수정할 수 있다.
     expect(await screen.findByPlaceholderText('주소나 건물명')).toHaveValue(
       '관악구 신림동',
     );
-    expect(screen.getByPlaceholderText('주소나 건물명')).toHaveValue(
-      '관악구 신림동',
-    );
-    expect(screen.getByLabelText('생각하는 보증금')).toHaveValue('');
-    expect(screen.getByLabelText('생각하는 월세')).toHaveValue('');
+    const deposit = screen.getByLabelText('생각하는 보증금');
+    const rent = screen.getByLabelText('생각하는 월세');
+    expect(deposit).toHaveValue('1,000');
+    expect(rent).toHaveValue('75');
+    expect(
+      screen.getByRole('radio', { name: '빌라, 원룸 건물' }),
+    ).toBeChecked();
+    expect(button('전용면적 24㎡, 눌러서 직접 입력')).toBeVisible();
+    expect(button('검색 결과에서 주소를 선택해 주세요')).toBeDisabled();
+    fireEvent.change(deposit, { target: { value: '500' } });
+    fireEvent.change(rent, { target: { value: '80' } });
+    fireEvent.click(screen.getByRole('radio', { name: '9평' }));
+    expect(deposit).toHaveValue('500');
+    expect(rent).toHaveValue('80');
+    expect(button('전용면적 29.8㎡, 눌러서 직접 입력')).toBeVisible();
     expect(
       screen.getByText(
         '관악구 신림동에서 집을 찾고 있어요. 실제 집 주소를 선택해 주세요.',
@@ -616,7 +631,7 @@ describe('C3 더 나은 동네', () => {
   }, 20_000);
 
   it('되살린 뒤 앞으로 가면 새 동네에서 넣던 입력을 그대로 되살린다', async () => {
-    await openResult('75', true);
+    await openResult('75', true, 'home', '0', '9평');
     fireEvent.click(button('더 나은 동네 보기'));
     fireEvent.click(
       await screen.findByRole('button', { name: /신림동/ }, { timeout: 3000 }),
@@ -628,7 +643,9 @@ describe('C3 더 나은 동네', () => {
         { timeout: 3000 },
       ),
     );
-    fireEvent.change(await screen.findByLabelText('생각하는 월세'), {
+    expect(await screen.findByLabelText('생각하는 보증금')).toHaveValue('0');
+    expect(screen.getByRole('radio', { name: '9평' })).toBeChecked();
+    fireEvent.change(screen.getByLabelText('생각하는 월세'), {
       target: { value: '80' },
     });
     const go = async (move: () => void) => {
