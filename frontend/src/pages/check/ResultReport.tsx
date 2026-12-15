@@ -381,8 +381,8 @@ function FindHouseButton({
 }) {
   return (
     <div className={`${styles.secondaryRow} ${styles.neighborhoodActions}`}>
-      <button type="button" className={styles.secondary} onClick={onOpenMap}>
-        이 동네 실거래 지도 보기
+      <button type="button" className={styles.primary} onClick={onOpenMap}>
+        주변 거래 지도 보기
       </button>
       <button type="button" className={styles.secondary} onClick={onClick}>
         이 동네에서 집 확인하기
