@@ -77,7 +77,11 @@ interface Props extends ResultData {
   onOpenNeighborhoods?: () => void;
   // C4 대안 동네 리포트: 동 중심 기준이라 저장하지 않고 B1에서 실제 집 주소로 다시 확인하게 한다.
   // 가격 칸은 C3 카드(candidate)의 가격 비교를 그대로 보여 준다
-  alternative?: { candidate: NeighborhoodCandidate; onFindHouse: () => void };
+  alternative?: {
+    candidate: NeighborhoodCandidate;
+    onFindHouse: () => void;
+    onOpenMap: () => void;
+  };
 }
 
 // B3 확인 결과 (+ B3A 크기 구간, B3R 범위 넓힘, B3N 시설 미선택), 가격 자료가 부족하면 E2
@@ -214,7 +218,10 @@ export default function ResultReport(props: Props) {
         </main>
         <footer className={styles.footer}>
           {alternative ? (
-            <FindHouseButton onClick={alternative.onFindHouse} />
+            <FindHouseButton
+              onClick={alternative.onFindHouse}
+              onOpenMap={alternative.onOpenMap}
+            />
           ) : (
             <SaveResult {...saveProps}>
               <button
@@ -328,7 +335,10 @@ export default function ResultReport(props: Props) {
 
       <footer className={styles.footer}>
         {alternative ? (
-          <FindHouseButton onClick={alternative.onFindHouse} />
+          <FindHouseButton
+            onClick={alternative.onFindHouse}
+            onOpenMap={alternative.onOpenMap}
+          />
         ) : (
           <SaveResult
             {...saveProps}
@@ -362,11 +372,22 @@ export default function ResultReport(props: Props) {
 }
 
 // C4: 동 중심 좌표는 실제 집이 아니라 저장 대신 B1로 보낸다
-function FindHouseButton({ onClick }: { onClick: () => void }) {
+function FindHouseButton({
+  onClick,
+  onOpenMap,
+}: {
+  onClick: () => void;
+  onOpenMap: () => void;
+}) {
   return (
-    <button type="button" className={styles.primary} onClick={onClick}>
-      이 동네에서 집 확인하기
-    </button>
+    <div className={styles.secondaryRow}>
+      <button type="button" className={styles.secondary} onClick={onOpenMap}>
+        이 동네 실거래 지도 보기
+      </button>
+      <button type="button" className={styles.secondary} onClick={onClick}>
+        이 동네에서 집 확인하기
+      </button>
+    </div>
   );
 }
 

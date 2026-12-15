@@ -161,13 +161,39 @@ export function evaluateHouse(check: CheckRequest): Promise<TotalEvaluation> {
   });
 }
 
+// 동네 기준 위치에서 기존 입력 조건으로 주변 거래를 조회한다.
+export function getNearbyPrices(check: CheckRequest): Promise<PriceEvaluation> {
+  if (USE_MOCK) {
+    const price = mockPriceEvaluation(check);
+    return mockDelay(
+      {
+        ...price,
+        deals: price.deals.map((deal, index) => ({
+          ...deal,
+          address: `${check.dongName} 예시 거래 위치 ${Math.floor(index / 2) + 1}`,
+        })),
+      },
+      500,
+    );
+  }
+  const params = new URLSearchParams({
+    lat: String(check.lat),
+    lng: String(check.lng),
+    buildingType: check.buildingType,
+    deposit: String(check.deposit),
+    monthlyRent: String(check.monthlyRent),
+    exclusiveArea: String(check.exclusiveArea),
+  });
+  return request<PriceEvaluation>(`/api/rent-comparisons?${params}`);
+}
+
 // 생활 시설만 조회 GET /api/amenities. C4 대안 동네 리포트가 쓴다 (출퇴근 카카오 경로는 부르지 않는다)
 export function getAmenities(
   lat: number,
   lng: number,
   types: AmenityType[],
 ): Promise<AmenityResponse> {
-  if (USE_MOCK) return mockDelay(mockAmenities(types), 500);
+  if (USE_MOCK) return mockDelay(mockAmenities(types, lat, lng), 500);
   const params = new URLSearchParams({ lat: String(lat), lng: String(lng) });
   if (types.length > 0) params.set('types', types.join(','));
   return request<AmenityResponse>(`/api/amenities?${params}`);
@@ -574,7 +600,11 @@ const MOCK_PLACE_OFFSET = [
   [-0.004, 0.003],
 ];
 
-function mockAmenities(types: AmenityType[]): Amenities {
+function mockAmenities(
+  types: AmenityType[],
+  lat = 37.4836,
+  lng = 126.9475,
+): Amenities {
   const rankWeights = AMENITY_RANK_WEIGHTS[types.length] ?? [];
   const items = types.map((type, index): AmenityItem => {
     const minutes = MOCK_WALK_MINUTES[type];
@@ -597,8 +627,8 @@ function mockAmenities(types: AmenityType[]): Amenities {
           }
         : {
             placeName: `${AMENITY_LABEL[type]} 예시`,
-            lat: 37.4836 + MOCK_PLACE_OFFSET[index][0],
-            lng: 126.9475 + MOCK_PLACE_OFFSET[index][1],
+            lat: lat + MOCK_PLACE_OFFSET[index][0],
+            lng: lng + MOCK_PLACE_OFFSET[index][1],
             categoryName: AMENITY_LABEL[type],
             address: `예시구 예시로 ${index + 1}`,
             placeUrl: null,
