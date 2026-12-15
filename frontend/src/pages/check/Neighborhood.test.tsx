@@ -197,6 +197,37 @@ afterEach(() => {
 });
 
 describe('C3 더 나은 동네', () => {
+  it('집 입력에서 뒤로 온 뒤 지도를 열어도 이전 집의 조건을 유지한다', async () => {
+    await openResult('75', true, 'home');
+    fireEvent.click(button('더 나은 동네 보기'));
+    fireEvent.click(
+      await screen.findByRole('button', { name: /신림동/ }, { timeout: 3000 }),
+    );
+    fireEvent.click(
+      await screen.findByRole(
+        'button',
+        { name: '이 동네에서 집 확인하기' },
+        { timeout: 3000 },
+      ),
+    );
+    await screen.findByPlaceholderText('주소나 건물명');
+    window.history.back();
+    const map = await screen.findByRole('button', {
+      name: '주변 거래 지도 보기',
+    });
+    fireEvent.click(map);
+    await waitFor(() => expect(api.mapCalls).toHaveLength(1));
+    expect(api.mapCalls[0]).toMatchObject({
+      deposit: 1000,
+      monthlyRent: 75,
+      dongName: '신림동',
+    });
+    expect(window.location.search).toContain('view=nearby');
+    expect(
+      screen.queryByPlaceholderText('주소나 건물명'),
+    ).not.toBeInTheDocument();
+  }, 10_000);
+
   it('추천 지도는 동 기준 좌표와 이전 금액으로 조회하고 돌아오면 리포트와 입력을 보존한다', async () => {
     await openResult('75', true, 'home');
     fireEvent.click(button('더 나은 동네 보기'));
@@ -205,7 +236,7 @@ describe('C3 더 나은 동네', () => {
     );
     const mapButton = await screen.findByRole(
       'button',
-      { name: '이 동네 실거래 지도 보기' },
+      { name: '주변 거래 지도 보기' },
       { timeout: 3000 },
     );
     expect(
@@ -248,7 +279,7 @@ describe('C3 더 나은 동네', () => {
       '신림동 거래 38건 기준',
     );
     expect(api.evaluated).toHaveLength(1);
-    fireEvent.click(button('이 동네 실거래 지도 보기'));
+    fireEvent.click(button('주변 거래 지도 보기'));
     await screen.findByRole('heading', { name: /예시 거래/ });
     expect(api.mapCalls).toHaveLength(1);
     fireEvent.click(button('홈으로'));
@@ -267,7 +298,7 @@ describe('C3 더 나은 동네', () => {
     fireEvent.click(
       await screen.findByRole(
         'button',
-        { name: '이 동네 실거래 지도 보기' },
+        { name: '주변 거래 지도 보기' },
         { timeout: 3000 },
       ),
     );
