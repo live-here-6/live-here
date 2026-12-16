@@ -1,0 +1,14 @@
+# 점검 중에만 실행한다. Nginx가 바라보는 8080은 열지 않는다.
+server:
+  address: 127.0.0.1
+  port: 18080
+  forward-headers-strategy: none
+
+spring:
+  jpa:
+    show-sql: false
+
+app:
+  quota:
+    daily-check: ${CHECK_DAILY_LIMIT:100000}
+    check-per-minute: ${CHECK_PER_MINUTE_LIMIT:30000}

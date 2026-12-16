@@ -31,6 +31,7 @@ import styles from './Result.module.css';
 import ResultNav from './ResultNav.tsx';
 import ResultReport from './ResultReport.tsx';
 import { useBack } from '../../hooks/useBack.ts';
+import NeighborhoodMap from './NeighborhoodMap.tsx';
 
 // C4 대안 동네 리포트: 추천받은 동의 주소를 카카오로 바꾼 좌표(동 중심 근처)에서 생활 시설만 조회한다.
 // 가격과 출퇴근은 C3 카드 값을 그대로 쓴다. 가격은 그 동 보통 가격 vs 지금 내는 금액 (12/7),
@@ -39,11 +40,13 @@ import { useBack } from '../../hooks/useBack.ts';
 // 좌표는 메모리에만 두고, 저장은 B1에서 실제 주소로만 한다 (12/5)
 export default function NeighborhoodReportPage() {
   const { bjdCode } = useParams();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const nearby = searchParams.get('view') === 'nearby';
   const sggName = searchParams.get('sgg') ?? '';
   const dongName = searchParams.get('dong') ?? '';
   const candidate = (
-    useLocation().state as { candidate?: NeighborhoodCandidate } | null
+    location.state as { candidate?: NeighborhoodCandidate } | null
   )?.candidate;
   const { draft, restartInput, exit, exitHome } = useCheck();
   // 저장 안 한 원래 결과를 두고 이 동네에서 새로 찾을 때 묻는다 (D4와 같은 확인)
@@ -77,6 +80,9 @@ export default function NeighborhoodReportPage() {
   const [weights, setWeights] = useState<Weights | null>(draft.weights ?? null);
 
   const backToList = useBack(CHECK_PATH.NEIGHBORHOODS);
+  const reportParams = new URLSearchParams(searchParams);
+  reportParams.delete('view');
+  const closeMap = useBack(`${location.pathname}?${reportParams}`);
   if (!check || !bjdCode || sggName === '' || dongName === '') {
     return <Navigate to={CHECK_PATH.INPUT} replace />;
   }
@@ -186,13 +192,11 @@ export default function NeighborhoodReportPage() {
     amenity: amenities?.amenityScore ?? null,
   };
 
-  // 동 중심 좌표는 실제 집이 아니라 저장하지 않는다. 그 동에서 본 집의 주소와 가격으로 B1부터 다시 확인한다.
+  // 기존 조건은 수정할 수 있게 남기고 추천 동네에서 실제 집 주소만 새로 선택한다.
   // 원래 입력은 보관했다가 뒤로 가면 되살려서 다른 추천도 다시 볼 수 있다 (#170)
   const findHouse = () =>
     restartInput({
       location: null,
-      depositText: '',
-      monthlyRentText: '',
       neighborhood: {
         name: `${sggName} ${dongName}`,
         lat: dongCheck.lat,
@@ -201,26 +205,45 @@ export default function NeighborhoodReportPage() {
     });
 
   return (
-    <ResultReport
-      check={dongCheck}
-      criteria={criteria.data}
-      price={price}
-      commute={commute}
-      amenities={amenities}
-      amenityFailed={hasAmenities && !amenities}
-      scores={scores}
-      // 항목 점수가 모두 C3 값이라 총점도 화면에서 계산한다 (목록 예상 점수와 같다)
-      serverResult={calculateScore(scores, criteria.data.weights)}
-      customWeights={weights !== null}
-      weights={weights ?? criteria.data.weights}
-      onChangeWeights={setWeights}
-      onBack={backToList}
-      onExit={exit}
-      exitHome={exitHome}
-      alternative={{
-        candidate,
-        onFindHouse: findHouse,
-      }}
-    />
+    <>
+      <div hidden={nearby}>
+        <ResultReport
+          hidden={nearby}
+          check={dongCheck}
+          criteria={criteria.data}
+          price={price}
+          commute={commute}
+          amenities={amenities}
+          amenityFailed={hasAmenities && !amenities}
+          scores={scores}
+          // 항목 점수가 모두 C3 값이라 총점도 화면에서 계산한다 (목록 예상 점수와 같다)
+          serverResult={calculateScore(scores, criteria.data.weights)}
+          customWeights={weights !== null}
+          weights={weights ?? criteria.data.weights}
+          onChangeWeights={setWeights}
+          onBack={backToList}
+          onExit={exit}
+          exitHome={exitHome}
+          alternative={{
+            candidate,
+            onFindHouse: findHouse,
+            onOpenMap: () => {
+              const params = new URLSearchParams(searchParams);
+              params.set('view', 'nearby');
+              setSearchParams(params, { state: location.state });
+            },
+          }}
+        />
+      </div>
+      {nearby && (
+        <NeighborhoodMap
+          check={dongCheck}
+          places={amenities?.items ?? []}
+          onBack={closeMap}
+          onExit={exit}
+          toSaved={!exitHome}
+        />
+      )}
+    </>
   );
 }

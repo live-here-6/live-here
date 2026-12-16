@@ -92,11 +92,15 @@ export function dealMeta(deal: ComparedDeal): string {
 }
 
 // 월세로 치면 60만원, 내 집보다 5만원 저렴
-export function dealCompare(deal: ComparedDeal, myRent: number): string {
+export function dealCompare(
+  deal: ComparedDeal,
+  myRent: number,
+  comparisonLabel = '내 집',
+): string {
   const rent = `환산 월세 ${formatConvertedRent(deal.convertedRent)}만원`;
   const diff = Math.round(deal.convertedRent) - Math.round(myRent);
-  if (diff === 0) return `${rent}, 내 집과 비슷`;
-  return `${rent}, 내 집보다 ${Math.abs(diff)}만원 ${diff < 0 ? '낮음' : '높음'}`;
+  if (diff === 0) return `${rent}, ${comparisonLabel}과 비슷`;
+  return `${rent}, ${comparisonLabel}보다 ${Math.abs(diff)}만원 ${diff < 0 ? '낮음' : '높음'}`;
 }
 
 // 주소를 몇 개씩만 동시에 좌표로 바꾼다 (카카오 호출 수 제한)

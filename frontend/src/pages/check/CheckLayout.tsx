@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router';
+import {
+  Outlet,
+  useLocation,
+  useNavigate,
+  useNavigationType,
+} from 'react-router';
 import { historyIndex } from '../../hooks/useBack.ts';
 import { useHome } from '../../hooks/useHome.ts';
 import {
@@ -23,6 +28,7 @@ import {
 // 집 확인하기(B1)부터 결과(B3), 더 나은 동네(C3, C4)까지 같이 쓰는 입력값을 들고 있는 틀
 export default function CheckLayout() {
   const location = useLocation();
+  const navigationType = useNavigationType();
   // 저장한 집에서 "지금 내 기준으로 보기"로 들어오면 그 집으로 채운 입력으로 시작한다
   const [draft, setDraft] = useState<CheckDraft>(
     () => prefillOf(location.state) ?? restoredDraft(),
@@ -50,7 +56,7 @@ export default function CheckLayout() {
   // 기록 칸(history.state)은 라우터가 새 위치를 그리기 전에 먼저 바뀌어서,
   // 그때 바꾸면 떠나는 화면(C4)이 새 입력(빈 주소)으로 그려져 B1을 한 칸 더 쌓는다
   const [at, setAt] = useState({ key: location.key, level: 0 });
-  // MemoryRouter(테스트)처럼 기록 칸 번호가 없을 때 새 B1에 넣을 입력
+  // 의도적으로 새 집 입력을 여는 이동을 구분한다. 기록 번호가 없으면 이 값으로 입력도 채운다.
   const [pending, setPending] = useState<Partial<CheckDraft> | null>(null);
   const now = historyIndex();
   if (location.key !== at.key) {
@@ -59,8 +65,16 @@ export default function CheckLayout() {
     // 시트나 확인 창이 쌓은 가드 기록은 같은 화면이라 단계를 바꾸지 않는다.
     // 안 그러면 C4에서 B1으로 이어 갔다 돌아온 뒤 시트를 열 때 가드 칸이 새 B1 칸 번호와 같아
     // 새 B1의 빈 입력으로 바뀌고, 시트가 닫히며 화면이 다시 그려진다
-    if (now !== null && !isGuard(location))
-      level = levels.findLastIndex((l) => l.index <= now);
+    if (now !== null && !isGuard(location)) {
+      if (navigationType === 'PUSH' && !pending) {
+        // 뒤로 온 뒤 새 화면을 열면 앞으로 가기 기록은 사라진다.
+        // 같은 기록 번호를 재사용해도 이전 새 집의 빈 입력을 복원하지 않는다.
+        if (levels.length > at.level + 1)
+          setLevels(levels.slice(0, at.level + 1));
+      } else {
+        level = levels.findLastIndex((l) => l.index <= now);
+      }
+    }
     if (level !== at.level) {
       setLevels(levels.map((l, i) => (i === at.level ? { ...l, draft } : l)));
       setDraft(levels[level].draft);
@@ -106,9 +120,8 @@ export default function CheckLayout() {
   // B1을 바꾼 입력으로 새로 연다 (C4 "이 동네에서 집 확인하기")
   const restartInput = (patch: Partial<CheckDraft>) => {
     leaveGuard(location);
-    if (now === null) {
-      setPending(patch);
-    } else {
+    setPending(patch);
+    if (now !== null) {
       // 새 기록 칸을 쌓으면 앞으로 가기 기록은 사라지니 그 뒤 단계도 버린다
       const kept = levels
         .slice(0, at.level + 1)

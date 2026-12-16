@@ -106,6 +106,7 @@ interface Props {
   dealLabel?: string;
   // 아래 요약(peek)에 둘 버튼. 샘플은 로그인으로 잇는다
   action?: ReactNode;
+  neighborhoodName?: string;
 }
 
 // 가격 비교에 쓴 실거래를 지도에 표시하고, 선택한 거래는 하단 목록에서 확인한다.
@@ -121,8 +122,10 @@ export default function NearbyPrices({
   geocode = dealLocation,
   dealLabel = '주변 실거래',
   action,
+  neighborhoodName,
 }: Props) {
   const myRent = price.inputConvertedRent;
+  const comparisonLabel = neighborhoodName ? '입력한 조건' : '내 집';
   // 전체 목록의 "신규 계약만". 켜면 지도와 목록 모두 신규 계약만 쓴다 (비교 칸은 전체 거래 그대로)
   const [newOnly, setNewOnly] = useState(false);
   // 필터 전 주소를 기준으로 좌표를 조회한다. 필터 변경 때 같은 주소를 다시 조회하지 않는다.
@@ -255,14 +258,14 @@ export default function NearbyPrices({
         base.className = styles.homePin;
         const homeLabel = document.createElement('span');
         homeLabel.className = styles.homeLabel;
-        homeLabel.textContent = '내 집';
+        homeLabel.textContent = neighborhoodName ? '동네 기준 위치' : '내 집';
         const homeRent = document.createElement('span');
         homeRent.textContent = `${Math.round(myRent)}만`;
         // 사이 공백은 줄 바꿈 배치에선 안 보이고 읽을 때만 띄운다
         base.append(homeLabel, ' ', homeRent);
         base.setAttribute(
           'aria-label',
-          `내 집, 환산월세 ${Math.round(myRent)}만원`,
+          `${neighborhoodName ? '동네 기준 위치, 입력한 조건' : '내 집'}, 환산월세 ${Math.round(myRent)}만원`,
         );
         const homeOverlay = new maps.CustomOverlay({
           position: center,
@@ -668,7 +671,9 @@ export default function NearbyPrices({
       <div className={styles.navWrap}>
         <ResultNav
           onExit={onHome}
-          title={'주변 가격'}
+          title={
+            neighborhoodName ? `${neighborhoodName} 주변 가격` : '주변 가격'
+          }
           // 목록이나 시설 정보가 열려 있으면 ‹는 그것부터 닫는다
           onBack={
             listOpen
@@ -742,7 +747,8 @@ export default function NearbyPrices({
         )}
         {status === 'ready' && (
           <button type="button" className={styles.homeButton} onClick={goHome}>
-            <HomeIcon width={14} height={14} aria-hidden="true" />내 집으로
+            <HomeIcon width={14} height={14} aria-hidden="true" />
+            {neighborhoodName ? '동네 기준 위치로' : '내 집으로'}
           </button>
         )}
 
@@ -789,7 +795,7 @@ export default function NearbyPrices({
               className={styles.cluster}
               data-tone={tone}
               data-contract={deals[0].contractType}
-              aria-label={`${tone === 'PRICIER' ? '내 집보다 비쌈' : '내 집보다 저렴'}, 환산월세 중간값 ${median}만원, ${shortAddress(cluster.anchor.group.address)} 거래 ${cluster.count}건`}
+              aria-label={`${comparisonLabel}보다 ${tone === 'PRICIER' ? '비쌈' : '저렴'}, 환산월세 중간값 ${median}만원, ${shortAddress(cluster.anchor.group.address)} 거래 ${cluster.count}건`}
               title={`환산월세 중간값 ${median}만원, 거래 ${cluster.count}건 목록 보기`}
               aria-pressed={inScope}
               data-focus={focused || undefined}
@@ -819,6 +825,7 @@ export default function NearbyPrices({
       >
         {listOpen ? (
           <TradeList
+            comparisonLabel={comparisonLabel}
             key={`${newOnly}-${JSON.stringify(listScope)}`}
             groups={listedGroups}
             distanceOf={distanceOf}
@@ -851,6 +858,7 @@ export default function NearbyPrices({
           />
         ) : (
           <Peek
+            neighborhoodName={neighborhoodName}
             check={check}
             commuteLine={commuteLine}
             dealLabel={dealLabel}
@@ -993,6 +1001,7 @@ function infoTitle(total: number, dealLabel: string, filterLabel: string) {
 // 아래 요약(peek): 손잡이, 제목, 내 집과 주변 비교, 범례 한 줄. placedDeals는 지도에 찍은 거래 수 (찾는 중이면 null).
 // 손잡이를 누르거나 위로 끌면 거래 목록이 열린다
 function Peek({
+  neighborhoodName,
   check,
   commuteLine,
   price,
@@ -1005,6 +1014,7 @@ function Peek({
   action,
 }: {
   dealLabel: string;
+  neighborhoodName?: string;
   action?: ReactNode;
   check: Props['check'];
   commuteLine?: Props['commuteLine'];
@@ -1056,7 +1066,7 @@ function Peek({
       {total > 0 && (
         <dl className={styles.compare}>
           <div>
-            <dt>내 집</dt>
+            <dt>{neighborhoodName ? '입력한 조건' : '내 집'}</dt>
             <dd>{myRent}만</dd>
           </div>
           <div>
@@ -1068,7 +1078,13 @@ function Peek({
               diff === 0 ? undefined : diff < 0 ? 'CHEAPER' : 'PRICIER'
             }
           >
-            <dt>{diff === 0 ? '주변과' : '내 집이'}</dt>
+            <dt>
+              {diff === 0
+                ? '주변과'
+                : neighborhoodName
+                  ? '입력한 조건이'
+                  : '내 집이'}
+            </dt>
             <dd>
               {diff === 0
                 ? '같아요'
@@ -1098,12 +1114,18 @@ function Peek({
         </ul>
       )}
       <p className={styles.body}>
-        {radiusWidened(price) &&
-          `500m 안 거래가 적어 ${radius}까지 넓혔어요.\n`}
-        반경 {radius}, {areaRangeText(price)}{' '}
-        {BUILDING_TYPE_SHORT[check.buildingType]}, 최근 1년.
-        {missing > 0 && ` 위치 미확인 ${missing}건.`}
-        {total > 0 && ' 가격은 건물별 중간값.'}
+        {neighborhoodName ? (
+          `입력한 금액을 ${neighborhoodName} 실거래가와 비교해요`
+        ) : (
+          <>
+            {radiusWidened(price) &&
+              `500m 안 거래가 적어 ${radius}까지 넓혔어요.\n`}
+            반경 {radius}, {areaRangeText(price)}{' '}
+            {BUILDING_TYPE_SHORT[check.buildingType]}, 최근 1년.
+            {missing > 0 && ` 위치 미확인 ${missing}건.`}
+            {total > 0 && ' 가격은 건물별 중간값.'}
+          </>
+        )}
       </p>
       {total === 0 && filterLabel && (
         <button type="button" className={styles.retry} onClick={onReset}>
@@ -1267,6 +1289,7 @@ function SortMenu({
 }
 
 function TradeList({
+  comparisonLabel,
   groups,
   myRent,
   onClose,
@@ -1283,6 +1306,7 @@ function TradeList({
   roadAddressOf = () => undefined,
 }: {
   groups: DealGroup[];
+  comparisonLabel: string;
   myRent: number;
   onClose: () => void;
   filterLabel: string;
@@ -1321,9 +1345,11 @@ function TradeList({
     <li
       role="separator"
       className={styles.myLine}
-      aria-label={`내 집 ${mine}만`}
+      aria-label={`${comparisonLabel} ${mine}만`}
     >
-      <span>내 집 {mine}만</span>
+      <span>
+        {comparisonLabel} {mine}만
+      </span>
     </li>
   );
   const rents = groups.flatMap((group) =>
@@ -1401,6 +1427,7 @@ function TradeList({
                     }
                   >
                     <DealItem
+                      comparisonLabel={comparisonLabel}
                       deal={deal}
                       myRent={myRent}
                       place={
@@ -1477,7 +1504,11 @@ function TradeList({
                 <ul className={styles.dealList}>
                   {group.deals.map((deal, index) => (
                     <li key={index} className={styles.deal}>
-                      <DealItem deal={deal} myRent={myRent} />
+                      <DealItem
+                        deal={deal}
+                        myRent={myRent}
+                        comparisonLabel={comparisonLabel}
+                      />
                     </li>
                   ))}
                 </ul>
@@ -1499,11 +1530,13 @@ function TradeList({
 }
 
 function DealItem({
+  comparisonLabel,
   deal,
   myRent,
   place,
 }: {
   deal: ComparedDeal;
+  comparisonLabel: string;
   myRent: number;
   // 전체 목록에서 거래 건물 주소 (메타 줄 앞에 붙인다)
   place?: ReactNode;
@@ -1532,7 +1565,7 @@ function DealItem({
         {dealMeta(deal)}
       </p>
       <p className={styles.dealCompare} data-tone={dealTone(deal, myRent)}>
-        {dealCompare(deal, myRent)}
+        {dealCompare(deal, myRent, comparisonLabel)}
       </p>
     </>
   );
