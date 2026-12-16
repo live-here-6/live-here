@@ -2,7 +2,7 @@
 
 마음에 든 집의 가격, 출퇴근, 생활시설을 내 기준으로 비교하는 전월세 입지 평가 서비스입니다.
 
-**[서비스 바로가기](https://livehere.site)** · **[발표자료 보기](https://livehere-deck.vercel.app)**
+**[서비스 바로가기](https://livehere.site)** · **[웹 발표자료](https://livehere-deck.vercel.app)** · **[PDF 보기](docs/presentation/livehere.pdf)** · **[PDF 다운로드](docs/presentation/livehere.pdf?raw=true)**
 
 ## 주요 기능
 
