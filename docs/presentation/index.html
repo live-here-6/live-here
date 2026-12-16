@@ -410,6 +410,34 @@
   @keyframes lh-dim { from { color: var(--text); } to { color: var(--text-3, #9aa4ae); } }
   @keyframes lh-strike { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   @keyframes lh-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(0, 200, 157, .45); } 50% { box-shadow: 0 0 0 8px rgba(0, 200, 157, 0); } }
+  /* 서버 모니터링과 부하 테스트 */
+  #monitoring .lead { margin-bottom: 18px; }
+  .ops-layout { display: grid; grid-template-columns: 454px 1fr; gap: 44px; align-items: center; }
+  .ops-layout ol { list-style: none; padding: 0; }
+  .ops-layout li { position: relative; padding-left: 50px; }
+  .ops-layout li + li { margin-top: 31px; }
+  .ops-layout li:not(:last-child)::after { content: ""; position: absolute; left: 16px; top: 35px; height: calc(100% - 4px); border-left: 2px solid #a7e9da; }
+  .ops-layout .step-no { position: absolute; left: 0; top: 1px; width: 34px; line-height: 34px; text-align: center; border-radius: 50%; color: var(--positive); background: var(--mint-50); font-weight: 700; }
+  .ops-layout h3 { margin-bottom: 4px; }
+  .ops-layout p { color: var(--text-2); font-size: 18px; line-height: 1.5; }
+  .ops-shot { display: block; position: relative; overflow: hidden; border-radius: 15px; aspect-ratio: 904 / 556; background: #181b1f; }
+  .ops-shot img { position: absolute; width: 135.4%; max-width: none; left: -31.1%; top: -33.8%; }
+  .ops-layout figcaption, .load-source { font-size: 15px; line-height: 1.5; color: var(--text-2); margin-top: 10px; }
+  .load-source { display: flex; justify-content: space-between; margin-top: 18px; }
+  .load-source a, .ops-layout figcaption a { color: var(--positive); font-weight: 700; text-underline-offset: 3px; }
+  .load-table { font-variant-numeric: tabular-nums; }
+  .load-table th, .load-table td { text-align: right; padding: 14px 18px; }
+  .load-table th { font-size: 17px; background: var(--surface); }
+  .load-table td { font-size: 21px; }
+  .load-table th:first-child, .load-table td:first-child { text-align: left; font-weight: 700; }
+  .load-table .duration { width: 31%; }
+  .load-table .duration div { display: grid; grid-template-columns: 1fr 108px; align-items: center; }
+  .load-table .duration i { height: 13px; background: var(--primary); border-radius: 4px; }
+  .load-table .timeout { font-weight: 700; color: var(--negative); }
+  .load-summary { display: flex; align-items: center; margin-top: 24px; padding: 22px 26px; background: var(--mint-50); border-radius: 16px; gap: 26px; }
+  .load-summary strong { font-size: 35px; color: var(--positive); letter-spacing: -1px; }
+  .load-summary p { font-size: 18px; line-height: 1.6; border-left: 1px solid #abdace; padding-left: 26px; }
+  .schedule-rows .timeline.after-deploy { grid-template-columns: repeat(6, 1fr); gap: 14px; }
   /* 배포 장표 */
   .dp-label { font-size: 14px; font-weight: 700; color: var(--text-2); margin-bottom: 8px; }
   .dp-flow { display: flex; align-items: stretch; }
@@ -466,7 +494,13 @@
   .slide.active .phone.anim img { animation: none; }
   @media (prefers-reduced-motion: reduce) { .slide, .slide *, .slide *::before, .slide *::after { animation: none !important; } }
 
+  .demo-print { display: none; }
   @media print {
+    .slide .demo-video { display: none; }
+    .demo-print { display: flex; height: 410px; margin-top: 12px; gap: 36px; align-items: center; justify-content: center; background: var(--mint-50); border-radius: 16px; }
+    .demo-print img { height: 355px; border-radius: 15px; }
+    .demo-print a { font-weight: 700; color: var(--positive); font-size: 22px; }
+    .slide { print-color-adjust: exact; }
     @page { size: 1280px 720px; margin: 0; }
     html, body { background: #fff; overflow: visible; height: auto; }
     .deck { width: auto; height: auto; }
@@ -594,7 +628,7 @@
       <div class="cover-contact"><a class="person" href="https://github.com/minlly789000-dotcom" target="_blank" rel="noopener noreferrer">김다민</a><a href="mailto:minlly789000@gmail.com">minlly789000@gmail.com</a></div>
       <div class="cover-contact"><a class="person" href="https://github.com/khyuna0" target="_blank" rel="noopener noreferrer">고현아</a><a href="mailto:khohyuna0102@gmail.com">khohyuna0102@gmail.com</a></div>
     </div>
-    <span class="meta">여기살각 팀 · 2026.12.15</span>
+    <span class="meta">여기살각 팀 · 2026.12.16 수정</span>
     <a class="cover-repo" href="https://github.com/live-here-6/live-here" target="_blank" rel="noopener noreferrer">github.com/live-here-6/live-here ↗</a>
   </div>
   <div class="art" aria-label="여기살각 앱 화면">
@@ -610,7 +644,7 @@
   <div class="grid g2 toc-grid">
     <button class="toc-item" type="button" data-slide-target="intro"><span class="toc-number">01</span><span class="toc-copy"><strong>서비스 소개</strong><small>문제 · 대상 사용자 · 주요 화면</small></span><span class="toc-arrow" aria-hidden="true">→</span></button>
     <button class="toc-item" type="button" data-slide-target="logic"><span class="toc-number">02</span><span class="toc-copy"><strong>점수 계산과 평가 기준</strong><small>가격 · 출퇴근 · 생활시설 · 동네 추천</small></span><span class="toc-arrow" aria-hidden="true">→</span></button>
-    <button class="toc-item" type="button" data-slide-target="technology"><span class="toc-number">03</span><span class="toc-copy"><strong>기술 스택과 배포</strong><small>기술 스택 · 공간 검색 · 배포</small></span><span class="toc-arrow" aria-hidden="true">→</span></button>
+    <button class="toc-item" type="button" data-slide-target="technology"><span class="toc-number">03</span><span class="toc-copy"><strong>기술과 운영</strong><small>구현 구조 · DB 개선 · 배포 · 부하 테스트</small></span><span class="toc-arrow" aria-hidden="true">→</span></button>
     <button class="toc-item" type="button" data-slide-target="team"><span class="toc-number">04</span><span class="toc-copy"><strong>개발 과정과 협업</strong><small>일정 · 역할 분담 · 문서화 · 다음 단계</small></span><span class="toc-arrow" aria-hidden="true">→</span></button>
   </div>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>2</span></div>
@@ -817,6 +851,12 @@
   <div class="nav"><span class="dot"></span>시연</div>
   <h2>주요 기능 시연</h2>
   <video class="demo-video" controls playsinline preload="metadata" aria-label="여기살각 주요 기능 시연"><source src="media/livehere-demo.mp4?v=1214g" type="video/mp4">브라우저에서 영상을 재생할 수 없습니다.</video>
+  <div class="demo-print">
+    <img src="./img/input.jpg" alt="집 조건 입력">
+    <img src="./img/result-good.jpg" alt="집 평가 결과">
+    <img src="img/nearby-list.jpg" alt="주변 거래 목록">
+    <a href="https://livehere-deck.vercel.app/#12">시연 영상 보기 ↗</a>
+  </div>
   <p class="demo-flow">기준 설정 → 집 평가·중요도 조정 → 주변 거래·동네 추천 → 저장·재평가</p>
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>12</span></div>
 </section>
@@ -824,7 +864,7 @@
 <!-- 12. 구분: 기술 -->
 <section class="slide section" id="technology">
   <div class="panel">
-    <div><p>기술</p><h1>기술 스택과<br>배포</h1></div>
+    <div><p>기술</p><h1>기술 스택과<br>서비스 운영</h1></div>
     <div class="go"><svg width="40" height="40"><use href="#go"/></svg></div>
   </div>
 </section>
@@ -881,7 +921,47 @@
   <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>15</span></div>
 </section>
 
-<!-- 16. 배포 -->
+<section class="slide spatial-slide" id="batch-read">
+  <div class="nav"><span class="dot"></span>저장한 집 · N+1 조회 개선</div>
+  <h2>저장한 집 30건의 시설 조회를 30회에서 1회로</h2>
+  <p class="spatial-intro">집 목록을 한 번 읽은 뒤 집마다 시설을 다시 조회하는 N+1 문제가 있었습니다.</p>
+  <div class="spatial-steps">
+    <div class="card"><div class="label">기존 방식</div><h3>집마다 시설 조회</h3>
+      <svg viewBox="0 0 280 130" role="img" aria-label="집별로 시설을 따로 조회" fill="#233745" font-size="15" font-weight="600"><rect width="280" height="130" rx="10" fill="#f5f7f9"/><rect x="12" y="15" width="88" height="28" rx="7" fill="#e4e9ef"/><text x="56.0" y="34" text-anchor="middle">집 A</text><rect x="180" y="15" width="88" height="28" rx="7" fill="#d8dee5"/><text x="224.0" y="34" text-anchor="middle">조회 A</text><path d="M100 29 H112 L164 29 H176 m-6 -5 6 5 -6 5" stroke="#96a1af" fill="none" stroke-width="2"/><rect x="12" y="51" width="88" height="28" rx="7" fill="#e4e9ef"/><text x="56.0" y="70" text-anchor="middle">집 B</text><rect x="180" y="51" width="88" height="28" rx="7" fill="#d8dee5"/><text x="224.0" y="70" text-anchor="middle">조회 B</text><path d="M100 65 H112 L164 65 H176 m-6 -5 6 5 -6 5" stroke="#96a1af" fill="none" stroke-width="2"/><rect x="12" y="87" width="88" height="28" rx="7" fill="#e4e9ef"/><text x="56.0" y="106" text-anchor="middle">집 C</text><rect x="180" y="87" width="88" height="28" rx="7" fill="#d8dee5"/><text x="224.0" y="106" text-anchor="middle">조회 C</text><path d="M100 101 H112 L164 101 H176 m-6 -5 6 5 -6 5" stroke="#96a1af" fill="none" stroke-width="2"/></svg>
+      <p>목록에 집이 30건이면 시설을 읽는<br>쿼리가 30번 더 실행됐습니다.</p></div>
+    <div class="card"><div class="label">01 · 조회 대상 묶기</div><h3>집 ID를 최대 100개씩 묶기</h3>
+      <svg viewBox="0 0 280 130" role="img" aria-label="여러 집의 ID를 한 묶음으로 처리" fill="#233745" font-size="15" font-weight="600"><rect width="280" height="130" rx="10" fill="#f5f7f9"/><rect x="12" y="15" width="88" height="28" rx="7" fill="#e4e9ef"/><text x="56.0" y="34" text-anchor="middle">집 A</text><path d="M100 29 H112 L164 65 H176 m-6 -5 6 5 -6 5" stroke="#009d7d" fill="none" stroke-width="2"/><rect x="12" y="51" width="88" height="28" rx="7" fill="#e4e9ef"/><text x="56.0" y="70" text-anchor="middle">집 B</text><path d="M100 65 H112 L164 65 H176 m-6 -5 6 5 -6 5" stroke="#009d7d" fill="none" stroke-width="2"/><rect x="12" y="87" width="88" height="28" rx="7" fill="#e4e9ef"/><text x="56.0" y="106" text-anchor="middle">집 C</text><path d="M100 101 H112 L164 65 H176 m-6 -5 6 5 -6 5" stroke="#009d7d" fill="none" stroke-width="2"/><rect x="180" y="51" width="88" height="28" rx="7" fill="#a1ebdb"/><text x="224.0" y="70" text-anchor="middle">ID 묶음</text></svg>
+      <p>Hibernate의 배치 크기를 100으로<br>설정해 집 ID를 한데 모았습니다.</p></div>
+    <div class="card"><div class="label">02 · 일괄 조회</div><h3>한 번에 읽고 집별로 연결</h3>
+      <svg viewBox="0 0 280 130" role="img" aria-label="한 번의 조회로 집별 시설 반환" fill="#233745" font-size="15" font-weight="600"><rect width="280" height="130" rx="10" fill="#f5f7f9"/><rect x="180" y="15" width="88" height="28" rx="7" fill="#a1ebdb"/><text x="224.0" y="34" text-anchor="middle">시설 A</text><path d="M100 65 H112 L164 29 H176 m-6 -5 6 5 -6 5" stroke="#009d7d" fill="none" stroke-width="2"/><rect x="180" y="51" width="88" height="28" rx="7" fill="#a1ebdb"/><text x="224.0" y="70" text-anchor="middle">시설 B</text><path d="M100 65 H112 L164 65 H176 m-6 -5 6 5 -6 5" stroke="#009d7d" fill="none" stroke-width="2"/><rect x="180" y="87" width="88" height="28" rx="7" fill="#a1ebdb"/><text x="224.0" y="106" text-anchor="middle">시설 C</text><path d="M100 65 H112 L164 101 H176 m-6 -5 6 5 -6 5" stroke="#009d7d" fill="none" stroke-width="2"/><rect x="12" y="51" width="88" height="28" rx="7" fill="#a1ebdb"/><text x="56.0" y="70" text-anchor="middle">IN 조회</text></svg>
+      <p>IN 조건으로 시설을 한 번에 읽고<br>각 집에 해당하는 시설을 연결합니다.</p></div>
+  </div>
+  <div class="spatial-measure"><div class="m-head"><strong>시설 조회 횟수</strong><span>저장한 집 수에 따른 비교</span></div><div class="m-item"><small>저장한 집 10건</small><b><s class="m-before">10</s><i class="m-arr">→</i><span class="m-after"><span class="m-num" data-from="10" data-wait="3.2">1</span><em>회</em></span></b><div class="m-bar"><i style="--w:10.00%"></i></div><span class="m-pct">9회 감소</span></div><div class="m-item m-hot"><small>저장한 집 30건</small><b><s class="m-before">30</s><i class="m-arr">→</i><span class="m-after"><span class="m-num" data-from="30" data-wait="3.4">1</span><em>회</em></span></b><div class="m-bar"><i style="--w:3.33%"></i></div><span class="m-pct">29회 감소</span></div><div class="m-item"><small>저장한 집 100건</small><b><s class="m-before">100</s><i class="m-arr">→</i><span class="m-after"><span class="m-num" data-from="100" data-wait="3.6">1</span><em>회</em></span></b><div class="m-bar"><i style="--w:1.00%"></i></div><span class="m-pct">99회 감소</span></div></div>
+  <p class="spatial-source">시설 조회만 비교한 예시입니다. 목록과 전체 건수 조회는 제외했습니다. 30건은 회귀 테스트에서 시설 조회가 1회 이하인지 확인합니다.</p>
+  <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>16</span></div>
+</section>
+
+<section class="slide spatial-slide" id="batch-delete">
+  <div class="nav"><span class="dot"></span>저장한 집 · 선택 삭제 개선</div>
+  <h2>선택한 집 30건을 한 번에 확인하고 일괄 삭제</h2>
+  <p class="spatial-intro">선택한 집이 모두 내 기록일 때만 삭제하는 규칙을 유지하면서 반복 쿼리를 줄였습니다.</p>
+  <div class="spatial-steps">
+    <div class="card"><div class="label">기존 방식</div><h3>집마다 소유권 확인</h3>
+      <svg viewBox="0 0 280 130" role="img" aria-label="각 집을 따로 확인" fill="#233745" font-size="15" font-weight="600"><rect width="280" height="130" rx="10" fill="#f5f7f9"/><rect x="12" y="15" width="88" height="28" rx="7" fill="#e4e9ef"/><text x="56.0" y="34" text-anchor="middle">집 A</text><rect x="180" y="15" width="88" height="28" rx="7" fill="#d8dee5"/><text x="224.0" y="34" text-anchor="middle">확인 A</text><path d="M100 29 H112 L164 29 H176 m-6 -5 6 5 -6 5" stroke="#96a1af" fill="none" stroke-width="2"/><rect x="12" y="51" width="88" height="28" rx="7" fill="#e4e9ef"/><text x="56.0" y="70" text-anchor="middle">집 B</text><rect x="180" y="51" width="88" height="28" rx="7" fill="#d8dee5"/><text x="224.0" y="70" text-anchor="middle">확인 B</text><path d="M100 65 H112 L164 65 H176 m-6 -5 6 5 -6 5" stroke="#96a1af" fill="none" stroke-width="2"/><rect x="12" y="87" width="88" height="28" rx="7" fill="#e4e9ef"/><text x="56.0" y="106" text-anchor="middle">집 C</text><rect x="180" y="87" width="88" height="28" rx="7" fill="#d8dee5"/><text x="224.0" y="106" text-anchor="middle">확인 C</text><path d="M100 101 H112 L164 101 H176 m-6 -5 6 5 -6 5" stroke="#96a1af" fill="none" stroke-width="2"/></svg>
+      <p>집을 하나씩 조회해 소유자를 확인한 뒤<br>각 기록을 개별로 삭제했습니다.</p></div>
+    <div class="card"><div class="label">01 · 소유권 확인</div><h3>선택 수와 내 기록 수 비교</h3>
+      <svg viewBox="0 0 280 130" role="img" aria-label="내 기록 수를 한 번에 확인" fill="#233745" font-size="15" font-weight="600"><rect width="280" height="130" rx="10" fill="#f5f7f9"/><rect x="12" y="15" width="88" height="28" rx="7" fill="#e4e9ef"/><text x="56.0" y="34" text-anchor="middle">집 A</text><path d="M100 29 H112 L164 65 H176 m-6 -5 6 5 -6 5" stroke="#009d7d" fill="none" stroke-width="2"/><rect x="12" y="51" width="88" height="28" rx="7" fill="#e4e9ef"/><text x="56.0" y="70" text-anchor="middle">집 B</text><path d="M100 65 H112 L164 65 H176 m-6 -5 6 5 -6 5" stroke="#009d7d" fill="none" stroke-width="2"/><rect x="12" y="87" width="88" height="28" rx="7" fill="#e4e9ef"/><text x="56.0" y="106" text-anchor="middle">집 C</text><path d="M100 101 H112 L164 65 H176 m-6 -5 6 5 -6 5" stroke="#009d7d" fill="none" stroke-width="2"/><rect x="180" y="51" width="88" height="28" rx="7" fill="#a1ebdb"/><text x="224.0" y="70" text-anchor="middle">COUNT</text></svg>
+      <p>선택한 30건 중 내 기록이 29건이면<br>아무것도 삭제하지 않습니다.</p></div>
+    <div class="card"><div class="label">02 · 일괄 삭제</div><h3>전부 일치할 때만 삭제</h3>
+      <svg viewBox="0 0 280 130" role="img" aria-label="삭제 명령 하나로 여러 기록 삭제" fill="#233745" font-size="15" font-weight="600"><rect width="280" height="130" rx="10" fill="#f5f7f9"/><rect x="180" y="15" width="88" height="28" rx="7" fill="#a1ebdb"/><text x="224.0" y="34" text-anchor="middle">집 A</text><path d="M100 65 H112 L164 29 H176 m-6 -5 6 5 -6 5" stroke="#009d7d" fill="none" stroke-width="2"/><rect x="180" y="51" width="88" height="28" rx="7" fill="#a1ebdb"/><text x="224.0" y="70" text-anchor="middle">집 B</text><path d="M100 65 H112 L164 65 H176 m-6 -5 6 5 -6 5" stroke="#009d7d" fill="none" stroke-width="2"/><rect x="180" y="87" width="88" height="28" rx="7" fill="#a1ebdb"/><text x="224.0" y="106" text-anchor="middle">집 C</text><path d="M100 65 H112 L164 101 H176 m-6 -5 6 5 -6 5" stroke="#009d7d" fill="none" stroke-width="2"/><rect x="12" y="51" width="88" height="28" rx="7" fill="#a1ebdb"/><text x="56.0" y="70" text-anchor="middle">DELETE</text></svg>
+      <p>삭제 명령 한 번으로 집을 지우고<br>연결된 시설은 DB가 함께 지웁니다.</p></div>
+  </div>
+  <div class="spatial-measure"><div class="m-head"><strong>30건 선택 삭제</strong><span>모두 내 기록일 때</span></div><div class="m-item"><small>소유권 확인</small><b class="m-after">1회</b><span class="m-pct">COUNT</span></div><div class="m-item"><small>일괄 삭제</small><b class="m-after">1회</b><span class="m-pct">DELETE</span></div><div class="m-item"><small>앱이 실행한 SQL</small><b class="m-after">총 2회</b><span class="m-pct">확인 + 삭제</span></div></div>
+  <p class="spatial-source">사용자 잠금 이후의 SQL만 집계했습니다. 연결된 시설 삭제는 DB의 ON DELETE CASCADE가 처리합니다.</p>
+  <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>17</span></div>
+</section>
+
+<!-- 18. 배포 -->
 <section class="slide deploy-slide">
   <div class="nav"><span class="dot"></span>배포</div>
   <h2 style="margin-bottom:18px">GitHub Actions에서 EC2까지 배포 자동화</h2>
@@ -891,11 +971,11 @@
     <div class="dp-link"><em></em></div>
     <div class="dp-step hl"><i>2</i><b>GitHub Actions 빌드</b><span>React 화면 · Spring jar<br>서버 메모리 대신 여기서</span></div>
     <div class="dp-link"><em></em><small>SSH 전송</small></div>
-    <div class="dp-step hl"><i>3</i><b>EC2에 반영</b><span>화면 파일 교체<br>서버 재시작 (systemd)</span></div>
+    <div class="dp-step hl"><i>3</i><b>EC2에 반영</b><span>화면 파일 교체<br>앱 재시작 (systemd)</span></div>
     <div class="dp-link"><em></em></div>
     <div class="dp-step ok"><i>✓</i><b>헬스 체크</b><span>/api/health 응답 확인<br>실패하면 로그 출력</span></div>
   </div>
-  <div class="dp-label" style="margin-top:16px">운영 구성 (AWS 서울 리전, 월 약 $22)</div>
+  <div class="dp-label" style="margin-top:16px">서비스 요청 흐름 · AWS 서울 리전</div>
   <svg class="dp-run" viewBox="0 0 1130 236" role="img" aria-label="사용자 브라우저가 HTTPS로 EC2의 Nginx에 접속하고, Nginx가 화면 요청은 React 빌드 파일로, API 요청은 Spring Boot로 보냅니다. Spring Boot는 PostgreSQL과 외부 API를 사용하고, 실거래가와 건물 좌표는 Mac에서 SSH 터널로 적재합니다.">
     <g class="dp-user"><circle cx="46" cy="98" r="15" fill="#1f2933"/><path d="M18 140c0-18 13-28 28-28s28 10 28 28z" fill="#1f2933"/><text x="46" y="166" text-anchor="middle" class="t-b">사용자</text></g>
     <rect x="150" y="8" width="636" height="220" rx="16" fill="#f8fafb" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6 6"/>
@@ -916,11 +996,53 @@
     </g>
     <g class="t-l"><text x="124" y="116" text-anchor="middle">HTTPS</text><text x="364" y="70" text-anchor="middle">화면 /</text><text x="364" y="200" text-anchor="middle">API /api</text><text x="800" y="170" text-anchor="middle">SSH</text></g>
   </svg>
-  <div class="dp-notes"><span><b>보안</b> DB 외부 접근 차단 · 비밀 값은 서버 환경 파일과 GitHub Secrets에만</span><span><b>CI</b> dev, main PR마다 lint · 빌드 · 테스트</span></div>
-  <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>16</span></div>
+  <div class="dp-notes"><span><b>EC2 직접 실행</b> Nginx · Spring Boot (systemd)</span><span><b>Docker 컨테이너 3개</b> PostgreSQL · Prometheus · Grafana</span><span><b>CI</b> PR마다 변경 영역 검사</span></div>
+  <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>18</span></div>
 </section>
 
-<!-- 16-1. 구분: 개발 과정과 협업 -->
+<!-- 19. 서버 모니터링 -->
+<section class="slide" id="monitoring">
+  <div class="nav"><span class="dot"></span>서버 모니터링</div>
+  <h2>집 평가 API의 응답 시간과 서버 부하 모니터링</h2>
+  <p class="lead">요청량이 늘 때 응답이 느려지는 구간을 찾기 위해 API와 JVM, DB 연결 지표를 한 화면에 모았습니다.</p>
+  <div class="ops-layout">
+    <ol>
+      <li><span class="step-no">1</span><h3>Spring Boot에서 측정</h3><p>Micrometer가 응답 시간을 기록하고<br>Actuator가 서버 내부에 지표를 제공합니다.</p></li>
+      <li><span class="step-no">2</span><h3>Prometheus로 수집</h3><p>30초마다 앱에서 지표를 읽어<br>7일 동안 보관합니다.</p></li>
+      <li><span class="step-no">3</span><h3>Grafana에서 비교</h3><p>초당 요청이 늘면서 서버에서 측정한<br>최근 2분의 p95 추정값이 약 62ms에서<br>80ms까지 올랐습니다.</p></li>
+    </ol>
+    <figure>
+      <a class="ops-shot" href="img/grafana-2026-12-16.png" target="_blank" rel="noopener noreferrer">
+        <img src="img/grafana-2026-12-16.png" alt="실측 Grafana 대시보드 전체 화면 열기. 위쪽은 평가 API p95와 초당 요청 수, 아래쪽은 JVM 힙과 GC 정지 시간입니다.">
+      </a>
+      <figcaption>12월 16일 실측 · 오른쪽 16:22~16:27 구간이 이번 테스트입니다.　<a href="img/grafana-2026-12-16.png" target="_blank" rel="noopener noreferrer">전체 화면 ↗</a></figcaption>
+    </figure>
+  </div>
+  <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>19</span></div>
+</section>
+
+<!-- 20. 집 평가 API 부하 테스트 -->
+<section class="slide" id="load-test">
+  <div class="nav"><span class="dot"></span>집 평가 API 부하 테스트 · k6</div>
+  <h2>10명·30명에서 실패 0건, 50명에서 시간 초과 12건</h2>
+  <p class="lead">같은 계정과 매물로 1분씩 반복 평가했습니다. 카카오 조회는 고정 응답으로 대체하고 실제 DB를 사용했습니다.</p>
+  <table class="load-table" aria-label="가상 사용자 수별 집 평가 결과">
+    <thead><tr><th scope="col">가상 사용자</th><th scope="col">평가 요청</th><th scope="col">초당 요청</th><th scope="col">k6 성공 응답 p95</th><th scope="col">시간 초과</th></tr></thead>
+    <tbody>
+      <tr><td>10명</td><td>2,269건</td><td>37.70건</td><td class="duration"><div><i style="width:53.375%"></i>106.75ms</div></td><td>0건</td></tr>
+      <tr><td>30명</td><td>6,843건</td><td>113.49건</td><td class="duration"><div><i style="width:60.66%"></i>121.32ms</div></td><td>0건</td></tr>
+      <tr><td>50명</td><td>10,710건</td><td>160.30건</td><td class="duration"><div><i style="width:89.73%"></i>179.46ms</div></td><td class="timeout">12건 (0.11%)</td></tr>
+    </tbody>
+  </table>
+  <div class="load-summary">
+    <strong>p95 179.46ms</strong>
+    <p>50명 구간에서 성공한 10,698건 중 95%는 약 0.18초 안에 응답을 받았습니다.<br>10초 동안 응답을 받지 못한 12건은 실패로 집계하고 p95 계산에서 제외했습니다.</p>
+  </div>
+  <div class="load-source"><span>운영 앱을 잠시 중단하고 같은 EC2에서 테스트 앱을 실행했습니다. Mac에서 SSH 터널로 요청했습니다.</span><a href="https://github.com/live-here-6/live-here/wiki/Load-Test-2026-12-16" target="_blank" rel="noopener noreferrer">측정 결과와 분석 ↗</a></div>
+  <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>20</span></div>
+</section>
+
+<!-- 21. 구분: 개발 과정과 협업 -->
 <section class="slide section" id="team">
   <div class="panel">
     <div><p>협업</p><h1>개발 과정과<br>협업</h1></div>
@@ -941,16 +1063,17 @@
       <div class="t"><div class="d">12/5</div><h3>성능 개선</h3><p>DB 조회 최적화<br>외부 요청 병렬 처리</p></div>
       <div class="t"><div class="d">12/7</div><h3>첫 배포</h3><p>동네 추천<br>EC2 자동 배포</p></div>
     </div>
-    <div class="schedule-label">배포 후 통합 테스트부터 발표까지</div>
-    <div class="timeline">
-      <div class="t"><div class="d">12/8–12/9</div><h3>실기기 테스트</h3><p>휴대폰으로 전체 흐름 점검<br>뒤로가기, 지도, PWA 개선</p></div>
-      <div class="t"><div class="d">12/10</div><h3>실제 주소 테스트</h3><p>서울 여러 주소로 결과 검증<br>지번 재검색, 시설 업종 정리</p></div>
-      <div class="t"><div class="d">12/11</div><h3>배포 사이트 E2E</h3><p>Playwright로 전 화면 점검<br>발견한 문제 수정 후 v1.0</p></div>
+    <div class="schedule-label">배포 후 통합 테스트부터 성능 측정까지</div>
+    <div class="timeline after-deploy">
+      <div class="t"><div class="d">12/8–12/9</div><h3>실기기 테스트</h3><p>모바일 흐름 점검<br>지도·PWA 개선</p></div>
+      <div class="t"><div class="d">12/10</div><h3>실제 주소 테스트</h3><p>서울 주소로 검증<br>지번·시설 업종 정리</p></div>
+      <div class="t"><div class="d">12/11</div><h3>배포 사이트 E2E</h3><p>Playwright 검증<br>오류 수정 후 v1.0</p></div>
       <div class="t"><div class="d">12/12–12/14</div><h3>발표 준비</h3><p>시연·발표 자료 정리<br>최종 점검·리허설</p></div>
       <div class="t"><div class="d">12/15</div><h3>프로젝트 발표</h3><p>서비스 소개·시연<br>질의응답</p></div>
+      <div class="t"><div class="d">12/16</div><h3>성능 측정</h3><p>모니터링 구축<br>집 평가 부하 테스트</p></div>
     </div>
   </div>
-  <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>18</span></div>
+  <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>22</span></div>
 </section>
 
 <!-- 18. 팀 -->
@@ -959,10 +1082,10 @@
   <h2 style="margin-bottom:28px">역할 분담</h2>
   <div class="grid g3 team-grid role-cards">
     <div class="card"><div class="label">김다민 · minlly789000-dotcom</div><h3>디자인·프론트 기반</h3><div class="role-item"><b>화면 설계·구현</b><p>로그인·온보딩·집 입력<br>확인 결과·홈</p></div><div class="role-item"><b>지도</b><p>지도 핀·주변 가격<br>거래 상세</p></div><div class="role-item"><b>평가 연동</b><p>프론트 점수 합산<br>총평가 API 연동</p></div></div>
-    <div class="card"><div class="label">김남일 · henessy1815</div><h3>인증·가격·추천·배포</h3><div class="role-item"><b>백엔드</b><p>인증·실거래 적재·가격·출퇴근<br>점수 계산·동네 추천</p></div><div class="role-item"><b>데이터·배포</b><p>DB 성능 개선<br>EC2·CD</p></div><div class="role-item"><b>화면 개선</b><p>저장·마이페이지<br>지도·모바일 후속 개선</p></div></div>
-    <div class="card"><div class="label">고현아 · khyuna0</div><h3>공통 설계·평가·저장</h3><div class="role-item"><b>공통 기반</b><p>CI·Flyway·예외 처리<br>Swagger·RestClient</p></div><div class="role-item"><b>백엔드</b><p>내 기준·생활시설·총평가<br>저장·재평가 API</p></div><div class="role-item"><b>화면 개선</b><p>지도 클러스터·필터·목록<br>별명·모바일 입력·홈 복귀</p></div></div>
+    <div class="card"><div class="label">김남일 · henessy1815</div><h3>인증·가격·추천·배포</h3><div class="role-item"><b>백엔드</b><p>인증·실거래 적재·가격·출퇴근<br>점수 계산·동네 추천</p></div><div class="role-item"><b>데이터·배포</b><p>DB 성능 개선<br>EC2 배포·부하 테스트 실행</p></div><div class="role-item"><b>화면 개선</b><p>저장·마이페이지<br>지도·모바일 후속 개선</p></div></div>
+    <div class="card"><div class="label">고현아 · khyuna0</div><h3>공통 설계·평가·저장</h3><div class="role-item"><b>공통 기반</b><p>CI·Flyway·예외 처리·Swagger·RestClient<br>모니터링 설계·k6 시나리오</p></div><div class="role-item"><b>백엔드</b><p>내 기준·생활시설·총평가<br>저장·재평가 API</p></div><div class="role-item"><b>화면 개선</b><p>지도 클러스터·필터·목록<br>별명·모바일 입력·홈 복귀</p></div></div>
   </div>
-  <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>19</span></div>
+  <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>23</span></div>
 </section>
 
 <!-- 18-1. Notion 문서화 -->
@@ -985,7 +1108,7 @@
     <div class="card"><div class="label">기능 문서</div><p class="big">11<small>개</small></p><p>기능마다 API·동작<br>확인한 것·다음 할 일</p></div>
     <div class="card"><div class="label">회의록·회고</div><p class="big">22<small>개</small></p><p>아이디어·기획 회의<br>날짜별 개인 회고</p></div>
   </div>
-  <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>20</span></div>
+  <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>24</span></div>
 </section>
 
 <!-- 18-2. Notion·GitHub 실제 화면 -->
@@ -1010,7 +1133,7 @@
       <figcaption class="shot-label" style="margin-top:12px;text-align:center"><b>GitHub</b> · <span data-shot-caption>이슈 템플릿으로 작업 정하기 (완료 이슈 159개)</span></figcaption>
     </figure>
   </div>
-  <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>21</span></div>
+  <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>25</span></div>
 </section>
 
 <!-- 20. 다음 단계 -->
@@ -1019,11 +1142,11 @@
   <h2 style="margin-bottom:28px">배포 이후, 실제 사용과 운영으로</h2>
   <div class="grid" style="grid-template-columns:repeat(6,1fr);gap:22px">
     <div class="card" style="grid-column:span 3"><div class="label">01 · 보안</div><h3>보안 점검</h3><p>서버 포트와 SSH 접근 제한, 브라우저 보안 규칙 추가</p></div>
-    <div class="card" style="grid-column:span 3"><div class="label">02 · 모니터링</div><h3>Prometheus + Grafana</h3><p>서버 지표 수집, 부하 테스트로 한계 확인</p></div>
+    <div class="card" style="grid-column:span 3"><div class="label">02 · 성능 검증</div><h3>시간 초과 12건의 원인 분석</h3><p>요청별 서버 로그와 DB 연결 대기 시간을 대조해 재검증</p></div>
     <div class="card" style="grid-column:span 3"><div class="label">03 · 사용자 검증</div><h3>실사용자 테스트</h3><p>집 평가 과정을 관찰하고 피드백 반영</p></div>
     <div class="card" style="grid-column:span 3"><div class="label">04 · Android 앱</div><h3>Play 스토어 출시</h3><p>PWA를 감싸 Android 앱으로 등록</p></div>
   </div>
-  <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>22</span></div>
+  <div class="footer"><span class="brand"><svg><use href="#logo"/></svg>여기살각</span><span>26</span></div>
 </section>
 
 <!-- 마무리 -->
@@ -1081,6 +1204,7 @@
   const ANIM = '.logo, .nav, h1, h2, .lead, .tag, .bottom > *, .formula, .panel, .grid > :not(table), .flow > *, .arch > *, .arrow, ul > li, ol > li, .timeline .t, tr, .split > .text > p, .split > .text > .card, .phone, .shot-label, .caption, .pf > *, .lk-row, .lk-w > *, .lk-vs > *';
   const STEP = '.pf > *, .lk-row, .lk-w > *, .lk-vs > *, .step-after';
   // 장이 보일 때마다 차례대로 지연을 매겨 모션을 다시 시작해요 (0.07초 간격, 휴대폰은 0.18초 간격)
+  const slideSpeed = 1.5;
   function animateSlide(slide) {
     let n = 0, phones = 0, t = 0;
     slide.querySelectorAll(ANIM).forEach(el => {
@@ -1100,15 +1224,21 @@
       }
       el.classList.add('anim');
     });
-    // 큰 숫자는 0부터 원래 값까지 세어 올라가요 (단계 카드 안 숫자는 그 카드가 나타난 뒤부터)
+    // 등장 효과와 숫자 카운트를 같은 속도로 재생하고 반복 모션은 그대로 둡니다.
+    const measureSpeed = slide.id === 'spatial-search' ? 2.5 : slideSpeed;
+    slide.getAnimations({ subtree: true }).forEach(animation => {
+      if (animation.effect.getTiming().iterations !== Infinity && animation.animationName !== 'app-in') {
+        animation.playbackRate = animation.effect.target.closest('.spatial-measure') ? measureSpeed : slideSpeed;
+      }
+    });
     slide.querySelectorAll('.m-num').forEach(el => {
       const end = el.dataset.end ??= el.textContent;
       const from = parseFloat(el.dataset.from), target = parseFloat(end);
       const dec = Math.max((end.split('.')[1] || '').length, (el.dataset.from.split('.')[1] || '').length);
-      const start = performance.now() + (parseFloat(el.dataset.wait) || 0) * 1000;
+      const start = performance.now() + (parseFloat(el.dataset.wait) || 0) * 1000 / measureSpeed;
       el.textContent = from.toFixed(dec);
       const step = now => {
-        const k = Math.min(Math.max((now - start) / 1000, 0), 1);
+        const k = Math.min(Math.max((now - start) * measureSpeed / 1000, 0), 1);
         if (k < 1 && slides[index] === slide) { el.textContent = (from + (target - from) * (1 - Math.pow(1 - k, 3))).toFixed(dec); requestAnimationFrame(step); }
         else el.textContent = end;
       };
@@ -1120,10 +1250,10 @@
       const m = end.match(/^(\D*)([\d.]+)(.*)$/s); if (!m) return;
       const target = parseFloat(m[2]), dec = (m[2].split('.')[1] || '').length;
       const host = el.closest('.anim'), wait = host ? parseFloat(host.style.animationDelay) || 0 : 0;
-      const start = performance.now() + (wait + (host ? 0.2 : 0)) * 1000;
+      const start = performance.now() + (wait + (host ? 0.2 : 0)) * 1000 / slideSpeed;
       t.textContent = `${m[1]}${(0).toFixed(dec)}${m[3]}`;
       const step = now => {
-        const k = Math.min(Math.max((now - start) / 900, 0), 1);
+        const k = Math.min(Math.max((now - start) * slideSpeed / 900, 0), 1);
         if (k < 1 && slides[index] === slide) { t.textContent = `${m[1]}${(target * (1 - Math.pow(1 - k, 3))).toFixed(dec)}${m[3]}`; requestAnimationFrame(step); }
         else t.textContent = end;
       };
@@ -1179,7 +1309,7 @@
     else if (e.key === 'f' || e.key === 'F') document.documentElement.requestFullscreen?.();
   });
   addEventListener('click', e => {
-    if (e.target.closest('video')) return;
+    if (e.target.closest('video, a')) return;
     const verdict = e.target.closest('[data-verdict-toggle]');
     if (verdict) { window.lhNextVerdict?.(verdict); return; }
     const toggle = e.target.closest('[data-shot-toggle]');
